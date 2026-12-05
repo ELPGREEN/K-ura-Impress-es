@@ -1,0 +1,1273 @@
+/* =========================================================
+   Kōura Impressões — aplicação do site
+   Depende de: config.js, icons.js, services.js
+   ========================================================= */
+(function () {
+  "use strict";
+
+  const CFG = window.SITE_CONFIG || {};
+  const CATEGORIES = window.CATEGORIES || [];
+  const SERVICES = window.SERVICES || [];
+
+  const PAGE_CATEGORY = document.body.dataset.category || null;
+
+  const CART_KEY = "koura-cart-v1";
+  const CAT_LABEL = {
+    gov: "Governamental",
+    docs: "Documentos",
+    emp: "Empresarial",
+    impressao: "Impressão",
+    digital: "Digital",
+    produtos: "Produtos"
+  };
+
+  const $ = (sel, root) => (root || document).querySelector(sel);
+  const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
+  const byId = (id) => SERVICES.find((s) => s.id === id) || null;
+  const catById = (id) => CATEGORIES.find((c) => c.id === id) || null;
+
+  const brl = new Intl.NumberFormat("pt-BR", {
+    style: "currency",
+    currency: "BRL"
+  });
+
+  const money = (value) => brl.format(Number(value) || 0);
+  const esc = (str) =>
+    String(str == null ? "" : str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+
+  /* Gera srcset responsivo para as fotos WebP (480/960/1440). */
+  function imgSet(image) {
+    if (!image) return "";
+    const base = String(image).replace(/\.webp$/i, "");
+    return (
+      base + "-480.webp 480w, " +
+      base + "-960.webp 960w, " +
+      base + "-1440.webp 1440w"
+    );
+  }
+
+  /* ---------------- Config / contatos ---------------- */
+
+  function waLink(message) {
+    const digits = String(CFG.whatsapp || "").replace(/\D/g, "");
+    const text = message || CFG.defaultMessage || "Olá! Gostaria de atendimento.";
+    return "https://wa.me/" + digits + "?text=" + encodeURIComponent(text);
+  }
+
+  function applyConfig() {
+    $$("[data-bind]").forEach((el) => {
+      const key = el.getAttribute("data-bind");
+      const value = CFG[key];
+      if (value == null) return;
+      if (key === "emailLink") {
+        if (CFG.email) el.setAttribute("href", "mailto:" + CFG.email);
+      } else if (key === "mapsLink") {
+        el.setAttribute("href", CFG.mapsUrl || "#");
+      } else {
+        el.textContent = value;
+      }
+    });
+
+    $$(".js-wa").forEach((el) => {
+      el.setAttribute("href", waLink(el.getAttribute("data-wa-message") || ""));
+      el.setAttribute("target", "_blank");
+      el.setAttribute("rel", "noopener");
+    });
+
+    const yearEl = $("#year");
+    if (yearEl) yearEl.textContent = String(new Date().getFullYear());
+
+    renderStats();
+    renderFooterSocial();
+  }
+
+  function renderStats() {
+    const wrap = $("#stats");
+    if (!wrap) return;
+    const stats = Array.isArray(CFG.stats) ? CFG.stats : [];
+    wrap.innerHTML = stats
+      .map(
+        (s) =>
+          '<div class="stat"><strong>' +
+          esc(s.value) +
+          "</strong><span>" +
+          esc(s.label) +
+          "</span></div>"
+      )
+      .join("");
+  }
+
+  function renderFooterSocial() {
+    const wrap = $("#footerSocial");
+    if (!wrap) return;
+    const links = [
+      { href: waLink("Olá! Vim pelo site da " + (CFG.brand || "") + "."), icon: "whatsapp", label: "WhatsApp" }
+    ];
+    if (CFG.email) {
+      links.push({ href: "mailto:" + CFG.email, icon: "mail", label: "E-mail" });
+    }
+    if (CFG.instagram) {
+      links.push({ href: CFG.instagram, icon: "instagram", label: "Instagram" });
+    }
+    wrap.innerHTML = links
+      .map(
+        (l) =>
+          '<a href="' +
+          esc(l.href) +
+          '" target="_blank" rel="noopener" aria-label="' +
+          esc(l.label) +
+          '">' +
+          window.icon(l.icon) +
+          "</a>"
+      )
+      .join("");
+  }
+
+  /* ---------------- Ícones ---------------- */
+
+  function hydrateIcons(root) {
+    $$("[data-icon]", root || document).forEach((el) => {
+      const name = el.getAttribute("data-icon");
+      el.innerHTML = window.icon(name);
+      el.removeAttribute("data-icon");
+    });
+  }
+
+  /* ---------------- Categorias ---------------- */
+
+  function countInCategory(id) {
+    return SERVICES.filter((s) => s.category === id).length;
+  }
+
+  function renderCategories() {
+    const grid = $("#categoryGrid");
+    if (grid) {
+      grid.innerHTML = CATEGORIES.map((cat) => {
+        const count = countInCategory(cat.id);
+        return (
+          '<a class="cat-card" href="' +
+          esc(cat.page || "#servicos") +
+          '">' +
+          '<div class="cat-card__media">' +
+          (cat.image
+            ? '<img class="cat-card__photo" src="' +
+              esc(cat.image) +
+              '" srcset="' +
+              esc(imgSet(cat.image)) +
+              '" sizes="(max-width: 680px) calc(100vw - 36px), (max-width: 1040px) 46vw, 380px" alt="" width="800" height="500" loading="lazy" decoding="async" />'
+            : "") +
+          '<span class="cat-card__shade" aria-hidden="true"></span>' +
+          '<span class="cat-card__icon">' +
+          window.icon(cat.icon) +
+          "</span>" +
+          '<span class="cat-card__count">' +
+          count +
+          (count === 1 ? " serviço" : " serviços") +
+          "</span>" +
+          "</div>" +
+          '<div class="cat-card__body">' +
+          "<h3>" +
+          esc(cat.name) +
+          "</h3>" +
+          "<p>" +
+          esc(cat.short) +
+          "</p>" +
+          '<span class="cat-card__link">Ver serviços ' +
+          window.icon("arrow") +
+          "</span>" +
+          "</div>" +
+          "</a>"
+        );
+      }).join("");
+    }
+
+    const footer = $("#footerCategories");
+    if (footer) {
+      footer.innerHTML = CATEGORIES.map(
+        (cat) =>
+          '<a href="' +
+          esc(cat.page || "#servicos") +
+          '"' +
+          (PAGE_CATEGORY === cat.id ? ' aria-current="page"' : "") +
+          ">" +
+          esc(cat.name) +
+          "</a>"
+      ).join("");
+    }
+  }
+
+  function renderPills() {
+    const wrap = $("#categoryPills");
+    if (!wrap) return;
+    const total = SERVICES.length;
+    const items = [{ id: "all", name: "Todos", count: total }].concat(
+      CATEGORIES.map((c) => ({ id: c.id, name: CAT_LABEL[c.id] || c.name, count: countInCategory(c.id) }))
+    );
+
+    if (PAGE_CATEGORY) {
+      const hrefFor = (id) => {
+        if (id === "all") return "index.html#servicos";
+        const cat = catById(id);
+        return (cat && cat.page) || "index.html#servicos";
+      };
+      wrap.innerHTML = items
+        .map(
+          (item) =>
+            '<a class="pill' +
+            (state.cat === item.id ? " is-active" : "") +
+            '" href="' +
+            esc(hrefFor(item.id)) +
+            '"' +
+            (state.cat === item.id ? ' aria-current="page"' : "") +
+            ">" +
+            esc(item.name) +
+            " <span>" +
+            item.count +
+            "</span></a>"
+        )
+        .join("");
+      return;
+    }
+
+    wrap.innerHTML = items
+      .map(
+        (item) =>
+          '<button class="pill' +
+          (state.cat === item.id ? " is-active" : "") +
+          '" type="button" data-pill="' +
+          esc(item.id) +
+          '">' +
+          esc(item.name) +
+          " <span>" +
+          item.count +
+          "</span></button>"
+      )
+      .join("");
+  }
+
+  /* ---------------- Catálogo ---------------- */
+
+  const state = {
+    q: "",
+    cat: PAGE_CATEGORY || "all",
+    sort: "default",
+    cart: loadCart()
+  };
+
+  function normalize(text) {
+    return String(text || "")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "");
+  }
+
+  function getFiltered() {
+    const q = normalize(state.q).trim();
+    let list = SERVICES.slice();
+
+    if (state.cat !== "all") {
+      list = list.filter((s) => s.category === state.cat);
+    }
+
+    if (q) {
+      list = list.filter((s) => {
+        const haystack = normalize(
+          [s.name, s.short, s.desc, s.unit, (s.details || []).join(" ")].join(" ")
+        );
+        return haystack.includes(q);
+      });
+    }
+
+    const priceOf = (s) => (s.price == null ? Infinity : Number(s.price));
+
+    if (state.sort === "price-asc") {
+      list.sort((a, b) => priceOf(a) - priceOf(b) || a.name.localeCompare(b.name, "pt-BR"));
+    } else if (state.sort === "price-desc") {
+      list.sort((a, b) => {
+        const pa = a.price == null ? -Infinity : Number(a.price);
+        const pb = b.price == null ? -Infinity : Number(b.price);
+        return pb - pa || a.name.localeCompare(b.name, "pt-BR");
+      });
+    } else if (state.sort === "name") {
+      list.sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
+    }
+
+    return list;
+  }
+
+  function priceBlock(service, big) {
+    if (service.price == null) {
+      return (
+        '<div class="price price--consult"><small>' +
+        (big ? "Valor" : "Preço") +
+        "</small><strong>Consultar</strong></div>"
+      );
+    }
+    return (
+      '<div class="price"><small>' +
+      (big ? "Valor" : service.unit || "A partir de") +
+      "</small><strong>" +
+      money(service.price) +
+      "</strong></div>"
+    );
+  }
+
+  function serviceCardHtml(s) {
+    const cat = catById(s.category);
+    const popular = s.popular ? '<span class="service-card__tag">Popular</span>' : "";
+    const priced = s.price != null;
+
+    const action = priced
+      ? '<button class="add-btn" type="button" data-add="' +
+        esc(s.id) +
+        '" aria-label="Adicionar ' +
+        esc(s.name) +
+        ' ao carrinho">' +
+        window.icon("cart") +
+        " Adicionar</button>"
+      : '<button class="add-btn add-btn--quote" type="button" data-quote="' +
+        esc(s.id) +
+        '" aria-label="Pedir orçamento de ' +
+        esc(s.name) +
+        ' no WhatsApp">' +
+        window.icon("whatsapp") +
+        " Orçamento</button>";
+
+    return (
+      '<article class="service-card cat-' +
+      esc(s.category) +
+      '" data-service="' +
+      esc(s.id) +
+      '">' +
+      '<div class="service-card__art">' +
+      (s.image
+        ? '<img class="service-card__photo" src="' +
+          esc(s.image) +
+          '" srcset="' +
+          esc(imgSet(s.image)) +
+          '" sizes="(max-width: 680px) calc(100vw - 36px), (max-width: 1040px) 46vw, 380px" alt="" width="800" height="500" loading="lazy" decoding="async" />'
+        : "") +
+      '<span class="service-card__shade" aria-hidden="true"></span>' +
+      '<span class="service-card__cat">' +
+      esc(CAT_LABEL[s.category] || (cat ? cat.name : "")) +
+      "</span>" +
+      popular +
+      '<span class="service-card__icon">' +
+      window.icon(s.icon) +
+      "</span>" +
+      "</div>" +
+      '<div class="service-card__body">' +
+      "<h3>" +
+      esc(s.name) +
+      "</h3>" +
+      '<p class="service-card__short">' +
+      esc(s.short) +
+      "</p>" +
+      '<div class="service-card__meta">' +
+      priceBlock(s, false) +
+      '<div class="card-actions">' +
+      action +
+      '<button class="details-btn" type="button" data-details="' +
+      esc(s.id) +
+      '" aria-label="Ver detalhes de ' +
+      esc(s.name) +
+      '" aria-haspopup="dialog">Detalhes</button>' +
+      "</div></div></div></article>"
+    );
+  }
+
+  function renderCatalog() {
+    const grid = $("#serviceGrid");
+    if (!grid) return;
+
+    const list = getFiltered();
+    const empty = $("#catalogEmpty");
+    const count = $("#resultCount");
+
+    if (count) {
+      const n = list.length;
+      const catName = state.cat === "all" ? null : (catById(state.cat) || {}).name;
+      count.innerHTML =
+        (n === 1 ? "<strong>1</strong> serviço encontrado" : "<strong>" + n + "</strong> serviços encontrados") +
+        (catName ? " em " + esc(catName) : "") +
+        (state.q ? ' para “' + esc(state.q) + '”' : "") +
+        ".";
+    }
+
+    if (empty) empty.hidden = list.length > 0;
+
+    grid.innerHTML = list.map(serviceCardHtml).join("");
+  }
+
+  /* ---------------- Serviços em destaque ---------------- */
+
+  function renderFeaturedServices() {
+    const grid = $("#featuredServicesGrid");
+    if (!grid) return;
+
+    let featured = SERVICES.filter((s) => s.popular);
+    if (!featured.length) featured = SERVICES.slice(0, 3);
+    featured = featured.slice(0, 6);
+
+    grid.innerHTML = featured.map(serviceCardHtml).join("");
+  }
+
+  /* ---------------- Carrinho ---------------- */
+
+  function loadCart() {
+    try {
+      const raw = localStorage.getItem(CART_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      if (!Array.isArray(parsed)) return [];
+      return parsed
+        .map((item) => ({ id: String(item.id || ""), qty: Math.max(1, Math.min(99, Number(item.qty) || 1)) }))
+        .filter((item) => byId(item.id));
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveCart() {
+    try {
+      localStorage.setItem(CART_KEY, JSON.stringify(state.cart));
+    } catch (e) {
+      /* armazenamento indisponível */
+    }
+  }
+
+  function cartCount() {
+    return state.cart.reduce((sum, item) => sum + item.qty, 0);
+  }
+
+  function cartTotal() {
+    return state.cart.reduce((sum, item) => {
+      const s = byId(item.id);
+      return sum + (s && s.price != null ? Number(s.price) * item.qty : 0);
+    }, 0);
+  }
+
+  function addToCart(id, qty) {
+    const service = byId(id);
+    if (!service || service.price == null) return;
+    const q = Math.max(1, Number(qty) || 1);
+    const found = state.cart.find((item) => item.id === id);
+    if (found) {
+      found.qty = Math.min(99, found.qty + q);
+    } else {
+      state.cart.push({ id: id, qty: q });
+    }
+    saveCart();
+    renderCart();
+    bumpBadge();
+    toast(service.name + " adicionado ao carrinho.");
+  }
+
+  function changeQty(id, delta) {
+    const item = state.cart.find((i) => i.id === id);
+    if (!item) return;
+    item.qty = Math.max(0, Math.min(99, item.qty + delta));
+    if (item.qty === 0) {
+      state.cart = state.cart.filter((i) => i.id !== id);
+    }
+    saveCart();
+    renderCart();
+  }
+
+  function removeFromCart(id) {
+    state.cart = state.cart.filter((item) => item.id !== id);
+    saveCart();
+    renderCart();
+  }
+
+  function bumpBadge() {
+    const badge = $("#cartBadge");
+    if (!badge) return;
+    badge.classList.remove("is-bump");
+    void badge.offsetWidth;
+    badge.classList.add("is-bump");
+  }
+
+  function renderCart() {
+    const badge = $("#cartBadge");
+    const itemsWrap = $("#cartItems");
+    const emptyWrap = $("#cartEmpty");
+    const totalEl = $("#cartTotal");
+    const checkout = $("#checkoutBtn");
+    const clear = $("#clearCart");
+    const count = cartCount();
+
+    if (badge) {
+      badge.textContent = String(count);
+      badge.hidden = count === 0;
+    }
+
+    const cartButton = $("#cartButton");
+    if (cartButton) {
+      cartButton.setAttribute(
+        "aria-label",
+        count === 0
+          ? "Abrir carrinho"
+          : "Abrir carrinho, " + count + (count === 1 ? " item" : " itens")
+      );
+    }
+
+    if (totalEl) totalEl.textContent = money(cartTotal());
+    if (checkout) checkout.disabled = state.cart.length === 0;
+    if (clear) clear.hidden = state.cart.length === 0;
+
+    if (!itemsWrap) return;
+
+    if (!state.cart.length) {
+      itemsWrap.innerHTML = "";
+      if (emptyWrap) emptyWrap.hidden = false;
+      return;
+    }
+
+    if (emptyWrap) emptyWrap.hidden = true;
+
+    itemsWrap.innerHTML = state.cart
+      .map((item) => {
+        const s = byId(item.id);
+        const cat = catById(s.category);
+        const lineTotal = s.price != null ? Number(s.price) * item.qty : null;
+        return (
+          '<div class="cart-item cat-' +
+          esc(s.category) +
+          '">' +
+          '<div class="cart-item__art">' +
+          window.icon(s.icon) +
+          "</div>" +
+          "<div>" +
+          "<h3>" +
+          esc(s.name) +
+          "</h3>" +
+          '<span class="cart-item__unit">' +
+          esc(CAT_LABEL[s.category] || (cat ? cat.name : "")) +
+          "</span>" +
+          "</div>" +
+          '<div class="cart-item__side">' +
+          '<span class="cart-item__total">' +
+          (lineTotal == null ? "—" : money(lineTotal)) +
+          "</span>" +
+          '<div class="qty">' +
+          '<button type="button" data-cart-dec="' +
+          esc(s.id) +
+          '" aria-label="Diminuir quantidade de ' +
+          esc(s.name) +
+          '">' +
+          window.icon("minus") +
+          "</button>" +
+          "<span>" +
+          item.qty +
+          "</span>" +
+          '<button type="button" data-cart-inc="' +
+          esc(s.id) +
+          '" aria-label="Aumentar quantidade de ' +
+          esc(s.name) +
+          '">' +
+          window.icon("plus") +
+          "</button>" +
+          "</div>" +
+          '<button class="remove-btn" type="button" data-cart-remove="' +
+          esc(s.id) +
+          '" aria-label="Remover ' +
+          esc(s.name) +
+          ' do carrinho">' +
+          window.icon("trash") +
+          "</button>" +
+          "</div></div>"
+        );
+      })
+      .join("");
+  }
+
+  const FOCUSABLE =
+    'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+  function trapFocus(container, e) {
+    if (e.key !== "Tab") return;
+    const items = $$(FOCUSABLE, container).filter(
+      (el) => !el.hidden && el.getClientRects().length > 0
+    );
+    if (!items.length) {
+      e.preventDefault();
+      return;
+    }
+    const first = items[0];
+    const last = items[items.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  }
+
+  function onCartKeydown(e) {
+    const drawer = $("#cartDrawer");
+    if (!drawer || !drawer.classList.contains("is-open")) return;
+    trapFocus(drawer, e);
+  }
+
+  function openCart() {
+    const drawer = $("#cartDrawer");
+    const overlay = $("#overlay");
+    if (!drawer) return;
+    drawer.classList.add("is-open");
+    drawer.removeAttribute("inert");
+    drawer.setAttribute("aria-hidden", "false");
+    if (overlay) overlay.classList.add("is-open");
+    document.body.classList.add("no-scroll");
+    document.addEventListener("keydown", onCartKeydown);
+    const closeBtn = $("#closeCart");
+    if (closeBtn) closeBtn.focus({ preventScroll: true });
+  }
+
+  function closeCart() {
+    const drawer = $("#cartDrawer");
+    const overlay = $("#overlay");
+    if (!drawer) return;
+    drawer.classList.remove("is-open");
+    drawer.setAttribute("aria-hidden", "true");
+    drawer.setAttribute("inert", "");
+    if (overlay) overlay.classList.remove("is-open");
+    document.body.classList.remove("no-scroll");
+    document.removeEventListener("keydown", onCartKeydown);
+    const btn = $("#cartButton");
+    if (btn) btn.focus({ preventScroll: true });
+  }
+
+  function checkout() {
+    if (!state.cart.length) return;
+    const lines = state.cart.map((item) => {
+      const s = byId(item.id);
+      const total = s.price != null ? " — " + money(Number(s.price) * item.qty) : "";
+      return "• " + item.qty + "x " + s.name + total;
+    });
+
+    const msg =
+      "Olá! Gostaria de solicitar os serviços abaixo:\n\n" +
+      lines.join("\n") +
+      "\n\nTotal estimado: " +
+      money(cartTotal()) +
+      "\n\nAguardo a confirmação de prazo e pagamento. Obrigado!";
+
+    window.open(waLink(msg), "_blank", "noopener");
+    toast("Pedido aberto no WhatsApp. Confirme com nossa equipe.");
+  }
+
+  /* ---------------- Modal de serviço ---------------- */
+
+  let lastDialogTrigger = null;
+
+  function openDialog(id, trigger) {
+    const service = byId(id);
+    const dialog = $("#serviceDialog");
+    const content = $("#dialogContent");
+    if (!service || !dialog || !content) return;
+
+    lastDialogTrigger = trigger || document.activeElement;
+    const cat = catById(service.category);
+    const priced = service.price != null;
+
+    content.innerHTML =
+      '<div class="dialog__art cat-' +
+      esc(service.category) +
+      '">' +
+      (service.image
+        ? '<img class="dialog__photo" src="' +
+          esc(service.image) +
+          '" srcset="' +
+          esc(imgSet(service.image)) +
+          '" sizes="(max-width: 620px) 100vw, 620px" alt="" width="800" height="500" decoding="async" />'
+        : "") +
+      '<span class="dialog__shade" aria-hidden="true"></span>' +
+      '<button class="dialog__close" type="button" data-close-dialog aria-label="Fechar detalhes">' +
+      window.icon("close") +
+      "</button>" +
+      '<span class="dialog__badge">' +
+      window.icon(service.icon) +
+      "</span>" +
+      "</div>" +
+      '<div class="dialog__body">' +
+      '<span class="dialog__cat">' +
+      esc(cat ? cat.name : "") +
+      "</span>" +
+      '<h2 id="dialogTitle">' +
+      esc(service.name) +
+      "</h2>" +
+      '<p id="dialogDesc">' +
+      esc(service.desc) +
+      "</p>" +
+      '<ul class="dialog__details">' +
+      (service.details || [])
+        .map((d) => "<li>" + window.icon("check") + "<span>" + esc(d) + "</span></li>")
+        .join("") +
+      "</ul>" +
+      '<div class="dialog__foot">' +
+      '<div class="dialog__price"><strong>' +
+      (priced ? money(service.price) : "Consultar") +
+      "</strong><small>" +
+      esc(service.unit || "") +
+      "</small></div>" +
+      '<div class="dialog__actions">' +
+      (priced
+        ? '<button class="btn btn--primary btn--sm" type="button" data-dialog-add="' +
+          esc(service.id) +
+          '" aria-label="Adicionar ' +
+          esc(service.name) +
+          ' ao carrinho">' +
+          window.icon("cart") +
+          " Adicionar ao carrinho</button>"
+        : '<a class="btn btn--whatsapp btn--sm" href="' +
+          esc(waLink("Olá! Gostaria de um orçamento para: " + service.name + ".")) +
+          '" target="_blank" rel="noopener">' +
+          window.icon("whatsapp") +
+          " Solicitar orçamento</a>") +
+      '<a class="btn btn--ghost btn--sm" href="' +
+      esc(waLink("Olá! Tenho uma dúvida sobre: " + service.name + ".")) +
+      '" target="_blank" rel="noopener">' +
+      window.icon("whatsapp") +
+      " Tirar dúvida</a>" +
+      "</div></div></div>";
+
+    if (typeof dialog.showModal === "function") {
+      if (!dialog.open) dialog.showModal();
+    } else {
+      dialog.setAttribute("open", "");
+    }
+
+    const closeBtn = $("[data-close-dialog]", content);
+    if (closeBtn) closeBtn.focus({ preventScroll: true });
+  }
+
+  function closeDialog() {
+    const dialog = $("#serviceDialog");
+    if (!dialog) return;
+    if (typeof dialog.close === "function" && dialog.open) {
+      dialog.close();
+    } else {
+      dialog.removeAttribute("open");
+    }
+    if (lastDialogTrigger && document.contains(lastDialogTrigger)) {
+      lastDialogTrigger.focus({ preventScroll: true });
+    }
+    lastDialogTrigger = null;
+  }
+
+  /* ---------------- Toast ---------------- */
+
+  function toast(message) {
+    const wrap = $("#toastWrap");
+    if (!wrap) return;
+    const el = document.createElement("div");
+    el.className = "toast";
+    el.setAttribute("role", "status");
+    el.innerHTML = window.icon("check") + "<span>" + esc(message) + "</span>";
+    wrap.appendChild(el);
+    setTimeout(() => {
+      el.classList.add("is-out");
+      setTimeout(() => el.remove(), 260);
+    }, 3200);
+  }
+
+  /* ---------------- Contato ---------------- */
+
+  function fillContactServices() {
+    const select = $("#contactService");
+    if (!select) return;
+    select.innerHTML =
+      '<option value="">Selecione (opcional)</option>' +
+      CATEGORIES.map(
+        (cat) =>
+          '<optgroup label="' +
+          esc(cat.name) +
+          '">' +
+          SERVICES.filter((s) => s.category === cat.id)
+            .map((s) => '<option value="' + esc(s.id) + '">' + esc(s.name) + "</option>")
+            .join("") +
+          "</optgroup>"
+      ).join("");
+  }
+
+  function handleContact(e) {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const name = String((form.name && form.name.value) || "").trim();
+    const phone = String((form.phone && form.phone.value) || "").trim();
+    const serviceId = String((form.service && form.service.value) || "").trim();
+    const message = String((form.message && form.message.value) || "").trim();
+    const service = serviceId ? byId(serviceId) : null;
+
+    if (!name) {
+      toast("Informe seu nome para continuar.");
+      const nameInput = $("#contactName");
+      if (nameInput) nameInput.focus();
+      return;
+    }
+
+    const lines = ["Olá! Vim pelo site da " + (CFG.brand || "") + "."];
+    lines.push("", "*Nome:* " + name);
+    if (phone) lines.push("*Telefone:* " + phone);
+    if (service) lines.push("*Serviço:* " + service.name);
+    if (message) lines.push("", "*Mensagem:*", message);
+
+    window.open(waLink(lines.join("\n")), "_blank", "noopener");
+    toast("Mensagem aberta no WhatsApp.");
+    form.reset();
+  }
+
+  /* ---------------- Busca / filtros ---------------- */
+
+  function setCategory(cat) {
+    state.cat = cat || "all";
+    renderPills();
+    renderCatalog();
+  }
+
+  function clearFilters() {
+    state.q = "";
+    state.cat = PAGE_CATEGORY || "all";
+    state.sort = "default";
+    const search = $("#searchInput");
+    if (search) search.value = "";
+    const sort = $("#sortSelect");
+    if (sort) sort.value = "default";
+    renderPills();
+    renderCatalog();
+  }
+
+  function scrollToCatalog() {
+    const target = $("#servicos");
+    if (!target) return;
+    const header = document.querySelector(".site-header");
+    const offset = (header ? header.offsetHeight : 0) + 18;
+    const top = target.getBoundingClientRect().top + window.pageYOffset - offset;
+    window.scrollTo({ top: top, behavior: "smooth" });
+  }
+
+  /* ---------------- Menu mobile / header ---------------- */
+
+  function setupMenu() {
+    const toggle = $("#menuToggle");
+    const nav = $("#nav");
+    if (!toggle || !nav) return;
+
+    const close = () => {
+      nav.classList.remove("is-open");
+      toggle.setAttribute("aria-expanded", "false");
+      toggle.setAttribute("aria-label", "Abrir menu");
+    };
+
+    toggle.addEventListener("click", () => {
+      const open = nav.classList.toggle("is-open");
+      toggle.setAttribute("aria-expanded", String(open));
+      toggle.setAttribute("aria-label", open ? "Fechar menu" : "Abrir menu");
+    });
+
+    nav.addEventListener("click", (e) => {
+      if (e.target.closest("a")) close();
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!nav.classList.contains("is-open")) return;
+      if (nav.contains(e.target) || toggle.contains(e.target)) return;
+      close();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") close();
+    });
+
+    let ticking = false;
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        const header = $(".site-header");
+        if (header) header.classList.toggle("is-scrolled", window.scrollY > 8);
+        ticking = false;
+      });
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+  }
+
+  /* ---------------- Reveal ---------------- */
+
+  function setupReveal() {
+    const items = $$("[data-reveal]");
+    if (!items.length) return;
+
+    if (!("IntersectionObserver" in window)) {
+      items.forEach((el) => el.classList.add("is-visible"));
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add("is-visible");
+          observer.unobserve(entry.target);
+        });
+      },
+      { threshold: 0.12, rootMargin: "0px 0px -40px 0px" }
+    );
+
+    items.forEach((el) => observer.observe(el));
+  }
+
+  /* ---------------- Eventos globais ---------------- */
+
+  function bindEvents() {
+    document.addEventListener("click", (e) => {
+      const add = e.target.closest("[data-add]");
+      if (add) {
+        addToCart(add.getAttribute("data-add"), 1);
+        return;
+      }
+
+      const quote = e.target.closest("[data-quote]");
+      if (quote) {
+        const s = byId(quote.getAttribute("data-quote"));
+        if (s) {
+          window.open(
+            waLink("Olá! Gostaria de um orçamento para: " + s.name + "."),
+            "_blank",
+            "noopener"
+          );
+          toast("Orçamento aberto no WhatsApp.");
+        }
+        return;
+      }
+
+      const details = e.target.closest("[data-details]");
+      if (details) {
+        openDialog(details.getAttribute("data-details"), details);
+        return;
+      }
+
+      const pill = e.target.closest("[data-pill]");
+      if (pill) {
+        setCategory(pill.getAttribute("data-pill"));
+        return;
+      }
+
+      const inc = e.target.closest("[data-cart-inc]");
+      if (inc) {
+        changeQty(inc.getAttribute("data-cart-inc"), 1);
+        return;
+      }
+
+      const dec = e.target.closest("[data-cart-dec]");
+      if (dec) {
+        changeQty(dec.getAttribute("data-cart-dec"), -1);
+        return;
+      }
+
+      const remove = e.target.closest("[data-cart-remove]");
+      if (remove) {
+        removeFromCart(remove.getAttribute("data-cart-remove"));
+        return;
+      }
+
+      const dialogAdd = e.target.closest("[data-dialog-add]");
+      if (dialogAdd) {
+        addToCart(dialogAdd.getAttribute("data-dialog-add"), 1);
+        closeDialog();
+        openCart();
+        return;
+      }
+
+      if (e.target.closest("[data-close-dialog]")) {
+        closeDialog();
+        return;
+      }
+
+      if (e.target.closest("#clearFilters")) {
+        clearFilters();
+        return;
+      }
+    });
+
+    const search = $("#searchInput");
+    if (search) {
+      search.addEventListener("input", () => {
+        state.q = search.value;
+        renderCatalog();
+      });
+    }
+
+    const sort = $("#sortSelect");
+    if (sort) {
+      sort.addEventListener("change", () => {
+        state.sort = sort.value;
+        renderCatalog();
+      });
+    }
+
+    const cartButton = $("#cartButton");
+    if (cartButton) cartButton.addEventListener("click", openCart);
+
+    const closeBtn = $("#closeCart");
+    if (closeBtn) closeBtn.addEventListener("click", closeCart);
+
+    const overlay = $("#overlay");
+    if (overlay) overlay.addEventListener("click", closeCart);
+
+    const goCatalog = $("#cartGoCatalog");
+    if (goCatalog) {
+      goCatalog.addEventListener("click", () => {
+        closeCart();
+        scrollToCatalog();
+      });
+    }
+
+    const checkoutBtn = $("#checkoutBtn");
+    if (checkoutBtn) checkoutBtn.addEventListener("click", checkout);
+
+    const clearCartBtn = $("#clearCart");
+    if (clearCartBtn) {
+      clearCartBtn.addEventListener("click", () => {
+        if (!state.cart.length) return;
+        state.cart = [];
+        saveCart();
+        renderCart();
+        toast("Carrinho esvaziado.");
+      });
+    }
+
+    const dialog = $("#serviceDialog");
+    if (dialog) {
+      dialog.addEventListener("click", (e) => {
+        if (e.target === dialog) closeDialog();
+      });
+      dialog.addEventListener("close", () => {
+        const content = $("#dialogContent");
+        if (content) content.innerHTML = "";
+      });
+    }
+
+    const form = $("#contactForm");
+    if (form) form.addEventListener("submit", handleContact);
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape") return;
+      const drawer = $("#cartDrawer");
+      if (drawer && drawer.classList.contains("is-open")) closeCart();
+    });
+
+    window.addEventListener("storage", (e) => {
+      if (e.key !== CART_KEY) return;
+      state.cart = loadCart();
+      renderCart();
+    });
+  }
+
+  /* ---------------- Efeitos visuais ---------------- */
+
+  function setupScrollProgress() {
+    if ($(".scroll-progress")) return;
+    const bar = document.createElement("div");
+    bar.className = "scroll-progress";
+    bar.setAttribute("aria-hidden", "true");
+    document.body.appendChild(bar);
+
+    let ticking = false;
+    const update = () => {
+      const doc = document.documentElement;
+      const max = doc.scrollHeight - window.innerHeight;
+      const pct = max > 0 ? (window.scrollY / max) * 100 : 0;
+      bar.style.width = pct.toFixed(2) + "%";
+      ticking = false;
+    };
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(update);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    update();
+  }
+
+  function setupParallax() {
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!window.matchMedia || !window.matchMedia("(pointer: fine)").matches) return;
+
+    const hero = $(".hero__media");
+    const panel = $(".hero__panel");
+    if (hero && panel) {
+      hero.addEventListener("pointermove", (e) => {
+        const r = hero.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width - 0.5;
+        const y = (e.clientY - r.top) / r.height - 0.5;
+        panel.style.setProperty("--ry", (x * 4).toFixed(2) + "deg");
+        panel.style.setProperty("--rx", (-y * 3).toFixed(2) + "deg");
+      });
+      hero.addEventListener("pointerleave", () => {
+        panel.style.setProperty("--ry", "0deg");
+        panel.style.setProperty("--rx", "0deg");
+      });
+    }
+
+    const grid = $("#serviceGrid");
+    if (grid) {
+      let current = null;
+      grid.addEventListener("pointermove", (e) => {
+        const card = e.target.closest(".service-card");
+        if (!card) return;
+        const art = $(".service-card__art", card);
+        if (!art) return;
+        const r = art.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width - 0.5;
+        const y = (e.clientY - r.top) / r.height - 0.5;
+        art.style.setProperty("--px", (x * -8).toFixed(1) + "px");
+        art.style.setProperty("--py", (y * -8).toFixed(1) + "px");
+        current = art;
+      });
+      grid.addEventListener("pointerleave", () => {
+        if (current) {
+          current.style.setProperty("--px", "0px");
+          current.style.setProperty("--py", "0px");
+        }
+        current = null;
+      });
+    }
+  }
+
+  /* ---------------- Expandir e direcionar (grades) ---------------- */
+
+  function prefersReducedMotion() {
+    return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  }
+
+  function expandCard(card, onDone) {
+    if (prefersReducedMotion()) {
+      onDone();
+      return;
+    }
+
+    const rect = card.getBoundingClientRect();
+    const clone = card.cloneNode(true);
+    clone.classList.add("card-expand-clone");
+    clone.removeAttribute("href");
+    clone.removeAttribute("data-service");
+    $$("[id]", clone).forEach((el) => el.removeAttribute("id"));
+    $$("a, button", clone).forEach((el) => {
+      el.setAttribute("tabindex", "-1");
+      el.setAttribute("aria-hidden", "true");
+    });
+    clone.style.left = rect.left + "px";
+    clone.style.top = rect.top + "px";
+    clone.style.width = rect.width + "px";
+    clone.style.height = rect.height + "px";
+    clone.style.borderRadius = getComputedStyle(card).borderRadius;
+
+    const backdrop = document.createElement("div");
+    backdrop.className = "card-expand-backdrop";
+    backdrop.setAttribute("aria-hidden", "true");
+
+    document.body.appendChild(backdrop);
+    document.body.appendChild(clone);
+    document.body.classList.add("is-expanding");
+
+    let finished = false;
+    const finish = () => {
+      if (finished) return;
+      finished = true;
+      clone.remove();
+      backdrop.remove();
+      document.body.classList.remove("is-expanding");
+      onDone();
+    };
+
+    // Força o navegador a registrar a posição inicial antes da transição.
+    void clone.offsetWidth;
+
+    requestAnimationFrame(() => {
+      backdrop.classList.add("is-visible");
+      clone.classList.add("is-expanded");
+      clone.style.left = "0px";
+      clone.style.top = "0px";
+      clone.style.width = "100vw";
+      clone.style.height = "100vh";
+      clone.style.borderRadius = "0";
+    });
+
+    clone.addEventListener("transitionend", (e) => {
+      if (e.target !== clone || e.propertyName !== "width") return;
+      clone.classList.add("is-fading");
+      setTimeout(finish, 180);
+    });
+
+    // Rede de segurança caso o navegador não dispare transitionend.
+    setTimeout(finish, 900);
+  }
+
+  function setupCardExpand() {
+    document.addEventListener("click", (e) => {
+      if (e.defaultPrevented || e.button !== 0) return;
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      if (document.body.classList.contains("is-expanding")) return;
+
+      // Botões, campos e links comuns continuam com o comportamento normal.
+      if (e.target.closest("button, input, select, textarea, label")) return;
+      const link = e.target.closest("a[href]");
+      if (link && !link.classList.contains("cat-card")) return;
+
+      const serviceCard = e.target.closest(".service-card");
+      if (serviceCard) {
+        const id = serviceCard.getAttribute("data-service");
+        if (!id) return;
+        e.preventDefault();
+        expandCard(serviceCard, () =>
+          openDialog(id, serviceCard.querySelector(".details-btn"))
+        );
+        return;
+      }
+
+      const catCard = e.target.closest("a.cat-card");
+      if (catCard) {
+        const href = catCard.getAttribute("href");
+        if (!href || href === "#") return;
+        e.preventDefault();
+        expandCard(catCard, () => {
+          window.location.href = href;
+        });
+      }
+    });
+  }
+
+  function init() {
+    applyConfig();
+    hydrateIcons();
+    renderCategories();
+    renderPills();
+    renderCatalog();
+    renderFeaturedServices();
+    renderCart();
+    fillContactServices();
+    bindEvents();
+    setupMenu();
+    setupReveal();
+    setupScrollProgress();
+    setupParallax();
+    setupCardExpand();
+  }
+
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+
+})();

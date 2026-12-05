@@ -1,1 +1,159 @@
-# K-ura-Impress-es
+# Kōura Impressões — site
+
+Site institucional e catálogo comercial da **Kōura Impressões** (antiga R&B Copiadora).
+Feito em HTML, CSS e JavaScript puro — sem dependências. A home concentra o catálogo completo
+e cada categoria tem uma **página própria** com todos os seus serviços.
+
+## O que tem no site
+
+- Catálogo com **6 categorias** e **20 serviços**, com descrição, preço e itens necessários.
+- Cards de serviço, de categoria e do modal com **imagens reais** (WebP 800×500), ícones SVG em faixa dourada e verdes do tema premium.
+- **6 páginas de categoria** com hero, busca, ordenação e cards visuais de cada serviço.
+- Busca, filtro por categoria e ordenação por preço/nome.
+- Modal de detalhes de cada serviço.
+- Carrinho persistente (salvo no navegador) com quantidade, remoção e total estimado.
+- Finalização do pedido pelo **WhatsApp**, com o resumo dos itens já preenchido.
+- Itens marcados como **“Consultar”** abrem o WhatsApp para orçamento (não entram no carrinho).
+- Formulário de contato que monta a mensagem e abre o WhatsApp.
+- Menu mobile, botão flutuante do WhatsApp, avisos (toasts) e animações de entrada.
+- SEO básico: title, description, Open Graph e dados estruturados (LocalBusiness).
+
+## Estrutura
+
+```
+nexoserv/
+├── index.html                        home com catálogo completo
+├── servicos-governamentais.html
+├── documentacao-e-certidoes.html
+├── servicos-empresariais.html
+├── impressao-e-papelaria.html
+├── servicos-digitais.html
+├── produtos-e-acessorios.html
+├── favicon.png
+├── apple-touch-icon.png
+├── README.md
+├── tools/
+│   └── build_categories.py           gera as 6 páginas de categoria
+└── assets/
+    ├── css/styles.css
+    ├── fonts/                        Urbanist, Poppins e Inter
+    ├── img/                          logo, imagens e Open Graph
+    └── js/
+        ├── config.js                 marca, contatos, horário, estatísticas
+        ├── services.js               categorias e catálogo (preços)
+        ├── icons.js                  ícones SVG inline
+        └── app.js                    lógica do site
+```
+
+> As páginas de categoria são **geradas** por `tools/build_categories.py`.
+> Edite o `index.html` (cabeçalho, rodapé, carrinho, modal) e rode o script novamente.
+> Não edite as páginas geradas diretamente, ou as mudanças serão sobrescritas.
+
+## Rodar localmente
+
+O site precisa ser aberto por HTTP (não use `file://`).
+
+```bash
+cd /Users/orion/nexoserv
+python3 -m http.server 4173
+```
+
+Abra <http://localhost:4173>.
+
+## Onde editar
+
+### Marca, WhatsApp e contatos — `assets/js/config.js`
+
+| Campo | O que é |
+| --- | --- |
+| `brand` | Nome exibido no site |
+| `tagline` | Frase abaixo do nome |
+| `whatsapp` | Número no formato internacional, só dígitos (`5511995425863`) |
+| `whatsappDisplay` | Número formatado exibido |
+| `email` | E-mail (deixe `""` para ocultar os links de e-mail) |
+| `address` | Texto de atendimento/local |
+| `hours` | Horário exibido |
+| `legacyName` | Aviso da transição de marca |
+| `instagram` | URL do Instagram (opcional) |
+| `stats` | Números da seção “Sobre” |
+
+### Catálogo e preços — `assets/js/services.js`
+
+- `CATEGORIES`: as 6 categorias (`id`, `name`, `short`, `icon`, `page` e `desc`).
+  - `page`: arquivo da página da categoria.
+  - `desc`: texto completo usado no hero e na meta description.
+- `SERVICES`: os 20 serviços.
+  - `price: 17` → exibe **R$ 17,00** e permite adicionar ao carrinho.
+  - `price: null` → exibe **Consultar** e o botão vira **Orçamento** no WhatsApp.
+  - `details`: lista de documentos/itens necessários, mostrada no modal.
+
+### Cores e fontes — `assets/css/styles.css`
+
+As variáveis ficam no topo, em `:root`. O tema é **premium metálico** com:
+
+- **Branco-gelo** (`--ice-*` e `--platinum-*`) para fundos e superfícies.
+- **Verde-esmeralda** (`--emerald-*`) para a identidade da marca e detalhes.
+- **Dourado metálico** (`--gold-*`, `--gold` e `--gold-soft`) para botões, bordas, detalhes e acabamentos.
+
+Variáveis principais:
+
+- `--ice-*`: escala de branco-gelo (topo -> fundo claro).
+- `--emerald-*`: escala de verde-esmeralda (identidade).
+- `--gold-*`: escala de dourado metálico (botões, bordas, detalhes).
+- `--line`, `--soft`, `--bg`, `--ink`, `--muted`: superfícies e textos.
+
+As fontes Urbanist, Poppins e Inter estão em `assets/fonts/` e são carregadas via `@font-face`.
+
+## Gerar as páginas de categoria
+
+Sempre que alterar o cabeçalho, rodapé, carrinho, modal, estilos ou o catálogo:
+
+```bash
+cd /Users/orion/nexoserv
+python3 tools/build_categories.py
+```
+
+O script lê o `index.html`, mantém cabeçalho/rodapé/scripts e troca o conteúdo principal
+de cada página. Ele também conta os serviços por categoria automaticamente.
+
+## Como funciona o pedido
+
+1. O cliente escolhe os serviços com preço fechado e adiciona ao carrinho.
+2. Ao finalizar, o site monta uma mensagem com itens, quantidades e total estimado.
+3. A mensagem abre no WhatsApp da empresa; o pagamento e o prazo são combinados no atendimento.
+4. **Não há gateway de pagamento** nem cobrança online.
+
+O carrinho fica salvo em `localStorage` com a chave `koura-cart-v1`.
+
+## Publicar
+
+Por ser um site estático, pode ir para qualquer hospedagem:
+
+- **Netlify**: arraste a pasta `nexoserv` em <https://app.netlify.com/drop>.
+- **Vercel**: `vercel` na pasta do projeto.
+- **GitHub Pages**: publique o conteúdo da pasta na branch `gh-pages`.
+- **Hospedagem tradicional**: envie o conteúdo via FTP para `public_html`.
+
+Depois de publicar, atualize:
+
+- O domínio nos textos e no `og:image`, se necessário.
+- O link do WhatsApp (já está em `config.js`).
+- O e-mail e o Instagram, se forem criados.
+
+## Antes de divulgar — checklist
+
+- [ ] Confirmar os preços e os itens marcados como **Consultar**.
+- [ ] Informar CNPJ e endereço, caso queira exibi-los no rodapé.
+- [ ] Criar e-mail profissional e Instagram (opcional).
+- [ ] Revisar os textos de prazo e formas de pagamento.
+- [ ] Testar o botão do WhatsApp em celular e desktop.
+- [ ] Cadastrar a empresa no **Google Meu Negócio** com o mesmo nome e telefone.
+- [ ] Conferir a licença das imagens do template Figma antes do uso comercial definitivo.
+
+## Observações
+
+- O nome **Kōura Impressões** usa o “ō” (o com macron). Se preferir “Koura” sem acento, troque em `config.js`, no `index.html`, no logo e no favicon.
+- O logo redondo fica em `assets/img/koura-logo.webp` (cabeçalho/rodapé), `favicon.png`, `apple-touch-icon.png` e `assets/img/koura-logo-og.jpg` (compartilhamento).
+- O aviso “A antiga R&B Copiadora agora é Kōura Impressões” aparece na barra superior e no rodapé e pode ser editado em `config.js` (`legacyName`).
+- As imagens dos serviços e das categorias são **fotos reais** (Pexels, licença gratuita para uso comercial) e foram otimizadas para WebP 800×500 em `assets/img/services/`.
+- Crédits das imagens (Pexels) estão em [CREDITS.md](CREDITS.md).

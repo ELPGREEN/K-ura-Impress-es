@@ -1,0 +1,339 @@
+#!/usr/bin/env python3
+"""Gera as 6 páginas de categoria a partir do index.html.
+
+Uso:
+    python3 tools/build_categories.py
+
+O index.html é a fonte do cabeçalho, rodapé, carrinho, modal e scripts.
+Cada página gerada troca apenas o <main>, o <title> e a meta description.
+"""
+
+from __future__ import annotations
+
+import html
+import re
+from collections import Counter
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+INDEX = ROOT / "index.html"
+SERVICES_JS = ROOT / "assets" / "js" / "services.js"
+
+CATEGORY_RE = re.compile(
+    r'\{\s*id:\s*"([^"]+)",\s*name:\s*"([^"]+)",\s*short:\s*"([^"]+)",\s*'
+    r'icon:\s*"([^"]+)",\s*image:\s*"([^"]+)",\s*page:\s*"([^"]+)",\s*desc:\s*"([^"]+)"\s*\}',
+    re.S,
+)
+
+
+def load_categories() -> list[dict]:
+    src = SERVICES_JS.read_text(encoding="utf-8")
+    block = src.split("window.CATEGORIES = [", 1)[1].split("];", 1)[0]
+    cats = []
+    for cid, name, short, icon, image, page, desc in CATEGORY_RE.findall(block):
+        cats.append(
+            {
+                "id": cid,
+                "name": name,
+                "short": short,
+                "icon": icon,
+                "image": image,
+                "page": page,
+                "desc": desc,
+            }
+        )
+    if not cats:
+        raise SystemExit("Nenhuma categoria encontrada em services.js")
+    return cats
+
+
+def load_counts() -> Counter:
+    src = SERVICES_JS.read_text(encoding="utf-8")
+    block = src.split("window.SERVICES = [", 1)[1]
+    return Counter(re.findall(r'category:\s*"([^"]+)"', block))
+
+
+def esc(value: str) -> str:
+    return html.escape(value, quote=True)
+
+
+def srcset(path: str) -> str:
+    base = path[:-5] if path.endswith(".webp") else path
+    return (
+        f"{base}-480.webp 480w, {base}-960.webp 960w, {base}-1440.webp 1440w"
+    )
+
+
+def plural(count: int, singular: str, plural_form: str) -> str:
+    return f"{count} {singular if count == 1 else plural_form}"
+
+
+def chips() -> str:
+    return (
+        '<div class="cat-hero__chips">'
+        '<span><span data-icon="whatsapp"></span> Atendimento pelo WhatsApp</span>'
+        '<span><span data-icon="check"></span> Preço combinado antes</span>'
+        '<span><span data-icon="shieldcheck"></span> Envio seguro de documentos</span>'
+        "</div>"
+    )
+
+
+def catalog_section(cat: dict, count: int) -> str:
+    return f'''
+    <section class="section" id="servicos">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <div class="section-head__text">
+            <span class="eyebrow"><span data-icon="cart"></span> Catálogo da categoria</span>
+            <h2>Serviços disponíveis</h2>
+            <p>Confira os {plural(count, "serviço", "serviços")} de {esc(cat["name"])}. Consulte os detalhes, adicione ao carrinho os itens com preço fechado e peça orçamento pelo WhatsApp quando o valor for sob consulta.</p>
+          </div>
+          <a class="btn btn--ghost" href="index.html#servicos">Ver catálogo completo <span data-icon="arrow"></span></a>
+        </div>
+
+        <div class="catalog-toolbar" data-reveal>
+          <label class="search">
+            <span class="sr-only">Buscar serviço nesta categoria</span>
+            <span data-icon="search"></span>
+            <input type="search" id="searchInput" placeholder="Buscar em {esc(cat["name"])}…" autocomplete="off" />
+          </label>
+          <div class="sort">
+            <label for="sortSelect">Ordenar</label>
+            <select id="sortSelect">
+              <option value="default">Relevância</option>
+              <option value="price-asc">Menor preço</option>
+              <option value="price-desc">Maior preço</option>
+              <option value="name">Nome (A–Z)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="pills" id="categoryPills" data-reveal></div>
+        <p class="result-count" id="resultCount" aria-live="polite"></p>
+
+        <div class="service-grid" id="serviceGrid"></div>
+
+        <div class="empty-state" id="catalogEmpty" hidden>
+          <span data-icon="search"></span>
+          <h3>Nenhum serviço encontrado</h3>
+          <p>Tente outra palavra-chave ou limpe a busca para ver todos os serviços desta categoria.</p>
+          <button class="btn btn--ghost btn--sm" type="button" id="clearFilters">Limpar busca</button>
+        </div>
+      </div>
+    </section>'''
+
+
+def hero_section(cat: dict, count: int, total: int) -> str:
+    count_label = plural(count, "serviço disponível", "serviços disponíveis")
+    catalog_cta = "o serviço" if count == 1 else f"os {count} serviços"
+    return f'''
+    <section class="cat-hero cat-hero--{esc(cat["id"])}">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Você está aqui">
+          <a href="index.html">Início</a>
+          <span aria-hidden="true">/</span>
+          <a href="index.html#categorias">Categorias</a>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">{esc(cat["name"])}</span>
+        </nav>
+
+        <div class="cat-hero__grid">
+          <div>
+            <span class="eyebrow"><span data-icon="layers"></span> Categoria · {plural(count, "serviço", "serviços")}</span>
+            <h1>{esc(cat["name"])}</h1>
+            <p class="cat-hero__desc">{esc(cat["desc"])}</p>
+            <div class="cat-hero__actions">
+              <a class="btn btn--primary" href="#servicos">Ver {catalog_cta} <span data-icon="arrow"></span></a>
+              <a class="btn btn--ghost-light js-wa" href="#" target="_blank" rel="noopener" data-wa-message="Olá! Vim pelo site da Kōura Impressões e gostaria de atendimento em {esc(cat["name"])}."><span data-icon="whatsapp"></span> Falar no WhatsApp</a>
+            </div>
+            {chips()}
+          </div>
+
+          <aside class="cat-hero__panel" aria-label="Resumo da categoria">
+            <img class="cat-hero__panel-img" src="{esc(cat["image"])}" srcset="{esc(srcset(cat["image"]))}" sizes="(max-width: 960px) 90vw, 420px" alt="" width="800" height="500" loading="lazy" decoding="async" />
+            <span class="cat-hero__big-icon" aria-hidden="true"><span data-icon="{esc(cat["icon"])}"></span></span>
+            <strong>{count}</strong>
+            <span>{count_label}</span>
+            <small>de {total} no catálogo</small>
+          </aside>
+        </div>
+      </div>
+    </section>'''
+
+
+def other_categories(cats: list[dict], current: dict, counts: Counter) -> str:
+    cards = []
+    for cat in cats:
+        if cat["id"] == current["id"]:
+            continue
+        n = counts[cat["id"]]
+        cards.append(
+            f'<a class="cat-mini" href="{esc(cat["page"])}">'
+            f'<span class="cat-mini__thumb">'
+            f'<img src="{esc(cat["image"])}" srcset="{esc(srcset(cat["image"]))}" sizes="64px" alt="" width="64" height="64" loading="lazy" decoding="async" />'
+            f'<span class="cat-mini__icon" aria-hidden="true">{("<!--icon:" + cat["icon"] + "-->")}</span>'
+            f"</span>"
+            f'<span><strong>{esc(cat["name"])}</strong>'
+            f'<small>{plural(n, "serviço", "serviços")}</small></span>'
+            f'<span class="cat-mini__arrow" aria-hidden="true"><!--icon:arrow--></span>'
+            f"</a>"
+        )
+    # Os comentários acima são substituídos por ícones SVG no fim da montagem.
+    body = "\n          ".join(cards)
+    return f'''
+    <section class="section section--soft">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <div class="section-head__text">
+            <span class="eyebrow"><span data-icon="layers"></span> Continue explorando</span>
+            <h2>Outras categorias</h2>
+            <p>Precisa de algo de outra área? Veja todas as categorias e encontre o serviço certo.</p>
+          </div>
+          <a class="btn btn--ghost" href="index.html#categorias">Ver todas <span data-icon="arrow"></span></a>
+        </div>
+        <div class="other-cats" data-reveal>
+          {body}
+        </div>
+      </div>
+    </section>'''
+
+
+def cta_section(cat: dict) -> str:
+    return f'''
+    <section class="section">
+      <div class="container">
+        <div class="cat-cta" data-reveal>
+          <div>
+            <h2>Precisa resolver algo em {esc(cat["name"])}?</h2>
+            <p>Fale com a gente pelo WhatsApp, envie seus documentos e receba orientação sobre prazo e valor. Atendimento das 9h às 13h.</p>
+          </div>
+          <a class="btn btn--whatsapp js-wa" href="#" target="_blank" rel="noopener" data-wa-message="Olá! Vim pelo site da Kōura Impressões e gostaria de atendimento em {esc(cat["name"])}."><span data-icon="whatsapp"></span> Chamar no WhatsApp</a>
+        </div>
+      </div>
+    </section>'''
+
+
+def icon_comments_to_markup(text: str) -> str:
+    """Troca <!--icon:nome--> por <span data-icon="nome"></span>."""
+    return re.sub(r"<!--icon:([a-zA-Z]+)-->", r'<span data-icon="\1"></span>', text)
+
+
+def build_page(html_src: str, cat: dict, cats: list[dict], counts: Counter) -> str:
+    total = sum(counts.values())
+    count = counts[cat["id"]]
+
+    head, rest = html_src.split("</head>", 1)
+    before_main, main_and_after = re.split(r'<main id="inicio"[^>]*>', rest, maxsplit=1)
+    _old_main, after_main = main_and_after.split("</main>", 1)
+
+    # Cabeçalho / rodapé: âncoras da home viram index.html#...
+    for anchor in ("inicio", "categorias", "como-funciona", "sobre", "contato", "faq"):
+        before_main = before_main.replace(f'href="#{anchor}"', f'href="index.html#{anchor}"')
+        after_main = after_main.replace(f'href="#{anchor}"', f'href="index.html#{anchor}"')
+
+    before_main = before_main.replace("<body>", f'<body data-category="{esc(cat["id"])}">', 1)
+
+    main = (
+        f'<main id="inicio" tabindex="-1">'
+        + hero_section(cat, count, total)
+        + catalog_section(cat, count)
+        + other_categories(cats, cat, counts)
+        + cta_section(cat)
+        + "\n  </main>"
+    )
+    main = icon_comments_to_markup(main)
+
+    title = f'{cat["name"]} | Kōura Impressões'
+    desc = cat["desc"]
+    page_url = f'https://kouraimpressoes.com.br/{cat["page"]}'
+    head = re.sub(r"<title>.*?</title>", f"<title>{esc(title)}</title>", head, count=1, flags=re.S)
+    head = re.sub(
+        r'<meta name="description" content="[^"]*" />',
+        f'<meta name="description" content="{esc(desc)}" />',
+        head,
+        count=1,
+    )
+    head = re.sub(
+        r'<link rel="canonical" href="[^"]*" />',
+        f'<link rel="canonical" href="{esc(page_url)}" />',
+        head,
+        count=1,
+    )
+    head = re.sub(
+        r'<meta property="og:title" content="[^"]*" />',
+        f'<meta property="og:title" content="{esc(title)}" />',
+        head,
+        count=1,
+    )
+    head = re.sub(
+        r'<meta property="og:description" content="[^"]*" />',
+        f'<meta property="og:description" content="{esc(desc)}" />',
+        head,
+        count=1,
+    )
+    head = re.sub(
+        r'<meta property="og:url" content="[^"]*" />',
+        f'<meta property="og:url" content="{esc(page_url)}" />',
+        head,
+        count=1,
+    )
+    head = re.sub(
+        r'<meta name="twitter:title" content="[^"]*" />',
+        f'<meta name="twitter:title" content="{esc(title)}" />',
+        head,
+        count=1,
+    )
+    head = re.sub(
+        r'<meta name="twitter:description" content="[^"]*" />',
+        f'<meta name="twitter:description" content="{esc(desc)}" />',
+        head,
+        count=1,
+    )
+
+    # JSON-LD: a página de categoria tem seu próprio breadcrumb e não exibe o FAQ da home.
+    breadcrumb = (
+        '"itemListElement": [\n'
+        '          { "@type": "ListItem", "position": 1, "name": "Início", "item": "https://kouraimpressoes.com.br/" },\n'
+        '          { "@type": "ListItem", "position": 2, "name": "Categorias", "item": "https://kouraimpressoes.com.br/#categorias" },\n'
+        f'          {{ "@type": "ListItem", "position": 3, "name": "{esc(cat["name"])}", "item": "{esc(page_url)}" }}\n'
+        '        ]'
+    )
+    after_main = re.sub(
+        r'"itemListElement":\s*\[[^\]]*\]', breadcrumb, after_main, count=1
+    )
+    after_main = re.sub(
+        r'"@id": "https://kouraimpressoes\.com\.br/#breadcrumb"',
+        f'"@id": "{esc(page_url)}#breadcrumb"',
+        after_main,
+        count=1,
+    )
+    after_main = re.sub(
+        r',\s*\{\s*"@type": "FAQPage".*?\n      \}\n    \]',
+        "\n    ]",
+        after_main,
+        count=1,
+        flags=re.S,
+    )
+
+    return head + "</head>" + before_main + main + after_main
+
+
+def main() -> None:
+    src = INDEX.read_text(encoding="utf-8")
+    if src.count("</main>") != 1:
+        raise SystemExit("index.html precisa ter exatamente um </main>")
+    cats = load_categories()
+    counts = load_counts()
+
+    missing = [c["id"] for c in cats if counts[c["id"]] == 0]
+    if missing:
+        raise SystemExit(f"Categorias sem serviços: {', '.join(missing)}")
+
+    for cat in cats:
+        out = ROOT / cat["page"]
+        out.write_text(build_page(src, cat, cats, counts), encoding="utf-8")
+        print(f"gerado {out.name} ({counts[cat['id']]} serviços)")
+
+
+if __name__ == "__main__":
+    main()
