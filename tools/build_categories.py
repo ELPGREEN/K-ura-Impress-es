@@ -18,6 +18,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 INDEX = ROOT / "index.html"
 SERVICES_JS = ROOT / "assets" / "js" / "services.js"
+SITE_URL = "https://koura-impressoes.vercel.app"
 
 CATEGORY_RE = re.compile(
     r'\{\s*id:\s*"([^"]+)",\s*name:\s*"([^"]+)",\s*short:\s*"([^"]+)",\s*'
@@ -245,7 +246,7 @@ def build_page(html_src: str, cat: dict, cats: list[dict], counts: Counter) -> s
 
     title = f'{cat["name"]} | Kōura Impressões'
     desc = cat["desc"]
-    page_url = f'https://kouraimpressoes.com.br/{cat["page"]}'
+    page_url = f'{SITE_URL}/{cat["page"]}'
     head = re.sub(r"<title>.*?</title>", f"<title>{esc(title)}</title>", head, count=1, flags=re.S)
     head = re.sub(
         r'<meta name="description" content="[^"]*" />',
@@ -293,8 +294,8 @@ def build_page(html_src: str, cat: dict, cats: list[dict], counts: Counter) -> s
     # JSON-LD: a página de categoria tem seu próprio breadcrumb e não exibe o FAQ da home.
     breadcrumb = (
         '"itemListElement": [\n'
-        '          { "@type": "ListItem", "position": 1, "name": "Início", "item": "https://kouraimpressoes.com.br/" },\n'
-        '          { "@type": "ListItem", "position": 2, "name": "Categorias", "item": "https://kouraimpressoes.com.br/#categorias" },\n'
+        f'          {{ "@type": "ListItem", "position": 1, "name": "Início", "item": "{SITE_URL}/" }},\n'
+        f'          {{ "@type": "ListItem", "position": 2, "name": "Categorias", "item": "{SITE_URL}/#categorias" }},\n'
         f'          {{ "@type": "ListItem", "position": 3, "name": "{esc(cat["name"])}", "item": "{esc(page_url)}" }}\n'
         '        ]'
     )
@@ -302,7 +303,7 @@ def build_page(html_src: str, cat: dict, cats: list[dict], counts: Counter) -> s
         r'"itemListElement":\s*\[[^\]]*\]', breadcrumb, after_main, count=1
     )
     after_main = re.sub(
-        r'"@id": "https://kouraimpressoes\.com\.br/#breadcrumb"',
+        r'"@id": "https://koura-impressoes\.vercel\.app/#breadcrumb"',
         f'"@id": "{esc(page_url)}#breadcrumb"',
         after_main,
         count=1,
