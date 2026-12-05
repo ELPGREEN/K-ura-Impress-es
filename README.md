@@ -104,6 +104,13 @@ Variáveis principais:
 
 As fontes Urbanist, Poppins e Inter estão em `assets/fonts/` e são carregadas via `@font-face`.
 
+## Banners e letreiro da topbar
+
+- A pasta `banners/` tem os 4 banners (`koura-banners.html`/`.css` + `koura_banners.tsx` para React).
+- Já integrados: Banner 1 e Banner 4 no `index.html` (Banner 1 abaixo do hero, com `<h2>` no lugar do `<h1>`); Banner 2 em `servicos-empresariais.html`; Banner 3 em `servicos-governamentais.html`, `documentacao-e-certidoes.html` e `servicos-digitais.html` — sempre entre o `cat-hero` e o catálogo.
+- A **topbar** de todas as páginas é um letreiro digital rolante com os avisos dos banners (transição, serviços, horário `09:00 às 13:00`, WhatsApp). CSS no fim de `assets/css/styles.css`.
+- Detalhes em [`banners/README.md`](banners/README.md).
+
 ## Gerar as páginas de categoria
 
 Sempre que alterar o cabeçalho, rodapé, carrinho, modal, estilos ou o catálogo:

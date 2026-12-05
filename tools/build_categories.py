@@ -18,7 +18,19 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 INDEX = ROOT / "index.html"
 SERVICES_JS = ROOT / "assets" / "js" / "services.js"
+BANNERS_HTML = ROOT / "banners" / "koura-banners.html"
 SITE_URL = "https://koura-impressoes.vercel.app"
+
+BANNERS_CSS_HREF = "banners/koura-banners.css"
+
+# Banner exibido entre o hero e o catálogo de cada página de categoria
+# (chave = arquivo da página; valor = classe da seção em banners/koura-banners.html).
+BANNER_BY_PAGE = {
+    "servicos-empresariais.html": "kb-resume",       # Banner 2 · Currículo Objetivo
+    "servicos-governamentais.html": "kb-services",   # Banner 3 · Serviços públicos
+    "documentacao-e-certidoes.html": "kb-services",
+    "servicos-digitais.html": "kb-services",
+}
 
 CATEGORY_RE = re.compile(
     r'\{\s*id:\s*"([^"]+)",\s*name:\s*"([^"]+)",\s*short:\s*"([^"]+)",\s*'
@@ -219,13 +231,46 @@ def icon_comments_to_markup(text: str) -> str:
     return re.sub(r"<!--icon:([a-zA-Z]+)-->", r'<span data-icon="\1"></span>', text)
 
 
-def build_page(html_src: str, cat: dict, cats: list[dict], counts: Counter) -> str:
+def extract_banner(src: str, marker_class: str) -> str:
+    """Extrai a <section> do banner marcada por marker_class em koura-banners.html."""
+    marker = f'<section class="kb kb-banner {marker_class}"'
+    start = src.index(marker)
+    end = src.index("  </section>", start) + len("  </section>")
+    return src[start:end]
+
+
+def load_banners() -> dict[str, str]:
+    """Carrega os banners por página de categoria a partir de banners/koura-banners.html."""
+    src = BANNERS_HTML.read_text(encoding="utf-8")
+    banners = {}
+    for page, cls in BANNER_BY_PAGE.items():
+        banner = extract_banner(src, cls)
+        # Nessas páginas não existe a âncora #banner-servicos: aponta para o catálogo.
+        banner = banner.replace('href="#banner-servicos"', 'href="#servicos"')
+        banners[page] = banner
+    return banners
+
+
+def build_page(html_src: str, cat: dict, cats: list[dict], counts: Counter, banners: dict[str, str]) -> str:
     total = sum(counts.values())
     count = counts[cat["id"]]
 
     head, rest = html_src.split("</head>", 1)
     before_main, main_and_after = re.split(r'<main id="inicio"[^>]*>', rest, maxsplit=1)
     _old_main, after_main = main_and_after.split("</main>", 1)
+
+    # Banner da página (entre o hero e o catálogo) + CSS/sprite dos banners
+    banner = banners.get(cat["page"], "")
+    if banner:
+        if BANNERS_CSS_HREF not in head:
+            head = head.replace(
+                '<link rel="stylesheet" href="assets/css/styles.css" />',
+                '<link rel="stylesheet" href="assets/css/styles.css" />\n'
+                f'  <link rel="stylesheet" href="{BANNERS_CSS_HREF}" />',
+                1,
+            )
+        if 'id="kb-i-wa"' not in before_main:
+            raise SystemExit("Sprite kb-i-* ausente no index.html; os banners precisam dele.")
 
     # Cabeçalho / rodapé: âncoras da home viram index.html#...
     for anchor in ("inicio", "categorias", "como-funciona", "sobre", "contato", "faq"):
@@ -237,6 +282,7 @@ def build_page(html_src: str, cat: dict, cats: list[dict], counts: Counter) -> s
     main = (
         f'<main id="inicio" tabindex="-1">'
         + hero_section(cat, count, total)
+        + ("\n" + banner if banner else "")
         + catalog_section(cat, count)
         + other_categories(cats, cat, counts)
         + cta_section(cat)
@@ -325,6 +371,7 @@ def main() -> None:
         raise SystemExit("index.html precisa ter exatamente um </main>")
     cats = load_categories()
     counts = load_counts()
+    banners = load_banners()
 
     missing = [c["id"] for c in cats if counts[c["id"]] == 0]
     if missing:
@@ -332,7 +379,7 @@ def main() -> None:
 
     for cat in cats:
         out = ROOT / cat["page"]
-        out.write_text(build_page(src, cat, cats, counts), encoding="utf-8")
+        out.write_text(build_page(src, cat, cats, counts, banners), encoding="utf-8")
         print(f"gerado {out.name} ({counts[cat['id']]} serviços)")
 
 

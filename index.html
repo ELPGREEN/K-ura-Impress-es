@@ -43,19 +43,95 @@
   <link rel="preload" href="assets/fonts/Urbanist-Regular.ttf" as="font" type="font/ttf" crossorigin />
   <link rel="preload" href="assets/img/hero-woman.webp" as="image" fetchpriority="high" />
   <link rel="stylesheet" href="assets/css/styles.css" />
+  <link rel="stylesheet" href="banners/koura-banners.css" />
 </head>
 <body>
+  <!-- Sprite de ícones dos banners (Kōura Impressões) -->
+  <svg aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden">
+      <defs>
+        <symbol id="kb-i-wa" viewBox="0 0 24 24">
+          <path fill="currentColor" d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.08-.3-.15-1.26-.47-2.39-1.48-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.14.3-.35.45-.52.15-.18.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.06 2.88 1.21 3.07c.15.2 2.1 3.2 5.08 4.49.71.3 1.26.49 1.69.62.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2-1.42.25-.69.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35M12.05 21.8h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.26c0-5.45 4.44-9.88 9.89-9.88 2.64 0 5.12 1.03 6.99 2.9a9.83 9.83 0 0 1 2.89 6.99c0 5.45-4.44 9.88-9.88 9.88M20.52 3.45A11.82 11.82 0 0 0 12.05 0C5.46 0 .1 5.36.1 11.94c0 2.1.55 4.14 1.59 5.95L.06 24l6.3-1.65a11.88 11.88 0 0 0 5.69 1.45h.01c6.58 0 11.94-5.36 11.94-11.94 0-3.19-1.22-6.19-3.48-8.41z"/>
+        </symbol>
+        <symbol id="kb-i-doc" viewBox="0 0 24 24">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M14 2v6h6M16 13H8M16 17H8M10 9H8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+        </symbol>
+        <symbol id="kb-i-shield" viewBox="0 0 24 24">
+          <path d="M12 3l7 3v5c0 4.4-3 7.6-7 9-4-1.4-7-4.6-7-9V6z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M9 12l2 2 4-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+        </symbol>
+        <symbol id="kb-i-print" viewBox="0 0 24 24">
+          <path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v7H6z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+        </symbol>
+        <symbol id="kb-i-clock" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.7"/>
+          <path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+        </symbol>
+        <symbol id="kb-i-check" viewBox="0 0 24 24">
+          <path d="M20 6L9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </symbol>
+        <symbol id="kb-i-arrow" viewBox="0 0 24 24">
+          <path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+        </symbol>
+        <symbol id="kb-i-spark" viewBox="0 0 24 24">
+          <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+        </symbol>
+        <symbol id="kb-i-key" viewBox="0 0 24 24">
+          <circle cx="8" cy="15" r="4" fill="none" stroke="currentColor" stroke-width="1.7"/>
+          <path d="M11 12l8-8M17 6l2 2M14 9l2 2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+        </symbol>
+        <symbol id="kb-i-book" viewBox="0 0 24 24">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="12" cy="9" r="2.2" fill="none" stroke="currentColor" stroke-width="1.5"/>
+        </symbol>
+        <symbol id="kb-i-fish" viewBox="0 0 24 24">
+          <path d="M3 12s3-5 8-5 8 5 8 5-3 5-8 5-8-5-8-5z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M19 12l3-3v6z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+          <circle cx="8" cy="11" r="1" fill="currentColor"/>
+        </symbol>
+        <symbol id="kb-i-idcard" viewBox="0 0 24 24">
+          <rect x="2" y="5" width="20" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.7"/>
+          <circle cx="8" cy="11" r="2" fill="none" stroke="currentColor" stroke-width="1.7"/>
+          <path d="M4.8 16c.5-1.5 1.7-2.3 3.2-2.3s2.7.8 3.2 2.3M14 10h4M14 13h4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+        </symbol>
+        <symbol id="kb-i-receipt" viewBox="0 0 24 24">
+          <path d="M6 2h12v20l-3-2-3 2-3-2-3 2z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+          <path d="M9 7h6M9 11h6M9 15h3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+        </symbol>
+        <symbol id="kb-i-user" viewBox="0 0 24 24">
+          <circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.7"/>
+          <path d="M4 21c1-4 4.2-6 8-6s7 2 8 6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+        </symbol>
+        <symbol id="kb-i-send" viewBox="0 0 24 24">
+          <path d="M22 2L11 13M22 2l-7 20-4-9-9-4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+        </symbol>
+      </defs>
+    </svg>
+
   <a class="skip-link" href="#inicio">Ir para o conteúdo principal</a>
 
   <!-- ================= TOPBAR ================= -->
   <div class="topbar">
     <div class="container topbar__inner">
-      <div class="topbar__group">
-        <span class="topbar__item"><span data-icon="spark"></span> <span data-bind="legacyName">A antiga R&amp;B Copiadora agora é Kōura Impressões</span></span>
-      </div>
-      <div class="topbar__group topbar__group--right">
-        <span class="topbar__item"><span data-icon="clock"></span> <span data-bind="hours">9h às 13h · atendimento exclusivo via WhatsApp</span></span>
-        <a class="topbar__item js-wa" href="#" target="_blank" rel="noopener"><span data-icon="whatsapp"></span> <span class="sr-only">WhatsApp: </span><span data-bind="phone">(11) 99542-5863</span></a>
+      <div class="topbar__ticker" role="marquee" aria-label="Avisos e destaques da Kōura Impressões">
+        <div class="topbar__ticker-track">
+          <div class="topbar__ticker-group">
+            <span class="topbar__item"><span data-icon="spark"></span> A antiga R&amp;B Copiadora agora é Kōura Impressões</span>
+            <span class="topbar__item"><span data-icon="resume"></span> Currículo Objetivo em destaque · solicite pelo WhatsApp</span>
+            <span class="topbar__item"><span data-icon="shieldcheck"></span> Gov.br, passaporte, MEI e certidões</span>
+            <span class="topbar__item"><span data-icon="printer"></span> 2ª via de contas, boletos e impressões</span>
+            <span class="topbar__item"><span data-icon="clock"></span> 09:00 às 13:00 · atendimento exclusivo via WhatsApp</span>
+            <span class="topbar__item"><span data-icon="whatsapp"></span> +55 11 99542-5863</span>
+          </div>
+          <div class="topbar__ticker-group" aria-hidden="true">
+            <span class="topbar__item"><span data-icon="spark"></span> A antiga R&amp;B Copiadora agora é Kōura Impressões</span>
+            <span class="topbar__item"><span data-icon="resume"></span> Currículo Objetivo em destaque · solicite pelo WhatsApp</span>
+            <span class="topbar__item"><span data-icon="shieldcheck"></span> Gov.br, passaporte, MEI e certidões</span>
+            <span class="topbar__item"><span data-icon="printer"></span> 2ª via de contas, boletos e impressões</span>
+            <span class="topbar__item"><span data-icon="clock"></span> 09:00 às 13:00 · atendimento exclusivo via WhatsApp</span>
+            <span class="topbar__item"><span data-icon="whatsapp"></span> +55 11 99542-5863</span>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -136,6 +212,113 @@
         </div>
       </div>
     </section>
+
+<section class="kb kb-banner kb-hero" id="banner-hero" aria-labelledby="kb-hero-title">
+    <div class="kb-deco" aria-hidden="true">
+      <span class="kb-ring kb-ring--1"></span>
+      <span class="kb-ring kb-ring--2"></span>
+      <span class="kb-ring kb-ring--3"></span>
+    </div>
+
+    <div class="kb-container kb-hero__grid">
+      <div class="kb-hero__copy">
+        <p class="kb-legacy">
+          <span class="kb-dot" aria-hidden="true"></span>
+          A antiga R&amp;B Copiadora agora é <strong>Kōura Impressões</strong>
+        </p>
+
+        <h2 class="kb-h2" id="kb-hero-title">
+          Sua burocracia resolvida, <em>do documento ao digital</em>.
+        </h2>
+
+        <p class="kb-lead kb-lead--light">
+          Currículo objetivo, serviços Gov.br, documentos e impressões.
+          Atendimento humano e exclusivo pelo WhatsApp, das <strong>09:00 às 13:00</strong>.
+        </p>
+
+        <ul class="kb-features" aria-label="Destaques da Kōura Impressões">
+          <li class="kb-feature">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><use href="#kb-i-doc"/></svg>
+            Currículo Objetivo
+          </li>
+          <li class="kb-feature">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><use href="#kb-i-shield"/></svg>
+            Gov.br &amp; Documentos
+          </li>
+          <li class="kb-feature">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><use href="#kb-i-print"/></svg>
+            2ª via &amp; Impressões
+          </li>
+        </ul>
+
+        <div class="kb-actions">
+          <a class="kb-btn kb-btn--wa"
+             href="https://wa.me/5511995425863?text=Ol%C3%A1%21%20Vim%20pelo%20site%20da%20K%C5%8Dura%20Impress%C3%B5es%20e%20gostaria%20de%20atendimento."
+             target="_blank" rel="noopener"
+             aria-label="Falar no WhatsApp da Kōura Impressões: +55 11 99542-5863">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><use href="#kb-i-wa"/></svg>
+            Falar no WhatsApp
+          </a>
+          <a class="kb-btn kb-btn--ghost" href="#servicos">
+            Ver catálogo
+            <svg aria-hidden="true" viewBox="0 0 24 24"><use href="#kb-i-arrow"/></svg>
+          </a>
+        </div>
+
+        <p class="kb-note">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><use href="#kb-i-clock"/></svg>
+          <span><strong>09:00 às 13:00</strong></span>
+          <span class="kb-note__sep" aria-hidden="true">·</span>
+          <span>Atendimento exclusivo via WhatsApp</span>
+          <span class="kb-note__sep" aria-hidden="true">·</span>
+          <span>+55 11 99542-5863</span>
+        </p>
+      </div>
+
+      <div class="kb-hero__media">
+        <div class="kb-servicecard">
+          <div class="kb-servicecard__top">
+            <span class="kb-kmark" aria-hidden="true">K</span>
+            <div class="kb-servicecard__id">
+              <strong>Kōura Impressões</strong>
+              <span>Atendimento direto pelo WhatsApp</span>
+            </div>
+            <span class="kb-open">09h–13h</span>
+          </div>
+
+          <ul aria-label="Serviços em destaque">
+            <li>
+              <svg aria-hidden="true" viewBox="0 0 24 24"><use href="#kb-i-doc"/></svg>
+              <div>
+                <strong>Currículo Objetivo</strong>
+                <span class="kb-sub">Estruturado e pronto para enviar</span>
+              </div>
+              <span class="kb-tag">Destaque</span>
+            </li>
+            <li>
+              <svg aria-hidden="true" viewBox="0 0 24 24"><use href="#kb-i-shield"/></svg>
+              <div>
+                <strong>Gov.br &amp; Documentos</strong>
+                <span class="kb-sub">Senhas, passaporte e documentos</span>
+              </div>
+            </li>
+            <li>
+              <svg aria-hidden="true" viewBox="0 0 24 24"><use href="#kb-i-print"/></svg>
+              <div>
+                <strong>2ª via &amp; Impressões</strong>
+                <span class="kb-sub">Boletos, contas e cópias</span>
+              </div>
+            </li>
+          </ul>
+
+          <div class="kb-servicecard__foot">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><use href="#kb-i-send"/></svg>
+            <span>Envie seus documentos e <strong>fale com a gente</strong>.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
 
     <!-- ================= CATEGORIAS ================= -->
     <section class="section section--soft" id="categorias">
@@ -335,6 +518,80 @@
         </div>
       </div>
     </section>
+
+    <!-- ================= TRANSIÇÃO E CONFIANÇA ================= -->
+    <section class="kb kb-banner kb-transition" id="banner-transicao" aria-labelledby="kb-transicao-title">
+        <div class="kb-deco" aria-hidden="true">
+          <span class="kb-ring kb-ring--1"></span>
+          <span class="kb-ring kb-ring--2"></span>
+        </div>
+    
+        <div class="kb-container kb-transition__grid">
+          <div class="kb-lockup-card">
+            <div class="kb-lockup" role="img" aria-label="A antiga R&amp;B Copiadora agora é Kōura Impressões">
+              <span class="kb-lockup__old">R&amp;B<small>Copiadora</small></span>
+              <span class="kb-lockup__arrow" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><use href="#kb-i-arrow"/></svg>
+              </span>
+              <span class="kb-lockup__new">Kōura<small>Impressões</small></span>
+            </div>
+            <p class="kb-lockup__caption">Nova fase, mesma confiança</p>
+          </div>
+    
+          <div class="kb-transition__copy">
+            <span class="kb-eyebrow kb-eyebrow--light">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><use href="#kb-i-spark"/></svg>
+              Aviso de transição
+            </span>
+    
+            <h2 class="kb-h2" id="kb-transicao-title">
+              A R&amp;B Copiadora agora é <em>Kōura Impressões</em>.
+            </h2>
+    
+            <p class="kb-lead kb-lead--light">
+              O nome mudou, o cuidado continua o mesmo. Você mantém a confiança e a praticidade
+              de sempre, agora com uma identidade nova e atendimento direto pelo WhatsApp.
+            </p>
+    
+            <ul class="kb-trust">
+              <li>
+                <svg aria-hidden="true" viewBox="0 0 24 24"><use href="#kb-i-check"/></svg>
+                Mesmo atendimento de confiança
+              </li>
+              <li>
+                <svg aria-hidden="true" viewBox="0 0 24 24"><use href="#kb-i-check"/></svg>
+                Praticidade de sempre
+              </li>
+              <li>
+                <svg aria-hidden="true" viewBox="0 0 24 24"><use href="#kb-i-check"/></svg>
+                Atendimento direto via WhatsApp
+              </li>
+              <li>
+                <svg aria-hidden="true" viewBox="0 0 24 24"><use href="#kb-i-check"/></svg>
+                Horário das 09:00 às 13:00
+              </li>
+            </ul>
+    
+            <div class="kb-actions">
+              <a class="kb-btn kb-btn--wa"
+                 href="https://wa.me/5511995425863?text=Ol%C3%A1%21%20Sou%20cliente%20da%20antiga%20R%26B%20Copiadora%20e%20gostaria%20de%20atendimento%20na%20K%C5%8Dura%20Impress%C3%B5es."
+                 target="_blank" rel="noopener"
+                 aria-label="Falar com a Kōura no WhatsApp: +55 11 99542-5863">
+                <svg aria-hidden="true" viewBox="0 0 24 24"><use href="#kb-i-wa"/></svg>
+                Falar com a Kōura no WhatsApp
+              </a>
+    
+              <span class="kb-hours">
+                <svg aria-hidden="true" viewBox="0 0 24 24"><use href="#kb-i-clock"/></svg>
+                <span>
+                  <strong>09:00 às 13:00</strong>
+                  <span>Exclusivo via WhatsApp · +55 11 99542-5863</span>
+                </span>
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
 
     <!-- ================= CONTATO ================= -->
     <section class="section" id="contato">

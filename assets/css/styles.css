@@ -2749,3 +2749,44 @@ body.is-expanding { overflow: hidden; }
     transition: none !important;
   }
 }
+
+/* ---------- Topbar · ticker digital ---------- */
+.topbar__ticker {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 2.5rem, #000 calc(100% - 2.5rem), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 2.5rem, #000 calc(100% - 2.5rem), transparent);
+}
+.topbar__ticker-track {
+  display: flex;
+  width: max-content;
+  animation: topbar-ticker-scroll 36s linear infinite;
+  will-change: transform;
+}
+.topbar__ticker-group {
+  display: flex;
+  align-items: center;
+  gap: 2.75rem;
+  padding-right: 2.75rem;
+  white-space: nowrap;
+}
+.topbar__ticker:hover .topbar__ticker-track,
+.topbar__ticker:focus-within .topbar__ticker-track {
+  animation-play-state: paused;
+}
+@keyframes topbar-ticker-scroll {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .topbar__ticker-track { animation: none; }
+  .topbar__ticker { overflow-x: auto; }
+}
+@media (max-width: 720px) {
+  .topbar__ticker {
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 1rem, #000 calc(100% - 1rem), transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 1rem, #000 calc(100% - 1rem), transparent);
+  }
+  .topbar__ticker-group { gap: 1.75rem; padding-right: 1.75rem; }
+}
