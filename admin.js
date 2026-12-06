@@ -431,6 +431,8 @@
   if (!preview) return;
 
   const DRAFT_KEY = 'koura-doc-drafts-v1';
+  let accent = '#0f4a3f';
+  let photoData = '';
 
   const el = {
     template: $('#docTemplate'),
@@ -499,6 +501,65 @@
     } catch { return shortDate(iso); }
   }
   function setStatus(msg) { if (statusEl) statusEl.textContent = msg || ''; }
+  function accentStyle() { return '--cv-accent:' + accent + ';'; }
+  function photoTag(cls, alt) {
+    if (!photoData) return '';
+    return `<img class="${cls}" src="${photoData}" alt="${esc(alt || 'Foto do currículo')}" />`;
+  }
+  function updatePhotoUI() {
+    const img = $('#docPhotoPreview');
+    const rm = $('#docPhotoRemove');
+    if (img) {
+      img.hidden = !photoData;
+      if (photoData) img.src = photoData;
+      else img.removeAttribute('src');
+    }
+    if (rm) rm.hidden = !photoData;
+  }
+  function setAccent(hex) {
+    accent = hex || '#0f4a3f';
+    const custom = $('#docAccentCustom');
+    if (custom) custom.value = accent;
+    $$('#docSwatches [data-accent]').forEach((b) => {
+      b.classList.toggle('is-active', String(b.getAttribute('data-accent')).toLowerCase() === accent.toLowerCase());
+    });
+    render();
+    saveDraft();
+  }
+  function setPhoto(dataUrl) {
+    photoData = dataUrl || '';
+    updatePhotoUI();
+    render();
+    saveDraft();
+  }
+  function readPhotoFile(file) {
+    if (!file || !file.type || file.type.indexOf('image/') !== 0) {
+      setStatus('Escolha um arquivo de imagem (JPG/PNG).');
+      return;
+    }
+    if (file.size > 6 * 1024 * 1024) {
+      setStatus('Imagem muito grande (máx. 6 MB).');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const image = new Image();
+      image.onload = () => {
+        const max = 600;
+        const scale = Math.min(1, max / Math.max(image.width, image.height));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(image.width * scale));
+        canvas.height = Math.max(1, Math.round(image.height * scale));
+        canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
+        setPhoto(canvas.toDataURL('image/jpeg', 0.85));
+        setStatus('Foto carregada.');
+      };
+      image.onerror = () => setStatus('Não foi possível ler a imagem.');
+      image.src = String(reader.result || '');
+    };
+    reader.onerror = () => setStatus('Não foi possível ler o arquivo.');
+    reader.readAsDataURL(file);
+  }
   function addItemRow(it) {
     const wrap = document.querySelector('#docItemsRows');
     if (!wrap) return;
@@ -642,6 +703,8 @@
   function collect() {
     const common = {};
     COMMON.forEach((k) => { common[k] = val(k); });
+    common.accent = accent;
+    common.photo = photoData;
     const fields = {};
     (TEMPLATE_FIELDS[currentTemplate()] || []).forEach((k) => { fields[k] = val(k); });
     return { common, fields };
@@ -661,6 +724,18 @@
   function loadDraft(silent) {
     const d = readDrafts();
     if (d.common) COMMON.forEach((k) => setVal(k, d.common[k]));
+    if (d.common && d.common.accent) {
+      accent = d.common.accent;
+      const custom = $('#docAccentCustom');
+      if (custom) custom.value = accent;
+      $$('#docSwatches [data-accent]').forEach((b) => {
+        b.classList.toggle('is-active', String(b.getAttribute('data-accent')).toLowerCase() === accent.toLowerCase());
+      });
+    }
+    if (d.common && typeof d.common.photo === 'string') {
+      photoData = d.common.photo;
+      updatePhotoUI();
+    }
     const fields = d[currentTemplate()];
     if (fields) (TEMPLATE_FIELDS[currentTemplate()] || []).forEach((k) => setVal(k, fields[k]));
     if (currentTemplate() === 'receipt' && Array.isArray(fields && fields.items)) {
@@ -678,9 +753,12 @@
 
   function applyVisibility() {
     const t = currentTemplate();
+    const isCv = t === 'classic' || t === 'modern' || t === 'firstjob' || t === 'twenty';
     $$('[data-doc-group]').forEach((fs) => {
       const g = fs.getAttribute('data-doc-group');
-      fs.hidden = g === 'classic' ? !(t === 'classic' || t === 'modern') : g !== t;
+      if (g === 'cv') fs.hidden = !isCv;
+      else if (g === 'classic') fs.hidden = !(t === 'classic' || t === 'modern');
+      else fs.hidden = g !== t;
     });
   }
 
@@ -718,10 +796,13 @@
     }).join('');
 
     return `
-      <article class="doc-sheet doc-classic">
-        <header>
-          <h1>${esc(name)}</h1>
-          <p class="doc-classic__contact">${contactSpans()}</p>
+      <article class="doc-sheet doc-classic" style="${accentStyle()}">
+        <header class="doc-head-row">
+          <div class="doc-head-row__main">
+            <h1>${esc(name)}</h1>
+            <p class="doc-classic__contact">${contactSpans()}</p>
+          </div>
+          ${photoTag('doc-photo', 'Foto de ' + name)}
         </header>
         ${objetivo ? `<section><h2>Objetivo Profissional</h2><p>${esc(objetivo)}</p></section>` : ''}
         ${resumo ? `<section><h2>Resumo</h2><p>${esc(resumo)}</p></section>` : ''}
@@ -747,10 +828,13 @@
     }).join('');
 
     return `
-      <article class="doc-sheet doc-modern">
-        <header class="doc-modern__head">
-          <h1>${esc(name)}</h1>
-          <p class="doc-modern__contact">${contact}</p>
+      <article class="doc-sheet doc-modern" style="${accentStyle()}">
+        <header class="doc-modern__head doc-head-row">
+          <div class="doc-head-row__main">
+            <h1>${esc(name)}</h1>
+            <p class="doc-modern__contact">${contact}</p>
+          </div>
+          ${photoTag('doc-photo', 'Foto de ' + name)}
         </header>
         ${objetivo ? `<section class="doc-modern__row"><h2>Objetivo</h2><div><p>${esc(objetivo)}</p></div></section>` : ''}
         ${resumo ? `<section class="doc-modern__row"><h2>Resumo</h2><div><p>${esc(resumo)}</p></div></section>` : ''}
@@ -809,9 +893,11 @@
     };
 
     return `
-      <article class="doc-sheet doc-21">
+      <article class="doc-sheet doc-21" style="${accentStyle()}">
         <aside class="doc-21__side">
-          <div class="doc-21__avatar" aria-hidden="true">${esc(initials || 'K')}</div>
+          ${photoData
+            ? `<div class="doc-21__avatar doc-21__avatar--photo"><img src="${photoData}" alt="Foto de ${esc(name)}" /></div>`
+            : `<div class="doc-21__avatar" aria-hidden="true">${esc(initials || 'K')}</div>`}
           <h1>${esc(name)}</h1>
           ${job ? `<p class="doc-21__job">${esc(job)}</p>` : ''}
 
@@ -844,10 +930,13 @@
     const hab = splitList(val('fjHabilidades'));
 
     return `
-      <article class="doc-sheet doc-fj">
-        <header>
-          <h1>${esc(name)}</h1>
-          <p class="doc-classic__contact">${contactSpans()}</p>
+      <article class="doc-sheet doc-fj" style="${accentStyle()}">
+        <header class="doc-head-row">
+          <div class="doc-head-row__main">
+            <h1>${esc(name)}</h1>
+            <p class="doc-classic__contact">${contactSpans()}</p>
+          </div>
+          ${photoTag('doc-photo', 'Foto de ' + name)}
         </header>
         ${objetivo ? `<section class="doc-fj__obj"><h2>Objetivo</h2><p>${esc(objetivo)}</p></section>` : ''}
         ${cursos.length ? `<section><h2>Cursos Complementares</h2><ul>${cursos.map((c) => `<li>${esc(c)}</li>`).join('')}</ul></section>` : ''}
@@ -1109,6 +1198,21 @@ body { font-family: Inter, "Segoe UI", Arial, sans-serif; font-size: 11pt; line-
 .doc-21__period { color: #6a7a76; font-size: 8pt; }
 .doc-21__org { display: block; color: #1e6b5a; font-size: 8.6pt; font-weight: 600; }
 .doc-21__entry p { margin: 1mm 0 0; }
+.doc-head-row { display: flex; justify-content: space-between; gap: 8mm; align-items: flex-start; }
+.doc-head-row__main { min-width: 0; }
+.doc-photo { width: 28mm; height: 36mm; object-fit: cover; border-radius: 3mm; border: 1px solid #cfdad7; flex: none; }
+.doc-21__avatar--photo { overflow: hidden; }
+.doc-21__avatar--photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.doc-sheet { --cv-accent: #0f4a3f; }
+.doc-sheet h2 { color: var(--cv-accent); }
+.doc-classic h1, .doc-fj h1 { color: var(--cv-accent); }
+.doc-modern__head { border-bottom-color: var(--cv-accent); }
+.doc-modern__row h2 { color: var(--cv-accent); }
+.doc-fj__obj { border-left-color: var(--cv-accent); }
+.doc-21__avatar { background: var(--cv-accent); }
+.doc-21__block h2 { color: var(--cv-accent); }
+.doc-21__bar i { background: var(--cv-accent); }
+.doc-21__org { color: var(--cv-accent); }
 @media print { @page { size: A4; margin: 14mm; } body { background: #fff; } .doc-sheet { width: auto; min-height: auto; margin: 0; padding: 0; } .doc-sheet section { break-inside: avoid; } }
 `;
 
@@ -1220,6 +1324,26 @@ body { font-family: Inter, "Segoe UI", Arial, sans-serif; font-size: 11pt; line-
     };
     $('#tabDocs').addEventListener('input', onInput);
     $('#tabDocs').addEventListener('change', onInput);
+
+    const swatches = $('#docSwatches');
+    if (swatches) {
+      swatches.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-accent]');
+        if (!b) return;
+        setAccent(b.getAttribute('data-accent'));
+      });
+    }
+    const customColor = $('#docAccentCustom');
+    if (customColor) customColor.addEventListener('input', () => setAccent(customColor.value));
+
+    const photoFile = $('#docPhotoFile');
+    if (photoFile) photoFile.addEventListener('change', () => {
+      const f = photoFile.files && photoFile.files[0];
+      if (f) readPhotoFile(f);
+      photoFile.value = '';
+    });
+    const photoRemove = $('#docPhotoRemove');
+    if (photoRemove) photoRemove.addEventListener('click', () => { setPhoto(''); setStatus('Foto removida.'); });
 
     const addItemBtn = $('#docItemAdd');
     if (addItemBtn) addItemBtn.addEventListener('click', () => { addItemRow(); render(); saveDraft(); });

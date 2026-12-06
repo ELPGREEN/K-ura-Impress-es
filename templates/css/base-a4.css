@@ -85,3 +85,9 @@ li { margin: 2px 0; }
     padding: 18px;
   }
 }
+
+
+/* Cabeçalho com foto (currículos) */
+.doc-head-row { display: flex; justify-content: space-between; gap: 8mm; align-items: flex-start; }
+.doc-head-row__main { min-width: 0; }
+.doc-photo { width: 28mm; height: 36mm; object-fit: cover; border-radius: 3mm; border: 1px solid var(--line); flex: none; }

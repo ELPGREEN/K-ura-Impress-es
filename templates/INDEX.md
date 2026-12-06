@@ -33,6 +33,8 @@ templates/
 | Recibo de Serviço | `prontos/recibo/index.html` | Recibo / orçamento | `~/Downloads/template.tex` (seções) |
 | Contrato de Prestação | `prontos/contrato/index.html` | Contrato | `~/Downloads/template.tex` (seções) |
 
+> Os dois currículos têm **cor de destaque** (8 opções + cor personalizada) e **upload de foto**
+> (redimensionada para 600 px e salva no navegador), com barra `.cv-tools` que não sai na impressão.
 > Todos usam `templates/css/base-a4.css` + `print-a4.css` e um `style.css` próprio.
 > Abra o HTML no navegador e use **Imprimir → Salvar como PDF** (A4, margens de 14 mm).
 > A versão dinâmica (preenchimento automático + dados dos pedidos) continua no `/admin` →

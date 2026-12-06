@@ -1,7 +1,7 @@
 /* Currículo — variantes clássica (ATS) e moderna */
 
 /* Clássico */
-.cv-classic h1 { color: #0a3d35; }
+.cv-classic h1 { color: var(--cv-accent, #0a3d35); }
 .cv-classic .entry { margin-bottom: 8px; }
 .cv-classic .entry p { margin: 0 0 3px; }
 .cv-classic .skills {
@@ -16,7 +16,7 @@
 
 /* Moderno (duas colunas de rótulo/conteúdo) */
 .cv-modern__head {
-  border-bottom: 3px solid #0f4a3f;
+  border-bottom: 3px solid var(--cv-accent, #0f4a3f);
   padding-bottom: 8px;
 }
 .cv-modern__head h1 { font-size: 23pt; color: #0a3d35; }
@@ -31,7 +31,7 @@
   margin: 0;
   padding: 0;
   font-size: 8.8pt;
-  color: #1e6b5a;
+  color: var(--cv-accent, #1e6b5a);
   letter-spacing: 0.1em;
 }
 .cv-modern__row p { margin: 0 0 4px; }
@@ -44,3 +44,46 @@
 }
 .cv-modern .skills li { margin: 0; }
 .cv-modern .footnote { margin-top: 18px; font-size: 8pt; color: #8a9793; }
+
+
+/* Barra de ferramentas (não sai na impressão) */
+.cv-tools {
+  max-width: 210mm;
+  margin: 14px auto 0;
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  background: #fff;
+  border: 1px solid rgba(14,75,69,0.15);
+  border-radius: 12px;
+  font-family: Inter, Arial, sans-serif;
+  font-size: 0.85rem;
+  color: #35514d;
+}
+.cv-tools__label { font-weight: 700; color: #516b67; }
+.cv-swatch {
+  width: 26px; height: 26px; border-radius: 50%; padding: 0;
+  border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(14,75,69,0.2);
+  background: var(--sw, #0f4a3f); cursor: pointer;
+}
+.cv-swatch.is-active { box-shadow: 0 0 0 2px #0a3d35; }
+.cv-tools input[type="color"] {
+  width: 32px; height: 26px; padding: 0; border: 1px solid rgba(14,75,69,0.25);
+  border-radius: 7px; background: #fff; cursor: pointer;
+}
+.cv-tools__photo { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; color: #516b67; }
+.cv-tools__photo input { font: inherit; font-size: 0.8rem; }
+.cv-tools button { font: inherit; }
+
+.cv-tools__remove {
+  border: 1px solid rgba(14,75,69,0.25);
+  background: #fff;
+  color: #1e6b5a;
+  border-radius: 8px;
+  padding: 6px 10px;
+  cursor: pointer;
+  font-weight: 600;
+}
+.cv-tools__remove:hover { background: #f3f8f6; }

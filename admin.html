@@ -137,6 +137,34 @@
                 <label class="field"><span>LinkedIn (opcional)</span><input type="text" id="docLinkedin" placeholder="linkedin.com/in/…" autocomplete="off" /></label>
               </fieldset>
 
+              <fieldset class="docgen__group" data-doc-group="cv" hidden>
+                <legend>Aparência do currículo</legend>
+                <div class="field">
+                  <span>Cor de destaque</span>
+                  <div class="docgen__swatches" id="docSwatches">
+                    <button type="button" class="docgen__swatch is-active" data-accent="#0f4a3f" style="--sw:#0f4a3f" aria-label="Verde Kōura"></button>
+                    <button type="button" class="docgen__swatch" data-accent="#145342" style="--sw:#145342" aria-label="Petrol"></button>
+                    <button type="button" class="docgen__swatch" data-accent="#1d4ed8" style="--sw:#1d4ed8" aria-label="Azul"></button>
+                    <button type="button" class="docgen__swatch" data-accent="#0e7490" style="--sw:#0e7490" aria-label="Teal"></button>
+                    <button type="button" class="docgen__swatch" data-accent="#334155" style="--sw:#334155" aria-label="Grafite"></button>
+                    <button type="button" class="docgen__swatch" data-accent="#7f1d1d" style="--sw:#7f1d1d" aria-label="Vinho"></button>
+                    <button type="button" class="docgen__swatch" data-accent="#b45309" style="--sw:#b45309" aria-label="Dourado"></button>
+                    <button type="button" class="docgen__swatch" data-accent="#4c1d95" style="--sw:#4c1d95" aria-label="Roxo"></button>
+                    <input type="color" id="docAccentCustom" value="#0f4a3f" aria-label="Cor personalizada" />
+                  </div>
+                </div>
+                <div class="field">
+                  <span>Foto do currículo (opcional)</span>
+                  <div class="docgen__photo">
+                    <img id="docPhotoPreview" alt="Pré-visualização da foto" hidden />
+                    <label class="btn btn--ghost btn--sm" for="docPhotoFile">Escolher foto</label>
+                    <input type="file" id="docPhotoFile" accept="image/*" hidden />
+                    <button type="button" class="btn btn--ghost btn--sm" id="docPhotoRemove" hidden>Remover foto</button>
+                  </div>
+                  <small class="account-muted">JPG ou PNG. A imagem é redimensionada para 600 px e salva no rascunho.</small>
+                </div>
+              </fieldset>
+
               <fieldset class="docgen__group" data-doc-group="classic">
                 <legend>Currículo clássico</legend>
                 <label class="field"><span>Objetivo profissional</span><textarea id="docObjetivo" rows="2"></textarea></label>

@@ -9,12 +9,29 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <div class="cv-tools no-print" role="group" aria-label="Aparência do currículo">
+    <span class="cv-tools__label">Cor:</span>
+    <button type="button" class="cv-swatch is-active" data-accent="#0f4a3f" style="--sw:#0f4a3f" aria-label="Verde Kōura"></button>
+    <button type="button" class="cv-swatch" data-accent="#145342" style="--sw:#145342" aria-label="Petrol"></button>
+    <button type="button" class="cv-swatch" data-accent="#1d4ed8" style="--sw:#1d4ed8" aria-label="Azul"></button>
+    <button type="button" class="cv-swatch" data-accent="#0e7490" style="--sw:#0e7490" aria-label="Teal"></button>
+    <button type="button" class="cv-swatch" data-accent="#334155" style="--sw:#334155" aria-label="Grafite"></button>
+    <button type="button" class="cv-swatch" data-accent="#7f1d1d" style="--sw:#7f1d1d" aria-label="Vinho"></button>
+    <button type="button" class="cv-swatch" data-accent="#b45309" style="--sw:#b45309" aria-label="Dourado"></button>
+    <button type="button" class="cv-swatch" data-accent="#4c1d95" style="--sw:#4c1d95" aria-label="Roxo"></button>
+    <input type="color" id="cvAccent" value="#0f4a3f" aria-label="Cor personalizada" />
+    <label class="cv-tools__photo">Foto <input type="file" id="cvPhoto" accept="image/*" /></label>
+    <button type="button" id="cvPhotoRemove" class="cv-tools__remove" hidden>Remover foto</button>
+  </div>
   <main class="sheet cv-modern">
-    <header class="cv-modern__head">
-      <h1>SEU NOME COMPLETO</h1>
-      <p class="contact-line">
-        <span>São Paulo/SP</span><span>(11) 90000-0000</span><span>seu@email.com</span><span>linkedin.com/in/seu-perfil</span>
-      </p>
+    <header class="cv-modern__head doc-head-row">
+      <div class="doc-head-row__main">
+        <h1>SEU NOME COMPLETO</h1>
+        <p class="contact-line">
+          <span>São Paulo/SP</span><span>(11) 90000-0000</span><span>seu@email.com</span><span>linkedin.com/in/seu-perfil</span>
+        </p>
+      </div>
+      <img class="doc-photo" id="cvPhotoImg" alt="Foto do currículo" hidden />
     </header>
 
     <section class="cv-modern__row">
@@ -54,5 +71,6 @@
 
     <p class="footnote no-print">Modelo A4 · Kōura Impressões · Imprimir → “Salvar como PDF”.</p>
   </main>
+  <script src="app.js"></script>
 </body>
 </html>
