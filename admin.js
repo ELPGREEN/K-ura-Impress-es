@@ -197,6 +197,7 @@
     checkHealth();
     loadExpenses(financeMonth);
     loadClients();
+    loadCatalogAdmin();
     if (window.__kouraLoadClients) window.__kouraLoadClients();
     updateHoursWarning();
     if (!healthTimer) healthTimer = setInterval(checkHealth, 30000);
@@ -1505,6 +1506,7 @@
       showAlert(err.message, 'error');
     }
     renderCatalogAdmin();
+    renderDashboard();
   }
 
   function mergedCatalog() {

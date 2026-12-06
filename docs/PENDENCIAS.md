@@ -37,6 +37,13 @@
 - [x] Carrinho limpa itens removidos ao recarregar e avisa o cliente; checkout bloqueia e orienta.
 - [x] Pedidos antigos preservam o snapshot do item (preço/nome da época).
 
+## Painel de gestão e cadastros
+- [x] `GET /api/customers` unificado (cadastros + pedidos v3/legado), por e-mail/telefone, sem hashes.
+- [x] Aba **Clientes / Cadastros** com busca, filtros, KPIs, histórico, ficha e atalho para o Gerador.
+- [x] Dashboard com 5 KPIs e gráficos (pagamento, meses e categorias) recalculados ao salvar.
+- [x] Exportação CSV de clientes e manutenção das exportações de pedidos/financeiro.
+- [x] `?qa=devops` sem sessão mantém apenas o login; APIs privadas retornam 401.
+
 ## Destaques e novidades
 - [x] `featured`, `featuredOrder` e selo no catálogo (API/admin) com seção na home e fallback.
 - [x] API `/api/news` (banner + itens ad/news/promo) em `koura:news:v1`, leitura pública e escrita admin.

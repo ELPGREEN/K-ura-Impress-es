@@ -236,6 +236,12 @@ Requer **Upstash Redis** + variáveis na Vercel: `KV_REST_API_URL`/`KV_REST_API_
 - Pré-visualização A4 na tela e **`@media print` dedicado**: o PDF sai só com a folha do documento (menus, filtros e botões ficam ocultos).
 - **Rascunhos** salvos no navegador (`localStorage`) por modelo, com restauração automática ao reabrir.
 
+### `/admin` — Clientes / Cadastros e dashboard
+- **GET `/api/customers`** (somente admin) varre `koura:customer:*`, lê os pedidos v3/legado e mescla por e-mail normalizado e telefone canônico (`55…`). Retorna cadastros sem pedido e contatos que só compraram, sempre **sem `passwordHash`/`salt`**.
+- Aba **Clientes / Cadastros**: busca por nome, e-mail, WhatsApp ou protocolo, filtros **Todos / Com saldo pendente / Somente cadastrados**, total gasto, saldo, pedidos, ficha, histórico e atalho **Gerador**.
+- **Dashboard**: clientes cadastrados, receita paga, a receber (não pagos/parciais), pedidos ativos e arquivados; gráficos de pedidos por pagamento, receita paga por mês e valor por categoria, recalculados ao salvar status/valores ou atualizar o painel.
+- **CSV**: exportação de clientes (`koura-clientes.csv`) e exportações de pedidos/financeiro já existentes.
+
 ### `/admin` — CRM do administrador
 - KPIs do funil: total, novos, em aberto, aguardando pagamento, concluídos e **faturamento fechado**.
 - Busca instantânea (nome/telefone/protocolo) + filtro por etapa.
