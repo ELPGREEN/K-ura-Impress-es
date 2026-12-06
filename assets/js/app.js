@@ -426,9 +426,19 @@
       const raw = localStorage.getItem(CART_KEY);
       const parsed = raw ? JSON.parse(raw) : [];
       if (!Array.isArray(parsed)) return [];
-      return parsed
+      const normalized = parsed
         .map((item) => ({ id: String(item.id || ""), qty: Math.max(1, Math.min(99, Number(item.qty) || 1)) }))
-        .filter((item) => isAvailable(byId(item.id)));
+        .filter((item) => item.id);
+      const available = normalized.filter((item) => isAvailable(byId(item.id)));
+      if (available.length !== normalized.length) {
+        // Item apagado/pausado/arquivado: limpa o carrinho salvo e avisa o cliente.
+        try { localStorage.setItem(CART_KEY, JSON.stringify(available)); } catch (e) {}
+        setTimeout(() => {
+          renderCart();
+          toast("Um item do carrinho saiu do catálogo e foi removido. Revise seu pedido.");
+        }, 700);
+      }
+      return available;
     } catch (e) {
       return [];
     }
