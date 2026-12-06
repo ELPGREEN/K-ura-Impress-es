@@ -96,6 +96,13 @@ SERVICOS = r'''<main id="inicio" tabindex="-1">
 
     <section class="section" id="servicos">
       <div class="container">
+        <div class="section-head" data-reveal>
+          <div class="section-head__text">
+            <span class="eyebrow"><span data-icon="cart"></span> Catálogo</span>
+            <h2>Todos os serviços</h2>
+            <p>Busque, filtre por categoria e monte seu pedido. Itens com preço fechado vão para o carrinho; os demais são orçados pelo WhatsApp.</p>
+          </div>
+        </div>
         <div class="catalog-toolbar" data-reveal>
           <label class="search">
             <span class="sr-only">Buscar serviço</span>
