@@ -1,0 +1,46 @@
+/* Currículo — variantes clássica (ATS) e moderna */
+
+/* Clássico */
+.cv-classic h1 { color: #0a3d35; }
+.cv-classic .entry { margin-bottom: 8px; }
+.cv-classic .entry p { margin: 0 0 3px; }
+.cv-classic .skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 16px;
+  padding: 0;
+  list-style: none;
+}
+.cv-classic .skills li { margin: 0; }
+.cv-classic .footnote { margin-top: 18px; font-size: 8pt; color: #8a9793; }
+
+/* Moderno (duas colunas de rótulo/conteúdo) */
+.cv-modern__head {
+  border-bottom: 3px solid #0f4a3f;
+  padding-bottom: 8px;
+}
+.cv-modern__head h1 { font-size: 23pt; color: #0a3d35; }
+.cv-modern__row {
+  display: grid;
+  grid-template-columns: 34mm minmax(0, 1fr);
+  gap: 6mm;
+  margin-top: 13px;
+}
+.cv-modern__row h2 {
+  border-bottom: 0;
+  margin: 0;
+  padding: 0;
+  font-size: 8.8pt;
+  color: #1e6b5a;
+  letter-spacing: 0.1em;
+}
+.cv-modern__row p { margin: 0 0 4px; }
+.cv-modern .skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 14px;
+  padding: 0;
+  list-style: none;
+}
+.cv-modern .skills li { margin: 0; }
+.cv-modern .footnote { margin-top: 18px; font-size: 8pt; color: #8a9793; }

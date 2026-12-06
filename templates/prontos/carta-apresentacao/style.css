@@ -1,0 +1,11 @@
+/* Carta de apresentação */
+.carta__head { border-bottom: 1px solid #cfdad7; padding-bottom: 8px; }
+.carta__head h1 { font-size: 20pt; color: #0a3d35; }
+.carta__date { text-align: right; margin-top: 12mm !important; font-size: 10pt; color: #3c4541; }
+.carta__to { margin: 8mm 0 6mm; display: grid; gap: 2px; }
+.carta__to strong { font-size: 11pt; }
+.carta__to span { font-size: 10pt; color: #3c4541; }
+.carta p { margin: 0 0 10px; text-align: justify; line-height: 1.65; }
+.carta__close { margin-top: 12mm !important; }
+.carta__sign { margin-top: 5mm !important; }
+.carta .footnote { margin-top: 16px; font-size: 8pt; color: #8a9793; }

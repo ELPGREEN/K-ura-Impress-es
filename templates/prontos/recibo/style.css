@@ -1,0 +1,76 @@
+/* Recibo / comprovante Kōura */
+.recibo__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  border-bottom: 2px solid #0f4a3f;
+  padding-bottom: 8px;
+}
+.recibo__brand {
+  font-family: Urbanist, Inter, Arial, sans-serif;
+  font-weight: 800;
+  font-size: 14pt;
+}
+.recibo__brand span {
+  display: block;
+  font-family: Inter, Arial, sans-serif;
+  font-weight: 500;
+  font-size: 8.5pt;
+  color: #4b5450;
+}
+.recibo__phone { text-align: right; font-size: 9.5pt; color: #2c3532; }
+.recibo__title {
+  text-align: center;
+  font-size: 15pt !important;
+  margin: 12mm 0 6mm !important;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.recibo__parties {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8mm;
+  margin-bottom: 4mm;
+}
+.recibo__parties span {
+  display: block;
+  font-size: 8pt;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #0f4a3f;
+  font-weight: 800;
+  margin-bottom: 2px;
+}
+.recibo__parties strong { display: block; font-size: 10.5pt; }
+.recibo__items { width: 100%; border-collapse: collapse; margin: 4mm 0; }
+.recibo__items th,
+.recibo__items td {
+  text-align: left;
+  padding: 7px 8px;
+  border-bottom: 1px solid #d8e0dd;
+  font-size: 10pt;
+  vertical-align: top;
+}
+.recibo__items th {
+  font-size: 8.5pt;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #0f4a3f;
+  background: #f3f8f6;
+}
+.recibo__total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-top: 5mm;
+  padding: 9px 10px;
+  background: #f3f8f6;
+  border-radius: 4px;
+  font-size: 11pt;
+}
+.recibo__total strong { font-size: 14pt; }
+.recibo__meta { margin-top: 3mm !important; font-size: 9.5pt; color: #3c4541; }
+.recibo__city { margin-top: 10mm !important; text-align: right; font-size: 10pt; }
+.recibo__sign { margin-top: 16mm; text-align: center; font-size: 10pt; }
+.recibo .footnote { margin-top: 16px; font-size: 8pt; color: #8a9793; }

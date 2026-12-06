@@ -1,0 +1,17 @@
+/* Declaração */
+.declaracao__title {
+  text-align: center;
+  font-size: 15pt !important;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin: 8mm 0 10mm !important;
+}
+.declaracao__body {
+  text-align: justify;
+  font-size: 11.5pt;
+  line-height: 1.75;
+  text-indent: 12mm;
+  margin-bottom: 10px;
+}
+.declaracao__city { text-align: right; margin-top: 14mm !important; }
+.declaracao .footnote { margin-top: 16px; font-size: 8pt; color: #8a9793; }

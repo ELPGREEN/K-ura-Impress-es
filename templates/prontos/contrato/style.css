@@ -1,0 +1,27 @@
+/* Contrato */
+.contrato { font-size: 10.6pt; }
+.contrato__title {
+  text-align: center;
+  font-size: 14pt !important;
+  letter-spacing: 0.05em;
+  margin-bottom: 8mm !important;
+}
+.contrato h2 { margin-top: 9mm; }
+.contrato p { margin: 0 0 8px; text-align: justify; line-height: 1.6; }
+.contrato__city { margin-top: 12mm !important; }
+.contrato__sign {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14mm;
+  margin-top: 18mm;
+  text-align: center;
+  font-size: 9.5pt;
+}
+.contrato__sign .sign-line { width: 100%; margin-bottom: 2mm; }
+.contrato__sign strong { display: block; }
+.contrato__sign span:last-child {
+  color: #4b5450;
+  font-size: 8.5pt;
+  letter-spacing: 0.06em;
+}
+.contrato .footnote { margin-top: 16px; font-size: 8pt; color: #8a9793; }

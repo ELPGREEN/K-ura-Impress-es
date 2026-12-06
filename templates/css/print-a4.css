@@ -1,0 +1,35 @@
+/* =========================================================
+   Kōura Impressões — impressão A4 (PDF limpo)
+   Inclua depois de base-a4.css e do style.css do documento.
+   ========================================================= */
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+
+  html, body {
+    background: #fff !important;
+  }
+
+  .sheet {
+    width: auto;
+    min-height: auto;
+    margin: 0;
+    padding: 0;
+    box-shadow: none;
+    border: 0;
+  }
+
+  section { break-inside: avoid; }
+  h1, h2, h3 { break-after: avoid; }
+  p, li { orphans: 3; widows: 3; }
+
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* Botões/avisos de tela nunca saem no PDF */
+  .no-print { display: none !important; }
+}
