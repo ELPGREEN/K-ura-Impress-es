@@ -23,6 +23,12 @@
 - [x] Sessão do cliente com `sessionVersion`: trocar senha/“sair de todos” invalida cookies antigos. Admin segue HMAC stateless (rotacionar `AUTH_SECRET` revoga todas).
 - [x] Edição de pedido no CRM (nome, WhatsApp, e-mail e itens) com recálculo do estimado.
 
+## Gerador — dados do cliente
+- [x] Lista de clientes (`SCAN`) e pedidos no seletor do gerador.
+- [x] Perfil profissional salvo no cadastro (`city`, `objective`, `summary`, `experience`, `education`, `skills`).
+- [x] Preenchimento automático + “Salvar no cadastro” (e ao anexar o entregável).
+- [x] Rotas de clientes exigem admin (401 sem sessão).
+
 ## Entregáveis do cliente
 - [x] Pedido guarda `deliverable` (tipo, título, HTML/texto/link, nota, publicado).
 - [x] Admin publica pelo diálogo ou pelo gerador (“Anexar ao pedido”).

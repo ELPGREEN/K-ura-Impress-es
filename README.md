@@ -209,6 +209,7 @@ Requer **Upstash Redis** + variáveis na Vercel: `KV_REST_API_URL`/`KV_REST_API_
 - Acesso só após o login do admin (nada aparece na loja pública).
 - Modelos A4 prontos: **Currículo Clássico (ATS)**, **Primeiro Emprego/Operacional**, **Declaração** (residência/comparecimento) e **Recibo/Comprovante Kōura**.
 - Botão **“Gerar documento”** em cada pedido do CRM: abre o gerador já com nome, WhatsApp, protocolo, itens e valor.
+- **Seletor de cliente/pedido** no gerador: lista clientes do Redis (nome + WhatsApp) e pedidos recentes; preenche nome, contato, cidade, objetivo, resumo, experiências, formação e competências. Permite **salvar/atualizar o cadastro** (inclusive ao anexar o documento).
 - Pré-visualização A4 na tela e **`@media print` dedicado**: o PDF sai só com a folha do documento (menus, filtros e botões ficam ocultos).
 - **Rascunhos** salvos no navegador (`localStorage`) por modelo, com restauração automática ao reabrir.
 
