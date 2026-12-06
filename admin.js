@@ -18,6 +18,8 @@
   let catalogOverrides = [];
   let catalogFilter = 'all';
   let newsData = { banner: null, items: [] };
+  let registeredCustomers = [];
+  let clientsLoaded = false;
   let newsFilter = 'all';
   const NEWS_TYPE_LABEL = { ad: 'Propaganda', news: 'Novidade', promo: 'Promoção' };
 
@@ -194,6 +196,7 @@
     logoutBtn.hidden = false;
     checkHealth();
     loadExpenses(financeMonth);
+    loadClients();
     if (window.__kouraLoadClients) window.__kouraLoadClients();
     updateHoursWarning();
     if (!healthTimer) healthTimer = setInterval(checkHealth, 30000);
@@ -257,6 +260,147 @@
     $('#statPagamento').textContent = String(pagamento);
     $('#statConcluido').textContent = String(concluido);
     $('#statFaturamento').textContent = fmtMoney(faturamento);
+    renderDashboard();
+  }
+
+  /* ---------------- Dashboard / gráficos ---------------- */
+  function categoryNameOf(id) {
+    const override = (catalogOverrides || []).find((o) => o.id === id);
+    const service = (window.SERVICES || []).find((s) => s.id === id);
+    const catId = (override && override.category) || (service && service.category) || '';
+    const cat = (window.CATEGORIES || []).find((c) => c.id === catId);
+    return cat ? cat.name : 'Outros';
+  }
+
+  function renderDashboard() {
+    const paidRevenue = allOrders
+      .filter((o) => o.status !== 'cancelado')
+      .reduce((sum, o) => sum + clientPaidValue(o), 0);
+    const pending = allOrders
+      .filter((o) => o.status !== 'cancelado')
+      .reduce((sum, o) => sum + balanceOf(o), 0);
+    const activeCount = allOrders.filter((o) => !o.archived && o.status !== 'cancelado').length;
+    const archivedCount = allOrders.filter((o) => o.archived === true).length;
+    const registeredCount = (registeredCustomers || []).filter((c) => c.registered !== false).length;
+    const guestsCount = Math.max(0, (registeredCustomers || []).length - registeredCount);
+
+    const set = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value; };
+    set('kpiClients', String(registeredCount));
+    set('kpiClientsHint', registeredCount + ' cadastro(s) · ' + guestsCount + ' só pedido');
+    set('kpiPaidRevenue', fmtMoney(paidRevenue));
+    set('kpiPending', fmtMoney(pending));
+    set('kpiActive', String(activeCount));
+    set('kpiActiveHint', allOrders.filter((o) => !o.archived && o.status !== 'cancelado' && paymentGroupOf(o) === 'paid').length + ' pagos · ' + allOrders.filter((o) => !o.archived && o.status !== 'cancelado' && paymentGroupOf(o) !== 'paid').length + ' em aberto');
+    set('kpiArchived', String(archivedCount));
+
+    renderPaymentChart();
+    renderMonthChart();
+    renderCategoryChart();
+  }
+
+  function renderPaymentChart() {
+    const el = document.getElementById('chartPayment');
+    if (!el) return;
+    const buckets = [
+      { label: 'Pago', color: '#1e6b5a', count: 0 },
+      { label: 'Parcial', color: '#e5a542', count: 0 },
+      { label: 'Não pago', color: '#d16a6a', count: 0 },
+      { label: 'Arquivado', color: '#8aa0b5', count: 0 },
+    ];
+    allOrders.forEach((o) => {
+      if (o.archived) { buckets[3].count += 1; return; }
+      const g = paymentGroupOf(o);
+      if (g === 'paid') buckets[0].count += 1;
+      else if (g === 'partial') buckets[1].count += 1;
+      else buckets[2].count += 1;
+    });
+    const total = buckets.reduce((sum, b) => sum + b.count, 0);
+    if (!total) {
+      el.innerHTML = '<p class="account-muted">Sem pedidos para exibir.</p>';
+      return;
+    }
+    let acc = 0;
+    const stops = buckets.map((b) => {
+      const start = acc;
+      acc += (b.count / total) * 100;
+      return `${b.color} ${start}% ${acc}%`;
+    }).join(', ');
+    el.innerHTML =
+      '<div class="donut" style="background:conic-gradient(' + stops + ')"><div class="donut__hole"><strong>' + total + '</strong><span>pedidos</span></div></div>' +
+      '<ul class="donut-legend">' + buckets.map((b) =>
+        '<li><i style="background:' + b.color + '"></i><span>' + b.label + '</span><strong>' + b.count + '</strong><small>' + Math.round((b.count / total) * 100) + '%</small></li>'
+      ).join('') + '</ul>';
+  }
+
+  function renderMonthChart() {
+    const el = document.getElementById('chartMonths');
+    if (!el) return;
+    const now = new Date();
+    const months = [];
+    for (let i = 5; i >= 0; i -= 1) {
+      const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+      months.push({ key, label: `${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getFullYear()).slice(-2)}`, value: 0 });
+    }
+    const index = new Map(months.map((m) => [m.key, m]));
+    allOrders.forEach((o) => {
+      if (o.status === 'cancelado') return;
+      const key = monthOf(o.paidAt || o.createdAt);
+      const m = index.get(key);
+      if (m) m.value += clientPaidValue(o);
+    });
+    const max = Math.max(0, ...months.map((m) => m.value));
+    if (!max) {
+      el.innerHTML = '<p class="account-muted">Sem receita registrada nos últimos 6 meses.</p>';
+      return;
+    }
+    el.innerHTML = '<div class="bar-grid">' + months.map((m) => {
+      const h = Math.max(m.value > 0 ? 3 : 0, Math.round((m.value / max) * 100));
+      return '<div class="bar-col" title="' + escapeHtml(m.label + ': ' + fmtMoney(m.value)) + '">' +
+        '<span class="bar-value">' + (m.value ? fmtMoney(m.value) : '—') + '</span>' +
+        '<div class="bar-track"><i class="bar-fill" style="height:' + h + '%"></i></div>' +
+        '<span class="bar-label">' + m.label + '</span></div>';
+    }).join('') + '</div>';
+  }
+
+  function renderCategoryChart() {
+    const el = document.getElementById('chartCategories');
+    if (!el) return;
+    const groups = new Map();
+    allOrders.forEach((o) => {
+      if (o.status === 'cancelado') return;
+      const items = Array.isArray(o.items) ? o.items : [];
+      if (!items.length) {
+        groups.set('Outros', (groups.get('Outros') || 0) + orderTotal(o));
+        return;
+      }
+      let sum = 0;
+      items.forEach((i) => {
+        const value = (Number(i.unitPrice) || 0) * (Number(i.qty) || 1);
+        if (!value) return;
+        const name = categoryNameOf(i.id);
+        groups.set(name, (groups.get(name) || 0) + value);
+        sum += value;
+      });
+      if (!sum) groups.set('Outros', (groups.get('Outros') || 0) + orderTotal(o));
+    });
+    let rows = Array.from(groups.entries()).sort((a, b) => b[1] - a[1]);
+    if (rows.length > 6) {
+      const rest = rows.slice(5).reduce((sum, x) => sum + x[1], 0);
+      rows = rows.slice(0, 5);
+      rows.push(['Outros', rest]);
+    }
+    const max = rows.length ? rows[0][1] : 0;
+    if (!max) {
+      el.innerHTML = '<p class="account-muted">Sem itens de pedido para calcular.</p>';
+      return;
+    }
+    el.innerHTML = rows.map(([label, value]) => {
+      const pct = Math.max(2, Math.round((value / max) * 100));
+      return '<div class="hbar-row"><span class="hbar-label">' + escapeHtml(label) + '</span>' +
+        '<span class="hbar"><i style="width:' + pct + '%"></i></span>' +
+        '<strong class="hbar-value">' + fmtMoney(value) + '</strong></div>';
+    }).join('');
   }
 
   /* ---------------- Lista / filtros ---------------- */
@@ -318,7 +462,7 @@
     if (panelContacts) panelContacts.hidden = !isContacts;
     if (panelCatalog) panelCatalog.hidden = !isCatalog;
     if (panelNews) panelNews.hidden = !isNews;
-    if (isContacts) renderContacts();
+    if (isContacts) { if (!clientsLoaded) loadClients(); else { renderContacts(); renderDashboard(); } }
     if (isCatalog) loadCatalogAdmin();
     if (isNews) loadNewsAdmin();
     if (isDocs && window.__kouraLoadClients) window.__kouraLoadClients();
@@ -333,6 +477,7 @@
       renderStats(allOrders);
       applyFilters();
       renderFinance();
+      if (document.getElementById('contactsList')) renderContacts();
     } catch (err) {
       if (err.status === 401) {
         showLogin();
@@ -735,6 +880,32 @@
     showAlert('CSV do mês gerado.', 'success');
   }
 
+  function exportClientsCsv() {
+    const rows = [];
+    rows.push(['Nome', 'E-mail', 'WhatsApp', 'Origem', 'Pedidos', 'Pagos', 'Em aberto', 'Gasto confirmado', 'Saldo pendente', 'Último pedido', 'Protocolos']);
+    buildContacts().forEach((c) => {
+      rows.push([
+        c.name || '', c.email || '', c.phone || '',
+        c.registered ? 'Cadastro' : 'Só pedido',
+        c.total, c.paidCount, c.unpaidCount,
+        String(c.spent).replace('.', ','), String(c.balance).replace('.', ','),
+        c.lastAt ? String(c.lastAt).slice(0, 10) : '',
+        (c.protocols || []).join(' | '),
+      ]);
+    });
+    const csv = '\ufeff' + rows.map((r) => r.map(csvCell).join(';')).join('\r\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'koura-clientes.csv';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    showAlert('CSV de clientes gerado.', 'success');
+  }
+
   function exportAllCsv() {
     const rows = [];
     rows.push(['Tipo', 'Protocolo', 'Data', 'Cliente', 'WhatsApp', 'E-mail', 'Serviço', 'Status funil', 'Pagamento', 'Forma', 'Valor serviço', 'Repasse', 'Total', 'Pago (sinal)', 'Arquivado', 'Nota']);
@@ -984,78 +1155,145 @@
 
   /* ---------------- Contatos ---------------- */
 
+  function clientPaidValue(o) {
+    const total = orderTotal(o);
+    if (paymentGroupOf(o) === 'paid') return Number(o.paidAmount) || total;
+    return Math.min(Number(o.paidAmount) || 0, total);
+  }
+
   function buildContacts() {
     const map = new Map();
+    const byEmail = new Map();
+    const byPhone = new Map();
+
+    const register = (c) => {
+      const email = String(c.email || '').toLowerCase();
+      const phone = normalizePhone(c.phone || c.whatsapp || '');
+      const id = c.id || (email ? 'e:' + email : 'p:' + (phone || c.whatsapp || 'sem-contato'));
+      if (map.has(id)) return map.get(id);
+      const item = {
+        key: id,
+        id,
+        name: c.name || '',
+        phone: c.phone || c.whatsapp || '',
+        email,
+        registered: c.registered === true,
+        legacy: false,
+        profile: c.profile || {},
+        notes: c.notes || '',
+        altEmails: c.altEmails || [],
+        api: c,
+        orders: [],
+      };
+      map.set(id, item);
+      if (email) byEmail.set(email, item);
+      if (phone) byPhone.set(phone, item);
+      return item;
+    };
+
+    // 1) Base unificada vinda da API (cadastros + contatos que só pediram).
+    (registeredCustomers || []).forEach((c) => register(c));
+
+    // 2) Pedidos completos para histórico, cobrança e atalhos.
     allOrders.forEach((o) => {
-      const phone = normalizePhone(o.whatsapp);
       const email = String(o.email || '').toLowerCase();
-      const key = phone || email || (o.customerName || 'sem-contato').toLowerCase();
-      if (!map.has(key)) {
-        map.set(key, { key, name: o.customerName || '', phone: o.whatsapp || '', email: '', orders: [], legacy: false });
+      const phone = normalizePhone(o.whatsapp);
+      let c = (email && byEmail.get(email)) || (phone && byPhone.get(phone)) || null;
+      if (!c) {
+        c = register({ email, phone, whatsapp: o.whatsapp || '', name: o.customerName || '', registered: false });
       }
-      const c = map.get(key);
       if (!c.name && o.customerName) c.name = o.customerName;
-      if (!c.email && email) c.email = email;
-      if (!c.phone && o.whatsapp) c.phone = o.whatsapp;
+      if (!c.email && email) { c.email = email; byEmail.set(email, c); }
+      if (!c.phone && o.whatsapp) { c.phone = o.whatsapp; const ph = normalizePhone(o.whatsapp); if (ph) byPhone.set(ph, c); }
       c.orders.push(o);
       if (o.source === 'legacy' || o.source === 'rb') c.legacy = true;
     });
 
     return Array.from(map.values()).map((c) => {
-      const paid = c.orders.filter((o) => paymentGroupOf(o) === 'paid');
-      const open = c.orders.filter((o) => paymentGroupOf(o) !== 'paid');
-      const spent = paid.reduce((sum, o) => sum + orderTotal(o), 0);
-      const balance = open.reduce((sum, o) => sum + balanceOf(o), 0);
-      const last = c.orders.slice().sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)))[0];
+      const orders = c.orders.slice().sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+      const active = orders.filter((o) => o.status !== 'cancelado');
+      const paid = active.filter((o) => paymentGroupOf(o) === 'paid');
+      const open = active.filter((o) => paymentGroupOf(o) !== 'paid');
+      const spent = active.reduce((sum, o) => sum + clientPaidValue(o), 0);
+      const balance = active.reduce((sum, o) => sum + balanceOf(o), 0);
+      const archived = orders.filter((o) => o.archived === true).length;
+      const last = orders[0] || null;
       return {
         ...c,
-        total: c.orders.length,
+        total: orders.length,
         paidCount: paid.length,
         unpaidCount: open.length,
+        archivedCount: archived,
         spent,
         balance,
-        lastAt: last ? last.createdAt : null,
+        lastAt: last ? last.createdAt : (c.api && c.api.updatedAt) || null,
+        protocols: orders.map((o) => o.protocol).filter(Boolean),
       };
-    }).sort((a, b) => String(b.lastAt).localeCompare(String(a.lastAt)));
+    }).sort((a, b) => {
+      const la = String(a.lastAt || '');
+      const lb = String(b.lastAt || '');
+      if (la !== lb) return lb.localeCompare(la);
+      return String(a.name || a.email).localeCompare(String(b.name || b.email), 'pt-BR');
+    });
+  }
+
+  function renderClientsKpis(list) {
+    const set = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value; };
+    const registered = list.filter((c) => c.registered).length;
+    set('cliTotal', String(list.length));
+    set('cliRegistered', String(registered));
+    set('cliGuests', String(list.length - registered));
+    set('cliSpent', fmtMoney(list.reduce((sum, c) => sum + c.spent, 0)));
+    set('cliBalance', fmtMoney(list.reduce((sum, c) => sum + c.balance, 0)));
   }
 
   function renderContacts() {
     const wrap = document.getElementById('contactsList');
     if (!wrap) return;
     const q = (document.getElementById('contactsSearch').value || '').trim().toLowerCase();
-    const onlyOpen = document.getElementById('contactsUnpaidOnly').checked;
-    let list = buildContacts();
-    if (onlyOpen) list = list.filter((c) => c.balance > 0);
+    const filterEl = document.getElementById('clientsFilter');
+    const filter = filterEl ? filterEl.value : 'all';
+    const all = buildContacts();
+    renderClientsKpis(all);
+
+    let list = all.slice();
+    if (filter === 'balance') list = list.filter((c) => c.balance > 0);
+    if (filter === 'registered') list = list.filter((c) => c.registered);
     if (q) {
       const qDigits = digits(q);
       list = list.filter((c) => {
-        const hay = `${c.name} ${c.phone} ${c.email} ${c.orders.map((o) => o.protocol).join(' ')}`.toLowerCase();
+        const hay = `${c.name} ${c.phone} ${c.email} ${(c.protocols || []).join(' ')} ${(c.altEmails || []).join(' ')}`.toLowerCase();
         if (hay.includes(q)) return true;
         if (qDigits.length >= 8 && normalizePhone(c.phone).includes(qDigits)) return true;
         return false;
       });
     }
     const bulkBtn = document.getElementById('bulkChargeBtn');
-    const withBalance = buildContacts().filter((c) => c.balance > 0 && c.phone).length;
+    const withBalance = all.filter((c) => c.balance > 0 && c.phone).length;
     if (bulkBtn) {
       bulkBtn.textContent = 'Cobrar em lote (' + withBalance + ')';
       bulkBtn.disabled = withBalance === 0;
     }
 
     if (!list.length) {
-      wrap.innerHTML = '<p class="account-muted">Nenhum contato encontrado.</p>';
+      wrap.innerHTML = '<p class="account-muted">Nenhum cliente encontrado neste filtro.</p>';
       return;
     }
-    wrap.innerHTML = list.map((c) => `
-      <article class="contact-card">
+    wrap.innerHTML = list.map((c) => {
+      const origin = c.legacy ? 'Legado R&B' : c.registered ? 'Cadastro' : 'Só pedido';
+      const lastLabel = c.total
+        ? 'Último: ' + fmtDate(c.lastAt)
+        : c.lastAt ? 'Cadastro: ' + fmtDate(c.lastAt) : 'Sem pedidos';
+      return `
+      <article class="contact-card ${c.registered ? 'is-registered' : ''}">
         <div class="contact-card__head">
           <div>
             <strong>${escapeHtml(c.name || 'Sem nome')}</strong>
-            <span class="contact-origin ${c.legacy ? 'is-legacy' : ''}">${c.legacy ? 'Legado R&B' : 'Kōura'}</span>
+            <span class="contact-origin ${c.registered ? 'is-registered' : ''} ${c.legacy ? 'is-legacy' : ''}">${origin}</span>
           </div>
-          <span class="contact-card__last">${c.lastAt ? 'Último: ' + fmtDate(c.lastAt) : ''}</span>
+          <span class="contact-card__last">${lastLabel}</span>
         </div>
-        <p class="contact-card__meta">${escapeHtml(formatPhoneBR(c.phone))}${c.email ? ' · ' + escapeHtml(c.email) : ''}</p>
+        <p class="contact-card__meta">${c.phone ? escapeHtml(formatPhoneBR(c.phone)) : 'Sem WhatsApp'}${c.email ? ' · ' + escapeHtml(c.email) : ''}</p>
         <div class="contact-card__stats">
           <span><strong>${c.total}</strong> pedidos</span>
           <span><strong>${c.paidCount}</strong> pagos</span>
@@ -1065,10 +1303,26 @@
         </div>
         <div class="contact-card__actions">
           ${c.phone ? `<a class="btn btn--whatsapp btn--xs" href="${waLink(c.phone, 'Olá' + (c.name ? ', ' + c.name : '') + '! Falo sobre seus pedidos na Kōura Impressões.')}" target="_blank" rel="noopener">WhatsApp</a>` : ''}
-          <button type="button" class="btn btn--ghost btn--xs js-contact-history" data-phone="${escapeHtml(c.phone)}">Histórico</button>
+          <button type="button" class="btn btn--ghost btn--xs js-contact-history" data-phone="${escapeHtml(c.phone)}" data-email="${escapeHtml(c.email)}">Pedidos</button>
           <button type="button" class="btn btn--ghost btn--xs js-client" data-phone="${escapeHtml(c.phone)}" data-email="${escapeHtml(c.email)}" data-name="${escapeHtml(c.name)}">Ficha</button>
+          <button type="button" class="btn btn--ghost btn--xs js-client-generator" data-id="${escapeHtml(c.id)}">Gerador</button>
         </div>
-      </article>`).join('');
+      </article>`;
+    }).join('');
+  }
+
+  async function loadClients() {
+    try {
+      const data = await api('/api/customers');
+      registeredCustomers = data.customers || [];
+      clientsLoaded = true;
+    } catch (err) {
+      clientsLoaded = false;
+      if (err.status === 401) { showLogin(); return; }
+      showAlert('Não foi possível carregar os cadastros: ' + err.message, 'error');
+    }
+    renderContacts();
+    renderDashboard();
   }
 
   function updateHoursWarning() {
@@ -1621,7 +1875,7 @@
       showAlert('Você saiu do painel.', 'info');
     });
 
-    $('#refreshAdminOrdersBtn').addEventListener('click', () => { loadOrders(); loadExpenses(financeMonth); checkHealth(); });
+    $('#refreshAdminOrdersBtn').addEventListener('click', () => { loadOrders(); loadClients(); loadExpenses(financeMonth); checkHealth(); });
     $('#adminSearch').addEventListener('input', applyFilters);
     $('#adminStatusFilter').addEventListener('change', applyFilters);
 
@@ -1706,10 +1960,19 @@
 
     const contactsSearch = $('#contactsSearch');
     if (contactsSearch) contactsSearch.addEventListener('input', renderContacts);
-    const contactsUnpaid = $('#contactsUnpaidOnly');
-    if (contactsUnpaid) contactsUnpaid.addEventListener('change', renderContacts);
+    const clientsFilter = $('#clientsFilter');
+    if (clientsFilter) clientsFilter.addEventListener('change', renderContacts);
     const refreshContacts = $('#refreshContactsBtn');
-    if (refreshContacts) refreshContacts.addEventListener('click', async () => { await loadOrders(); renderContacts(); });
+    if (refreshContacts) refreshContacts.addEventListener('click', async () => { await loadOrders(); await loadClients(); showAlert('Clientes e pedidos atualizados.', 'success'); });
+    const exportClients = $('#exportClientsBtn');
+    if (exportClients) exportClients.addEventListener('click', exportClientsCsv);
+
+    const refreshDashboard = $('#refreshDashboardBtn');
+    if (refreshDashboard) refreshDashboard.addEventListener('click', async () => {
+      await loadOrders();
+      await loadClients();
+      showAlert('Painel atualizado.', 'success');
+    });
 
     const bulkBtn = document.getElementById('bulkChargeBtn');
     if (bulkBtn) bulkBtn.addEventListener('click', openBulkCharge);
@@ -1931,14 +2194,26 @@
 
       const contactHistory = e.target.closest('.js-contact-history');
       if (contactHistory) {
-        const phone = contactHistory.getAttribute('data-phone');
+        const phone = contactHistory.getAttribute('data-phone') || '';
+        const email = contactHistory.getAttribute('data-email') || '';
         orderScope = 'active';
         $$('.admin-scope').forEach((x) => x.classList.toggle('is-active', x.getAttribute('data-scope') === 'active'));
-        document.getElementById('adminSearch').value = phone;
+        document.getElementById('adminSearch').value = phone || email;
         document.getElementById('adminStatusFilter').value = '';
         showTab('orders');
         applyFilters();
-        showAlert('Mostrando o histórico de ' + phone + '.', 'info');
+        showAlert('Mostrando os pedidos de ' + (phone || email) + '.', 'info');
+        return;
+      }
+
+      const clientGenerator = e.target.closest('.js-client-generator');
+      if (clientGenerator) {
+        const id = clientGenerator.getAttribute('data-id');
+        if (window.__kouraSelectClient) {
+          window.__kouraSelectClient(id).then((ok) => {
+            if (!ok) showAlert('Cliente não encontrado no seletor do gerador.', 'error');
+          }).catch(() => showAlert('Não foi possível abrir o gerador.', 'error'));
+        }
         return;
       }
       const del = e.target.closest('.js-exp-del');
@@ -2938,13 +3213,34 @@ body { font-family: Inter, "Segoe UI", Arial, sans-serif; font-size: 11pt; line-
       clientsCache = [];
     }
     const orders = (window.__kouraOrders || []).slice(0, 50);
-    const clientOpts = clientsCache.map((c) => `<option value="c:${encodeURIComponent(c.email)}">${esc(c.name || c.email)} — ${esc(c.whatsapp || 'sem WhatsApp')}</option>`).join('');
+    const clientOpts = clientsCache
+      .slice()
+      .sort((a, b) => Number(b.registered === true) - Number(a.registered === true) || String(a.name || '').localeCompare(String(b.name || ''), 'pt-BR'))
+      .map((c) => {
+        const id = c.id || c.email || c.phone || c.whatsapp || '';
+        return `<option value="c:${encodeURIComponent(id)}">${esc(c.name || c.email || c.whatsapp || 'Cliente')} — ${esc(c.whatsapp || c.email || 'sem contato')}${c.registered === false ? ' (só pedido)' : ''}</option>`;
+      }).join('');
     const orderOpts = orders.map((o) => `<option value="o:${encodeURIComponent(o.protocol)}">${esc(o.protocol)} — ${esc(o.customerName || '')}</option>`).join('');
     select.innerHTML = '<option value="">— selecione —</option>' +
       (clientOpts ? '<optgroup label="Clientes cadastrados">' + clientOpts + '</optgroup>' : '') +
       (orderOpts ? '<optgroup label="Pedidos recentes">' + orderOpts + '</optgroup>' : '');
     if (current) select.value = current;
   }
+
+  window.__kouraSelectClient = async (id) => {
+    const tab = document.getElementById('tabBtnDocs');
+    if (tab) tab.click();
+    await new Promise((resolve) => setTimeout(resolve, 250));
+    await loadClientsOptions();
+    const select = document.getElementById('docClientSelect');
+    if (!select) return false;
+    const value = 'c:' + encodeURIComponent(id);
+    const opt = [...select.options].find((o) => o.value === value);
+    if (!opt) return false;
+    select.value = value;
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+    return true;
+  };
 
   async function saveClientProfile(silent) {
     const email = (val('email') || lastClientEmail || '').trim().toLowerCase();
@@ -3061,7 +3357,7 @@ body { font-family: Inter, "Segoe UI", Arial, sans-serif; font-size: 11pt; line-
         const kind = v.slice(0, sep);
         const key = decodeURIComponent(v.slice(sep + 1));
         if (kind === 'c') {
-          const client = clientsCache.find((c) => c.email === key);
+          const client = clientsCache.find((c) => (c.id || c.email || c.phone) === key || c.email === key);
           if (client) fillFromClient(client);
         } else if (kind === 'o') {
           const order = (window.__kouraOrders || []).find((o) => o.protocol === key);

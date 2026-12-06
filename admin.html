@@ -64,7 +64,7 @@
           <button class="admin-tab" id="tabBtnCatalog" type="button" role="tab" aria-selected="false" aria-controls="tabCatalog">Catálogo</button>
           <button class="admin-tab" id="tabBtnNews" type="button" role="tab" aria-selected="false" aria-controls="tabNews">Novidades &amp; Banners</button>
           <button class="admin-tab" id="tabBtnDocs" type="button" role="tab" aria-selected="false" aria-controls="tabDocs">Modelos &amp; Gerador PDF</button>
-          <button class="admin-tab" id="tabBtnContacts" type="button" role="tab" aria-selected="false" aria-controls="tabContacts">Contatos</button>
+          <button class="admin-tab" id="tabBtnContacts" type="button" role="tab" aria-selected="false" aria-controls="tabContacts">Clientes / Cadastros</button>
         </div>
 
         <div id="tabOrders" role="tabpanel" aria-labelledby="tabBtnOrders" tabindex="0">
@@ -74,7 +74,39 @@
           Fora do horário de atendimento (09:00 às 13:00). Evite disparos agora.
         </div>
 
-        <section class="admin-finance" aria-label="Controle financeiro">
+        <section class="admin-dashboard" aria-label="Visão geral e gráficos">
+          <div class="admin-finance__head">
+            <div>
+              <span class="eyebrow"><span data-icon="receipt"></span> Visão geral</span>
+              <h2>Painel de gestão</h2>
+              <p class="account-muted">Indicadores e gráficos calculados a partir dos pedidos e cadastros no Redis.</p>
+            </div>
+            <button type="button" class="btn btn--ghost btn--sm" id="refreshDashboardBtn">Atualizar painel</button>
+          </div>
+          <div class="admin-kpis" id="adminKpis">
+            <div class="admin-kpi"><span>Clientes cadastrados</span><strong id="kpiClients">0</strong><small id="kpiClientsHint">—</small></div>
+            <div class="admin-kpi admin-kpi--money"><span>Receita paga</span><strong id="kpiPaidRevenue">R$ 0,00</strong><small>todos os pedidos</small></div>
+            <div class="admin-kpi admin-kpi--warn"><span>A receber</span><strong id="kpiPending">R$ 0,00</strong><small>não pagos e parciais</small></div>
+            <div class="admin-kpi"><span>Pedidos ativos</span><strong id="kpiActive">0</strong><small id="kpiActiveHint">—</small></div>
+            <div class="admin-kpi admin-kpi--muted"><span>Arquivados</span><strong id="kpiArchived">0</strong><small>fora da fila ativa</small></div>
+          </div>
+          <div class="admin-charts">
+            <article class="admin-chart-card">
+              <div class="admin-chart-card__head"><h3>Pedidos por pagamento</h3><span class="admin-chart-card__hint">contagem</span></div>
+              <div id="chartPayment" class="admin-chart-donut" role="img" aria-label="Pedidos por situação de pagamento"></div>
+            </article>
+            <article class="admin-chart-card">
+              <div class="admin-chart-card__head"><h3>Receita paga por mês</h3><span class="admin-chart-card__hint">últimos 6 meses</span></div>
+              <div id="chartMonths" class="admin-chart-bars" role="img" aria-label="Receita paga nos últimos seis meses"></div>
+            </article>
+            <article class="admin-chart-card admin-chart-card--wide">
+              <div class="admin-chart-card__head"><h3>Receita por categoria</h3><span class="admin-chart-card__hint">itens dos pedidos</span></div>
+              <div id="chartCategories" class="admin-chart-bars admin-chart-bars--h" role="img" aria-label="Receita por categoria de serviço"></div>
+            </article>
+          </div>
+        </section>
+
+                <section class="admin-finance" aria-label="Controle financeiro">
           <div class="admin-finance__head">
             <div>
               <span class="eyebrow"><span data-icon="receipt"></span> Financeiro</span>
@@ -534,20 +566,38 @@
         <div id="tabContacts" role="tabpanel" aria-labelledby="tabBtnContacts" tabindex="0" hidden>
           <div class="admin-crm__head">
             <div>
-              <span class="eyebrow"><span data-icon="user"></span> Contatos</span>
-              <h1>Base de clientes</h1>
-              <p class="account-muted">Pedidos agrupados por WhatsApp/e-mail, com saldo e histórico.</p>
+              <span class="eyebrow"><span data-icon="user"></span> Clientes / Cadastros</span>
+              <h1>Clientes e cadastros</h1>
+              <p class="account-muted">Todos os cadastros do Redis, inclusive sem pedido, mais contatos que só compraram. Busca por nome, e-mail, WhatsApp ou protocolo.</p>
             </div>
-            <button type="button" class="btn btn--ghost btn--sm" id="refreshContactsBtn">Atualizar</button>
+            <div class="admin-order-actions">
+              <button type="button" class="btn btn--ghost btn--sm" id="exportClientsBtn">Exportar clientes</button>
+              <button type="button" class="btn btn--ghost btn--sm" id="refreshContactsBtn">Atualizar</button>
+            </div>
+          </div>
+
+          <div class="clients-kpis" id="clientsKpis">
+            <div><span>Total de clientes</span><strong id="cliTotal">0</strong></div>
+            <div><span>Cadastrados</span><strong id="cliRegistered">0</strong></div>
+            <div><span>Só pedidos</span><strong id="cliGuests">0</strong></div>
+            <div><span>Gasto confirmado</span><strong id="cliSpent">R$ 0,00</strong></div>
+            <div class="is-warn"><span>Saldo pendente</span><strong id="cliBalance">R$ 0,00</strong></div>
           </div>
 
           <div class="admin-toolbar">
             <label class="search admin-search">
-              <span class="sr-only">Buscar contato</span>
+              <span class="sr-only">Buscar cliente</span>
               <span data-icon="search"></span>
-              <input type="search" id="contactsSearch" placeholder="Nome, telefone, e-mail ou protocolo…" autocomplete="off" />
+              <input type="search" id="contactsSearch" placeholder="Nome, e-mail, WhatsApp ou protocolo…" autocomplete="off" />
             </label>
-            <label class="admin-check"><input type="checkbox" id="contactsUnpaidOnly" /> Só com saldo em aberto</label>
+            <div class="sort">
+              <label for="clientsFilter">Filtro</label>
+              <select id="clientsFilter">
+                <option value="all">Todos</option>
+                <option value="balance">Com saldo pendente</option>
+                <option value="registered">Somente cadastrados</option>
+              </select>
+            </div>
           </div>
 
           <div class="admin-contacts-tools">
