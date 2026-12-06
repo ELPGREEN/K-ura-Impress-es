@@ -85,6 +85,9 @@
               <button class="admin-nav__item is-active" id="tabBtnOverview" type="button" role="tab" aria-selected="true" aria-controls="tabOverview" tabindex="0">
                 <span data-icon="chart"></span><span>Visão Geral</span>
               </button>
+              <button class="admin-nav__item" id="tabBtnFinance" type="button" role="tab" aria-selected="false" aria-controls="tabFinance" tabindex="-1">
+                <span data-icon="calculator"></span><span>Gastos &amp; Lucro</span>
+              </button>
               <button class="admin-nav__item" id="tabBtnOrders" type="button" role="tab" aria-selected="false" aria-controls="tabOrders" tabindex="-1">
                 <span data-icon="receipt"></span><span>Pedidos &amp; CRM</span><span class="admin-nav__badge" id="navBadgeOrders">0</span>
               </button>
@@ -141,46 +144,141 @@
           </div>
         </section>
 
-                <section class="admin-finance" aria-label="Controle financeiro">
-          <div class="admin-finance__head">
-            <div>
-              <span class="eyebrow"><span data-icon="receipt"></span> Financeiro</span>
-              <h2>Caixa e resultado</h2>
-            </div>
-            <div class="admin-finance__tools">
-              <label class="admin-month">Mês <input type="month" id="financeMonth" /></label>
-              <button type="button" class="btn btn--ghost btn--sm" id="exportCsvBtn">Exportar mês</button>
-              <button type="button" class="btn btn--ghost btn--sm" id="exportAllBtn">Exportar tudo</button>
-            </div>
-          </div>
-
-          <div class="admin-fin-grid">
-            <div class="admin-fin-card"><span>Recebido hoje</span><strong id="finTodayReceived">R$ 0,00</strong></div>
-            <div class="admin-fin-card"><span>A receber</span><strong id="finPending">R$ 0,00</strong></div>
-            <div class="admin-fin-card"><span>Serviços no mês</span><strong id="finMonthRevenue">R$ 0,00</strong></div>
-            <div class="admin-fin-card"><span>Repasses no mês</span><strong id="finMonthFees">R$ 0,00</strong></div>
-            <div class="admin-fin-card"><span>Despesas no mês</span><strong id="finMonthExpenses">R$ 0,00</strong></div>
-            <div class="admin-fin-card admin-fin-card--profit"><span>Lucro líquido</span><strong id="finMonthProfit">R$ 0,00</strong></div>
-          </div>
-
-          <div class="admin-expenses">
-            <form id="expenseForm" class="admin-expense-form">
-              <label class="admin-field"><span>Data</span><input type="date" id="expenseDate" required /></label>
-              <label class="admin-field"><span>Categoria</span>
-                <select id="expenseCategory">
-                  <option>Papelaria</option><option>Toner/Tinta</option><option>Internet</option>
-                  <option>Sistema/Software</option><option>Transporte</option><option>Outros</option>
-                </select>
-              </label>
-              <label class="admin-field admin-field--grow"><span>Descrição</span><input type="text" id="expenseDesc" placeholder="Ex.: resma de papel A4" required /></label>
-              <label class="admin-field"><span>Valor (R$)</span><input type="number" id="expenseAmount" min="0.01" step="0.01" inputmode="decimal" required /></label>
-              <button type="submit" class="btn btn--primary btn--sm">Lançar despesa</button>
-            </form>
-            <div id="expensesList" class="admin-expenses__list" aria-live="polite"></div>
-          </div>
         </section>
 
-        </section>
+        <div id="tabFinance" role="tabpanel" aria-labelledby="tabBtnFinance" tabindex="0" hidden>
+          <section class="finance-page" aria-label="Gastos e lucro">
+            <div class="finance-head">
+              <div>
+                <span class="eyebrow"><span data-icon="calculator"></span> Financeiro</span>
+                <h1>Gastos &amp; Lucro</h1>
+                <p class="account-muted">Compare entradas realizadas, gastos e lucro líquido. Valores a receber ficam separados e não entram no lucro até o pagamento.</p>
+              </div>
+              <div class="finance-tools">
+                <label class="finance-month"><span>Período</span><input type="month" id="financeMonth" /></label>
+                <button type="button" class="btn btn--ghost btn--sm" id="clearFinanceMonth">Limpar filtro</button>
+                <button type="button" class="btn btn--ghost btn--sm" id="exportCsvBtn">Exportar período</button>
+                <button type="button" class="btn btn--ghost btn--sm" id="exportAllBtn">Exportar tudo</button>
+              </div>
+            </div>
+            <p class="finance-period" id="financePeriodLabel" aria-live="polite"></p>
+
+            <div class="finance-kpis">
+              <article class="finance-kpi finance-kpi--income">
+                <span>Entradas realizadas</span>
+                <strong id="finRevenue">R$ 0,00</strong>
+                <small id="finRevenueHint">Pedidos pagos no período</small>
+              </article>
+              <article class="finance-kpi finance-kpi--expense">
+                <span>Gastos / saídas</span>
+                <strong id="finExpenses">R$ 0,00</strong>
+                <small id="finExpensesHint">Nenhum lançamento</small>
+              </article>
+              <article class="finance-kpi finance-kpi--profit" id="finProfitCard">
+                <span>Lucro líquido</span>
+                <strong id="finProfit">R$ 0,00</strong>
+                <small id="finProfitHint">Entradas menos gastos</small>
+              </article>
+              <article class="finance-kpi finance-kpi--pending">
+                <span>A receber</span>
+                <strong id="finPending">R$ 0,00</strong>
+                <small>Previsão; fora do lucro realizado</small>
+              </article>
+              <article class="finance-kpi finance-kpi--fees">
+                <span>Repasses oficiais</span>
+                <strong id="finFees">R$ 0,00</strong>
+                <small>Taxas pagas no período</small>
+              </article>
+            </div>
+
+            <div class="finance-compare">
+              <article class="finance-panel">
+                <div class="finance-panel__head">
+                  <div>
+                    <h2>Entradas vs. saídas</h2>
+                    <p class="account-muted">Receita realizada e gastos do período selecionado.</p>
+                  </div>
+                </div>
+                <div id="financeCompare" class="finance-bars" role="img" aria-label="Comparação entre entradas e saídas"></div>
+                <div class="finance-legend">
+                  <span><i class="finance-dot finance-dot--income"></i> Entradas</span>
+                  <span><i class="finance-dot finance-dot--expense"></i> Saídas</span>
+                </div>
+              </article>
+
+              <article class="finance-panel">
+                <div class="finance-panel__head">
+                  <div>
+                    <h2>Gastos por categoria</h2>
+                    <p class="account-muted">Distribuição das saídas no período.</p>
+                  </div>
+                </div>
+                <div id="financeCategories" class="finance-bars finance-bars--stack" role="img" aria-label="Gastos por categoria"></div>
+              </article>
+            </div>
+
+            <section class="finance-expenses" aria-label="Lançamentos de gastos">
+              <div class="finance-expenses__head">
+                <div>
+                  <h2 id="expenseFormTitle">Novo gasto</h2>
+                  <p class="account-muted">Registre insumos, taxas, ferramentas, divulgação e outros custos.</p>
+                </div>
+                <span class="finance-count" id="financeExpenseCount">0 lançamentos</span>
+              </div>
+
+              <form id="expenseForm" class="finance-form" novalidate>
+                <input type="hidden" id="expenseId" value="" />
+                <div class="finance-form__grid">
+                  <label class="field"><span>Data</span><input type="date" id="expenseDate" required /></label>
+                  <label class="field"><span>Categoria</span>
+                    <select id="expenseCategory">
+                      <option>Insumos &amp; Impressão</option>
+                      <option>Taxas &amp; Repasses</option>
+                      <option>Ferramentas &amp; Assinaturas</option>
+                      <option>Divulgação</option>
+                      <option>Outros</option>
+                    </select>
+                  </label>
+                  <label class="field finance-form__desc"><span>Descrição</span><input type="text" id="expenseDesc" maxlength="140" placeholder="Ex.: resma de papel A4, tinta, anúncio…" required /></label>
+                  <label class="field"><span>Valor (R$)</span><input type="text" id="expenseAmount" inputmode="decimal" placeholder="0,00" required /></label>
+                  <label class="field"><span>Forma de pagamento</span>
+                    <select id="expensePayment">
+                      <option>Pix</option><option>Dinheiro</option><option>Cartão</option>
+                      <option>Boleto</option><option>Transferência</option><option>Outro</option>
+                    </select>
+                  </label>
+                  <label class="field finance-form__notes"><span>Observações (opcional)</span><input type="text" id="expenseNotes" maxlength="500" placeholder="Fornecedor, nota fiscal, detalhes…" /></label>
+                </div>
+                <div class="account-form__actions finance-form__actions">
+                  <button type="submit" class="btn btn--primary btn--sm" id="expenseSubmit">Lançar gasto</button>
+                  <button type="button" class="btn btn--ghost btn--sm" id="expenseCancelEdit" hidden>Cancelar edição</button>
+                  <small class="account-muted" id="expenseFormHint">O valor é salvo em reais e entra no cálculo do lucro do período.</small>
+                </div>
+              </form>
+
+              <div class="finance-filters">
+                <label class="search">
+                  <span class="sr-only">Buscar gasto</span>
+                  <span data-icon="search"></span>
+                  <input type="search" id="expenseSearch" placeholder="Buscar por descrição, categoria ou observação…" autocomplete="off" />
+                </label>
+                <label class="field field--inline"><span>Categoria</span>
+                  <select id="expenseFilterCategory">
+                    <option value="all">Todas as categorias</option>
+                    <option>Insumos &amp; Impressão</option>
+                    <option>Taxas &amp; Repasses</option>
+                    <option>Ferramentas &amp; Assinaturas</option>
+                    <option>Divulgação</option>
+                    <option>Outros</option>
+                  </select>
+                </label>
+                <button type="button" class="btn btn--ghost btn--sm" id="refreshExpensesBtn">Atualizar gastos</button>
+              </div>
+
+              <div id="expensesList" class="finance-list" aria-live="polite"></div>
+            </section>
+          </section>
+        </div>
 
         <div id="tabOrders" role="tabpanel" aria-labelledby="tabBtnOrders" tabindex="0" hidden>
         <div class="admin-crm__head">
@@ -695,9 +793,9 @@
   <!-- Área de impressão: só o documento sai no PDF -->
   <div id="printRoot" aria-hidden="true"></div>
 
-  <script src="assets/js/config.js?v=20261219"></script>
-  <script src="assets/js/icons.js?v=20261219"></script>
-  <script src="assets/js/services.js?v=20261219"></script>
-  <script src="admin.js?v=20261219"></script>
+  <script src="assets/js/config.js?v=20261220"></script>
+  <script src="assets/js/icons.js?v=20261220"></script>
+  <script src="assets/js/services.js?v=20261220"></script>
+  <script src="admin.js?v=20261220"></script>
 </body>
 </html>

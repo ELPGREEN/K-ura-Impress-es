@@ -221,7 +221,7 @@
     if (adminLoginBack) adminLoginBack.hidden = true;
     showTab('overview');
     checkHealth();
-    loadExpenses(financeMonth);
+    loadExpenses();
     loadClients();
     loadCatalogAdmin();
     if (window.__kouraLoadClients) window.__kouraLoadClients();
@@ -461,18 +461,21 @@
 
   function showTab(which) {
     const isOverview = which === 'overview';
+    const isFinance = which === 'finance';
     const isOrders = which === 'orders';
     const isDocs = which === 'docs';
     const isContacts = which === 'contacts';
     const isCatalog = which === 'catalog';
     const isNews = which === 'news';
     const btnOverview = $('#tabBtnOverview');
+    const btnFinance = $('#tabBtnFinance');
     const btnOrders = $('#tabBtnOrders');
     const btnDocs = $('#tabBtnDocs');
     const btnContacts = $('#tabBtnContacts');
     const btnCatalog = $('#tabBtnCatalog');
     const btnNews = $('#tabBtnNews');
     const panelOverview = $('#tabOverview');
+    const panelFinance = $('#tabFinance');
     const panelOrders = $('#tabOrders');
     const panelDocs = $('#tabDocs');
     const panelContacts = $('#tabContacts');
@@ -480,31 +483,40 @@
     const panelNews = $('#tabNews');
     if (!btnOrders || !btnDocs) return;
     if (btnOverview) btnOverview.classList.toggle('is-active', isOverview);
+    if (btnFinance) btnFinance.classList.toggle('is-active', isFinance);
     btnOrders.classList.toggle('is-active', isOrders);
     btnDocs.classList.toggle('is-active', isDocs);
     if (btnContacts) btnContacts.classList.toggle('is-active', isContacts);
     if (btnCatalog) btnCatalog.classList.toggle('is-active', isCatalog);
     if (btnNews) btnNews.classList.toggle('is-active', isNews);
     if (btnOverview) btnOverview.setAttribute('aria-selected', isOverview ? 'true' : 'false');
+    if (btnFinance) btnFinance.setAttribute('aria-selected', isFinance ? 'true' : 'false');
     btnOrders.setAttribute('aria-selected', isOrders ? 'true' : 'false');
     btnDocs.setAttribute('aria-selected', isDocs ? 'true' : 'false');
     if (btnContacts) btnContacts.setAttribute('aria-selected', isContacts ? 'true' : 'false');
     if (btnCatalog) btnCatalog.setAttribute('aria-selected', isCatalog ? 'true' : 'false');
     if (btnNews) btnNews.setAttribute('aria-selected', isNews ? 'true' : 'false');
     if (panelOverview) panelOverview.hidden = !isOverview;
+    if (panelFinance) panelFinance.hidden = !isFinance;
     panelOrders.hidden = !isOrders;
     panelDocs.hidden = !isDocs;
     if (panelContacts) panelContacts.hidden = !isContacts;
     if (panelCatalog) panelCatalog.hidden = !isCatalog;
     if (panelNews) panelNews.hidden = !isNews;
-    [btnOverview, btnOrders, btnDocs, btnContacts, btnCatalog, btnNews].forEach((btn) => {
+    [btnOverview, btnFinance, btnOrders, btnDocs, btnContacts, btnCatalog, btnNews].forEach((btn) => {
       if (btn) btn.tabIndex = btn.classList.contains('is-active') ? 0 : -1;
     });
     if (isOverview) renderDashboard();
+    if (isFinance) { renderFinance(); renderExpenses(); }
     if (isContacts) { if (!clientsLoaded) loadClients(); else { renderContacts(); renderDashboard(); } }
     if (isCatalog) loadCatalogAdmin();
     if (isNews) loadNewsAdmin();
     if (isDocs && window.__kouraLoadClients) window.__kouraLoadClients();
+    const activeBtn = [btnOverview, btnFinance, btnOrders, btnContacts, btnCatalog, btnNews, btnDocs]
+      .find((b) => b && b.classList.contains('is-active'));
+    if (activeBtn && window.matchMedia('(max-width: 1100px)').matches) {
+      activeBtn.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+    }
   }
 
   async function loadOrders() {
@@ -549,6 +561,7 @@
           const o = allOrders.find((x) => x.protocol === protocol);
           if (o) o.status = status;
           renderStats(allOrders);
+          renderFinance();
           showAlert(`Pedido ${protocol} atualizado para "${statusLabel(status)}".`, 'success');
           applyFilters();
         } catch (err) {
@@ -780,104 +793,319 @@
 
   /* ---------------- Financeiro ---------------- */
 
+  const EXPENSE_CATEGORIES = [
+    'Insumos & Impressão',
+    'Taxas & Repasses',
+    'Ferramentas & Assinaturas',
+    'Divulgação',
+    'Outros',
+  ];
+
   let expenses = [];
   let financeMonth = new Date().toISOString().slice(0, 7);
+  let editingExpenseId = '';
+  let expenseSearch = '';
+  let expenseCategoryFilter = 'all';
+
+  function parseMoneyInput(value) {
+    if (value == null || value === '') return null;
+    let s = String(value).trim().replace(/[^\d,.-]/g, '');
+    if (!s) return null;
+    if (s.includes(',') && s.includes('.')) s = s.replace(/\./g, '').replace(',', '.');
+    else if (s.includes(',')) s = s.replace(',', '.');
+    const n = Number(s);
+    return Number.isFinite(n) ? n : NaN;
+  }
 
   function normalizePhone(v) {
     return digits(v).replace(/^55/, '');
   }
 
-  function renderFinance() {
-    const today = todayISO();
-    const paidOrders = allOrders.filter((o) => simplePaymentStatus(o) === 'paid');
-    const receivedToday = allOrders
-      .filter((o) => o.paidAt && String(o.paidAt).slice(0, 10) === today)
-      .reduce((sum, o) => {
-        const g = paymentGroupOf(o);
-        if (g === 'paid') return sum + orderTotal(o);
-        if (g === 'partial') return sum + (Number(o.paidAmount) || 0);
-        return sum;
-      }, 0);
-    const pending = allOrders
-      .filter((o) => paymentGroupOf(o) !== 'paid' && o.status !== 'cancelado')
-      .reduce((sum, o) => sum + balanceOf(o), 0);
-    const monthPaid = paidOrders.filter((o) => monthOf(o.paidAt) === financeMonth);
-    const revenue = monthPaid.reduce((sum, o) => sum + orderServiceValue(o), 0);
-    const fees = monthPaid.reduce((sum, o) => sum + (Number(o.officialFee) || 0), 0);
-    const monthExpenses = expenses.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
-    const profit = revenue - monthExpenses;
-
-    const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = fmtMoney(val); };
-    set('finTodayReceived', receivedToday);
-    set('finPending', pending);
-    set('finMonthRevenue', revenue);
-    set('finMonthFees', fees);
-    set('finMonthExpenses', monthExpenses);
-    set('finMonthProfit', profit);
-    const p = document.getElementById('finMonthProfit');
-    if (p) p.classList.toggle('is-negative', profit < 0);
+  function normalizeSearch(v) {
+    return String(v || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   }
 
-  async function loadExpenses(month) {
+  function expenseTitle(e) {
+    return (e && (e.title || e.description)) || 'Gasto';
+  }
+
+  function expenseInPeriod(e) {
+    return !financeMonth || String(e.date || '').startsWith(financeMonth);
+  }
+
+  function periodTextFor(month) {
+    if (!month) return 'Todos os períodos';
+    const d = new Date(month + '-01T12:00:00');
+    if (Number.isNaN(d.getTime())) return month;
+    return d.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+  }
+
+  function financePeriodText() {
+    return periodTextFor(financeMonth);
+  }
+
+  function financePending() {
+    return allOrders
+      .filter((o) => paymentGroupOf(o) !== 'paid' && o.status !== 'cancelado')
+      .reduce((sum, o) => sum + balanceOf(o), 0);
+  }
+
+  function financeTotalsFor(month) {
+    const paidOrders = allOrders.filter((o) =>
+      simplePaymentStatus(o) === 'paid' && (!month || monthOf(o.paidAt) === month)
+    );
+    const periodExpenses = expenses.filter((e) => !month || String(e.date || '').startsWith(month));
+    const revenue = paidOrders.reduce((sum, o) => sum + orderServiceValue(o), 0);
+    const fees = paidOrders.reduce((sum, o) => sum + (Number(o.officialFee) || 0), 0);
+    const expenseTotal = periodExpenses.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+    return {
+      paidOrders,
+      periodExpenses,
+      revenue,
+      fees,
+      expenseTotal,
+      pending: financePending(),
+      profit: revenue - expenseTotal,
+    };
+  }
+
+  function computeFinance() {
+    return financeTotalsFor(financeMonth);
+  }
+
+  function financeBar(label, value, max, cls, detail) {
+    const pct = max > 0 ? Math.max(value > 0 ? 2 : 0, Math.min(100, (value / max) * 100)) : 0;
+    return `
+      <div class="finance-bar-row">
+        <div class="finance-bar-head"><span>${escapeHtml(label)}</span><strong>${fmtMoney(value)}</strong></div>
+        <div class="finance-bar"><span class="finance-bar__fill finance-bar__fill--${cls}" style="width:${pct.toFixed(1)}%"></span></div>
+        ${detail ? `<small>${escapeHtml(detail)}</small>` : ''}
+      </div>`;
+  }
+
+  function renderFinanceCompare(totals) {
+    const wrap = document.getElementById('financeCompare');
+    if (!wrap) return;
+    const max = Math.max(totals.revenue, totals.expenseTotal, 0);
+    wrap.innerHTML =
+      financeBar('Entradas', totals.revenue, max, 'income', `${totals.paidOrders.length} pedido(s) pago(s)`) +
+      financeBar('Saídas', totals.expenseTotal, max, 'expense', `${totals.periodExpenses.length} lançamento(s)`);
+  }
+
+  function renderFinanceCategories(periodExpenses) {
+    const wrap = document.getElementById('financeCategories');
+    if (!wrap) return;
+    const map = new Map(EXPENSE_CATEGORIES.map((c) => [c, 0]));
+    periodExpenses.forEach((e) => {
+      const key = EXPENSE_CATEGORIES.includes(e.category) ? e.category : 'Outros';
+      map.set(key, (map.get(key) || 0) + (Number(e.amount) || 0));
+    });
+    const rows = [...map.entries()].filter(([, value]) => value > 0).sort((a, b) => b[1] - a[1]);
+    if (!rows.length) {
+      wrap.innerHTML = '<p class="finance-empty">Nenhum gasto no período selecionado.</p>';
+      return;
+    }
+    const max = Math.max(...rows.map(([, value]) => value), 0);
+    wrap.innerHTML = rows.map(([cat, value]) =>
+      financeBar(cat, value, max, 'category', `${Math.round((value / (totalsSafe(periodExpenses) || 1)) * 100)}% do total`)
+    ).join('');
+  }
+
+  function totalsSafe(periodExpenses) {
+    return periodExpenses.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+  }
+
+  function renderFinance() {
+    const totals = computeFinance();
+    const period = financePeriodText();
+    const set = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value; };
+    set('finRevenue', fmtMoney(totals.revenue));
+    set('finExpenses', fmtMoney(totals.expenseTotal));
+    set('finProfit', fmtMoney(totals.profit));
+    set('finPending', fmtMoney(totals.pending));
+    set('finFees', fmtMoney(totals.fees));
+
+    set('finRevenueHint', `${totals.paidOrders.length} pedido(s) pago(s) · ${period}`);
+    set('finExpensesHint', `${totals.periodExpenses.length} lançamento(s) · ${period}`);
+    const margin = totals.revenue > 0 ? (totals.profit / totals.revenue) * 100 : 0;
+    set('finProfitHint', totals.revenue > 0
+      ? `${totals.profit >= 0 ? 'Resultado positivo' : 'Prejuízo no período'} · margem ${margin.toFixed(1)}%`
+      : (totals.expenseTotal > 0 ? 'Sem entradas pagas no período' : 'Entradas menos gastos'));
+
+    const periodLabel = document.getElementById('financePeriodLabel');
+    if (periodLabel) periodLabel.textContent = 'Período: ' + period + '.';
+    const profitCard = document.getElementById('finProfitCard');
+    if (profitCard) {
+      profitCard.classList.toggle('is-negative', totals.profit < 0);
+      profitCard.classList.toggle('is-positive', totals.profit >= 0);
+    }
+    renderFinanceCompare(totals);
+    renderFinanceCategories(totals.periodExpenses);
+  }
+
+  async function loadExpenses() {
+    const list = document.getElementById('expensesList');
+    if (list) list.innerHTML = '<p class="account-muted">Carregando gastos…</p>';
     try {
-      const data = await api('/api/expenses?month=' + encodeURIComponent(month));
-      expenses = data.expenses || [];
+      const data = await api('/api/expenses', { method: 'GET' });
+      expenses = Array.isArray(data.expenses) ? data.expenses : [];
     } catch (err) {
       expenses = [];
       if (err.status !== 401) showAlert(err.message, 'error');
     }
-    renderExpenses();
     renderFinance();
+    renderExpenses();
+  }
+
+  function filteredExpenses() {
+    const q = normalizeSearch(expenseSearch).trim();
+    return expenses.filter((e) => {
+      if (!expenseInPeriod(e)) return false;
+      if (expenseCategoryFilter !== 'all' && e.category !== expenseCategoryFilter) return false;
+      if (!q) return true;
+      return normalizeSearch([expenseTitle(e), e.category, e.paymentMethod, e.notes].join(' ')).includes(q);
+    }).sort((a, b) => {
+      const byDate = String(b.date).localeCompare(String(a.date));
+      if (byDate !== 0) return byDate;
+      return String(b.createdAt || '').localeCompare(String(a.createdAt || ''));
+    });
+  }
+
+  function fmtDay(iso) {
+    const parts = String(iso || '').split('-');
+    return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : (iso || '—');
   }
 
   function renderExpenses() {
     const list = document.getElementById('expensesList');
     if (!list) return;
+    const filtered = filteredExpenses();
+    const count = document.getElementById('financeExpenseCount');
+    if (count) {
+      count.textContent = filtered.length === expenses.length
+        ? `${filtered.length} lançamento(s)`
+        : `${filtered.length} de ${expenses.length} lançamento(s)`;
+    }
     if (!expenses.length) {
-      list.innerHTML = '<p class="account-muted">Nenhuma despesa lançada neste mês.</p>';
+      list.innerHTML = '<p class="finance-empty">Nenhum gasto cadastrado. Use o formulário acima para lançar a primeira saída.</p>';
       return;
     }
-    const rows = expenses.slice().sort((a, b) => String(b.date).localeCompare(String(a.date))).map((e) => `
-      <div class="expense-row">
-        <span class="expense-row__date">${fmtDate(e.date + 'T12:00:00')}</span>
-        <span class="expense-row__cat">${escapeHtml(e.category || 'Geral')}</span>
-        <span class="expense-row__desc">${escapeHtml(e.description)}</span>
-        <strong class="expense-row__amount">${fmtMoney(e.amount)}</strong>
-        <button type="button" class="js-exp-del" data-id="${escapeHtml(e.id)}" aria-label="Remover despesa">×</button>
-      </div>`).join('');
-    const total = expenses.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
-    list.innerHTML = rows + `<div class="expense-total">Total do mês: <strong>${fmtMoney(total)}</strong></div>`;
+    if (!filtered.length) {
+      list.innerHTML = '<p class="finance-empty">Nenhum gasto encontrado para este período ou filtro.</p>';
+      return;
+    }
+    const total = filtered.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+    list.innerHTML = filtered.map((e) => {
+      const notes = e.notes ? ' · ' + escapeHtml(e.notes) : '';
+      return `
+        <article class="finance-row">
+          <div class="finance-row__main">
+            <strong>${escapeHtml(expenseTitle(e))}</strong>
+            <span>${escapeHtml(e.category || 'Outros')} · ${escapeHtml(e.paymentMethod || 'Outro')}${notes}</span>
+          </div>
+          <span class="finance-row__date">${fmtDay(e.date)}</span>
+          <strong class="finance-row__amount">${fmtMoney(e.amount)}</strong>
+          <div class="finance-row__actions">
+            <button type="button" class="btn btn--ghost btn--xs js-expense-edit" data-id="${escapeHtml(e.id)}">Editar</button>
+            <button type="button" class="btn btn--ghost btn--xs js-expense-del" data-id="${escapeHtml(e.id)}">Excluir</button>
+          </div>
+        </article>`;
+    }).join('') + `<div class="finance-list__total">Total filtrado <strong>${fmtMoney(total)}</strong></div>`;
   }
 
-  async function addExpense(ev) {
+  function setExpenseFormMode(editing) {
+    const title = document.getElementById('expenseFormTitle');
+    const submit = document.getElementById('expenseSubmit');
+    const cancel = document.getElementById('expenseCancelEdit');
+    const hint = document.getElementById('expenseFormHint');
+    if (title) title.textContent = editing ? 'Editar gasto' : 'Novo gasto';
+    if (submit) submit.textContent = editing ? 'Salvar alterações' : 'Lançar gasto';
+    if (cancel) cancel.hidden = !editing;
+    if (hint) hint.textContent = editing
+      ? 'Altere os dados e salve. A lista e o lucro são atualizados na hora.'
+      : 'O valor é salvo em reais e entra no cálculo do lucro do período.';
+  }
+
+  function resetExpenseForm() {
+    editingExpenseId = '';
+    const form = document.getElementById('expenseForm');
+    if (form) form.reset();
+    const id = document.getElementById('expenseId');
+    if (id) id.value = '';
+    const date = document.getElementById('expenseDate');
+    if (date) date.value = todayISO();
+    const category = document.getElementById('expenseCategory');
+    if (category) category.selectedIndex = 0;
+    const payment = document.getElementById('expensePayment');
+    if (payment) payment.value = 'Pix';
+    setExpenseFormMode(false);
+  }
+
+  function startEditExpense(id) {
+    const expense = expenses.find((e) => e.id === id);
+    if (!expense) return;
+    editingExpenseId = id;
+    const idInput = document.getElementById('expenseId');
+    const date = document.getElementById('expenseDate');
+    const category = document.getElementById('expenseCategory');
+    const desc = document.getElementById('expenseDesc');
+    const amount = document.getElementById('expenseAmount');
+    const payment = document.getElementById('expensePayment');
+    const notes = document.getElementById('expenseNotes');
+    if (idInput) idInput.value = id;
+    if (date) date.value = expense.date || todayISO();
+    if (category) category.value = expense.category || 'Outros';
+    if (desc) desc.value = expenseTitle(expense);
+    if (amount) amount.value = Number(expense.amount || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    if (payment) payment.value = expense.paymentMethod || 'Outro';
+    if (notes) notes.value = expense.notes || '';
+    setExpenseFormMode(true);
+    const form = document.getElementById('expenseForm');
+    if (form) form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  async function saveExpense(ev) {
     ev.preventDefault();
-    const date = document.getElementById('expenseDate').value;
-    const category = document.getElementById('expenseCategory').value;
-    const description = document.getElementById('expenseDesc').value.trim();
-    const amount = Number(document.getElementById('expenseAmount').value);
-    if (!description || !Number.isFinite(amount) || amount <= 0) {
-      showAlert('Informe descrição e valor da despesa.', 'error');
-      return;
+    const date = (document.getElementById('expenseDate') || {}).value || '';
+    const category = (document.getElementById('expenseCategory') || {}).value || 'Outros';
+    const description = ((document.getElementById('expenseDesc') || {}).value || '').trim();
+    const amount = parseMoneyInput((document.getElementById('expenseAmount') || {}).value || '');
+    const paymentMethod = (document.getElementById('expensePayment') || {}).value || 'Outro';
+    const notes = ((document.getElementById('expenseNotes') || {}).value || '').trim();
+    if (!description) return showAlert('Informe a descrição do gasto.', 'error');
+    if (!date) return showAlert('Informe a data do gasto.', 'error');
+    if (amount === null || !Number.isFinite(amount) || amount <= 0) {
+      return showAlert('Valor do gasto inválido. Use um número como 49,90.', 'error');
     }
+    const submit = document.getElementById('expenseSubmit');
+    if (submit) submit.disabled = true;
     try {
-      await api('/api/expenses', {
-        method: 'POST',
-        body: JSON.stringify({ month: financeMonth, date, category, description, amount }),
-      });
-      document.getElementById('expenseDesc').value = '';
-      document.getElementById('expenseAmount').value = '';
-      await loadExpenses(financeMonth);
-      showAlert('Despesa lançada.', 'success');
+      const payload = { date, category, title: description, description, amount, paymentMethod, notes };
+      if (editingExpenseId) {
+        await api('/api/expenses', { method: 'PATCH', body: JSON.stringify({ id: editingExpenseId, ...payload }) });
+        showAlert('Gasto atualizado.', 'success');
+      } else {
+        await api('/api/expenses', { method: 'POST', body: JSON.stringify(payload) });
+        showAlert('Gasto lançado.', 'success');
+      }
+      resetExpenseForm();
+      await loadExpenses();
     } catch (err) {
       showAlert(err.message, 'error');
+    } finally {
+      if (submit) submit.disabled = false;
     }
   }
 
   async function deleteExpense(id) {
+    const expense = expenses.find((e) => e.id === id);
+    if (!expense) return;
+    if (!window.confirm(`Excluir o gasto “${expenseTitle(expense)}” de ${fmtMoney(expense.amount)}?`)) return;
     try {
-      await api('/api/expenses?month=' + encodeURIComponent(financeMonth) + '&id=' + encodeURIComponent(id), { method: 'DELETE' });
-      await loadExpenses(financeMonth);
-      showAlert('Despesa removida.', 'success');
+      await api('/api/expenses?id=' + encodeURIComponent(id), { method: 'DELETE' });
+      if (editingExpenseId === id) resetExpenseForm();
+      await loadExpenses();
+      showAlert('Gasto excluído.', 'success');
     } catch (err) {
       showAlert(err.message, 'error');
     }
@@ -889,34 +1117,63 @@
     return '"' + s.replace(/"/g, '""') + '"';
   }
 
+  function csvMoney(v) {
+    return Number(v || 0).toFixed(2).replace('.', ',');
+  }
+
+  function pushFinanceSummary(rows, month) {
+    const totals = financeTotalsFor(month);
+    rows.push(['Resumo financeiro', periodTextFor(month)]);
+    rows.push(['Entradas realizadas (R$)', csvMoney(totals.revenue)]);
+    rows.push(['Gastos / saídas (R$)', csvMoney(totals.expenseTotal)]);
+    rows.push(['Lucro líquido (R$)', csvMoney(totals.profit)]);
+    rows.push(['Repasses oficiais pagos (R$)', csvMoney(totals.fees)]);
+    rows.push(['A receber em aberto (R$)', csvMoney(totals.pending)]);
+    rows.push(['Observação', 'A receber é previsão e não entra no lucro realizado.']);
+    rows.push([]);
+  }
+
+  function pushExpenseRows(rows, list) {
+    rows.push(['Gastos / saídas']);
+    rows.push(['Data', 'Descrição', 'Categoria', 'Forma de pagamento', 'Valor (R$)', 'Observações']);
+    list.slice().sort((a, b) => String(b.date).localeCompare(String(a.date))).forEach((e) => {
+      rows.push([
+        e.date || '', expenseTitle(e), e.category || 'Outros', e.paymentMethod || 'Outro',
+        csvMoney(e.amount), e.notes || '',
+      ]);
+    });
+  }
+
   function exportCsv() {
     const month = financeMonth;
+    const totals = financeTotalsFor(month);
     const rows = [];
+    pushFinanceSummary(rows, month);
+    rows.push(['Pedidos']);
     rows.push(['Tipo', 'Protocolo', 'Data', 'Cliente', 'WhatsApp', 'E-mail', 'Serviço', 'Status funil', 'Pagamento', 'Valor serviço', 'Repasse', 'Total', 'Nota']);
     allOrders
-      .filter((o) => monthOf(o.createdAt) === month || monthOf(o.paidAt) === month)
+      .filter((o) => !month || monthOf(o.createdAt) === month || monthOf(o.paidAt) === month)
       .forEach((o) => {
         rows.push([
           'Pedido', o.protocol, String(o.createdAt || '').slice(0, 10), o.customerName || '', o.whatsapp || '', o.email || '',
           (o.items || []).map((i) => `${i.qty}x ${i.name}`).join(' | '),
-          statusLabel(o.status), paymentLabel(o), String(orderServiceValue(o)).replace('.', ','),
-          String(o.officialFee || 0).replace('.', ','), String(orderTotal(o)).replace('.', ','), o.adminNote || '',
+          statusLabel(o.status), paymentLabel(o), csvMoney(orderServiceValue(o)),
+          csvMoney(o.officialFee || 0), csvMoney(orderTotal(o)), o.adminNote || '',
         ]);
       });
-    expenses.forEach((e) => {
-      rows.push(['Despesa', '', e.date || '', '', '', '', e.description, '', e.category, '', '', String(e.amount || 0).replace('.', ','), '']);
-    });
+    rows.push([]);
+    pushExpenseRows(rows, totals.periodExpenses);
     const csv = '\ufeff' + rows.map((r) => r.map(csvCell).join(';')).join('\r\n');
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `koura-financeiro-${month}.csv`;
+    a.download = `koura-financeiro-${month || 'todos'}.csv`;
     document.body.appendChild(a);
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 4000);
-    showAlert('CSV do mês gerado.', 'success');
+    showAlert('CSV do período gerado.', 'success');
   }
 
   function exportClientsCsv() {
@@ -947,25 +1204,26 @@
 
   function exportAllCsv() {
     const rows = [];
+    pushFinanceSummary(rows, '');
+    rows.push(['Pedidos']);
     rows.push(['Tipo', 'Protocolo', 'Data', 'Cliente', 'WhatsApp', 'E-mail', 'Serviço', 'Status funil', 'Pagamento', 'Forma', 'Valor serviço', 'Repasse', 'Total', 'Pago (sinal)', 'Arquivado', 'Nota']);
     allOrders.forEach((o) => {
       rows.push([
         o.source === 'legacy' ? 'Legado' : 'Pedido', o.protocol, String(o.createdAt || '').slice(0, 10), o.customerName || '',
         o.whatsapp || '', o.email || '', (o.items || []).map((i) => `${i.qty}x ${i.name}`).join(' | '),
         statusLabel(o.status), paymentLabel(o), methodLabel(methodOf(o)),
-        String(orderServiceValue(o)).replace('.', ','), String(o.officialFee || 0).replace('.', ','),
-        String(orderTotal(o)).replace('.', ','), String(o.paidAmount || 0).replace('.', ','), o.archived ? 'Sim' : 'Não', o.adminNote || '',
+        csvMoney(orderServiceValue(o)), csvMoney(o.officialFee || 0),
+        csvMoney(orderTotal(o)), csvMoney(o.paidAmount || 0), o.archived ? 'Sim' : 'Não', o.adminNote || '',
       ]);
     });
-    expenses.forEach((e) => {
-      rows.push(['Despesa', '', e.date || '', '', '', '', e.description, '', e.category, '', '', '', String(e.amount || 0).replace('.', ','), '', '', '']);
-    });
+    rows.push([]);
+    pushExpenseRows(rows, expenses);
     const csv = '\ufeff' + rows.map((r) => r.map(csvCell).join(';')).join('\r\n');
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'koura-pedidos-todos.csv';
+    a.download = 'koura-financeiro-todos.csv';
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -1069,7 +1327,7 @@
     }
     showAlert(`Importação: ${ok} pedido(s) criado(s), ${fail} ignorado(s).`, ok ? 'success' : 'error');
     await loadOrders();
-    await loadExpenses(financeMonth);
+    await loadExpenses();
   }
 
   /* ---------------- Ficha do cliente ---------------- */
@@ -1186,7 +1444,7 @@
       document.getElementById('manualOrderForm').reset();
       document.getElementById('manualOrderForm').hidden = true;
       await loadOrders();
-      await loadExpenses(financeMonth);
+      await loadExpenses();
     } catch (err) {
       showAlert(err.message, 'error');
     }
@@ -2092,17 +2350,19 @@
       showAlert('Você saiu do painel.', 'info');
     });
 
-    $('#refreshAdminOrdersBtn').addEventListener('click', () => { loadOrders(); loadClients(); loadExpenses(financeMonth); checkHealth(); });
+    $('#refreshAdminOrdersBtn').addEventListener('click', () => { loadOrders(); loadClients(); loadExpenses(); checkHealth(); });
     $('#adminSearch').addEventListener('input', applyFilters);
     $('#adminStatusFilter').addEventListener('change', applyFilters);
 
     const btnOverview = $('#tabBtnOverview');
+    const btnFinance = $('#tabBtnFinance');
     const btnOrders = $('#tabBtnOrders');
     const btnDocs = $('#tabBtnDocs');
     const btnContacts = $('#tabBtnContacts');
     const btnCatalog = $('#tabBtnCatalog');
     const btnNews = $('#tabBtnNews');
     if (btnOverview) btnOverview.addEventListener('click', () => showTab('overview'));
+    if (btnFinance) btnFinance.addEventListener('click', () => showTab('finance'));
     if (btnOrders) btnOrders.addEventListener('click', () => showTab('orders'));
     if (btnDocs) btnDocs.addEventListener('click', () => showTab('docs'));
     if (btnContacts) btnContacts.addEventListener('click', () => showTab('contacts'));
@@ -2146,7 +2406,7 @@
         await loadClients();
         await loadCatalogAdmin();
         await loadNewsAdmin();
-        await loadExpenses(financeMonth);
+        await loadExpenses();
         checkHealth();
         showAlert('Dados atualizados.', 'success');
       } finally {
@@ -2257,19 +2517,57 @@
     });
 
     const fm = document.getElementById('financeMonth');
+    const expenseDate = document.getElementById('expenseDate');
+    if (expenseDate && !expenseDate.value) expenseDate.value = todayISO();
     if (fm) {
       fm.value = financeMonth;
       fm.addEventListener('change', () => {
-        financeMonth = fm.value || financeMonth;
-        loadExpenses(financeMonth);
+        financeMonth = fm.value || '';
+        renderFinance();
+        renderExpenses();
       });
     }
+    const clearFinanceMonth = document.getElementById('clearFinanceMonth');
+    if (clearFinanceMonth) clearFinanceMonth.addEventListener('click', () => {
+      financeMonth = '';
+      expenseSearch = '';
+      expenseCategoryFilter = 'all';
+      if (fm) fm.value = '';
+      const search = document.getElementById('expenseSearch');
+      if (search) search.value = '';
+      const category = document.getElementById('expenseFilterCategory');
+      if (category) category.value = 'all';
+      renderFinance();
+      renderExpenses();
+    });
     const exportBtn = document.getElementById('exportCsvBtn');
     if (exportBtn) exportBtn.addEventListener('click', exportCsv);
     const exportAllBtn = document.getElementById('exportAllBtn');
     if (exportAllBtn) exportAllBtn.addEventListener('click', exportAllCsv);
     const expenseForm = document.getElementById('expenseForm');
-    if (expenseForm) expenseForm.addEventListener('submit', addExpense);
+    if (expenseForm) expenseForm.addEventListener('submit', saveExpense);
+    const cancelExpenseEdit = document.getElementById('expenseCancelEdit');
+    if (cancelExpenseEdit) cancelExpenseEdit.addEventListener('click', resetExpenseForm);
+    const expenseSearchInput = document.getElementById('expenseSearch');
+    if (expenseSearchInput) expenseSearchInput.addEventListener('input', () => {
+      expenseSearch = expenseSearchInput.value;
+      renderExpenses();
+    });
+    const expenseFilterCategory = document.getElementById('expenseFilterCategory');
+    if (expenseFilterCategory) expenseFilterCategory.addEventListener('change', () => {
+      expenseCategoryFilter = expenseFilterCategory.value || 'all';
+      renderExpenses();
+    });
+    const refreshExpensesBtn = document.getElementById('refreshExpensesBtn');
+    if (refreshExpensesBtn) refreshExpensesBtn.addEventListener('click', () => loadExpenses());
+    const expensesList = document.getElementById('expensesList');
+    if (expensesList) expensesList.addEventListener('click', (e) => {
+      const edit = e.target.closest('.js-expense-edit');
+      if (edit) { startEditExpense(edit.getAttribute('data-id')); return; }
+      const del = e.target.closest('.js-expense-del');
+      if (del) { deleteExpense(del.getAttribute('data-id')); return; }
+    });
+    resetExpenseForm();
 
     const toggleManual = document.getElementById('toggleManualOrder');
     const manualForm = document.getElementById('manualOrderForm');
@@ -3440,18 +3738,21 @@ body { font-family: Inter, "Segoe UI", Arial, sans-serif; font-size: 11pt; line-
   /* ---------- abas ---------- */
   function showTab(which) {
     const isOverview = which === 'overview';
+    const isFinance = which === 'finance';
     const isOrders = which === 'orders';
     const isDocs = which === 'docs';
     const isContacts = which === 'contacts';
     const isCatalog = which === 'catalog';
     const isNews = which === 'news';
     const btnOverview = $('#tabBtnOverview');
+    const btnFinance = $('#tabBtnFinance');
     const btnOrders = $('#tabBtnOrders');
     const btnDocs = $('#tabBtnDocs');
     const btnContacts = $('#tabBtnContacts');
     const btnCatalog = $('#tabBtnCatalog');
     const btnNews = $('#tabBtnNews');
     const panelOverview = $('#tabOverview');
+    const panelFinance = $('#tabFinance');
     const panelOrders = $('#tabOrders');
     const panelDocs = $('#tabDocs');
     const panelContacts = $('#tabContacts');
@@ -3459,26 +3760,34 @@ body { font-family: Inter, "Segoe UI", Arial, sans-serif; font-size: 11pt; line-
     const panelNews = $('#tabNews');
     if (!btnOrders || !btnDocs) return;
     if (btnOverview) btnOverview.classList.toggle('is-active', isOverview);
+    if (btnFinance) btnFinance.classList.toggle('is-active', isFinance);
     btnOrders.classList.toggle('is-active', isOrders);
     btnDocs.classList.toggle('is-active', isDocs);
     if (btnContacts) btnContacts.classList.toggle('is-active', isContacts);
     if (btnCatalog) btnCatalog.classList.toggle('is-active', isCatalog);
     if (btnNews) btnNews.classList.toggle('is-active', isNews);
     if (btnOverview) btnOverview.setAttribute('aria-selected', isOverview ? 'true' : 'false');
+    if (btnFinance) btnFinance.setAttribute('aria-selected', isFinance ? 'true' : 'false');
     btnOrders.setAttribute('aria-selected', isOrders ? 'true' : 'false');
     btnDocs.setAttribute('aria-selected', isDocs ? 'true' : 'false');
     if (btnContacts) btnContacts.setAttribute('aria-selected', isContacts ? 'true' : 'false');
     if (btnCatalog) btnCatalog.setAttribute('aria-selected', isCatalog ? 'true' : 'false');
     if (btnNews) btnNews.setAttribute('aria-selected', isNews ? 'true' : 'false');
     if (panelOverview) panelOverview.hidden = !isOverview;
+    if (panelFinance) panelFinance.hidden = !isFinance;
     panelOrders.hidden = !isOrders;
     panelDocs.hidden = !isDocs;
     if (panelContacts) panelContacts.hidden = !isContacts;
     if (panelCatalog) panelCatalog.hidden = !isCatalog;
     if (panelNews) panelNews.hidden = !isNews;
+    [btnOverview, btnFinance, btnOrders, btnDocs, btnContacts, btnCatalog, btnNews].forEach((btn) => {
+      if (btn) btn.tabIndex = btn.classList.contains('is-active') ? 0 : -1;
+    });
+    if (isOverview) renderDashboard();
+    if (isFinance) { renderFinance(); renderExpenses(); }
     if (isDocs) render();
     if (isContacts) renderContacts();
-    const activeBtn = [btnOverview, btnOrders, btnContacts, btnCatalog, btnNews, btnDocs]
+    const activeBtn = [btnOverview, btnFinance, btnOrders, btnContacts, btnCatalog, btnNews, btnDocs]
       .find((b) => b && b.classList.contains('is-active'));
     if (activeBtn && window.matchMedia('(max-width: 1100px)').matches) {
       activeBtn.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });

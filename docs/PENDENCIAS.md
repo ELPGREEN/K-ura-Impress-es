@@ -10,7 +10,8 @@
       Script manual: `python3 tools/migrate_orders_v3.py` (idempotente; `--dry-run` disponível).
 - [x] **Backup**: `tools/backup_orders.py` gera JSON completo; exportação CSV total no admin. Agendar execução (cron) e guardar fora do Redis.
 - [x] Limite `MAX_ORDERS = 2000` removido (v3 não descarta pedidos).
-- [ ] **Despesas** ainda usam um JSON por mês (`koura:expenses:<AAAA-MM>`); risco menor, mas vale migrar para um item por chave se o volume crescer.
+- [x] **Gastos & Lucro**: `api/expenses.js` usa `koura:expenses:v1` com GET/POST/PATCH/DELETE, categorias, forma de pagamento, observações, edição, exclusão, CSV e migração das chaves mensais antigas.
+- [x] Comparação Entradas × Saídas × Lucro líquido com filtro por mês, gráfico comparativo e breakdown por categoria.
 
 ## P1 — regras de negócio
 - [x] Histórico de pagamentos (`payments[]`) e `paidAt` atualizado no último pagamento.
