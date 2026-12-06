@@ -6,6 +6,7 @@ const {
   isValidEmail,
   readJsonBody,
   sendJson,
+  rejectCrossOrigin,
 } = require('./_lib/auth');
 const { redisGet, redisSet, rateLimit, getClientIp, hasRedis } = require('./_lib/redis');
 
@@ -142,6 +143,7 @@ function publicOrder(order, { includeContact = true } = {}) {
     paymentGroup: paymentGroup(order.paymentStatus || 'pendente'),
     paidAt: order.paidAt || null,
     paidAmount: order.paidAmount != null ? order.paidAmount : null,
+    payments: Array.isArray(order.payments) ? order.payments.slice(-50) : [],
     archived: Boolean(order.archived),
     notifications: Array.isArray(order.notifications) ? order.notifications.slice(-20) : [],
     lastNotification: Array.isArray(order.notifications) && order.notifications.length
@@ -210,6 +212,7 @@ module.exports = async function handler(req, res) {
     }
 
     if (req.method === 'POST') {
+    if (rejectCrossOrigin(req, res)) return;
       const ip = getClientIp(req);
       const rl = await rateLimit(`orders-create:${ip}`, 20, 60 * 15);
       if (!rl.ok) {
@@ -242,6 +245,15 @@ module.exports = async function handler(req, res) {
       const paymentStatus = payNorm.status;
       let paymentMethod = body.paymentMethod !== undefined ? cleanStr(body.paymentMethod, 20) : payNorm.method;
       if (!PAYMENT_METHODS.includes(paymentMethod)) paymentMethod = '';
+      const paidAmountIn = body.paidAmount == null || body.paidAmount === '' ? null : Number(body.paidAmount);
+      if (paidAmountIn != null && (!Number.isFinite(paidAmountIn) || paidAmountIn < 0)) {
+        return sendJson(res, 400, { error: 'Valor pago inválido.' });
+      }
+      const archivedIn = Boolean(body.archived);
+      let createdAtIn = nowIso();
+      if (body.createdAt && !Number.isNaN(Date.parse(body.createdAt))) {
+        createdAtIn = new Date(body.createdAt).toISOString();
+      }
 
       // Se logado, força vínculo com o e-mail da sessão
       const ownerEmail = (customer && customer.email) ? normalizeEmail(customer.email) : email;
@@ -257,9 +269,20 @@ module.exports = async function handler(req, res) {
       }
 
       const reqStatus = ORDER_STATUSES.includes(body.status) ? body.status : 'recebido';
+      const orderCreatedAt = createdAtIn;
+      const initialPayments = (paymentStatus === 'paid' || paymentStatus === 'partial')
+        ? [{
+            at: orderCreatedAt,
+            amount: paymentStatus === 'paid'
+              ? Number((serviceValue || 0) + (officialFee || 0))
+              : Number(paidAmountIn || 0),
+            method: paymentMethod,
+            status: paymentStatus,
+          }]
+        : [];
       const order = {
         protocol,
-        createdAt: nowIso(),
+        createdAt: orderCreatedAt,
         updatedAt: nowIso(),
         status: reqStatus,
         customerName: name,
@@ -275,9 +298,10 @@ module.exports = async function handler(req, res) {
         officialFee,
         paymentStatus,
         paymentMethod,
-        paidAt: (paymentStatus === 'paid' || paymentStatus === 'partial') ? nowIso() : null,
-        paidAmount: null,
-        archived: false,
+        paidAt: initialPayments.length ? orderCreatedAt : null,
+        paidAmount: paidAmountIn,
+        payments: initialPayments,
+        archived: archivedIn,
         notifications: [],
         adminNote: '',
         source: body.source ? cleanStr(body.source, 40) : 'site',
@@ -289,6 +313,7 @@ module.exports = async function handler(req, res) {
     }
 
     if (req.method === 'PATCH') {
+    if (rejectCrossOrigin(req, res)) return;
       if (!admin) return sendJson(res, 401, { error: 'Acesso restrito ao administrador.' });
       const body = await readJsonBody(req);
       const protocol = cleanStr(body.protocol || body.id || (req.query && req.query.id), 40);
@@ -348,9 +373,24 @@ module.exports = async function handler(req, res) {
         const pay = normalizePayment(raw);
         orders[idx].paymentStatus = pay.status;
         if (body.paymentMethod === undefined && pay.method) orders[idx].paymentMethod = pay.method;
-        orders[idx].paidAt = (pay.status === 'paid' || pay.status === 'partial')
-          ? (orders[idx].paidAt || nowIso())
-          : null;
+
+        if (pay.status === 'paid' || pay.status === 'partial') {
+          const totalPaid = round2((Number(orders[idx].serviceValue) || 0) + (Number(orders[idx].officialFee) || 0));
+          const amount = pay.status === 'paid'
+            ? totalPaid
+            : Number(body.paidAmount != null && body.paidAmount !== '' ? body.paidAmount : (orders[idx].paidAmount || 0));
+          orders[idx].payments = Array.isArray(orders[idx].payments) ? orders[idx].payments : [];
+          orders[idx].payments.push({
+            at: nowIso(),
+            amount: Number.isFinite(amount) ? round2(amount) : 0,
+            method: orders[idx].paymentMethod || '',
+            status: pay.status,
+          });
+          if (orders[idx].payments.length > 50) orders[idx].payments = orders[idx].payments.slice(-50);
+          orders[idx].paidAt = nowIso();
+        } else {
+          orders[idx].paidAt = null;
+        }
       }
       if (body.paymentMethod !== undefined) {
         const pm = cleanStr(body.paymentMethod, 20);
@@ -361,6 +401,17 @@ module.exports = async function handler(req, res) {
         const v = parseMoney(body.paidAmount);
         if (Number.isNaN(v)) return sendJson(res, 400, { error: 'Valor pago inválido.' });
         orders[idx].paidAmount = v;
+        if (body.paymentStatus === undefined && (orders[idx].paymentStatus === 'partial' || orders[idx].paymentStatus === 'paid')) {
+          orders[idx].payments = Array.isArray(orders[idx].payments) ? orders[idx].payments : [];
+          orders[idx].payments.push({
+            at: nowIso(),
+            amount: Number(v || 0),
+            method: orders[idx].paymentMethod || '',
+            status: orders[idx].paymentStatus,
+          });
+          if (orders[idx].payments.length > 50) orders[idx].payments = orders[idx].payments.slice(-50);
+          orders[idx].paidAt = nowIso();
+        }
       }
       if (body.archived !== undefined) {
         orders[idx].archived = Boolean(body.archived);

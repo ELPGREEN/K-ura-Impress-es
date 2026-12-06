@@ -61,7 +61,7 @@
           <button class="admin-tab" id="tabBtnContacts" type="button" role="tab" aria-selected="false" aria-controls="tabContacts">Contatos</button>
         </div>
 
-        <div id="tabOrders" role="tabpanel" aria-labelledby="tabBtnOrders">
+        <div id="tabOrders" role="tabpanel" aria-labelledby="tabBtnOrders" tabindex="0">
 
         <div id="hoursWarning" class="admin-hours" role="status" hidden>
           <span data-icon="clock"></span>
@@ -76,7 +76,8 @@
             </div>
             <div class="admin-finance__tools">
               <label class="admin-month">Mês <input type="month" id="financeMonth" /></label>
-              <button type="button" class="btn btn--ghost btn--sm" id="exportCsvBtn">Exportar CSV</button>
+              <button type="button" class="btn btn--ghost btn--sm" id="exportCsvBtn">Exportar mês</button>
+              <button type="button" class="btn btn--ghost btn--sm" id="exportAllBtn">Exportar tudo</button>
             </div>
           </div>
 
@@ -200,7 +201,7 @@
         </div>
         </div><!-- /tabOrders -->
 
-        <div id="tabDocs" role="tabpanel" aria-labelledby="tabBtnDocs" hidden>
+        <div id="tabDocs" role="tabpanel" aria-labelledby="tabBtnDocs" tabindex="0" hidden>
           <div class="docgen">
             <div class="account-card docgen__form">
               <div class="docgen__head">
@@ -428,7 +429,7 @@
           </div>
         </div><!-- /tabDocs -->
 
-        <div id="tabContacts" role="tabpanel" aria-labelledby="tabBtnContacts" hidden>
+        <div id="tabContacts" role="tabpanel" aria-labelledby="tabBtnContacts" tabindex="0" hidden>
           <div class="admin-crm__head">
             <div>
               <span class="eyebrow"><span data-icon="user"></span> Contatos</span>
@@ -447,11 +448,25 @@
             <label class="admin-check"><input type="checkbox" id="contactsUnpaidOnly" /> Só com saldo em aberto</label>
           </div>
 
+          <div class="admin-contacts-tools">
+            <button type="button" class="btn btn--ghost btn--sm" id="bulkChargeBtn" disabled>Cobrar em lote</button>
+            <details class="admin-import">
+              <summary>Importar legado R&amp;B (CSV)</summary>
+              <p class="account-muted">Colunas: nome; whatsapp; email; data; serviço; valor; pagamento (pago/parcial/não pago).</p>
+              <input type="file" id="legacyCsv" accept=".csv,text/csv" />
+              <button type="button" class="btn btn--ghost btn--sm" id="legacyImportBtn">Importar CSV</button>
+            </details>
+          </div>
+
           <div id="contactsList" class="admin-contacts" aria-live="polite"></div>
         </div>
       </section>
     </div>
   </main>
+
+  <dialog id="bulkChargeDialog" class="admin-profile-dialog" aria-labelledby="bulkChargeTitle">
+    <div id="bulkChargeContent"></div>
+  </dialog>
 
   <dialog id="clientProfile" class="admin-profile-dialog" aria-labelledby="clientProfileTitle">
     <div id="clientProfileContent"></div>

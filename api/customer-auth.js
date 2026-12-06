@@ -10,6 +10,7 @@ const {
   isValidEmail,
   readJsonBody,
   sendJson,
+  rejectCrossOrigin,
 } = require('./_lib/auth');
 const { redisGet, redisSet, rateLimit, getClientIp, hasRedis } = require('./_lib/redis');
 
@@ -81,6 +82,7 @@ module.exports = async function handler(req, res) {
     }
 
     if (req.method === 'POST') {
+    if (rejectCrossOrigin(req, res)) return;
       const body = await readJsonBody(req);
       const action = String(body.action || 'login');
 

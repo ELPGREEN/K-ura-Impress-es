@@ -147,6 +147,14 @@ Requer **Upstash Redis** + variáveis na Vercel: `UPSTASH_REDIS_REST_URL`, `UPST
 - Atalho de WhatsApp por pedido já citando o protocolo (envio de PDF/foto/Pix).
 - Perfil salvo (nome, WhatsApp, observações padrão) usado para preencher o checkout.
 
+### Extras do CRM
+- **Importar legado R&B** por CSV (Contatos) e **cobrança em lote** assistida (só gera links, sem envio automático).
+- **Exportar tudo** (CSV de todos os pedidos + despesas do mês) e exportação mensal.
+- **LGPD**: excluir cadastro e anonimizar pedidos pela Ficha do cliente.
+- CSV protegido contra injeção de fórmula; escrita bloqueada para `Origin` cruzada.
+- Páginas **Privacidade** e **Termos** linkadas no rodapé.
+- Pendências de risco e checklist em [`docs/PENDENCIAS.md`](docs/PENDENCIAS.md).
+
 ### Compatibilidade de API (para o CRM alternativo)
 - `PATCH /api/orders/:id` (rewrite para `?id=`) e `PATCH /api/orders` aceitam `id`/`protocol`.
 - Campos aceitos: `paymentStatus` (`unpaid`/`partial`/`paid` ou os granulares), `stage` (`new`/`waiting_info`/`in_progress`/`ready`/`completed`/`canceled`), `amount`, `internalNote`, `lastWhatsAppAction`, `archived`, `paidAmount`.

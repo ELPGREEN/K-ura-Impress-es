@@ -1,5 +1,5 @@
 // api/expenses.js - Despesas operacionais por mês (admin)
-const { getAdminSession, readJsonBody, sendJson } = require('./_lib/auth');
+const { getAdminSession, readJsonBody, sendJson, rejectCrossOrigin } = require('./_lib/auth');
 const { redisGet, redisSet, hasRedis } = require('./_lib/redis');
 
 const MAX_EXPENSES = 500;
@@ -47,6 +47,7 @@ module.exports = async function handler(req, res) {
     }
 
     if (req.method === 'POST') {
+    if (rejectCrossOrigin(req, res)) return;
       const body = await readJsonBody(req);
       const month = cleanStr(body.month, 7);
       if (!validMonth(month)) return sendJson(res, 400, { error: 'Mês inválido (use AAAA-MM).' });
@@ -78,6 +79,7 @@ module.exports = async function handler(req, res) {
     }
 
     if (req.method === 'DELETE') {
+    if (rejectCrossOrigin(req, res)) return;
       const month = req.query && req.query.month;
       const id = req.query && req.query.id;
       if (!validMonth(month) || !id) return sendJson(res, 400, { error: 'Mês/id obrigatórios.' });

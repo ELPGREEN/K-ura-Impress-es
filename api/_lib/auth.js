@@ -165,6 +165,23 @@ function readJsonBody(req) {
   });
 }
 
+function isSameOrigin(req) {
+  const origin = req.headers && req.headers.origin;
+  if (!origin) return true; // curl / server-to-server
+  const host = req.headers.host;
+  try {
+    return new URL(origin).host === host;
+  } catch {
+    return false;
+  }
+}
+
+function rejectCrossOrigin(req, res) {
+  if (isSameOrigin(req)) return false;
+  sendJson(res, 403, { error: 'Origem da requisição não permitida.' });
+  return true;
+}
+
 function sendJson(res, status, body) {
   res.statusCode = status;
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
@@ -195,4 +212,6 @@ module.exports = {
   readJsonBody,
   sendJson,
   safeEqual,
+  isSameOrigin,
+  rejectCrossOrigin,
 };

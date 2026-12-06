@@ -666,7 +666,9 @@
   }
 
   function csvCell(v) {
-    return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+    let s = String(v == null ? '' : v);
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    return '"' + s.replace(/"/g, '""') + '"';
   }
 
   function exportCsv() {
@@ -697,6 +699,133 @@
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 4000);
     showAlert('CSV do mês gerado.', 'success');
+  }
+
+  function exportAllCsv() {
+    const rows = [];
+    rows.push(['Tipo', 'Protocolo', 'Data', 'Cliente', 'WhatsApp', 'E-mail', 'Serviço', 'Status funil', 'Pagamento', 'Forma', 'Valor serviço', 'Repasse', 'Total', 'Pago (sinal)', 'Arquivado', 'Nota']);
+    allOrders.forEach((o) => {
+      rows.push([
+        o.source === 'legacy' ? 'Legado' : 'Pedido', o.protocol, String(o.createdAt || '').slice(0, 10), o.customerName || '',
+        o.whatsapp || '', o.email || '', (o.items || []).map((i) => `${i.qty}x ${i.name}`).join(' | '),
+        statusLabel(o.status), paymentLabel(o), methodLabel(methodOf(o)),
+        String(orderServiceValue(o)).replace('.', ','), String(o.officialFee || 0).replace('.', ','),
+        String(orderTotal(o)).replace('.', ','), String(o.paidAmount || 0).replace('.', ','), o.archived ? 'Sim' : 'Não', o.adminNote || '',
+      ]);
+    });
+    expenses.forEach((e) => {
+      rows.push(['Despesa', '', e.date || '', '', '', '', e.description, '', e.category, '', '', '', String(e.amount || 0).replace('.', ','), '', '', '']);
+    });
+    const csv = '\ufeff' + rows.map((r) => r.map(csvCell).join(';')).join('\r\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'koura-pedidos-todos.csv';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    showAlert('Exportação completa gerada.', 'success');
+  }
+
+  /* ---------------- Cobrança em lote ---------------- */
+
+  function openBulkCharge() {
+    const dialog = document.getElementById('bulkChargeDialog');
+    const content = document.getElementById('bulkChargeContent');
+    if (!dialog || !content) return;
+    const pixKey = (window.SITE_CONFIG && window.SITE_CONFIG.pixKey) ? String(window.SITE_CONFIG.pixKey) : '';
+    const list = buildContacts().filter((c) => c.balance > 0 && c.phone);
+    if (!list.length) {
+      showAlert('Nenhum contato com saldo em aberto.', 'info');
+      return;
+    }
+    content.innerHTML = `
+      <div class="admin-profile">
+        <div class="admin-profile__head">
+          <div>
+            <span class="eyebrow">Cobrança em lote</span>
+            <h2 id="bulkChargeTitle">${list.length} contato(s) com saldo</h2>
+            <p class="account-muted">Abra um por vez; o envio é assistido (sem disparo automático).</p>
+          </div>
+          <button type="button" class="js-close-bulk" aria-label="Fechar">×</button>
+        </div>
+        <ul class="admin-profile__list">
+          ${list.map((c) => {
+            const msg = `Olá${c.name ? ', ' + c.name : ''}! Sobre seus pedidos na Kōura Impressões: saldo em aberto de ${fmtMoney(c.balance)}. ${pixKey ? 'Chave Pix: ' + pixKey + '. ' : ''}Pode enviar o comprovante por aqui. Atendimento 09:00 às 13:00.`;
+            return `<li><span>${escapeHtml(c.name || 'Cliente')}<br/><small>${escapeHtml(formatPhoneBR(c.phone))} · Saldo ${fmtMoney(c.balance)}</small></span><a class="btn btn--whatsapp btn--xs" href="${waLink(c.phone, msg)}" target="_blank" rel="noopener">Cobrar</a></li>`;
+          }).join('')}
+        </ul>
+        <div class="admin-profile__actions"><button type="button" class="btn btn--primary btn--sm js-close-bulk">Fechar</button></div>
+      </div>`;
+    if (typeof dialog.showModal === 'function') dialog.showModal();
+    else dialog.setAttribute('open', '');
+  }
+
+  /* ---------------- Importar legado R&B ---------------- */
+
+  function parseCsvLine(line, delim) {
+    const out = [];
+    let cur = '';
+    let quoted = false;
+    for (let i = 0; i < line.length; i += 1) {
+      const ch = line[i];
+      if (ch === '"') {
+        if (quoted && line[i + 1] === '"') { cur += '"'; i += 1; }
+        else quoted = !quoted;
+      } else if (ch === delim && !quoted) {
+        out.push(cur); cur = '';
+      } else {
+        cur += ch;
+      }
+    }
+    out.push(cur);
+    return out.map((s) => s.trim());
+  }
+
+  async function importLegacyCsv(file) {
+    const text = await file.text();
+    const lines = text.split(/\r?\n/).filter((l) => l.trim());
+    if (!lines.length) { showAlert('CSV vazio.', 'error'); return; }
+    const delim = lines[0].includes(';') ? ';' : ',';
+    let rows = lines.map((l) => parseCsvLine(l, delim));
+    if (/nome/i.test(rows[0][0] || '') && rows[0].join(' ').toLowerCase().includes('whats')) rows = rows.slice(1);
+
+    let ok = 0;
+    let fail = 0;
+    for (const row of rows.slice(0, 200)) {
+      const [name, whatsapp, email, date, service, valueRaw, payRaw] = row;
+      if (!name || String(whatsapp || '').replace(/\D/g, '').length < 10) { fail += 1; continue; }
+      const value = valueRaw ? Number(String(valueRaw).replace(',', '.')) : null;
+      const pay = /pago/i.test(payRaw || '') && !/n[aã]o/i.test(payRaw || '') ? 'paid'
+        : /parcial|sinal/i.test(payRaw || '') ? 'partial' : 'unpaid';
+      try {
+        await api('/api/orders', {
+          method: 'POST',
+          body: JSON.stringify({
+            name,
+            whatsapp,
+            email: email || '',
+            notes: 'Importado do legado R&B',
+            items: [{ id: 'legacy-' + (service || 'servico').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 24), name: service || 'Serviço legado', qty: 1, unitPrice: Number.isFinite(value) ? value : null, unit: '' }],
+            serviceValue: Number.isFinite(value) ? value : null,
+            paymentStatus: pay,
+            paymentMethod: pay === 'paid' ? 'pix' : '',
+            status: 'concluido',
+            archived: true,
+            source: 'legacy',
+            createdAt: date && !Number.isNaN(Date.parse(date)) ? new Date(date).toISOString() : undefined,
+          }),
+        });
+        ok += 1;
+      } catch {
+        fail += 1;
+      }
+    }
+    showAlert(`Importação: ${ok} pedido(s) criado(s), ${fail} ignorado(s).`, ok ? 'success' : 'error');
+    await loadOrders();
+    await loadExpenses(financeMonth);
   }
 
   /* ---------------- Ficha do cliente ---------------- */
@@ -757,6 +886,7 @@
         <div class="admin-profile__actions">
           <button type="button" class="btn btn--ghost btn--sm js-profile-history" data-phone="${escapeHtml(phone)}">Ver histórico</button>
           ${phone ? `<a class="btn btn--whatsapp btn--sm" href="${waLink(phone, 'Olá! Falo sobre seus pedidos na Kōura Impressões.')}" target="_blank" rel="noopener">WhatsApp</a>` : ''}
+          ${email ? `<button type="button" class="btn btn--ghost btn--sm js-delete-client" data-email="${escapeHtml(email)}">Excluir dados (LGPD)</button>` : ''}
           <button type="button" class="btn btn--primary btn--sm js-close-profile">Fechar</button>
         </div>
       </div>`;
@@ -871,6 +1001,13 @@
         return false;
       });
     }
+    const bulkBtn = document.getElementById('bulkChargeBtn');
+    const withBalance = buildContacts().filter((c) => c.balance > 0 && c.phone).length;
+    if (bulkBtn) {
+      bulkBtn.textContent = 'Cobrar em lote (' + withBalance + ')';
+      bulkBtn.disabled = withBalance === 0;
+    }
+
     if (!list.length) {
       wrap.innerHTML = '<p class="account-muted">Nenhum contato encontrado.</p>';
       return;
@@ -966,6 +1103,19 @@
     const refreshContacts = $('#refreshContactsBtn');
     if (refreshContacts) refreshContacts.addEventListener('click', async () => { await loadOrders(); renderContacts(); });
 
+    const bulkBtn = document.getElementById('bulkChargeBtn');
+    if (bulkBtn) bulkBtn.addEventListener('click', openBulkCharge);
+
+    const legacyBtn = document.getElementById('legacyImportBtn');
+    if (legacyBtn) legacyBtn.addEventListener('click', async () => {
+      const input = document.getElementById('legacyCsv');
+      const file = input && input.files && input.files[0];
+      if (!file) return showAlert('Escolha um arquivo CSV.', 'error');
+      legacyBtn.disabled = true;
+      try { await importLegacyCsv(file); } catch (err) { showAlert(err.message, 'error'); }
+      finally { legacyBtn.disabled = false; input.value = ''; }
+    });
+
     const fm = document.getElementById('financeMonth');
     if (fm) {
       fm.value = financeMonth;
@@ -976,6 +1126,8 @@
     }
     const exportBtn = document.getElementById('exportCsvBtn');
     if (exportBtn) exportBtn.addEventListener('click', exportCsv);
+    const exportAllBtn = document.getElementById('exportAllBtn');
+    if (exportAllBtn) exportAllBtn.addEventListener('click', exportAllCsv);
     const expenseForm = document.getElementById('expenseForm');
     if (expenseForm) expenseForm.addEventListener('submit', addExpense);
 
@@ -1034,6 +1186,27 @@
             applyFilters();
           })
           .catch(() => {});
+        return;
+      }
+
+      if (e.target.closest('.js-close-bulk')) {
+        const dlg = document.getElementById('bulkChargeDialog');
+        if (dlg) { if (typeof dlg.close === 'function' && dlg.open) dlg.close(); else dlg.removeAttribute('open'); }
+        return;
+      }
+
+      const deleteClient = e.target.closest('.js-delete-client');
+      if (deleteClient) {
+        const emailDel = deleteClient.getAttribute('data-email');
+        if (!window.confirm('Excluir o cadastro e anonimizar os pedidos deste cliente? Esta ação não pode ser desfeita.')) return;
+        api('/api/customers?email=' + encodeURIComponent(emailDel) + '&anonymize=1', { method: 'DELETE' })
+          .then(() => {
+            const dlg = document.getElementById('clientProfile');
+            if (dlg && typeof dlg.close === 'function' && dlg.open) dlg.close();
+            showAlert('Dados do cliente excluídos e pedidos anonimizados.', 'success');
+            loadOrders();
+          })
+          .catch((err) => showAlert(err.message, 'error'));
         return;
       }
 
@@ -1183,7 +1356,9 @@
     const custom = $('#docAccentCustom');
     if (custom) custom.value = accent;
     $$('#docSwatches [data-accent]').forEach((b) => {
-      b.classList.toggle('is-active', String(b.getAttribute('data-accent')).toLowerCase() === accent.toLowerCase());
+      const active = String(b.getAttribute('data-accent')).toLowerCase() === accent.toLowerCase();
+      b.classList.toggle('is-active', active);
+      b.setAttribute('aria-pressed', active ? 'true' : 'false');
     });
     render();
     saveDraft();
@@ -1391,7 +1566,9 @@
       const custom = $('#docAccentCustom');
       if (custom) custom.value = accent;
       $$('#docSwatches [data-accent]').forEach((b) => {
-        b.classList.toggle('is-active', String(b.getAttribute('data-accent')).toLowerCase() === accent.toLowerCase());
+        const active = String(b.getAttribute('data-accent')).toLowerCase() === accent.toLowerCase();
+      b.classList.toggle('is-active', active);
+      b.setAttribute('aria-pressed', active ? 'true' : 'false');
       });
     }
     if (d.common && typeof d.common.photo === 'string') {

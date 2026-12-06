@@ -6,6 +6,7 @@ const {
   readJsonBody,
   sendJson,
   safeEqual,
+  rejectCrossOrigin,
 } = require('./_lib/auth');
 const { rateLimit, getClientIp } = require('./_lib/redis');
 
@@ -18,11 +19,13 @@ module.exports = async function handler(req, res) {
     }
 
     if (req.method === 'DELETE') {
+    if (rejectCrossOrigin(req, res)) return;
       clearAdminCookie(res);
       return sendJson(res, 200, { ok: true });
     }
 
     if (req.method === 'POST') {
+    if (rejectCrossOrigin(req, res)) return;
       const body = await readJsonBody(req);
       const action = body.action || 'login';
 
