@@ -98,6 +98,8 @@ As páginas públicas rodam em qualquer servidor estático, mas `/conta`, `/admi
 - Variáveis oficiais: `UPSTASH_REDIS_REST_URL` e `UPSTASH_REDIS_REST_TOKEN` (também aceita `KV_REST_API_*` como fallback).
 - O cliente em produção é `api/_lib/redis.js` (REST nativo, usado pelas funções serverless).
 - `lib/redis.ts` (`Redis.fromEnv()`) fica disponível para futuros módulos TypeScript; a stack atual de `/api` é JavaScript serverless e não importa esse arquivo.
+- **Admin:** `ADMIN_EMAIL` e `ADMIN_PASSWORD` (login em `/admin`) e `AUTH_SECRET` (HMAC dos cookies) configurados nos três ambientes da Vercel. O cookie usa `HttpOnly`, `SameSite=Lax` e `Secure` em produção; login tem rate limit de 10 tentativas/15 min por IP.
+- Ao rotacionar `AUTH_SECRET`, todas as sessões (admin e clientes) são invalidadas e exigem novo login.
 
 ## Armazenamento de pedidos (v3)
 

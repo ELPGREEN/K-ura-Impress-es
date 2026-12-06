@@ -1,7 +1,7 @@
 # Pendências e checklist de produção
 
 ## P0 — antes de abrir ao público
-- [ ] Configurar na Vercel: `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`, `ADMIN_PASSWORD`, `AUTH_SECRET` + Redeploy.
+- [x] Configurar na Vercel: `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`, `ADMIN_PASSWORD`, `AUTH_SECRET` + Redeploy (Production/Preview/Development; validado em 06/12/2026).
 - [ ] Cadastrar `pixKey` em `assets/js/config.js` (usada na cobrança).
 - [x] Testado com Redis real: health, cadastro, sessão, pedido v3, conta e limpeza (E2E 10/10).
 - [ ] Testar admin no ar (senha da Vercel é criptografada; requer login manual) — parcial/pago, arquivar, despesas, rate limit.
