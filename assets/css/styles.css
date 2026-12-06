@@ -3352,3 +3352,68 @@ body.is-expanding { overflow: hidden; }
     box-decoration-break: clone;
   }
 }
+
+/* Financeiro (admin) */
+.admin-finance { background: #fff; border: 1px solid rgba(14,75,69,0.12); border-radius: 16px; padding: 18px; margin-bottom: 20px; }
+.admin-finance__head { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; flex-wrap: wrap; }
+.admin-finance h2 { margin: 4px 0 0; font-size: 1.2rem; color: #0a3d35; }
+.admin-finance__tools { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.admin-month { display: flex; gap: 6px; align-items: center; font-size: 0.78rem; font-weight: 700; color: #516b67; }
+.admin-month input { min-height: 38px; padding: 6px 8px; border: 1px solid rgba(14,75,69,0.22); border-radius: 8px; font: inherit; }
+.admin-fin-grid { display: grid; grid-template-columns: repeat(6, minmax(0,1fr)); gap: 10px; margin: 14px 0; }
+.admin-fin-card { background: #f6faf8; border: 1px solid rgba(14,75,69,0.1); border-radius: 12px; padding: 12px; }
+.admin-fin-card span { display: block; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.04em; color: #5e6e6a; font-weight: 700; }
+.admin-fin-card strong { font-size: 1.05rem; color: #0a3d35; }
+.admin-fin-card--profit { background: #ecf8f1; }
+.admin-fin-card--profit strong.is-negative { color: #b42318; }
+.admin-expenses { border-top: 1px dashed rgba(14,75,69,0.18); padding-top: 12px; }
+.admin-expense-form { display: flex; gap: 8px; flex-wrap: wrap; align-items: flex-end; }
+.admin-expense-form .admin-field { gap: 4px; }
+.admin-expense-form input, .admin-expense-form select { min-height: 38px; padding: 7px 9px; border: 1px solid rgba(14,75,69,0.22); border-radius: 8px; font: inherit; background: #fff; color: #163330; }
+.admin-field--grow { flex: 1 1 200px; }
+.admin-expenses__list { margin-top: 10px; display: grid; gap: 6px; }
+.expense-row { display: grid; grid-template-columns: 90px 110px minmax(0,1fr) auto 28px; gap: 8px; align-items: center; font-size: 0.84rem; background: #fbfefd; border: 1px solid rgba(14,75,69,0.12); border-radius: 8px; padding: 8px 10px; }
+.expense-row__cat { color: #1e6b5a; font-weight: 700; font-size: 0.78rem; }
+.expense-row__amount { text-align: right; }
+.expense-row .js-exp-del { width: 26px; height: 26px; border: 0; border-radius: 6px; background: #f2f5f4; color: #b42318; cursor: pointer; font-size: 1rem; line-height: 1; }
+.expense-row .js-exp-del:hover { background: #fdebec; }
+.expense-total { text-align: right; font-size: 0.85rem; color: #35514d; }
+
+.admin-order-tags { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.payment-tag { font-size: 0.72rem; font-weight: 800; padding: 5px 9px; border-radius: 999px; background: #eef2f1; color: #516b67; white-space: nowrap; }
+.payment-tag--pago_pix, .payment-tag--pago_dinheiro, .payment-tag--pago_cartao { background: #eaf8f0; color: #1f7a45; }
+.payment-tag--pendente, .payment-tag--sinal_50 { background: #fff7e6; color: #a15c00; }
+.payment-tag--isento { background: #eaf4ff; color: #1d5fa8; }
+.admin-order-total-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 10px; flex-wrap: wrap; font-size: 0.85rem; color: #35514d; }
+.admin-client-link { border: 0; background: none; padding: 0; font: inherit; color: #1e6b5a; font-weight: 700; text-decoration: underline; cursor: pointer; }
+
+.admin-manual { margin: 14px 0 20px; }
+.admin-manual h2 { margin: 0 0 12px; font-size: 1.1rem; color: #0a3d35; }
+.admin-manual__grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; }
+.admin-manual__items { grid-column: 1 / -1; }
+.admin-manual__actions { display: flex; gap: 8px; margin-top: 12px; }
+
+.admin-profile-dialog { border: 0; border-radius: 16px; padding: 0; width: min(560px, 92vw); }
+.admin-profile-dialog::backdrop { background: rgba(10,61,53,0.45); }
+.admin-profile { padding: 22px; }
+.admin-profile__head { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+.admin-profile__head h2 { margin: 4px 0; color: #0a3d35; }
+.admin-profile__head button { border: 0; background: #f2f5f4; width: 34px; height: 34px; border-radius: 8px; font-size: 1.2rem; cursor: pointer; }
+.admin-profile__stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 14px 0; }
+.admin-profile__stats div { background: #f6faf8; border: 1px solid rgba(14,75,69,0.1); border-radius: 10px; padding: 10px; }
+.admin-profile__stats strong { display: block; font-size: 1.05rem; color: #0a3d35; }
+.admin-profile__stats span { font-size: 0.68rem; color: #5e6e6a; }
+.admin-profile__list { list-style: none; margin: 0 0 6px; padding: 0; }
+.admin-profile__list li { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px dashed rgba(14,75,69,0.12); font-size: 0.88rem; }
+.admin-profile__notes { margin: 0; padding-left: 18px; font-size: 0.85rem; color: #425a57; }
+.admin-profile__actions { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+
+@media (max-width: 1100px) { .admin-fin-grid { grid-template-columns: repeat(3, minmax(0,1fr)); } }
+@media (max-width: 760px) {
+  .admin-fin-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .admin-manual__grid { grid-template-columns: 1fr; }
+  .admin-profile__stats { grid-template-columns: repeat(2, 1fr); }
+  .expense-row { grid-template-columns: 1fr auto; grid-auto-rows: auto; }
+  .expense-row__date, .expense-row__cat { grid-column: auto; }
+  .expense-row__desc { grid-column: 1 / -1; }
+}

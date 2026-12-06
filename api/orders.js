@@ -11,6 +11,9 @@ const { redisGet, redisSet, rateLimit, getClientIp, hasRedis } = require('./_lib
 
 const ORDERS_KEY = 'koura:orders:v2';
 const MAX_ORDERS = 2000;
+const PAYMENT_STATUSES = ['pendente', 'sinal_50', 'pago_pix', 'pago_dinheiro', 'pago_cartao', 'isento'];
+const PAID_STATUSES = ['pago_pix', 'pago_dinheiro', 'pago_cartao'];
+const ORDER_STATUSES = ['recebido', 'aguardando_documentos', 'em_andamento', 'aguardando_pagamento', 'concluido', 'cancelado'];
 
 function cleanStr(v, max) {
   return String(v || '').trim().slice(0, max);
@@ -80,6 +83,10 @@ function publicOrder(order, { includeContact = true } = {}) {
     items: order.items || [],
     total: order.total || 0,
     finalPrice: order.finalPrice != null ? order.finalPrice : null,
+    serviceValue: order.serviceValue != null ? order.serviceValue : null,
+    officialFee: order.officialFee != null ? order.officialFee : null,
+    paymentStatus: order.paymentStatus || 'pendente',
+    paidAt: order.paidAt || null,
     adminNote: includeContact ? (order.adminNote || '') : undefined,
     source: order.source || 'site',
   };
@@ -95,7 +102,11 @@ module.exports = async function handler(req, res) {
     const customer = getCustomerSession(req);
 
     if (req.method === 'GET') {
-      if (admin) {
+      const wantsAdmin = cleanStr(req.query && req.query.scope, 20) === 'admin';
+      if (wantsAdmin && !admin) {
+        return sendJson(res, 401, { error: 'Acesso restrito ao administrador.' });
+      }
+      if (wantsAdmin || (admin && !(customer && customer.email))) {
         const orders = await readOrders();
         const status = cleanStr(req.query && req.query.status, 40);
         const q = cleanStr(req.query && req.query.q, 120).toLowerCase();
@@ -159,6 +170,16 @@ module.exports = async function handler(req, res) {
       if (email && !isValidEmail(email)) return sendJson(res, 400, { error: 'E-mail inválido.' });
       if (!whatsapp || whatsapp.length < 10) return sendJson(res, 400, { error: 'Informe um WhatsApp válido (com DDD).' });
 
+      const serviceValue = body.serviceValue == null || body.serviceValue === '' ? null : Number(body.serviceValue);
+      const officialFee = body.officialFee == null || body.officialFee === '' ? null : Number(body.officialFee);
+      if (serviceValue != null && (!Number.isFinite(serviceValue) || serviceValue < 0)) {
+        return sendJson(res, 400, { error: 'Valor do serviço inválido.' });
+      }
+      if (officialFee != null && (!Number.isFinite(officialFee) || officialFee < 0)) {
+        return sendJson(res, 400, { error: 'Repasse/taxa inválido.' });
+      }
+      const paymentStatus = PAYMENT_STATUSES.includes(body.paymentStatus) ? body.paymentStatus : 'pendente';
+
       // Se logado, força vínculo com o e-mail da sessão
       const ownerEmail = (customer && customer.email) ? normalizeEmail(customer.email) : email;
 
@@ -172,18 +193,25 @@ module.exports = async function handler(req, res) {
         guard += 1;
       }
 
+      const reqStatus = ORDER_STATUSES.includes(body.status) ? body.status : 'recebido';
       const order = {
         protocol,
         createdAt: nowIso(),
         updatedAt: nowIso(),
-        status: 'recebido',
+        status: reqStatus,
         customerName: name,
         email: ownerEmail || '',
         whatsapp,
         notes,
         items,
         total: calcTotal(items),
-        finalPrice: null,
+        finalPrice: serviceValue != null || officialFee != null
+          ? Number((serviceValue || 0) + (officialFee || 0))
+          : null,
+        serviceValue,
+        officialFee,
+        paymentStatus,
+        paidAt: PAID_STATUSES.includes(paymentStatus) ? nowIso() : null,
         adminNote: '',
         source: body.source ? cleanStr(body.source, 40) : 'site',
       };
@@ -203,22 +231,45 @@ module.exports = async function handler(req, res) {
       const idx = orders.findIndex((o) => o.protocol === protocol);
       if (idx === -1) return sendJson(res, 404, { error: 'Pedido não encontrado.' });
 
-      const allowed = ['recebido', 'aguardando_documentos', 'em_andamento', 'aguardando_pagamento', 'concluido', 'cancelado'];
       if (body.status) {
         const status = cleanStr(body.status, 40);
-        if (!allowed.includes(status)) return sendJson(res, 400, { error: 'Status inválido.' });
+        if (!ORDER_STATUSES.includes(status)) return sendJson(res, 400, { error: 'Status inválido.' });
         orders[idx].status = status;
       }
+      const round2 = (n) => Math.round(n * 100) / 100;
+      const parseMoney = (v) => {
+        if (v === null || v === '') return null;
+        const n = Number(v);
+        return Number.isFinite(n) && n >= 0 && n <= 1000000 ? round2(n) : NaN;
+      };
+
+      if (body.serviceValue !== undefined) {
+        const v = parseMoney(body.serviceValue);
+        if (Number.isNaN(v)) return sendJson(res, 400, { error: 'Valor do serviço inválido.' });
+        orders[idx].serviceValue = v;
+      }
+      if (body.officialFee !== undefined) {
+        const v = parseMoney(body.officialFee);
+        if (Number.isNaN(v)) return sendJson(res, 400, { error: 'Repasse/taxa inválido.' });
+        orders[idx].officialFee = v;
+      }
+      if (body.paymentStatus !== undefined) {
+        const ps = cleanStr(body.paymentStatus, 40);
+        if (!PAYMENT_STATUSES.includes(ps)) return sendJson(res, 400, { error: 'Status financeiro inválido.' });
+        orders[idx].paymentStatus = ps;
+        orders[idx].paidAt = PAID_STATUSES.includes(ps) ? (orders[idx].paidAt || nowIso()) : null;
+      }
       if (body.finalPrice !== undefined) {
-        if (body.finalPrice === null || body.finalPrice === '') {
-          orders[idx].finalPrice = null;
-        } else {
-          const fp = Number(body.finalPrice);
-          if (!Number.isFinite(fp) || fp < 0 || fp > 1000000) {
-            return sendJson(res, 400, { error: 'Valor fechado inválido.' });
-          }
-          orders[idx].finalPrice = Math.round(fp * 100) / 100;
-        }
+        const fp = parseMoney(body.finalPrice);
+        if (Number.isNaN(fp)) return sendJson(res, 400, { error: 'Valor fechado inválido.' });
+        orders[idx].finalPrice = fp;
+      }
+
+      // total cobrado = serviço + repasse (quando informados)
+      if (body.serviceValue !== undefined || body.officialFee !== undefined) {
+        const sv = orders[idx].serviceValue;
+        const of = orders[idx].officialFee;
+        orders[idx].finalPrice = (sv != null || of != null) ? round2((sv || 0) + (of || 0)) : null;
       }
       if (body.adminNote !== undefined) {
         orders[idx].adminNote = cleanStr(body.adminNote, 1000);

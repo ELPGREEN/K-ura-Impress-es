@@ -23,6 +23,38 @@
     { value: 'cancelado', label: 'Cancelado' },
   ];
 
+  const PAYMENT = [
+    { value: 'pendente', label: 'Pendente' },
+    { value: 'sinal_50', label: 'Sinal 50%' },
+    { value: 'pago_pix', label: 'Pago (Pix)' },
+    { value: 'pago_dinheiro', label: 'Pago (Dinheiro)' },
+    { value: 'pago_cartao', label: 'Pago (Cartão)' },
+    { value: 'isento', label: 'Isento' },
+  ];
+  const PAID = ['pago_pix', 'pago_dinheiro', 'pago_cartao'];
+  const OPEN_PAYMENT = ['pendente', 'sinal_50'];
+
+  function paymentLabel(v) {
+    const f = PAYMENT.find((x) => x.value === v);
+    return f ? f.label : (v || '—');
+  }
+  function orderTotal(o) {
+    if (o.finalPrice != null) return Number(o.finalPrice) || 0;
+    return (Number(o.serviceValue) || 0) + (Number(o.officialFee) || 0);
+  }
+  function orderServiceValue(o) {
+    if (o.serviceValue != null) return Number(o.serviceValue) || 0;
+    if (o.finalPrice != null && o.officialFee == null) return Number(o.finalPrice) || 0;
+    return 0;
+  }
+  function monthOf(iso) {
+    return iso ? String(iso).slice(0, 7) : '';
+  }
+  function todayISO() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
   function statusLabel(s) {
     const found = STATUS.find((x) => x.value === s);
     return found ? found.label : (s || '—');
@@ -104,6 +136,7 @@
     crmPanel.hidden = false;
     logoutBtn.hidden = false;
     checkHealth();
+    loadExpenses(financeMonth);
     if (!healthTimer) healthTimer = setInterval(checkHealth, 30000);
   }
 
@@ -155,8 +188,8 @@
     const pagamento = orders.filter((o) => o.status === 'aguardando_pagamento').length;
     const concluido = orders.filter((o) => o.status === 'concluido').length;
     const faturamento = orders
-      .filter((o) => o.status === 'concluido')
-      .reduce((sum, o) => sum + (o.finalPrice != null ? Number(o.finalPrice) : 0), 0);
+      .filter((o) => PAID.includes(o.paymentStatus))
+      .reduce((sum, o) => sum + orderServiceValue(o), 0);
 
     $('#statTotal').textContent = String(orders.length);
     $('#statNovos').textContent = String(novos);
@@ -187,11 +220,12 @@
   async function loadOrders() {
     ordersList.innerHTML = '<p class="account-muted">Carregando pedidos…</p>';
     try {
-      const data = await api('/api/orders', { method: 'GET' });
+      const data = await api('/api/orders?scope=admin', { method: 'GET' });
       allOrders = data.orders || [];
       window.__kouraOrders = allOrders;
       renderStats(allOrders);
       applyFilters();
+      renderFinance();
     } catch (err) {
       if (err.status === 401) {
         showLogin();
@@ -234,24 +268,41 @@
       });
     });
 
-    $$('.js-save-price', ordersList).forEach((btn) => {
+    $$('.js-save-finance', ordersList).forEach((btn) => {
       btn.addEventListener('click', async () => {
         const protocol = btn.getAttribute('data-protocol');
-        const input = $(`.js-price-input[data-protocol="${CSS.escape(protocol)}"]`, ordersList);
-        if (!input) return;
-        const raw = input.value.trim();
-        const value = raw === '' ? null : Number(raw.replace(',', '.'));
-        if (value != null && (!Number.isFinite(value) || value < 0)) {
-          showAlert('Valor fechado inválido.', 'error');
+        const card = btn.closest('.admin-order-card');
+        if (!card) return;
+        const rawService = card.querySelector('.js-service-value')?.value.trim();
+        const rawFee = card.querySelector('.js-official-fee')?.value.trim();
+        const paymentStatus = card.querySelector('.js-payment-status')?.value;
+        const serviceValue = rawService === '' ? null : Number(rawService.replace(',', '.'));
+        const officialFee = rawFee === '' ? null : Number(rawFee.replace(',', '.'));
+        if (serviceValue != null && (!Number.isFinite(serviceValue) || serviceValue < 0)) {
+          showAlert('Valor do serviço inválido.', 'error');
+          return;
+        }
+        if (officialFee != null && (!Number.isFinite(officialFee) || officialFee < 0)) {
+          showAlert('Repasse/taxa inválido.', 'error');
           return;
         }
         btn.disabled = true;
         try {
-          const data = await api('/api/orders', { method: 'PATCH', body: JSON.stringify({ protocol, finalPrice: value }) });
+          const data = await api('/api/orders', {
+            method: 'PATCH',
+            body: JSON.stringify({ protocol, serviceValue, officialFee, paymentStatus }),
+          });
           const o = allOrders.find((x) => x.protocol === protocol);
-          if (o) o.finalPrice = data.order ? data.order.finalPrice : value;
+          if (o && data.order) {
+            o.serviceValue = data.order.serviceValue;
+            o.officialFee = data.order.officialFee;
+            o.finalPrice = data.order.finalPrice;
+            o.paymentStatus = data.order.paymentStatus;
+            o.paidAt = data.order.paidAt;
+          }
           renderStats(allOrders);
-          showAlert(value == null ? 'Valor fechado removido.' : 'Valor fechado salvo: ' + fmtMoney(value), 'success');
+          renderFinance();
+          showAlert('Valores financeiros salvos.', 'success');
           applyFilters();
         } catch (err) {
           showAlert(err.message, 'error');
@@ -312,6 +363,12 @@
       .map((s) => `<option value="${s.value}" ${order.status === s.value ? 'selected' : ''}>${s.label}</option>`)
       .join('');
 
+    const payOpts = PAYMENT
+      .map((p) => `<option value="${p.value}" ${(order.paymentStatus || 'pendente') === p.value ? 'selected' : ''}>${p.label}</option>`)
+      .join('');
+
+    const payTag = `<span class="payment-tag payment-tag--${escapeHtml(order.paymentStatus || 'pendente')}">${escapeHtml(paymentLabel(order.paymentStatus))}</span>`;
+
     return `
       <article class="order-card admin-order-card">
         <div class="order-card__head">
@@ -319,11 +376,14 @@
             <strong class="order-card__protocol">${escapeHtml(order.protocol)}</strong>
             <span class="order-card__date">${fmtDate(order.createdAt)}</span>
           </div>
-          <span class="order-status order-status--${escapeHtml(order.status || 'recebido')}">${escapeHtml(statusLabel(order.status))}</span>
+          <div class="admin-order-tags">
+            <span class="order-status order-status--${escapeHtml(order.status || 'recebido')}">${escapeHtml(statusLabel(order.status))}</span>
+            ${payTag}
+          </div>
         </div>
 
         <div class="admin-order-meta">
-          <span><strong>Cliente:</strong> ${escapeHtml(name || '—')}</span>
+          <span><strong>Cliente:</strong> ${name ? `<button type="button" class="admin-client-link js-client" data-email="${escapeHtml(order.email || '')}" data-phone="${escapeHtml(phone)}" data-name="${escapeHtml(name)}">${escapeHtml(name)}</button>` : '—'}</span>
           <span><strong>WhatsApp:</strong> ${phone ? `<a href="${linkData}" target="_blank" rel="noopener">${escapeHtml(phone)}</a>` : '—'}</span>
           <span><strong>E-mail:</strong> ${escapeHtml(order.email || '—')}</span>
           ${phone ? `<button type="button" class="btn btn--ghost btn--xs js-history" data-phone="${escapeHtml(phone)}">Histórico (${hist})</button>` : ''}
@@ -336,15 +396,22 @@
 
         <div class="admin-order-finance">
           <div class="admin-field">
-            <label for="price-${escapeHtml(order.protocol)}">Valor fechado (R$)</label>
-            <div class="admin-price">
-              <input type="number" min="0" step="0.01" inputmode="decimal" id="price-${escapeHtml(order.protocol)}"
-                     class="js-price-input" data-protocol="${escapeHtml(order.protocol)}"
-                     value="${order.finalPrice != null ? order.finalPrice : ''}"
-                     placeholder="${Number(order.total || 0).toFixed(2)}" />
-              <button type="button" class="btn btn--primary btn--xs js-save-price" data-protocol="${escapeHtml(order.protocol)}">Salvar</button>
-            </div>
-            <small>Estimado: ${fmtMoney(order.total)}</small>
+            <label for="svc-${escapeHtml(order.protocol)}">Serviço (R$)</label>
+            <input type="number" min="0" step="0.01" inputmode="decimal" id="svc-${escapeHtml(order.protocol)}"
+                   class="js-service-value" data-protocol="${escapeHtml(order.protocol)}"
+                   value="${order.serviceValue != null ? order.serviceValue : ''}" placeholder="0,00" />
+          </div>
+
+          <div class="admin-field">
+            <label for="fee-${escapeHtml(order.protocol)}">Repasse/taxa (R$)</label>
+            <input type="number" min="0" step="0.01" inputmode="decimal" id="fee-${escapeHtml(order.protocol)}"
+                   class="js-official-fee" data-protocol="${escapeHtml(order.protocol)}"
+                   value="${order.officialFee != null ? order.officialFee : ''}" placeholder="0,00" />
+          </div>
+
+          <div class="admin-field">
+            <label for="pay-${escapeHtml(order.protocol)}">Pagamento</label>
+            <select id="pay-${escapeHtml(order.protocol)}" class="js-payment-status admin-status-select" data-protocol="${escapeHtml(order.protocol)}">${payOpts}</select>
           </div>
 
           <div class="admin-field">
@@ -363,12 +430,269 @@
           </div>
         </div>
 
+        <div class="admin-order-total-row">
+          <span>Total cobrado: <strong>${fmtMoney(orderTotal(order))}</strong> · Estimado: ${fmtMoney(order.total)}</span>
+          <button type="button" class="btn btn--primary btn--xs js-save-finance" data-protocol="${escapeHtml(order.protocol)}">Salvar valores</button>
+        </div>
+
         <div class="admin-wa-row" aria-label="Disparos prontos de WhatsApp">
           ${linkData ? `<a class="btn btn--ghost btn--sm" href="${linkData}" target="_blank" rel="noopener">Pedir dados/documentos</a>` : ''}
           ${linkPix ? `<a class="btn btn--ghost btn--sm" href="${linkPix}" target="_blank" rel="noopener">Enviar cobrança Pix</a>` : ''}
           ${linkDone ? `<a class="btn btn--whatsapp btn--sm" href="${linkDone}" target="_blank" rel="noopener">Avisar conclusão/entrega</a>` : ''}
         </div>
       </article>`;
+  }
+
+  /* ---------------- Financeiro ---------------- */
+
+  let expenses = [];
+  let financeMonth = new Date().toISOString().slice(0, 7);
+
+  function normalizePhone(v) {
+    return digits(v).replace(/^55/, '');
+  }
+
+  function renderFinance() {
+    const today = todayISO();
+    const paidOrders = allOrders.filter((o) => PAID.includes(o.paymentStatus));
+    const receivedToday = paidOrders
+      .filter((o) => o.paidAt && String(o.paidAt).slice(0, 10) === today)
+      .reduce((sum, o) => sum + orderTotal(o), 0);
+    const pending = allOrders
+      .filter((o) => OPEN_PAYMENT.includes(o.paymentStatus || 'pendente') && o.status !== 'cancelado')
+      .reduce((sum, o) => sum + orderTotal(o), 0);
+    const monthPaid = paidOrders.filter((o) => monthOf(o.paidAt) === financeMonth);
+    const revenue = monthPaid.reduce((sum, o) => sum + orderServiceValue(o), 0);
+    const fees = monthPaid.reduce((sum, o) => sum + (Number(o.officialFee) || 0), 0);
+    const monthExpenses = expenses.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+    const profit = revenue - monthExpenses;
+
+    const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = fmtMoney(val); };
+    set('finTodayReceived', receivedToday);
+    set('finPending', pending);
+    set('finMonthRevenue', revenue);
+    set('finMonthFees', fees);
+    set('finMonthExpenses', monthExpenses);
+    set('finMonthProfit', profit);
+    const p = document.getElementById('finMonthProfit');
+    if (p) p.classList.toggle('is-negative', profit < 0);
+  }
+
+  async function loadExpenses(month) {
+    try {
+      const data = await api('/api/expenses?month=' + encodeURIComponent(month));
+      expenses = data.expenses || [];
+    } catch (err) {
+      expenses = [];
+      if (err.status !== 401) showAlert(err.message, 'error');
+    }
+    renderExpenses();
+    renderFinance();
+  }
+
+  function renderExpenses() {
+    const list = document.getElementById('expensesList');
+    if (!list) return;
+    if (!expenses.length) {
+      list.innerHTML = '<p class="account-muted">Nenhuma despesa lançada neste mês.</p>';
+      return;
+    }
+    const rows = expenses.slice().sort((a, b) => String(b.date).localeCompare(String(a.date))).map((e) => `
+      <div class="expense-row">
+        <span class="expense-row__date">${fmtDate(e.date + 'T12:00:00')}</span>
+        <span class="expense-row__cat">${escapeHtml(e.category || 'Geral')}</span>
+        <span class="expense-row__desc">${escapeHtml(e.description)}</span>
+        <strong class="expense-row__amount">${fmtMoney(e.amount)}</strong>
+        <button type="button" class="js-exp-del" data-id="${escapeHtml(e.id)}" aria-label="Remover despesa">×</button>
+      </div>`).join('');
+    const total = expenses.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+    list.innerHTML = rows + `<div class="expense-total">Total do mês: <strong>${fmtMoney(total)}</strong></div>`;
+  }
+
+  async function addExpense(ev) {
+    ev.preventDefault();
+    const date = document.getElementById('expenseDate').value;
+    const category = document.getElementById('expenseCategory').value;
+    const description = document.getElementById('expenseDesc').value.trim();
+    const amount = Number(document.getElementById('expenseAmount').value);
+    if (!description || !Number.isFinite(amount) || amount <= 0) {
+      showAlert('Informe descrição e valor da despesa.', 'error');
+      return;
+    }
+    try {
+      await api('/api/expenses', {
+        method: 'POST',
+        body: JSON.stringify({ month: financeMonth, date, category, description, amount }),
+      });
+      document.getElementById('expenseDesc').value = '';
+      document.getElementById('expenseAmount').value = '';
+      await loadExpenses(financeMonth);
+      showAlert('Despesa lançada.', 'success');
+    } catch (err) {
+      showAlert(err.message, 'error');
+    }
+  }
+
+  async function deleteExpense(id) {
+    try {
+      await api('/api/expenses?month=' + encodeURIComponent(financeMonth) + '&id=' + encodeURIComponent(id), { method: 'DELETE' });
+      await loadExpenses(financeMonth);
+      showAlert('Despesa removida.', 'success');
+    } catch (err) {
+      showAlert(err.message, 'error');
+    }
+  }
+
+  function csvCell(v) {
+    return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+  }
+
+  function exportCsv() {
+    const month = financeMonth;
+    const rows = [];
+    rows.push(['Tipo', 'Protocolo', 'Data', 'Cliente', 'WhatsApp', 'E-mail', 'Serviço', 'Status funil', 'Pagamento', 'Valor serviço', 'Repasse', 'Total', 'Nota']);
+    allOrders
+      .filter((o) => monthOf(o.createdAt) === month || monthOf(o.paidAt) === month)
+      .forEach((o) => {
+        rows.push([
+          'Pedido', o.protocol, String(o.createdAt || '').slice(0, 10), o.customerName || '', o.whatsapp || '', o.email || '',
+          (o.items || []).map((i) => `${i.qty}x ${i.name}`).join(' | '),
+          statusLabel(o.status), paymentLabel(o.paymentStatus), String(orderServiceValue(o)).replace('.', ','),
+          String(o.officialFee || 0).replace('.', ','), String(orderTotal(o)).replace('.', ','), o.adminNote || '',
+        ]);
+      });
+    expenses.forEach((e) => {
+      rows.push(['Despesa', '', e.date || '', '', '', '', e.description, '', e.category, '', '', String(e.amount || 0).replace('.', ','), '']);
+    });
+    const csv = '\ufeff' + rows.map((r) => r.map(csvCell).join(';')).join('\r\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `koura-financeiro-${month}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    showAlert('CSV do mês gerado.', 'success');
+  }
+
+  /* ---------------- Ficha do cliente ---------------- */
+
+  async function openClientProfile(btn) {
+    const name = btn.getAttribute('data-name') || 'Cliente';
+    const phone = btn.getAttribute('data-phone') || '';
+    const email = (btn.getAttribute('data-email') || '').toLowerCase();
+    const ph = normalizePhone(phone);
+    const mine = allOrders.filter((o) => {
+      if (email && String(o.email || '').toLowerCase() === email) return true;
+      return ph && normalizePhone(o.whatsapp) === ph;
+    });
+
+    let profile = null;
+    if (email) {
+      try {
+        const data = await api('/api/customers?email=' + encodeURIComponent(email));
+        profile = data.customer;
+      } catch { profile = null; }
+    }
+
+    const paid = mine.filter((o) => PAID.includes(o.paymentStatus));
+    const ticket = paid.length ? paid.reduce((sum, o) => sum + orderTotal(o), 0) / paid.length : 0;
+    const serviceCount = {};
+    mine.forEach((o) => (o.items || []).forEach((i) => {
+      serviceCount[i.name] = (serviceCount[i.name] || 0) + Number(i.qty || 1);
+    }));
+    const top = Object.entries(serviceCount).sort((a, b) => b[1] - a[1]).slice(0, 5);
+    const notes = [];
+    if (profile && profile.notes) notes.push('Cadastro: ' + profile.notes);
+    mine.forEach((o) => { if (o.notes) notes.push(o.protocol + ': ' + o.notes); });
+    const legacy = mine.filter((o) => o.source === 'legacy' || o.source === 'rb').length;
+
+    const dialog = document.getElementById('clientProfile');
+    const content = document.getElementById('clientProfileContent');
+    if (!dialog || !content) return;
+    content.innerHTML = `
+      <div class="admin-profile">
+        <div class="admin-profile__head">
+          <div>
+            <span class="eyebrow">Ficha do cliente</span>
+            <h2 id="clientProfileTitle">${escapeHtml(name)}</h2>
+            <p class="account-muted">${escapeHtml(phone || '—')}${email ? ' · ' + escapeHtml(email) : ''}</p>
+          </div>
+          <button type="button" class="js-close-profile" aria-label="Fechar">×</button>
+        </div>
+        <div class="admin-profile__stats">
+          <div><strong>${mine.length}</strong><span>atendimentos</span></div>
+          <div><strong>${mine.filter((o) => o.status === 'concluido').length}</strong><span>concluídos</span></div>
+          <div><strong>${fmtMoney(ticket)}</strong><span>ticket médio</span></div>
+          <div><strong>${legacy}</strong><span>legado R&amp;B</span></div>
+        </div>
+        <h3>Serviços mais pedidos</h3>
+        ${top.length ? `<ul class="admin-profile__list">${top.map(([n, q]) => `<li><span>${escapeHtml(n)}</span><strong>${q}x</strong></li>`).join('')}</ul>` : '<p class="account-muted">Sem itens registrados.</p>'}
+        <h3>Observações</h3>
+        ${notes.length ? `<ul class="admin-profile__notes">${notes.slice(0, 6).map((n) => `<li>${escapeHtml(n)}</li>`).join('')}</ul>` : '<p class="account-muted">Nenhuma observação.</p>'}
+        <div class="admin-profile__actions">
+          <button type="button" class="btn btn--ghost btn--sm js-profile-history" data-phone="${escapeHtml(phone)}">Ver histórico</button>
+          ${phone ? `<a class="btn btn--whatsapp btn--sm" href="${waLink(phone, 'Olá! Falo sobre seus pedidos na Kōura Impressões.')}" target="_blank" rel="noopener">WhatsApp</a>` : ''}
+          <button type="button" class="btn btn--primary btn--sm js-close-profile">Fechar</button>
+        </div>
+      </div>`;
+    if (typeof dialog.showModal === 'function') dialog.showModal();
+    else dialog.setAttribute('open', '');
+  }
+
+  /* ---------------- Pedido manual ---------------- */
+
+  function parseManualItems(text) {
+    return String(text || '')
+      .split('\n')
+      .map((line) => line.trim())
+      .filter(Boolean)
+      .map((line, idx) => {
+        const parts = line.split(';').map((p) => p.trim());
+        const qty = Math.max(1, Math.min(99, Number(parts[0]) || 1));
+        const name = parts.length > 1 ? parts[1] : parts[0];
+        const unit = parts.length > 2 && parts[2] !== '' ? Number(String(parts[2]).replace(',', '.')) : null;
+        return {
+          id: 'manual-' + idx + '-' + name.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 30),
+          name: name.slice(0, 160),
+          qty,
+          unitPrice: Number.isFinite(unit) ? unit : null,
+          unit: '',
+        };
+      })
+      .filter((i) => i.name);
+  }
+
+  async function submitManualOrder(ev) {
+    ev.preventDefault();
+    const items = parseManualItems(document.getElementById('moItems').value);
+    if (!items.length) return showAlert('Informe ao menos um item.', 'error');
+    const payload = {
+      name: document.getElementById('moName').value.trim(),
+      whatsapp: document.getElementById('moPhone').value.trim(),
+      email: document.getElementById('moEmail').value.trim(),
+      notes: document.getElementById('moNotes').value.trim(),
+      items,
+      serviceValue: document.getElementById('moServiceValue').value || null,
+      officialFee: document.getElementById('moOfficialFee').value || null,
+      paymentStatus: document.getElementById('moPayment').value,
+      status: document.getElementById('moStatus').value,
+      source: 'manual',
+    };
+    if (!payload.name || payload.name.length < 2) return showAlert('Informe o nome do cliente.', 'error');
+    if (digits(payload.whatsapp).length < 10) return showAlert('Informe o WhatsApp com DDD.', 'error');
+    try {
+      const data = await api('/api/orders', { method: 'POST', body: JSON.stringify(payload) });
+      showAlert('Pedido manual criado: ' + (data.order && data.order.protocol ? data.order.protocol : ''), 'success');
+      document.getElementById('manualOrderForm').reset();
+      document.getElementById('manualOrderForm').hidden = true;
+      await loadOrders();
+      await loadExpenses(financeMonth);
+    } catch (err) {
+      showAlert(err.message, 'error');
+    }
   }
 
   /* ---------------- Eventos ---------------- */
@@ -402,9 +726,60 @@
       showAlert('Você saiu do painel.', 'info');
     });
 
-    $('#refreshAdminOrdersBtn').addEventListener('click', () => { loadOrders(); checkHealth(); });
+    $('#refreshAdminOrdersBtn').addEventListener('click', () => { loadOrders(); loadExpenses(financeMonth); checkHealth(); });
     $('#adminSearch').addEventListener('input', applyFilters);
     $('#adminStatusFilter').addEventListener('change', applyFilters);
+
+    const fm = document.getElementById('financeMonth');
+    if (fm) {
+      fm.value = financeMonth;
+      fm.addEventListener('change', () => {
+        financeMonth = fm.value || financeMonth;
+        loadExpenses(financeMonth);
+      });
+    }
+    const exportBtn = document.getElementById('exportCsvBtn');
+    if (exportBtn) exportBtn.addEventListener('click', exportCsv);
+    const expenseForm = document.getElementById('expenseForm');
+    if (expenseForm) expenseForm.addEventListener('submit', addExpense);
+
+    const toggleManual = document.getElementById('toggleManualOrder');
+    const manualForm = document.getElementById('manualOrderForm');
+    if (toggleManual && manualForm) {
+      toggleManual.addEventListener('click', () => {
+        manualForm.hidden = !manualForm.hidden;
+        if (!manualForm.hidden) {
+          const d = document.getElementById('expenseDate');
+          if (d && !d.value) d.value = todayISO();
+          manualForm.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    }
+    const cancelManual = document.getElementById('cancelManualOrder');
+    if (cancelManual && manualForm) cancelManual.addEventListener('click', () => { manualForm.hidden = true; });
+    if (manualForm) manualForm.addEventListener('submit', submitManualOrder);
+
+    document.addEventListener('click', (e) => {
+      const clientBtn = e.target.closest('.js-client');
+      if (clientBtn) { openClientProfile(clientBtn); return; }
+      const del = e.target.closest('.js-exp-del');
+      if (del) { deleteExpense(del.getAttribute('data-id')); return; }
+      if (e.target.closest('.js-close-profile')) {
+        const dlg = document.getElementById('clientProfile');
+        if (dlg) { if (typeof dlg.close === 'function' && dlg.open) dlg.close(); else dlg.removeAttribute('open'); }
+        return;
+      }
+      const hist = e.target.closest('.js-profile-history');
+      if (hist) {
+        const phone = hist.getAttribute('data-phone');
+        const dlg = document.getElementById('clientProfile');
+        if (dlg && typeof dlg.close === 'function' && dlg.open) dlg.close();
+        document.getElementById('adminSearch').value = phone;
+        document.getElementById('adminStatusFilter').value = '';
+        applyFilters();
+        showAlert('Mostrando o histórico de ' + phone + '.', 'info');
+      }
+    });
   }
 
   function init() {

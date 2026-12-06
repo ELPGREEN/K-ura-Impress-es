@@ -143,6 +143,16 @@ Requer **Upstash Redis** + variáveis na Vercel: `UPSTASH_REDIS_REST_URL`, `UPST
 - Atalho de WhatsApp por pedido já citando o protocolo (envio de PDF/foto/Pix).
 - Perfil salvo (nome, WhatsApp, observações padrão) usado para preencher o checkout.
 
+### `/admin` — Financeiro e clientes
+- **Por pedido**: **Serviço (R$)** e **Repasse/taxa oficial (R$)** separados; total = soma dos dois.
+- **Status financeiro**: Pendente · Sinal 50% · Pago (Pix) · Pago (Dinheiro) · Pago (Cartão) · Isento (com `paidAt` automático).
+- **Topo do painel**: recebido hoje, a receber, serviços/repasses do mês, despesas do mês, lucro líquido e **Exportar CSV**.
+- **Despesas**: `POST/GET/DELETE /api/expenses` em `koura:expenses:<AAAA-MM>` (data, categoria, descrição, valor).
+- **Pedido manual**: botão “+ Novo pedido manual” (itens `qtd; descrição; valor`, valores e status).
+- **Ficha rápida do cliente**: clique no nome → atendimentos, concluídos, ticket médio, serviços mais pedidos, observações e legado R&B.
+- **Escopo seguro**: o CRM consulta `/api/orders?scope=admin`; `/conta` sempre usa a sessão do cliente (não vaza pedidos de terceiros).
+- **Ficha do cliente** (API): `GET /api/customers?email=` (somente admin, sem hash de senha).
+
 ### `/admin` — Modelos & Gerador PDF (aba interna)
 - Acesso só após o login do admin (nada aparece na loja pública).
 - Modelos A4 prontos: **Currículo Clássico (ATS)**, **Primeiro Emprego/Operacional**, **Declaração** (residência/comparecimento) e **Recibo/Comprovante Kōura**.

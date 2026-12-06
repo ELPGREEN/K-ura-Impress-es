@@ -45,6 +45,16 @@
 
   const KOURA_WA = '5511995425863';
 
+  const PAY_LABELS = {
+    pendente: 'Pagamento pendente',
+    sinal_50: 'Sinal 50%',
+    pago_pix: 'Pago (Pix)',
+    pago_dinheiro: 'Pago (Dinheiro)',
+    pago_cartao: 'Pago (Cartão)',
+    isento: 'Isento',
+  };
+  function payLabel(s) { return PAY_LABELS[s] || 'Pagamento pendente'; }
+
   function protocolWaLink(order) {
     const text = 'Olá! Falo sobre o pedido ' + order.protocol + ' da Kōura Impressões. Vou enviar os documentos/comprovante por aqui.';
     return 'https://wa.me/' + KOURA_WA + '?text=' + encodeURIComponent(text);
@@ -171,7 +181,10 @@
             <strong class="order-card__protocol">${escapeHtml(order.protocol)}</strong>
             <span class="order-card__date">${fmtDate(order.createdAt)}</span>
           </div>
-          <span class="order-status order-status--${escapeHtml(order.status || 'recebido')}">${escapeHtml(statusLabel(order.status))}</span>
+          <div class="order-card__tags">
+            <span class="order-status order-status--${escapeHtml(order.status || 'recebido')}">${escapeHtml(statusLabel(order.status))}</span>
+            <span class="payment-tag payment-tag--${escapeHtml(order.paymentStatus || 'pendente')}">${escapeHtml(payLabel(order.paymentStatus))}</span>
+          </div>
         </div>
         <ul class="order-card__items">${items || '<li><span>—</span></li>'}</ul>
         <div class="order-card__foot order-card__foot--wrap">

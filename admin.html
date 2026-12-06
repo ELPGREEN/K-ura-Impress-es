@@ -61,6 +61,80 @@
         </div>
 
         <div id="tabOrders" role="tabpanel" aria-labelledby="tabBtnOrders">
+
+        <section class="admin-finance" aria-label="Controle financeiro">
+          <div class="admin-finance__head">
+            <div>
+              <span class="eyebrow"><span data-icon="receipt"></span> Financeiro</span>
+              <h2>Caixa e resultado</h2>
+            </div>
+            <div class="admin-finance__tools">
+              <label class="admin-month">Mês <input type="month" id="financeMonth" /></label>
+              <button type="button" class="btn btn--ghost btn--sm" id="exportCsvBtn">Exportar CSV</button>
+            </div>
+          </div>
+
+          <div class="admin-fin-grid">
+            <div class="admin-fin-card"><span>Recebido hoje</span><strong id="finTodayReceived">R$ 0,00</strong></div>
+            <div class="admin-fin-card"><span>A receber</span><strong id="finPending">R$ 0,00</strong></div>
+            <div class="admin-fin-card"><span>Serviços no mês</span><strong id="finMonthRevenue">R$ 0,00</strong></div>
+            <div class="admin-fin-card"><span>Repasses no mês</span><strong id="finMonthFees">R$ 0,00</strong></div>
+            <div class="admin-fin-card"><span>Despesas no mês</span><strong id="finMonthExpenses">R$ 0,00</strong></div>
+            <div class="admin-fin-card admin-fin-card--profit"><span>Lucro líquido</span><strong id="finMonthProfit">R$ 0,00</strong></div>
+          </div>
+
+          <div class="admin-expenses">
+            <form id="expenseForm" class="admin-expense-form">
+              <label class="admin-field"><span>Data</span><input type="date" id="expenseDate" required /></label>
+              <label class="admin-field"><span>Categoria</span>
+                <select id="expenseCategory">
+                  <option>Papelaria</option><option>Toner/Tinta</option><option>Internet</option>
+                  <option>Sistema/Software</option><option>Transporte</option><option>Outros</option>
+                </select>
+              </label>
+              <label class="admin-field admin-field--grow"><span>Descrição</span><input type="text" id="expenseDesc" placeholder="Ex.: resma de papel A4" required /></label>
+              <label class="admin-field"><span>Valor (R$)</span><input type="number" id="expenseAmount" min="0.01" step="0.01" inputmode="decimal" required /></label>
+              <button type="submit" class="btn btn--primary btn--sm">Lançar despesa</button>
+            </form>
+            <div id="expensesList" class="admin-expenses__list" aria-live="polite"></div>
+          </div>
+        </section>
+
+        <button type="button" class="btn btn--primary btn--sm" id="toggleManualOrder">+ Novo pedido manual</button>
+
+        <form id="manualOrderForm" class="account-card admin-manual" hidden>
+          <h2>Novo pedido manual</h2>
+          <div class="admin-manual__grid">
+            <label class="field"><span>Nome</span><input type="text" id="moName" required /></label>
+            <label class="field"><span>WhatsApp (com DDD)</span><input type="tel" id="moPhone" required /></label>
+            <label class="field"><span>E-mail (opcional)</span><input type="email" id="moEmail" /></label>
+            <label class="field"><span>Status do funil</span>
+              <select id="moStatus">
+                <option value="recebido">Novo</option><option value="aguardando_documentos">Aguardando Dados</option>
+                <option value="em_andamento">Em Andamento</option><option value="aguardando_pagamento">Aguardando Pagamento</option>
+                <option value="concluido">Concluído</option><option value="cancelado">Cancelado</option>
+              </select>
+            </label>
+            <label class="field admin-manual__items"><span>Itens (uma linha por item: qtd; descrição; valor unitário)</span>
+              <textarea id="moItems" rows="3" placeholder="1; Currículo Objetivo; 35.00&#10;10; Impressão A4; 1.50"></textarea>
+            </label>
+            <label class="field"><span>Serviço (R$)</span><input type="number" id="moServiceValue" min="0" step="0.01" /></label>
+            <label class="field"><span>Repasse/taxa (R$)</span><input type="number" id="moOfficialFee" min="0" step="0.01" /></label>
+            <label class="field"><span>Pagamento</span>
+              <select id="moPayment">
+                <option value="pendente">Pendente</option><option value="sinal_50">Sinal 50%</option>
+                <option value="pago_pix">Pago (Pix)</option><option value="pago_dinheiro">Pago (Dinheiro)</option>
+                <option value="pago_cartao">Pago (Cartão)</option><option value="isento">Isento</option>
+              </select>
+            </label>
+            <label class="field admin-manual__items"><span>Observações</span><textarea id="moNotes" rows="2"></textarea></label>
+          </div>
+          <div class="admin-manual__actions">
+            <button type="submit" class="btn btn--primary btn--sm">Salvar pedido</button>
+            <button type="button" class="btn btn--ghost btn--sm" id="cancelManualOrder">Cancelar</button>
+          </div>
+        </form>
+
         <div class="admin-crm__head">
           <div>
             <span class="eyebrow"><span data-icon="layers"></span> CRM</span>
@@ -333,6 +407,10 @@
       </section>
     </div>
   </main>
+
+  <dialog id="clientProfile" class="admin-profile-dialog" aria-labelledby="clientProfileTitle">
+    <div id="clientProfileContent"></div>
+  </dialog>
 
   <!-- Área de impressão: só o documento sai no PDF -->
   <div id="printRoot" aria-hidden="true"></div>
