@@ -14,8 +14,8 @@ function hasRedis() {
 }
 
 function getRedisSource() {
-  if (String(process.env.KV_REST_API_URL || '').trim() && String(process.env.KV_REST_API_TOKEN || '').trim()) return 'kv';
   if (String(process.env.UPSTASH_REDIS_REST_URL || '').trim() && String(process.env.UPSTASH_REDIS_REST_TOKEN || '').trim()) return 'upstash';
+  if (String(process.env.KV_REST_API_URL || '').trim() && String(process.env.KV_REST_API_TOKEN || '').trim()) return 'kv';
   return null;
 }
 
