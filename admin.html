@@ -55,6 +55,12 @@
 
       <!-- CRM -->
       <section id="adminCrmPanel" class="admin-crm" hidden>
+        <div class="admin-tabs" role="tablist" aria-label="Seções do painel">
+          <button class="admin-tab is-active" id="tabBtnOrders" type="button" role="tab" aria-selected="true" aria-controls="tabOrders">Pedidos</button>
+          <button class="admin-tab" id="tabBtnDocs" type="button" role="tab" aria-selected="false" aria-controls="tabDocs">Modelos &amp; Gerador PDF</button>
+        </div>
+
+        <div id="tabOrders" role="tabpanel" aria-labelledby="tabBtnOrders">
         <div class="admin-crm__head">
           <div>
             <span class="eyebrow"><span data-icon="layers"></span> CRM</span>
@@ -96,9 +102,115 @@
         <div id="adminOrdersList" class="admin-orders" aria-live="polite">
           <p class="account-muted">Carregando pedidos…</p>
         </div>
+        </div><!-- /tabOrders -->
+
+        <div id="tabDocs" role="tabpanel" aria-labelledby="tabBtnDocs" hidden>
+          <div class="docgen">
+            <div class="account-card docgen__form">
+              <div class="docgen__head">
+                <h1>Modelos &amp; Gerador PDF</h1>
+                <p class="account-muted">Preencha, salve rascunho e imprima ou salve em PDF (A4). Nada aqui aparece na loja pública.</p>
+              </div>
+
+              <label class="field">
+                <span>Modelo</span>
+                <select id="docTemplate">
+                  <option value="classic">Currículo Objetivo — Clássico (ATS)</option>
+                  <option value="firstjob">Currículo — Primeiro Emprego / Operacional</option>
+                  <option value="declaration">Declaração (residência / comparecimento)</option>
+                  <option value="receipt">Recibo / Comprovante Kōura Impressões</option>
+                </select>
+              </label>
+
+              <fieldset class="docgen__group">
+                <legend>Dados do cliente</legend>
+                <label class="field"><span>Nome completo</span><input type="text" id="docName" autocomplete="off" /></label>
+                <div class="docgen__row">
+                  <label class="field"><span>Cidade/UF</span><input type="text" id="docCity" placeholder="São Paulo/SP" autocomplete="off" /></label>
+                  <label class="field"><span>WhatsApp</span><input type="tel" id="docPhone" placeholder="(11) 99999-9999" autocomplete="off" /></label>
+                </div>
+                <label class="field"><span>E-mail</span><input type="email" id="docEmail" placeholder="cliente@email.com" autocomplete="off" /></label>
+                <label class="field"><span>LinkedIn (opcional)</span><input type="text" id="docLinkedin" placeholder="linkedin.com/in/…" autocomplete="off" /></label>
+              </fieldset>
+
+              <fieldset class="docgen__group" data-doc-group="classic">
+                <legend>Currículo clássico</legend>
+                <label class="field"><span>Objetivo profissional</span><textarea id="docObjetivo" rows="2"></textarea></label>
+                <label class="field"><span>Resumo</span><textarea id="docResumo" rows="3"></textarea></label>
+                <label class="field"><span>Experiência profissional (uma por linha)</span><textarea id="docExperiencia" rows="4" placeholder="Auxiliar Administrativo — Empresa X (2022–2024)"></textarea></label>
+                <label class="field"><span>Formação acadêmica</span><textarea id="docFormacao" rows="2" placeholder="Ensino Médio — Escola Y (2019)"></textarea></label>
+                <label class="field"><span>Competências (separadas por vírgula)</span><input type="text" id="docCompetencias" placeholder="Organização, Excel, Atendimento" autocomplete="off" /></label>
+              </fieldset>
+
+              <fieldset class="docgen__group" data-doc-group="firstjob" hidden>
+                <legend>Primeiro emprego</legend>
+                <label class="field"><span>Objetivo</span><textarea id="docFjObjetivo" rows="2"></textarea></label>
+                <label class="field"><span>Cursos complementares (um por linha)</span><textarea id="docFjCursos" rows="3" placeholder="Informática Básica — 40h (2024)"></textarea></label>
+                <label class="field"><span>Disponibilidade de horário</span><input type="text" id="docFjDisponibilidade" placeholder="Manhã e tarde" autocomplete="off" /></label>
+                <label class="field"><span>Habilidades práticas (separadas por vírgula)</span><input type="text" id="docFjHabilidades" placeholder="Atendimento, organização, informática" autocomplete="off" /></label>
+              </fieldset>
+
+              <fieldset class="docgen__group" data-doc-group="declaration" hidden>
+                <legend>Declaração</legend>
+                <label class="field"><span>Título</span>
+                  <select id="docDeclType">
+                    <option>Declaração de Residência</option>
+                    <option>Declaração de Comparecimento</option>
+                    <option>Declaração Simples</option>
+                  </select>
+                </label>
+                <label class="field"><span>Corpo do texto</span><textarea id="docDeclBody" rows="6"></textarea></label>
+                <label class="field"><span>Documento (CPF/RG, opcional)</span><input type="text" id="docDeclDoc" autocomplete="off" /></label>
+                <div class="docgen__row">
+                  <label class="field"><span>Cidade</span><input type="text" id="docDeclCity" placeholder="São Paulo/SP" autocomplete="off" /></label>
+                  <label class="field"><span>Data</span><input type="date" id="docDeclDate" /></label>
+                </div>
+              </fieldset>
+
+              <fieldset class="docgen__group" data-doc-group="receipt" hidden>
+                <legend>Recibo</legend>
+                <label class="field"><span>Protocolo</span><input type="text" id="docProtocol" placeholder="KOU-AAAAMMDD-XXXX" autocomplete="off" /></label>
+                <label class="field"><span>Descrição do serviço</span><textarea id="docServiceDesc" rows="3" placeholder="1x Currículo Objetivo&#10;10x Impressão A4"></textarea></label>
+                <div class="docgen__row">
+                  <label class="field"><span>Valor (R$)</span><input type="number" id="docAmount" min="0" step="0.01" inputmode="decimal" /></label>
+                  <label class="field"><span>Pagamento</span>
+                    <select id="docPay">
+                      <option>Pix</option>
+                      <option>Dinheiro</option>
+                      <option>Cartão</option>
+                    </select>
+                  </label>
+                </div>
+                <div class="docgen__row">
+                  <label class="field"><span>Cidade</span><input type="text" id="docRecCity" placeholder="São Paulo/SP" autocomplete="off" /></label>
+                  <label class="field"><span>Data</span><input type="date" id="docRecDate" /></label>
+                </div>
+              </fieldset>
+
+              <div class="docgen__actions">
+                <button type="button" class="btn btn--primary" id="docPrintBtn">Imprimir / Salvar PDF</button>
+                <button type="button" class="btn btn--ghost btn--sm" id="docSaveDraftBtn">Salvar rascunho</button>
+                <button type="button" class="btn btn--ghost btn--sm" id="docLoadDraftBtn">Restaurar rascunho</button>
+                <button type="button" class="btn btn--ghost btn--sm" id="docClearBtn">Limpar</button>
+              </div>
+              <p class="docgen__status" id="docDraftStatus" role="status" aria-live="polite"></p>
+            </div>
+
+            <div class="docgen__preview">
+              <div class="docgen__preview-head">
+                <span>Pré-visualização A4</span>
+                <span class="docgen__hint">O PDF sai só com a folha do documento.</span>
+              </div>
+              <div class="docgen__paper" id="docPreview"></div>
+            </div>
+          </div>
+        </div><!-- /tabDocs -->
       </section>
     </div>
   </main>
+
+  <!-- Área de impressão: só o documento sai no PDF -->
+  <div id="printRoot" aria-hidden="true"></div>
 
   <script src="assets/js/config.js"></script>
   <script src="assets/js/icons.js"></script>

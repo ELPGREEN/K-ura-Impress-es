@@ -3018,3 +3018,148 @@ body.is-expanding { overflow: hidden; }
   .admin-order-finance { grid-template-columns: 1fr; }
   .admin-wa-row .btn { flex: 1 1 auto; justify-content: center; }
 }
+
+/* =========================================================
+   ADMIN — ABAS + GERADOR DE DOCUMENTOS (A4)
+   ========================================================= */
+.admin-tabs { display: flex; gap: 8px; margin-bottom: 22px; border-bottom: 1px solid rgba(14,75,69,0.12); }
+.admin-tab {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  padding: 12px 16px;
+  font: inherit;
+  font-weight: 700;
+  color: #5e6e6a;
+  cursor: pointer;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -1px;
+  border-radius: 8px 8px 0 0;
+}
+.admin-tab:hover { color: #145342; background: rgba(30,107,90,0.05); }
+.admin-tab.is-active { color: #0a3d35; border-bottom-color: #1e6b5a; }
+.admin-tab:focus-visible { outline: 2px solid #1e6b5a; outline-offset: 2px; }
+
+.docgen { display: grid; grid-template-columns: minmax(0, 430px) minmax(0, 1fr); gap: 22px; align-items: start; }
+.docgen__form { position: sticky; top: 92px; }
+.docgen__head h1 { margin: 0 0 6px; font-size: 1.5rem; color: #0a3d35; }
+.docgen__head .account-muted { margin-bottom: 14px; }
+.docgen__group { border: 1px solid rgba(14,75,69,0.12); border-radius: 12px; padding: 14px; margin: 16px 0 0; display: grid; gap: 12px; }
+.docgen__group legend { padding: 0 6px; font-size: 0.78rem; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; color: #1e6b5a; }
+.docgen__row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.docgen__actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.docgen__status { min-height: 20px; margin: 10px 0 0; font-size: 0.82rem; font-weight: 600; color: #1f7a45; }
+.docgen__preview { min-width: 0; }
+.docgen__preview-head { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; margin-bottom: 8px; flex-wrap: wrap; }
+.docgen__preview-head > span:first-child { font-size: 0.8rem; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; color: #516b67; }
+.docgen__hint { font-size: 0.76rem; color: #6a7a76; }
+.docgen__paper {
+  background: #e7eeec;
+  border: 1px solid rgba(14,75,69,0.1);
+  border-radius: 14px;
+  padding: 18px;
+  overflow: auto;
+  max-height: 78vh;
+}
+.docgen__paper .doc-sheet { margin: 0 auto; }
+
+/* Folha A4 (tela) */
+.doc-sheet {
+  width: 210mm;
+  min-height: 297mm;
+  padding: 16mm 15mm;
+  background: #fff;
+  color: #16181c;
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+  font-size: 11pt;
+  line-height: 1.45;
+  box-shadow: 0 12px 32px rgba(10,61,53,0.14);
+}
+.doc-sheet h1, .doc-sheet h2, .doc-sheet p { margin: 0; }
+.doc-sheet h1 { font-family: Urbanist, Inter, Arial, sans-serif; font-size: 24pt; line-height: 1.05; letter-spacing: -0.02em; }
+.doc-sheet h2 {
+  font-size: 9.5pt;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  font-weight: 800;
+  color: #0f4a3f;
+  padding-bottom: 3px;
+  border-bottom: 1.2px solid #cfdad7;
+  margin: 0 0 8px;
+}
+.doc-sheet section { margin-top: 15px; }
+.doc-sheet ul { margin: 0; padding-left: 16px; }
+.doc-sheet li { margin: 2px 0; }
+.doc-sheet .doc-muted { color: #4b5450; }
+
+/* Currículo clássico */
+.doc-classic__contact { margin-top: 7px !important; color: #3c4541; font-size: 10pt; }
+.doc-classic__contact span + span::before { content: " · "; color: #8a9793; }
+.doc-classic__entries p { margin: 0 0 7px; }
+.doc-classic__entries strong { font-weight: 700; }
+.doc-classic__skills { display: flex; flex-wrap: wrap; gap: 5px 14px; padding: 0; list-style: none; }
+.doc-classic__skills li { margin: 0; }
+
+/* Primeiro emprego */
+.doc-fj__obj { background: #f1f7f4; border-left: 3px solid #1e6b5a; padding: 10px 12px; border-radius: 4px; }
+.doc-fj__obj h2 { border-bottom: 0; margin-bottom: 4px; }
+.doc-fj__skills { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.doc-fj__skills li { border: 1px solid #cfe0da; background: #f6faf8; padding: 3px 9px; border-radius: 999px; font-size: 9.5pt; }
+.doc-fj__avail { display: inline-block; border: 1px solid #cfe0da; padding: 3px 10px; border-radius: 999px; font-size: 9.5pt; }
+
+/* Declaração */
+.doc-decl { display: flex; flex-direction: column; }
+.doc-decl__title { text-align: center; font-size: 15pt !important; letter-spacing: 0.08em; text-transform: uppercase; margin: 8mm 0 10mm !important; }
+.doc-decl__body { text-align: justify; font-size: 11.5pt; line-height: 1.75; text-indent: 12mm; }
+.doc-decl__city { text-align: right; margin-top: 14mm !important; }
+.doc-decl__sign { margin-top: 22mm; text-align: center; }
+.doc-decl__line { display: block; width: 75mm; margin: 0 auto 3mm; border-top: 1px solid #1a1d22; }
+.doc-decl__sign strong { display: block; }
+.doc-decl__sign span { display: block; font-size: 9.5pt; color: #4b5450; }
+
+/* Recibo */
+.doc-receipt__head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; border-bottom: 2px solid #0f4a3f; padding-bottom: 8px; }
+.doc-receipt__brand { font-family: Urbanist, Inter, Arial, sans-serif; font-weight: 800; font-size: 14pt; letter-spacing: -0.01em; }
+.doc-receipt__brand span { display: block; font-family: Inter, Arial, sans-serif; font-weight: 500; font-size: 8.5pt; letter-spacing: 0.02em; color: #4b5450; }
+.doc-receipt__phone { text-align: right; font-size: 9.5pt; color: #2c3532; }
+.doc-receipt__title { text-align: center; font-size: 15pt !important; margin: 12mm 0 3mm !important; text-transform: uppercase; letter-spacing: 0.06em; }
+.doc-receipt__protocol { text-align: center; color: #4b5450; font-size: 9.5pt; margin-bottom: 8mm !important; }
+.doc-receipt table { width: 100%; border-collapse: collapse; margin: 4mm 0; }
+.doc-receipt th, .doc-receipt td { text-align: left; padding: 7px 8px; border-bottom: 1px solid #d8e0dd; font-size: 10pt; vertical-align: top; }
+.doc-receipt th { font-size: 8.5pt; text-transform: uppercase; letter-spacing: 0.06em; color: #0f4a3f; background: #f3f8f6; }
+.doc-receipt__total { display: flex; justify-content: space-between; align-items: baseline; margin-top: 5mm; padding: 9px 10px; background: #f3f8f6; border-radius: 4px; font-size: 11pt; }
+.doc-receipt__total strong { font-size: 14pt; }
+.doc-receipt__meta { margin-top: 3mm !important; font-size: 9.5pt; color: #3c4541; }
+.doc-receipt__city { margin-top: 10mm !important; text-align: right; font-size: 10pt; }
+.doc-receipt__sign { margin-top: 16mm; text-align: center; font-size: 10pt; }
+.doc-receipt__sign .doc-decl__line { width: 70mm; }
+
+/* Impressão: só a folha do documento */
+#printRoot { display: none; }
+@media print {
+  @page { size: A4; margin: 14mm; }
+  html, body { background: #fff !important; }
+  body > *:not(#printRoot) { display: none !important; }
+  #printRoot { display: block !important; }
+  #printRoot .doc-sheet {
+    width: auto;
+    min-height: auto;
+    margin: 0;
+    padding: 0;
+    box-shadow: none;
+    border: 0;
+    font-size: 10.5pt;
+  }
+  #printRoot .doc-sheet * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  #printRoot .doc-sheet section { break-inside: avoid; }
+}
+
+@media (max-width: 1100px) {
+  .docgen { grid-template-columns: 1fr; }
+  .docgen__form { position: static; }
+  .docgen__paper { max-height: none; }
+}
+@media (max-width: 560px) {
+  .docgen__row { grid-template-columns: 1fr; }
+  .docgen__paper { padding: 10px; }
+}

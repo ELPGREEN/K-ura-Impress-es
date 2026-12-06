@@ -116,6 +116,13 @@ Requer **Upstash Redis** + variáveis na Vercel: `UPSTASH_REDIS_REST_URL`, `UPST
 - Atalho de WhatsApp por pedido já citando o protocolo (envio de PDF/foto/Pix).
 - Perfil salvo (nome, WhatsApp, observações padrão) usado para preencher o checkout.
 
+### `/admin` — Modelos & Gerador PDF (aba interna)
+- Acesso só após o login do admin (nada aparece na loja pública).
+- Modelos A4 prontos: **Currículo Clássico (ATS)**, **Primeiro Emprego/Operacional**, **Declaração** (residência/comparecimento) e **Recibo/Comprovante Kōura**.
+- Botão **“Gerar documento”** em cada pedido do CRM: abre o gerador já com nome, WhatsApp, protocolo, itens e valor.
+- Pré-visualização A4 na tela e **`@media print` dedicado**: o PDF sai só com a folha do documento (menus, filtros e botões ficam ocultos).
+- **Rascunhos** salvos no navegador (`localStorage`) por modelo, com restauração automática ao reabrir.
+
 ### `/admin` — CRM do administrador
 - KPIs do funil: total, novos, em aberto, aguardando pagamento, concluídos e **faturamento fechado**.
 - Busca instantânea (nome/telefone/protocolo) + filtro por etapa.

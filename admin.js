@@ -189,6 +189,7 @@
     try {
       const data = await api('/api/orders', { method: 'GET' });
       allOrders = data.orders || [];
+      window.__kouraOrders = allOrders;
       renderStats(allOrders);
       applyFilters();
     } catch (err) {
@@ -355,6 +356,11 @@
             <label>Nota interna</label>
             <button type="button" class="btn btn--ghost btn--sm js-note" data-protocol="${escapeHtml(order.protocol)}">${order.adminNote ? 'Editar nota' : 'Adicionar nota'}</button>
           </div>
+
+          <div class="admin-field">
+            <label>Documento</label>
+            <button type="button" class="btn btn--primary btn--xs js-generate-doc" data-protocol="${escapeHtml(order.protocol)}">Gerar documento</button>
+          </div>
         </div>
 
         <div class="admin-wa-row" aria-label="Disparos prontos de WhatsApp">
@@ -406,6 +412,369 @@
     bind();
     checkHealth();
     checkSession();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+
+/* =========================================================
+   GERADOR DE DOCUMENTOS — aba "Modelos & Gerador PDF"
+   (roda só dentro do /admin, depois do login)
+   ========================================================= */
+(function () {
+  const $ = (s, ctx = document) => ctx.querySelector(s);
+  const $$ = (s, ctx = document) => Array.from(ctx.querySelectorAll(s));
+
+  const preview = $('#docPreview');
+  const statusEl = $('#docDraftStatus');
+  if (!preview) return;
+
+  const DRAFT_KEY = 'koura-doc-drafts-v1';
+
+  const el = {
+    template: $('#docTemplate'),
+    name: $('#docName'), city: $('#docCity'), phone: $('#docPhone'), email: $('#docEmail'), linkedin: $('#docLinkedin'),
+    objetivo: $('#docObjetivo'), resumo: $('#docResumo'), experiencia: $('#docExperiencia'),
+    formacao: $('#docFormacao'), competencias: $('#docCompetencias'),
+    fjObjetivo: $('#docFjObjetivo'), fjCursos: $('#docFjCursos'),
+    fjDisponibilidade: $('#docFjDisponibilidade'), fjHabilidades: $('#docFjHabilidades'),
+    declType: $('#docDeclType'), declBody: $('#docDeclBody'), declDoc: $('#docDeclDoc'),
+    declCity: $('#docDeclCity'), declDate: $('#docDeclDate'),
+    protocol: $('#docProtocol'), serviceDesc: $('#docServiceDesc'), amount: $('#docAmount'),
+    pay: $('#docPay'), recCity: $('#docRecCity'), recDate: $('#docRecDate'),
+  };
+
+  const COMMON = ['name', 'city', 'phone', 'email', 'linkedin'];
+  const TEMPLATE_FIELDS = {
+    classic: ['objetivo', 'resumo', 'experiencia', 'formacao', 'competencias'],
+    firstjob: ['fjObjetivo', 'fjCursos', 'fjDisponibilidade', 'fjHabilidades'],
+    declaration: ['declType', 'declBody', 'declDoc', 'declCity', 'declDate'],
+    receipt: ['protocol', 'serviceDesc', 'amount', 'pay', 'recCity', 'recDate'],
+  };
+
+  /* ---------- utilidades ---------- */
+  function esc(s) {
+    return String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+  function val(key) { return el[key] ? String(el[key].value || '').trim() : ''; }
+  function setVal(key, v) { if (el[key]) el[key].value = v == null ? '' : String(v); }
+  function lines(text) {
+    return String(text || '').split('\n').map((l) => l.trim()).filter(Boolean);
+  }
+  function splitList(text) {
+    return String(text || '').split(',').map((s) => s.trim()).filter(Boolean);
+  }
+  function money(v) {
+    return Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  }
+  function todayISO() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+  function shortDate(iso) {
+    if (!iso) return '';
+    const [y, m, d] = String(iso).split('-');
+    if (!y || !m || !d) return iso;
+    return `${d}/${m}/${y}`;
+  }
+  function longDate(iso) {
+    if (!iso) return '';
+    const [y, m, d] = String(iso).split('-').map(Number);
+    if (!y || !m || !d) return iso;
+    try {
+      return new Date(y, m - 1, d).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' });
+    } catch { return shortDate(iso); }
+  }
+  function setStatus(msg) { if (statusEl) statusEl.textContent = msg || ''; }
+  function fmtPhone(v) {
+    const d = String(v || '').replace(/\D/g, '');
+    if (d.length === 11) return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
+    if (d.length === 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`;
+    return String(v || '');
+  }
+
+  /* ---------- rascunhos ---------- */
+  function readDrafts() {
+    try { return JSON.parse(localStorage.getItem(DRAFT_KEY) || '{}') || {}; } catch { return {}; }
+  }
+  function writeDrafts(d) {
+    try { localStorage.setItem(DRAFT_KEY, JSON.stringify(d)); } catch { /* ignore */ }
+  }
+  function collect() {
+    const common = {};
+    COMMON.forEach((k) => { common[k] = val(k); });
+    const fields = {};
+    (TEMPLATE_FIELDS[currentTemplate()] || []).forEach((k) => { fields[k] = val(k); });
+    return { common, fields };
+  }
+  function saveDraft(manual) {
+    const d = readDrafts();
+    const { common, fields } = collect();
+    d.common = common;
+    d[currentTemplate()] = fields;
+    writeDrafts(d);
+    if (manual) setStatus('Rascunho salvo no navegador.');
+  }
+  function loadDraft(silent) {
+    const d = readDrafts();
+    if (d.common) COMMON.forEach((k) => setVal(k, d.common[k]));
+    const fields = d[currentTemplate()];
+    if (fields) (TEMPLATE_FIELDS[currentTemplate()] || []).forEach((k) => setVal(k, fields[k]));
+    if (!silent) setStatus('Rascunho restaurado.');
+    render();
+  }
+
+  /* ---------- modelo ---------- */
+  function currentTemplate() { return el.template.value; }
+
+  function applyVisibility() {
+    const t = currentTemplate();
+    $$('[data-doc-group]').forEach((fs) => { fs.hidden = fs.getAttribute('data-doc-group') !== t; });
+  }
+
+  function render() {
+    const t = currentTemplate();
+    applyVisibility();
+    const html = t === 'classic' ? renderClassic()
+      : t === 'firstjob' ? renderFirstJob()
+      : t === 'declaration' ? renderDeclaration()
+      : renderReceipt();
+    preview.innerHTML = html;
+  }
+
+  function contactSpans() {
+    return [val('city'), fmtPhone(val('phone')), val('email'), val('linkedin')]
+      .filter(Boolean).map((x) => `<span>${esc(x)}</span>`).join('');
+  }
+
+  function renderClassic() {
+    const name = val('name') || 'Nome do Cliente';
+    const objetivo = val('objetivo');
+    const resumo = val('resumo');
+    const exp = lines(val('experiencia'));
+    const form = lines(val('formacao'));
+    const skills = splitList(val('competencias'));
+
+    const expHtml = exp.map((line) => {
+      const m = line.match(/^(.{2,90}?)\s+[—–-]\s+(.+)$/);
+      return m ? `<p><strong>${esc(m[1])}</strong> — ${esc(m[2])}</p>` : `<p>${esc(line)}</p>`;
+    }).join('');
+
+    return `
+      <article class="doc-sheet doc-classic">
+        <header>
+          <h1>${esc(name)}</h1>
+          <p class="doc-classic__contact">${contactSpans()}</p>
+        </header>
+        ${objetivo ? `<section><h2>Objetivo Profissional</h2><p>${esc(objetivo)}</p></section>` : ''}
+        ${resumo ? `<section><h2>Resumo</h2><p>${esc(resumo)}</p></section>` : ''}
+        ${exp.length ? `<section><h2>Experiência Profissional</h2><div class="doc-classic__entries">${expHtml}</div></section>` : ''}
+        ${form.length ? `<section><h2>Formação Acadêmica</h2><div class="doc-classic__entries">${form.map((l) => `<p>${esc(l)}</p>`).join('')}</div></section>` : ''}
+        ${skills.length ? `<section><h2>Competências</h2><ul class="doc-classic__skills">${skills.map((s) => `<li>${esc(s)}</li>`).join('')}</ul></section>` : ''}
+      </article>`;
+  }
+
+  function renderFirstJob() {
+    const name = val('name') || 'Nome do Cliente';
+    const objetivo = val('fjObjetivo');
+    const cursos = lines(val('fjCursos'));
+    const disp = val('fjDisponibilidade');
+    const hab = splitList(val('fjHabilidades'));
+
+    return `
+      <article class="doc-sheet doc-fj">
+        <header>
+          <h1>${esc(name)}</h1>
+          <p class="doc-classic__contact">${contactSpans()}</p>
+        </header>
+        ${objetivo ? `<section class="doc-fj__obj"><h2>Objetivo</h2><p>${esc(objetivo)}</p></section>` : ''}
+        ${cursos.length ? `<section><h2>Cursos Complementares</h2><ul>${cursos.map((c) => `<li>${esc(c)}</li>`).join('')}</ul></section>` : ''}
+        ${disp ? `<section><h2>Disponibilidade</h2><span class="doc-fj__avail">${esc(disp)}</span></section>` : ''}
+        ${hab.length ? `<section><h2>Habilidades Práticas</h2><ul class="doc-fj__skills">${hab.map((h) => `<li>${esc(h)}</li>`).join('')}</ul></section>` : ''}
+      </article>`;
+  }
+
+  function renderDeclaration() {
+    const title = val('declType') || 'Declaração';
+    const body = lines(val('declBody'));
+    const name = val('name') || 'Nome do Cliente';
+    const doc = val('declDoc');
+    const city = val('declCity') || 'São Paulo/SP';
+    const date = shortDate(val('declDate'));
+
+    return `
+      <article class="doc-sheet doc-decl">
+        <h1 class="doc-decl__title">${esc(title.toUpperCase())}</h1>
+        ${body.length ? body.map((p) => `<p class="doc-decl__body">${esc(p)}</p>`).join('') : '<p class="doc-decl__body doc-muted">Preencha o corpo da declaração no formulário.</p>'}
+        <p class="doc-decl__city">${esc(city)}, ${esc(date)}.</p>
+        <div class="doc-decl__sign">
+          <span class="doc-decl__line"></span>
+          <strong>${esc(name)}</strong>
+          ${doc ? `<span>${esc(doc)}</span>` : ''}
+        </div>
+      </article>`;
+  }
+
+  function renderReceipt() {
+    const name = val('name') || 'Cliente';
+    const phone = val('phone');
+    const protocol = val('protocol');
+    const desc = lines(val('serviceDesc'));
+    const amount = val('amount');
+    const pay = val('pay');
+    const city = val('recCity') || 'São Paulo/SP';
+    const date = shortDate(val('recDate'));
+
+    return `
+      <article class="doc-sheet doc-receipt">
+        <header class="doc-receipt__head">
+          <div class="doc-receipt__brand">KŌURA IMPRESSÕES<span>Serviços administrativos, documentos e impressão</span></div>
+          <div class="doc-receipt__phone">+55 11 99542-5863<br/>Atendimento exclusivo via WhatsApp</div>
+        </header>
+
+        <h1 class="doc-receipt__title">Recibo de Serviço</h1>
+        <p class="doc-receipt__protocol">${protocol ? 'Protocolo: ' + esc(protocol) : 'Protocolo: —'}</p>
+
+        <table>
+          <tbody>
+            <tr><th>Cliente</th><td>${esc(name)}</td><th>WhatsApp</th><td>${esc(fmtPhone(phone) || '—')}</td></tr>
+            <tr><th>Serviço prestado</th><td colspan="3">${desc.length ? desc.map((d) => esc(d)).join('<br/>') : '—'}</td></tr>
+          </tbody>
+        </table>
+
+        <div class="doc-receipt__total"><span>Valor pago</span><strong>${amount !== '' ? money(amount) : 'R$ —'}</strong></div>
+        <p class="doc-receipt__meta">Forma de pagamento: ${esc(pay || '—')}</p>
+
+        <p class="doc-receipt__city">${esc(city)}, ${esc(date)}.</p>
+
+        <div class="doc-receipt__sign">
+          <span class="doc-decl__line"></span>
+          Kōura Impressões · +55 11 99542-5863
+        </div>
+      </article>`;
+  }
+
+  /* ---------- impressão ---------- */
+  function printDoc() {
+    const root = document.getElementById('printRoot');
+    if (!root) return;
+    render();
+    root.innerHTML = preview.innerHTML;
+    window.print();
+    window.setTimeout(() => { root.innerHTML = ''; }, 1200);
+  }
+
+  /* ---------- abas ---------- */
+  function showTab(which) {
+    const isOrders = which === 'orders';
+    const btnOrders = $('#tabBtnOrders');
+    const btnDocs = $('#tabBtnDocs');
+    const panelOrders = $('#tabOrders');
+    const panelDocs = $('#tabDocs');
+    if (!btnOrders || !btnDocs) return;
+    btnOrders.classList.toggle('is-active', isOrders);
+    btnDocs.classList.toggle('is-active', !isOrders);
+    btnOrders.setAttribute('aria-selected', isOrders ? 'true' : 'false');
+    btnDocs.setAttribute('aria-selected', isOrders ? 'false' : 'true');
+    panelOrders.hidden = !isOrders;
+    panelDocs.hidden = isOrders;
+    if (!isOrders) render();
+  }
+
+  /* ---------- preencher a partir de um pedido ---------- */
+  function prefillFromOrder(order) {
+    if (!order) return;
+    el.template.value = 'receipt';
+    setVal('name', order.customerName || '');
+    setVal('phone', order.whatsapp || '');
+    setVal('email', order.email || '');
+    setVal('protocol', order.protocol || '');
+    setVal('serviceDesc', (order.items || []).map((i) => `${i.qty}x ${i.name}`).join('\n'));
+    const value = order.finalPrice != null ? order.finalPrice : (order.total || '');
+    setVal('amount', value);
+    setVal('recDate', todayISO());
+    if (!val('recCity')) setVal('recCity', 'São Paulo/SP');
+    applyVisibility();
+    render();
+    saveDraft();
+    showTab('docs');
+    setStatus('Documento preenchido a partir do pedido ' + (order.protocol || '') + '. Confira os dados e imprima.');
+    const form = $('.docgen__form');
+    if (form) form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  /* ---------- eventos ---------- */
+  function bind() {
+    const btnOrders = $('#tabBtnOrders');
+    const btnDocs = $('#tabBtnDocs');
+    if (btnOrders) btnOrders.addEventListener('click', () => showTab('orders'));
+    if (btnDocs) btnDocs.addEventListener('click', () => showTab('docs'));
+
+    el.template.addEventListener('change', () => {
+      saveDraft();
+      try { localStorage.setItem('koura-doc-template', currentTemplate()); } catch { /* ignore */ }
+      const d = readDrafts();
+      const fields = d[currentTemplate()];
+      if (fields) (TEMPLATE_FIELDS[currentTemplate()] || []).forEach((k) => setVal(k, fields[k]));
+      render();
+    });
+
+    // salva ao sair do campo (garante rascunho mesmo sem esperar o debounce)
+    $('#tabDocs').addEventListener('focusout', (e) => {
+      if (e.target && e.target.closest('#tabDocs')) saveDraft();
+    });
+    $('#tabDocs').addEventListener('change', () => saveDraft());
+
+    // auto-render + auto-save
+    let renderTimer = null;
+    let saveTimer = null;
+    const onInput = (e) => {
+      if (!e.target.closest('#tabDocs')) return;
+      applyVisibility();
+      clearTimeout(renderTimer);
+      renderTimer = setTimeout(render, 120);
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => saveDraft(), 600);
+    };
+    $('#tabDocs').addEventListener('input', onInput);
+    $('#tabDocs').addEventListener('change', onInput);
+
+    $('#docPrintBtn').addEventListener('click', printDoc);
+    $('#docSaveDraftBtn').addEventListener('click', () => saveDraft(true));
+    $('#docLoadDraftBtn').addEventListener('click', () => loadDraft(false));
+    $('#docClearBtn').addEventListener('click', () => {
+      COMMON.forEach((k) => setVal(k, ''));
+      (TEMPLATE_FIELDS[currentTemplate()] || []).forEach((k) => setVal(k, ''));
+      setVal('declDate', todayISO());
+      setVal('recDate', todayISO());
+      const d = readDrafts();
+      delete d[currentTemplate()];
+      writeDrafts(d);
+      render();
+      setStatus('Formulário limpo.');
+    });
+
+    // delegação: "Gerar documento" nos cards do CRM
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('.js-generate-doc');
+      if (!btn) return;
+      const proto = btn.getAttribute('data-protocol');
+      const order = (window.__kouraOrders || []).find((o) => o.protocol === proto);
+      prefillFromOrder(order);
+    });
+  }
+
+  function init() {
+    try {
+      const saved = localStorage.getItem('koura-doc-template');
+      if (saved && TEMPLATE_FIELDS[saved] && el.template) el.template.value = saved;
+    } catch { /* ignore */ }
+    if (el.declDate && !el.declDate.value) el.declDate.value = todayISO();
+    if (el.recDate && !el.recDate.value) el.recDate.value = todayISO();
+    bind();
+    loadDraft(true);
+    render();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
