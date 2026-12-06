@@ -220,6 +220,7 @@ module.exports = {
   clearCookie,
   getAdminSession,
   getCustomerSession,
+  getCustomerSessionVerified,
   setAdminCookie,
   setCustomerCookie,
   clearAdminCookie,
