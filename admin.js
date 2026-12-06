@@ -298,13 +298,17 @@
     btnOrders.classList.toggle('is-active', isOrders);
     btnDocs.classList.toggle('is-active', isDocs);
     if (btnContacts) btnContacts.classList.toggle('is-active', isContacts);
+    if (btnCatalog) btnCatalog.classList.toggle('is-active', isCatalog);
     btnOrders.setAttribute('aria-selected', isOrders ? 'true' : 'false');
     btnDocs.setAttribute('aria-selected', isDocs ? 'true' : 'false');
     if (btnContacts) btnContacts.setAttribute('aria-selected', isContacts ? 'true' : 'false');
+    if (btnCatalog) btnCatalog.setAttribute('aria-selected', isCatalog ? 'true' : 'false');
     panelOrders.hidden = !isOrders;
     panelDocs.hidden = !isDocs;
     if (panelContacts) panelContacts.hidden = !isContacts;
+    if (panelCatalog) panelCatalog.hidden = !isCatalog;
     if (isContacts) renderContacts();
+    if (isCatalog) loadCatalogAdmin();
   }
 
   async function loadOrders() {
@@ -2494,7 +2498,6 @@ body { font-family: Inter, "Segoe UI", Arial, sans-serif; font-size: 11pt; line-
     if (panelCatalog) panelCatalog.hidden = !isCatalog;
     if (isDocs) render();
     if (isContacts) renderContacts();
-    if (isCatalog) loadCatalogAdmin();
   }
 
   /* ---------- preencher a partir de um pedido ---------- */
