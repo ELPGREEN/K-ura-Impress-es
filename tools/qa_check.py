@@ -98,6 +98,13 @@ def check_links():
             frag = parts.fragment
             full = os.path.normpath(os.path.join(os.path.dirname(f), path)) if not os.path.isabs(path) else path
             target = full if os.path.exists(full) else path
+            # Rotas limpas (cleanUrls/rewrites): /conta -> conta.html, / -> index.html
+            if not os.path.exists(target) and not target.endswith((".html", ".css", ".js", ".webp", ".jpg", ".png", ".svg", ".xml", ".txt", ".json")):
+                candidate = os.path.join(target, "index.html") if os.path.isdir(target) else target + ".html"
+                if os.path.exists(candidate):
+                    target = candidate
+                elif target in ("", "."):
+                    target = "index.html"
             if not os.path.exists(target):
                 print(f"  ✗ link {f} -> {u}"); ok = False
             elif frag and full in ids and frag not in ids[full]:

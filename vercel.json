@@ -17,6 +17,26 @@
     {
       "source": "/novidades",
       "destination": "/novidades.html"
+    },
+    {
+      "source": "/categorias",
+      "destination": "/categorias.html"
+    },
+    {
+      "source": "/servicos",
+      "destination": "/servicos.html"
+    },
+    {
+      "source": "/como-funciona",
+      "destination": "/como-funciona.html"
+    },
+    {
+      "source": "/sobre",
+      "destination": "/sobre.html"
+    },
+    {
+      "source": "/contato",
+      "destination": "/contato.html"
     }
   ],
   "headers": [

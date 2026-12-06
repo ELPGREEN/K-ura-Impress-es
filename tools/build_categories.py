@@ -70,6 +70,13 @@ def esc(value: str) -> str:
     return html.escape(value, quote=True)
 
 
+def public_path(page: str) -> str:
+    value = str(page or "servicos.html").strip()
+    if value.endswith(".html"):
+        value = value[:-5]
+    return "/" + value.strip("/")
+
+
 def srcset(path: str) -> str:
     base = path[:-5] if path.endswith(".webp") else path
     return (
@@ -101,7 +108,7 @@ def catalog_section(cat: dict, count: int) -> str:
             <h2>Serviços disponíveis</h2>
             <p>Confira os {plural(count, "serviço", "serviços")} de {esc(cat["name"])}. Consulte os detalhes, adicione ao carrinho os itens com preço fechado e peça orçamento pelo WhatsApp quando o valor for sob consulta.</p>
           </div>
-          <a class="btn btn--ghost" href="index.html#servicos">Ver catálogo completo <span data-icon="arrow"></span></a>
+          <a class="btn btn--ghost" href="/servicos">Ver catálogo completo <span data-icon="arrow"></span></a>
         </div>
 
         <div class="catalog-toolbar" data-reveal>
@@ -143,9 +150,9 @@ def hero_section(cat: dict, count: int, total: int) -> str:
     <section class="cat-hero cat-hero--{esc(cat["id"])}">
       <div class="container">
         <nav class="breadcrumb" aria-label="Você está aqui">
-          <a href="index.html">Início</a>
+          <a href="/">Início</a>
           <span aria-hidden="true">/</span>
-          <a href="index.html#categorias">Categorias</a>
+          <a href="/categorias">Categorias</a>
           <span aria-hidden="true">/</span>
           <span aria-current="page">{esc(cat["name"])}</span>
         </nav>
@@ -181,7 +188,7 @@ def other_categories(cats: list[dict], current: dict, counts: Counter) -> str:
             continue
         n = counts[cat["id"]]
         cards.append(
-            f'<a class="cat-mini" href="{esc(cat["page"])}">'
+            f'<a class="cat-mini" href="{esc(public_path(cat["page"]))}">'
             f'<span class="cat-mini__thumb">'
             f'<img src="{esc(cat["image"])}" srcset="{esc(srcset(cat["image"]))}" sizes="64px" alt="" width="64" height="64" loading="lazy" decoding="async" />'
             f'<span class="cat-mini__icon" aria-hidden="true">{("<!--icon:" + cat["icon"] + "-->")}</span>'
@@ -202,7 +209,7 @@ def other_categories(cats: list[dict], current: dict, counts: Counter) -> str:
             <h2>Outras categorias</h2>
             <p>Precisa de algo de outra área? Veja todas as categorias e encontre o serviço certo.</p>
           </div>
-          <a class="btn btn--ghost" href="index.html#categorias">Ver todas <span data-icon="arrow"></span></a>
+          <a class="btn btn--ghost" href="/categorias">Ver todas <span data-icon="arrow"></span></a>
         </div>
         <div class="other-cats" data-reveal>
           {body}
@@ -272,12 +279,11 @@ def build_page(html_src: str, cat: dict, cats: list[dict], counts: Counter, bann
         if 'id="kb-i-wa"' not in before_main:
             raise SystemExit("Sprite kb-i-* ausente no index.html; os banners precisam dele.")
 
-    # Cabeçalho / rodapé: âncoras da home viram index.html#...
-    for anchor in ("inicio", "categorias", "como-funciona", "sobre", "contato", "faq"):
-        before_main = before_main.replace(f'href="#{anchor}"', f'href="index.html#{anchor}"')
-        after_main = after_main.replace(f'href="#{anchor}"', f'href="index.html#{anchor}"')
+    # Cabeçalho / rodapé: marca "Categorias" como a seção atual.
+    before_main = before_main.replace(' aria-current="page"', "")
+    before_main = before_main.replace('<a href="/categorias"', '<a href="/categorias" aria-current="page"', 1)
 
-    before_main = before_main.replace("<body>", f'<body data-category="{esc(cat["id"])}">', 1)
+    before_main = before_main.replace("<body>", f'<body class="page-category" data-category="{esc(cat["id"])}">', 1)
 
     main = (
         f'<main id="inicio" tabindex="-1">'
@@ -342,7 +348,7 @@ def build_page(html_src: str, cat: dict, cats: list[dict], counts: Counter, bann
     breadcrumb = (
         '"itemListElement": [\n'
         f'          {{ "@type": "ListItem", "position": 1, "name": "Início", "item": "{SITE_URL}/" }},\n'
-        f'          {{ "@type": "ListItem", "position": 2, "name": "Categorias", "item": "{SITE_URL}/#categorias" }},\n'
+        f'          {{ "@type": "ListItem", "position": 2, "name": "Categorias", "item": "{SITE_URL}/categorias" }},\n'
         f'          {{ "@type": "ListItem", "position": 3, "name": "{esc(cat["name"])}", "item": "{esc(page_url)}" }}\n'
         '        ]'
     )

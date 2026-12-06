@@ -28,6 +28,14 @@
   const isAvailable = (s) => Boolean(s && s.active !== false && s.hidden !== true && s.archived !== true);
   const catById = (id) => CATEGORIES.find((c) => c.id === id) || null;
 
+  // Converte "servicos.html" → "/servicos" e "index.html" → "/".
+  function publicHref(page) {
+    const raw = String(page || "servicos.html").trim();
+    if (raw === "index.html" || raw === "/" || raw === "") return "/";
+    if (raw.startsWith("#")) return "/servicos";
+    return "/" + raw.replace(/^\/+/, "").replace(/\.html$/i, "");
+  }
+
   const brl = new Intl.NumberFormat("pt-BR", {
     style: "currency",
     currency: "BRL"
@@ -153,7 +161,7 @@
         const count = countInCategory(cat.id);
         return (
           '<a class="cat-card" href="' +
-          esc(cat.page || "#servicos") +
+          esc(publicHref(cat.page)) +
           '">' +
           '<div class="cat-card__media">' +
           (cat.image
@@ -193,7 +201,7 @@
       footer.innerHTML = CATEGORIES.map(
         (cat) =>
           '<a href="' +
-          esc(cat.page || "#servicos") +
+          esc(publicHref(cat.page)) +
           '"' +
           (PAGE_CATEGORY === cat.id ? ' aria-current="page"' : "") +
           ">" +
@@ -213,9 +221,9 @@
 
     if (PAGE_CATEGORY) {
       const hrefFor = (id) => {
-        if (id === "all") return "index.html#servicos";
+        if (id === "all") return publicHref("servicos.html");
         const cat = catById(id);
-        return (cat && cat.page) || "index.html#servicos";
+        return publicHref(cat && cat.page);
       };
       wrap.innerHTML = items
         .map(
@@ -260,6 +268,18 @@
     sort: "default",
     cart: loadCart()
   };
+
+  function applyQueryState() {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const q = params.get("q");
+      if (q) state.q = q;
+      const cat = params.get("cat");
+      if (cat && (cat === "all" || catById(cat))) state.cat = cat;
+      const search = $("#searchInput");
+      if (search && state.q) search.value = state.q;
+    } catch (e) { /* URL inválida: usa o padrão */ }
+  }
 
   function normalize(text) {
     return String(text || "")
@@ -752,7 +772,7 @@
       if (res.ok && data.authenticated && data.customer) {
         setCheckoutIdentity(data.customer, true);
         const hint = $("#cartAccountHint");
-        if (hint) hint.innerHTML = 'Logado como <strong>' + esc(data.customer.name || data.customer.email) + '</strong>. <a href="conta.html">Ver minha conta</a>';
+        if (hint) hint.innerHTML = 'Logado como <strong>' + esc(data.customer.name || data.customer.email) + '</strong>. <a href="/conta">Ver minha conta</a>';
         return data.customer;
       }
     } catch (e) { /* sem sessão / offline */ }
@@ -1061,7 +1081,10 @@
 
   function scrollToCatalog() {
     const target = $("#servicos");
-    if (!target) return;
+    if (!target) {
+      window.location.href = "/servicos";
+      return;
+    }
     const header = document.querySelector(".site-header");
     const offset = (header ? header.offsetHeight : 0) + 18;
     const top = target.getBoundingClientRect().top + window.pageYOffset - offset;
@@ -1505,6 +1528,7 @@
 
   async function init() {
     await loadCatalogOverrides();
+    applyQueryState();
     applyConfig();
     hydrateIcons();
     renderCategories();

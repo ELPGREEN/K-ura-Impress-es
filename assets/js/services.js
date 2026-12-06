@@ -121,6 +121,9 @@ window.SERVICES = [
     icon: "resume",
     image: "assets/img/services/curriculo.webp",
     popular: true,
+    featured: true,
+    featuredOrder: 1,
+    badge: "Carro-Chefe",
     details: ["Dados pessoais e de contato", "Experiências e formação", "Cargo ou área desejada"]
   },
   {

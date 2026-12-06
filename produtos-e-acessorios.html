@@ -43,9 +43,8 @@
   <link rel="preload" href="assets/fonts/Urbanist-Regular.ttf" as="font" type="font/ttf" crossorigin />
   <link rel="preload" href="assets/img/hero-woman.webp" as="image" fetchpriority="high" />
   <link rel="stylesheet" href="assets/css/styles.css" />
-  <link rel="stylesheet" href="banners/koura-banners.css" />
 </head>
-<body data-category="produtos">
+<body class="page-category" data-category="produtos">
   <!-- Sprite de ícones dos banners (Kōura Impressões) -->
   <svg aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden">
       <defs>
@@ -108,38 +107,11 @@
       </defs>
     </svg>
 
-  <a class="skip-link" href="index.html#inicio">Ir para o conteúdo principal</a>
+  <a class="skip-link" href="#inicio">Ir para o conteúdo principal</a>
 
-  <!-- ================= TOPBAR ================= -->
-  <div class="topbar">
-    <div class="container topbar__inner">
-      <div class="topbar__ticker" role="marquee" aria-label="Avisos e destaques da Kōura Impressões">
-        <div class="topbar__ticker-track">
-          <div class="topbar__ticker-group">
-            <span class="topbar__item"><span data-icon="spark"></span> A antiga R&amp;B Copiadora agora é Kōura Impressões</span>
-            <span class="topbar__item"><span data-icon="resume"></span> Currículo Objetivo em destaque · solicite pelo WhatsApp</span>
-            <span class="topbar__item"><span data-icon="shieldcheck"></span> Gov.br, passaporte, MEI e certidões</span>
-            <span class="topbar__item"><span data-icon="printer"></span> 2ª via de contas, boletos e impressões</span>
-            <span class="topbar__item"><span data-icon="clock"></span> 09:00 às 13:00 · atendimento exclusivo via WhatsApp</span>
-            <span class="topbar__item"><span data-icon="whatsapp"></span> +55 11 99542-5863</span>
-          </div>
-          <div class="topbar__ticker-group" aria-hidden="true">
-            <span class="topbar__item"><span data-icon="spark"></span> A antiga R&amp;B Copiadora agora é Kōura Impressões</span>
-            <span class="topbar__item"><span data-icon="resume"></span> Currículo Objetivo em destaque · solicite pelo WhatsApp</span>
-            <span class="topbar__item"><span data-icon="shieldcheck"></span> Gov.br, passaporte, MEI e certidões</span>
-            <span class="topbar__item"><span data-icon="printer"></span> 2ª via de contas, boletos e impressões</span>
-            <span class="topbar__item"><span data-icon="clock"></span> 09:00 às 13:00 · atendimento exclusivo via WhatsApp</span>
-            <span class="topbar__item"><span data-icon="whatsapp"></span> +55 11 99542-5863</span>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ================= HEADER ================= -->
   <header class="site-header" id="topo" role="banner">
     <div class="container header__inner">
-      <a class="logo" href="index.html">
+      <a class="logo" href="/">
         <span class="sr-only">Página inicial: </span>
         <img class="logo__mark logo__mark--img" src="assets/img/koura-logo.webp" alt="" width="42" height="42" />
         <span>
@@ -150,14 +122,14 @@
 
       <nav class="nav" id="nav" aria-label="Navegação principal">
         <ul>
-          <li><a href="index.html#inicio">Início</a></li>
-          <li><a href="index.html#categorias">Categorias</a></li>
-          <li><a href="#servicos">Serviços</a></li>
-          <li><a href="index.html#como-funciona">Como funciona</a></li>
-          <li><a href="index.html#sobre">Sobre</a></li>
-          <li><a href="index.html#contato">Contato</a></li>
-          <li><a href="novidades.html">Novidades</a></li>
-          <li><a href="conta.html" class="nav__account">Minha conta</a></li>
+          <li><a href="/">Início</a></li>
+          <li><a href="/categorias" aria-current="page">Categorias</a></li>
+          <li><a href="/servicos">Serviços</a></li>
+          <li><a href="/como-funciona">Como funciona</a></li>
+          <li><a href="/sobre">Sobre</a></li>
+          <li><a href="/contato">Contato</a></li>
+          <li><a href="/novidades">Novidades</a></li>
+          <li><a href="/conta" class="nav__account">Minha conta</a></li>
         </ul>
       </nav>
 
@@ -181,9 +153,9 @@
     <section class="cat-hero cat-hero--produtos">
       <div class="container">
         <nav class="breadcrumb" aria-label="Você está aqui">
-          <a href="index.html">Início</a>
+          <a href="/">Início</a>
           <span aria-hidden="true">/</span>
-          <a href="index.html#categorias">Categorias</a>
+          <a href="/categorias">Categorias</a>
           <span aria-hidden="true">/</span>
           <span aria-current="page">Produtos e Acessórios</span>
         </nav>
@@ -218,7 +190,7 @@
             <h2>Serviços disponíveis</h2>
             <p>Confira os 1 serviço de Produtos e Acessórios. Consulte os detalhes, adicione ao carrinho os itens com preço fechado e peça orçamento pelo WhatsApp quando o valor for sob consulta.</p>
           </div>
-          <a class="btn btn--ghost" href="index.html#servicos">Ver catálogo completo <span data-icon="arrow"></span></a>
+          <a class="btn btn--ghost" href="/servicos">Ver catálogo completo <span data-icon="arrow"></span></a>
         </div>
 
         <div class="catalog-toolbar" data-reveal>
@@ -259,14 +231,14 @@
             <h2>Outras categorias</h2>
             <p>Precisa de algo de outra área? Veja todas as categorias e encontre o serviço certo.</p>
           </div>
-          <a class="btn btn--ghost" href="index.html#categorias">Ver todas <span data-icon="arrow"></span></a>
+          <a class="btn btn--ghost" href="/categorias">Ver todas <span data-icon="arrow"></span></a>
         </div>
         <div class="other-cats" data-reveal>
-          <a class="cat-mini" href="servicos-governamentais.html"><span class="cat-mini__thumb"><img src="assets/img/services/passaporte.webp" srcset="assets/img/services/passaporte-480.webp 480w, assets/img/services/passaporte-960.webp 960w, assets/img/services/passaporte-1440.webp 1440w" sizes="64px" alt="" width="64" height="64" loading="lazy" decoding="async" /><span class="cat-mini__icon" aria-hidden="true"><span data-icon="landmark"></span></span></span><span><strong>Serviços Governamentais</strong><small>5 serviços</small></span><span class="cat-mini__arrow" aria-hidden="true"><span data-icon="arrow"></span></span></a>
-          <a class="cat-mini" href="documentacao-e-certidoes.html"><span class="cat-mini__thumb"><img src="assets/img/services/certidoes.webp" srcset="assets/img/services/certidoes-480.webp 480w, assets/img/services/certidoes-960.webp 960w, assets/img/services/certidoes-1440.webp 1440w" sizes="64px" alt="" width="64" height="64" loading="lazy" decoding="async" /><span class="cat-mini__icon" aria-hidden="true"><span data-icon="fileBadge"></span></span></span><span><strong>Documentação e Certidões</strong><small>4 serviços</small></span><span class="cat-mini__arrow" aria-hidden="true"><span data-icon="arrow"></span></span></a>
-          <a class="cat-mini" href="servicos-empresariais.html"><span class="cat-mini__thumb"><img src="assets/img/services/curriculo.webp" srcset="assets/img/services/curriculo-480.webp 480w, assets/img/services/curriculo-960.webp 960w, assets/img/services/curriculo-1440.webp 1440w" sizes="64px" alt="" width="64" height="64" loading="lazy" decoding="async" /><span class="cat-mini__icon" aria-hidden="true"><span data-icon="briefcase"></span></span></span><span><strong>Serviços Empresariais</strong><small>2 serviços</small></span><span class="cat-mini__arrow" aria-hidden="true"><span data-icon="arrow"></span></span></a>
-          <a class="cat-mini" href="impressao-e-papelaria.html"><span class="cat-mini__thumb"><img src="assets/img/services/laser-a3.webp" srcset="assets/img/services/laser-a3-480.webp 480w, assets/img/services/laser-a3-960.webp 960w, assets/img/services/laser-a3-1440.webp 1440w" sizes="64px" alt="" width="64" height="64" loading="lazy" decoding="async" /><span class="cat-mini__icon" aria-hidden="true"><span data-icon="printer"></span></span></span><span><strong>Impressão e Papelaria</strong><small>5 serviços</small></span><span class="cat-mini__arrow" aria-hidden="true"><span data-icon="arrow"></span></span></a>
-          <a class="cat-mini" href="servicos-digitais.html"><span class="cat-mini__thumb"><img src="assets/img/services/boletos.webp" srcset="assets/img/services/boletos-480.webp 480w, assets/img/services/boletos-960.webp 960w, assets/img/services/boletos-1440.webp 1440w" sizes="64px" alt="" width="64" height="64" loading="lazy" decoding="async" /><span class="cat-mini__icon" aria-hidden="true"><span data-icon="monitor"></span></span></span><span><strong>Serviços Digitais</strong><small>3 serviços</small></span><span class="cat-mini__arrow" aria-hidden="true"><span data-icon="arrow"></span></span></a>
+          <a class="cat-mini" href="/servicos-governamentais"><span class="cat-mini__thumb"><img src="assets/img/services/passaporte.webp" srcset="assets/img/services/passaporte-480.webp 480w, assets/img/services/passaporte-960.webp 960w, assets/img/services/passaporte-1440.webp 1440w" sizes="64px" alt="" width="64" height="64" loading="lazy" decoding="async" /><span class="cat-mini__icon" aria-hidden="true"><span data-icon="landmark"></span></span></span><span><strong>Serviços Governamentais</strong><small>5 serviços</small></span><span class="cat-mini__arrow" aria-hidden="true"><span data-icon="arrow"></span></span></a>
+          <a class="cat-mini" href="/documentacao-e-certidoes"><span class="cat-mini__thumb"><img src="assets/img/services/certidoes.webp" srcset="assets/img/services/certidoes-480.webp 480w, assets/img/services/certidoes-960.webp 960w, assets/img/services/certidoes-1440.webp 1440w" sizes="64px" alt="" width="64" height="64" loading="lazy" decoding="async" /><span class="cat-mini__icon" aria-hidden="true"><span data-icon="fileBadge"></span></span></span><span><strong>Documentação e Certidões</strong><small>4 serviços</small></span><span class="cat-mini__arrow" aria-hidden="true"><span data-icon="arrow"></span></span></a>
+          <a class="cat-mini" href="/servicos-empresariais"><span class="cat-mini__thumb"><img src="assets/img/services/curriculo.webp" srcset="assets/img/services/curriculo-480.webp 480w, assets/img/services/curriculo-960.webp 960w, assets/img/services/curriculo-1440.webp 1440w" sizes="64px" alt="" width="64" height="64" loading="lazy" decoding="async" /><span class="cat-mini__icon" aria-hidden="true"><span data-icon="briefcase"></span></span></span><span><strong>Serviços Empresariais</strong><small>2 serviços</small></span><span class="cat-mini__arrow" aria-hidden="true"><span data-icon="arrow"></span></span></a>
+          <a class="cat-mini" href="/impressao-e-papelaria"><span class="cat-mini__thumb"><img src="assets/img/services/laser-a3.webp" srcset="assets/img/services/laser-a3-480.webp 480w, assets/img/services/laser-a3-960.webp 960w, assets/img/services/laser-a3-1440.webp 1440w" sizes="64px" alt="" width="64" height="64" loading="lazy" decoding="async" /><span class="cat-mini__icon" aria-hidden="true"><span data-icon="printer"></span></span></span><span><strong>Impressão e Papelaria</strong><small>5 serviços</small></span><span class="cat-mini__arrow" aria-hidden="true"><span data-icon="arrow"></span></span></a>
+          <a class="cat-mini" href="/servicos-digitais"><span class="cat-mini__thumb"><img src="assets/img/services/boletos.webp" srcset="assets/img/services/boletos-480.webp 480w, assets/img/services/boletos-960.webp 960w, assets/img/services/boletos-1440.webp 1440w" sizes="64px" alt="" width="64" height="64" loading="lazy" decoding="async" /><span class="cat-mini__icon" aria-hidden="true"><span data-icon="monitor"></span></span></span><span><strong>Serviços Digitais</strong><small>3 serviços</small></span><span class="cat-mini__arrow" aria-hidden="true"><span data-icon="arrow"></span></span></a>
         </div>
       </div>
     </section>
@@ -288,7 +260,7 @@
     <div class="container">
       <div class="footer__grid">
         <div>
-          <a class="logo" href="index.html">
+          <a class="logo" href="/">
             <span class="sr-only">Página inicial: </span>
             <img class="logo__mark logo__mark--img" src="assets/img/koura-logo.webp" alt="" width="42" height="42" />
             <span>
@@ -303,13 +275,14 @@
         <div>
           <h3>Navegação</h3>
           <div class="footer__links">
-            <a href="index.html">Início</a>
-            <a href="index.html#categorias">Categorias</a>
-            <a href="#servicos">Serviços</a>
-            <a href="novidades.html">Novidades</a>
-            <a href="index.html#como-funciona">Como funciona</a>
-            <a href="index.html#sobre">Sobre</a>
-            <a href="index.html#faq">Dúvidas frequentes</a>
+            <a href="/">Início</a>
+            <a href="/categorias">Categorias</a>
+            <a href="/servicos">Serviços</a>
+            <a href="/como-funciona">Como funciona</a>
+            <a href="/sobre">Sobre</a>
+            <a href="/contato">Contato</a>
+            <a href="/novidades">Novidades</a>
+            <a href="/conta">Minha conta</a>
           </div>
         </div>
 
@@ -324,8 +297,8 @@
             <a class="js-wa" href="#" target="_blank" rel="noopener" data-bind="phone"><span class="sr-only">WhatsApp: </span>(11) 99542-5863</a>
             <span data-bind="address">Atendimento exclusivo via WhatsApp</span>
             <span data-bind="hours">09:00 às 13:00 · atendimento exclusivo via WhatsApp</span>
-            <a href="privacidade.html">Política de Privacidade</a>
-            <a href="termos.html">Termos de Uso</a>
+            <a href="/privacidade">Política de Privacidade</a>
+            <a href="/termos">Termos de Uso</a>
           </div>
         </div>
       </div>
@@ -400,7 +373,7 @@
           <span>Observações / entrega (opcional)</span>
           <textarea id="checkoutNotes" rows="2" placeholder="Ex.: enviar PDF pelo WhatsApp; retirar na loja."></textarea>
         </label>
-        <p class="cart-identify__hint" id="cartAccountHint"><a href="conta.html">Entrar ou criar conta</a> para salvar seus dados e acompanhar pedidos.</p>
+        <p class="cart-identify__hint" id="cartAccountHint"><a href="/conta">Entrar ou criar conta</a> para salvar seus dados e acompanhar pedidos.</p>
       </div>
       <button class="btn btn--whatsapp btn--block" id="checkoutBtn" type="button" disabled><span data-icon="whatsapp"></span> Finalizar pelo WhatsApp</button>
       <button class="cart-clear" id="clearCart" type="button">Limpar carrinho</button>
@@ -466,7 +439,7 @@
         "@id": "https://koura-impressoes.vercel.app/produtos-e-acessorios#breadcrumb",
         "itemListElement": [
           { "@type": "ListItem", "position": 1, "name": "Início", "item": "https://koura-impressoes.vercel.app/" },
-          { "@type": "ListItem", "position": 2, "name": "Categorias", "item": "https://koura-impressoes.vercel.app/#categorias" },
+          { "@type": "ListItem", "position": 2, "name": "Categorias", "item": "https://koura-impressoes.vercel.app/categorias" },
           { "@type": "ListItem", "position": 3, "name": "Produtos e Acessórios", "item": "https://koura-impressoes.vercel.app/produtos-e-acessorios" }
         ]
       }
@@ -474,9 +447,9 @@
   }
   </script>
 
-  <script src="assets/js/config.js?v=20261215" defer></script>
-  <script src="assets/js/icons.js?v=20261215" defer></script>
-  <script src="assets/js/services.js?v=20261215" defer></script>
-  <script src="assets/js/app.js?v=20261215" defer></script>
+  <script src="assets/js/config.js?v=20261216" defer></script>
+  <script src="assets/js/icons.js?v=20261216" defer></script>
+  <script src="assets/js/services.js?v=20261216" defer></script>
+  <script src="assets/js/app.js?v=20261216" defer></script>
 </body>
 </html>

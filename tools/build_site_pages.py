@@ -1,0 +1,451 @@
+#!/usr/bin/env python3
+"""Gera as páginas dedicadas de navegação a partir do index.html.
+
+Uso:
+    python3 tools/build_site_pages.py
+"""
+
+from __future__ import annotations
+
+import html
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+INDEX = ROOT / "index.html"
+SITE = "https://koura-impressoes.vercel.app"
+
+
+def esc(value: str) -> str:
+    return html.escape(value, quote=True)
+
+
+CATEGORIAS = r'''<main id="inicio" tabindex="-1">
+    <section class="page-hero">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Você está aqui">
+          <a href="/">Início</a><span aria-hidden="true">/</span><span aria-current="page">Categorias</span>
+        </nav>
+        <span class="eyebrow"><span data-icon="layers"></span> Categorias</span>
+        <h1>Encontre o serviço pela área</h1>
+        <p class="page-hero__desc">Seis categorias para resolver documentos, empresa, impressão e serviços digitais. Escolha uma área ou busque diretamente no catálogo.</p>
+        <form class="page-search" action="/servicos" method="get" role="search">
+          <label class="search">
+            <span class="sr-only">Buscar serviço</span>
+            <span data-icon="search"></span>
+            <input type="search" name="q" placeholder="Buscar por serviço, documento ou palavra-chave…" autocomplete="off" />
+          </label>
+          <button class="btn btn--primary" type="submit">Buscar serviços</button>
+        </form>
+      </div>
+    </section>
+
+    <section class="section section--soft" id="categorias">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <div class="section-head__text">
+            <span class="eyebrow"><span data-icon="layers"></span> Áreas de atendimento</span>
+            <h2>Escolha uma categoria</h2>
+            <p>Cada categoria reúne os serviços mais solicitados, com descrição, preço e itens necessários.</p>
+          </div>
+          <a class="btn btn--ghost" href="/servicos">Ver catálogo completo <span data-icon="arrow"></span></a>
+        </div>
+        <div class="cat-grid" id="categoryGrid" data-reveal></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="home-trust" data-reveal>
+          <div class="home-trust__copy">
+            <span class="eyebrow"><span data-icon="spark"></span> Não sabe por onde começar?</span>
+            <h2>Fale com a equipe</h2>
+            <p>Conte o que você precisa e indicamos o serviço, os documentos e o prazo. Atendimento humano das 09:00 às 13:00.</p>
+            <div class="home-trust__links">
+              <a href="/servicos"><strong>Serviços</strong><span>Catálogo completo</span></a>
+              <a href="/como-funciona"><strong>Como funciona</strong><span>Em 3 passos</span></a>
+              <a href="/contato"><strong>Contato</strong><span>Falar com a equipe</span></a>
+            </div>
+          </div>
+          <aside class="home-trust__cta">
+            <span data-icon="whatsapp"></span>
+            <strong>WhatsApp</strong>
+            <p>09:00 às 13:00 · +55 11 99542-5863</p>
+            <a class="btn btn--whatsapp js-wa" href="#" target="_blank" rel="noopener"><span data-icon="whatsapp"></span> Falar no WhatsApp</a>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>'''
+
+SERVICOS = r'''<main id="inicio" tabindex="-1">
+    <section class="page-hero page-hero--compact">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Você está aqui">
+          <a href="/">Início</a><span aria-hidden="true">/</span><span aria-current="page">Serviços</span>
+        </nav>
+        <span class="eyebrow"><span data-icon="cart"></span> Catálogo completo</span>
+        <h1>Serviços e preços</h1>
+        <p class="page-hero__desc">Busque, filtre por categoria e adicione ao carrinho os serviços com preço fechado. Itens “sob consulta” são orçados pelo WhatsApp.</p>
+        <div class="page-hero__actions">
+          <a class="btn btn--ghost-light js-wa" href="#" target="_blank" rel="noopener"><span data-icon="whatsapp"></span> Falar no WhatsApp</a>
+          <a class="btn btn--ghost-light" href="/categorias">Ver categorias <span data-icon="arrow"></span></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="servicos">
+      <div class="container">
+        <div class="catalog-toolbar" data-reveal>
+          <label class="search">
+            <span class="sr-only">Buscar serviço</span>
+            <span data-icon="search"></span>
+            <input type="search" id="searchInput" placeholder="Buscar por serviço, documento ou palavra-chave…" autocomplete="off" />
+          </label>
+          <div class="sort">
+            <label for="sortSelect">Ordenar</label>
+            <select id="sortSelect">
+              <option value="default">Relevância</option>
+              <option value="price-asc">Menor preço</option>
+              <option value="price-desc">Maior preço</option>
+              <option value="name">Nome (A–Z)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="pills" id="categoryPills" data-reveal></div>
+        <p class="result-count" id="resultCount" aria-live="polite"></p>
+
+        <div class="service-grid" id="serviceGrid"></div>
+
+        <div class="empty-state" id="catalogEmpty" hidden>
+          <span data-icon="search"></span>
+          <h3>Nenhum serviço encontrado</h3>
+          <p>Tente outra palavra-chave ou selecione “Todos”.</p>
+          <button class="btn btn--ghost btn--sm" type="button" id="clearFilters">Limpar filtros</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--soft">
+      <div class="container">
+        <div class="home-trust" data-reveal>
+          <div class="home-trust__copy">
+            <span class="eyebrow"><span data-icon="shieldcheck"></span> Atendimento assistido</span>
+            <h2>Precisa de ajuda para escolher?</h2>
+            <p>Envie uma mensagem com o que você precisa. Confirmamos o serviço, os documentos e o valor antes de começar.</p>
+            <div class="home-trust__links">
+              <a href="/como-funciona"><strong>Como funciona</strong><span>Passo a passo</span></a>
+              <a href="/contato"><strong>Contato</strong><span>Falar com a equipe</span></a>
+              <a href="/novidades"><strong>Novidades</strong><span>Promoções e avisos</span></a>
+            </div>
+          </div>
+          <aside class="home-trust__cta">
+            <span data-icon="clock"></span>
+            <strong>Horário</strong>
+            <p>09:00 às 13:00 · +55 11 99542-5863</p>
+            <a class="btn btn--whatsapp js-wa" href="#" target="_blank" rel="noopener"><span data-icon="whatsapp"></span> Falar no WhatsApp</a>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>'''
+
+COMO_FUNCIONA = r'''<main id="inicio" tabindex="-1">
+    <section class="page-hero">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Você está aqui">
+          <a href="/">Início</a><span aria-hidden="true">/</span><span aria-current="page">Como funciona</span>
+        </nav>
+        <span class="eyebrow"><span data-icon="info"></span> Simples assim</span>
+        <h1>Como funciona o atendimento</h1>
+        <p class="page-hero__desc">Em três passos você resolve o que precisa, sem filas e sem complicação. O atendimento é humano e exclusivo pelo WhatsApp, das 09:00 às 13:00.</p>
+      </div>
+    </section>
+
+    <section class="section section--soft">
+      <div class="container">
+        <div class="steps" data-reveal>
+          <article class="step">
+            <span class="step__num">01</span>
+            <h3>Escolha o serviço</h3>
+            <p>Navegue pelo catálogo, consulte o preço e adicione ao carrinho os itens que precisa.</p>
+            <span class="step__arrow"><span data-icon="arrow"></span></span>
+          </article>
+          <article class="step">
+            <span class="step__num">02</span>
+            <h3>Envie os documentos</h3>
+            <p>Finalize pelo WhatsApp e envie fotos ou PDFs dos documentos solicitados em cada serviço.</p>
+            <span class="step__arrow"><span data-icon="arrow"></span></span>
+          </article>
+          <article class="step">
+            <span class="step__num">03</span>
+            <h3>Receba e acompanhe</h3>
+            <p>Confirmamos o prazo e o valor, executamos o serviço e avisamos quando estiver pronto.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <div class="section-head__text">
+            <span class="eyebrow"><span data-icon="shieldcheck"></span> Sem surpresas</span>
+            <h2>O que você precisa saber</h2>
+            <p>Transparência antes de qualquer cobrança.</p>
+          </div>
+        </div>
+        <div class="page-cards">
+          <article class="page-card"><span data-icon="doc"></span><h3>Documentos</h3><p>Cada serviço lista o que é necessário. Você envia fotos ou PDFs pelo WhatsApp.</p></article>
+          <article class="page-card"><span data-icon="receipt"></span><h3>Preço e pagamento</h3><p>O valor é confirmado antes do serviço. Pix, dinheiro e cartão são combinados no atendimento.</p></article>
+          <article class="page-card"><span data-icon="clock"></span><h3>Prazo</h3><p>Serviços simples costumam sair no mesmo dia; órgãos públicos seguem o prazo do órgão.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--soft" id="faq">
+      <div class="container">
+        <div class="section-head section-head--center" data-reveal>
+          <span class="eyebrow"><span data-icon="info"></span> Dúvidas frequentes</span>
+          <h2>Perguntas e respostas</h2>
+        </div>
+        <div class="faq" data-reveal>
+          <details><summary>Como contrato um serviço?</summary><p>Escolha o serviço no catálogo, adicione ao carrinho e finalize pelo WhatsApp. Confirmamos valor, prazo e documentos antes de começar.</p></details>
+          <details><summary>Preciso enviar documentos?</summary><p>Na maioria dos serviços, sim. Cada item do catálogo lista o que é necessário. Você pode enviar fotos ou PDFs pelo WhatsApp.</p></details>
+          <details><summary>Os preços do site são finais?</summary><p>Os valores exibidos são de referência. Itens marcados como “Consultar” dependem do volume, tamanho ou modelo e são orçados antes de qualquer cobrança.</p></details>
+          <details><summary>Quais são as formas de pagamento?</summary><p>Pix, dinheiro e cartão, combinados no atendimento. Taxas oficiais são informadas separadamente quando aplicável.</p></details>
+          <details><summary>O carrinho faz o pagamento online?</summary><p>Não. O carrinho monta o resumo e abre o WhatsApp com os itens e o total estimado. O pagamento é confirmado diretamente com a equipe.</p></details>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="home-trust" data-reveal>
+          <div class="home-trust__copy">
+            <span class="eyebrow"><span data-icon="spark"></span> Pronto para começar?</span>
+            <h2>Escolha o serviço e fale com a gente</h2>
+            <p>Atendimento das 09:00 às 13:00 pelo WhatsApp +55 11 99542-5863.</p>
+          </div>
+          <aside class="home-trust__cta">
+            <span data-icon="whatsapp"></span>
+            <strong>Atendimento humano</strong>
+            <p>Sem robôs e sem filas</p>
+            <a class="btn btn--whatsapp js-wa" href="#" target="_blank" rel="noopener"><span data-icon="whatsapp"></span> Falar no WhatsApp</a>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>'''
+
+SOBRE = r'''<main id="inicio" tabindex="-1">
+    <section class="page-hero">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Você está aqui">
+          <a href="/">Início</a><span aria-hidden="true">/</span><span aria-current="page">Sobre</span>
+        </nav>
+        <span class="eyebrow"><span data-icon="spark"></span> Sobre a Kōura Impressões</span>
+        <h1>Gente que resolve, tecnologia que agiliza</h1>
+        <p class="page-hero__desc">A nova fase da R&amp;B Copiadora: uma central de serviços administrativos, despachante documental e copiadora digital, com atendimento próximo e transparente.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container about">
+        <div class="about__media" data-reveal>
+          <div class="about__img">
+            <picture>
+              <source srcset="assets/img/about-team.webp" type="image/webp" />
+              <img src="assets/img/about-team.jpg" alt="Equipe da Kōura Impressões atendendo clientes" width="1500" height="949" loading="lazy" />
+            </picture>
+          </div>
+          <div class="about__badge">
+            <span data-icon="shieldcheck"></span>
+            <span><strong>100%</strong><small>atendimento humano, do início ao fim</small></span>
+          </div>
+        </div>
+        <div data-reveal>
+          <span class="eyebrow"><span data-icon="layers"></span> Nossa história</span>
+          <h2>Da R&amp;B Copiadora à Kōura</h2>
+          <p style="color:var(--muted)">O nome mudou, o cuidado continua o mesmo. Unimos atendimento próximo com ferramentas online para resolver burocracia, documentos e impressão com agilidade.</p>
+          <ul class="about__list">
+            <li><span data-icon="check"></span> Orientação completa sobre documentos e prazos</li>
+            <li><span data-icon="check"></span> Preço combinado antes de qualquer serviço</li>
+            <li><span data-icon="check"></span> Acompanhamento pelo WhatsApp em todas as etapas</li>
+            <li><span data-icon="check"></span> Envio de arquivos e retirada de impressões combinados pelo WhatsApp</li>
+          </ul>
+          <div class="stats" id="stats"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--soft">
+      <div class="container">
+        <div class="section-head section-head--center" data-reveal>
+          <span class="eyebrow"><span data-icon="shieldcheck"></span> Nossos compromissos</span>
+          <h2>Confiança em cada atendimento</h2>
+        </div>
+        <div class="page-cards">
+          <article class="page-card"><span data-icon="shieldcheck"></span><h3>Transparência</h3><p>Preço e prazo confirmados antes de começar, sem cobranças surpresa.</p></article>
+          <article class="page-card"><span data-icon="user"></span><h3>Atendimento humano</h3><p>Você fala com pessoas de verdade, das 09:00 às 13:00.</p></article>
+          <article class="page-card"><span data-icon="doc"></span><h3>Cuidado com documentos</h3><p>Envio seguro pelo WhatsApp e orientação em cada etapa.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="home-trust" data-reveal>
+          <div class="home-trust__copy">
+            <span class="eyebrow"><span data-icon="spark"></span> Vamos conversar?</span>
+            <h2>Conheça os serviços da Kōura</h2>
+            <p>Veja o catálogo completo ou fale com a equipe para receber orientação.</p>
+            <div class="home-trust__links">
+              <a href="/servicos"><strong>Serviços</strong><span>Catálogo completo</span></a>
+              <a href="/novidades"><strong>Novidades</strong><span>Promoções e avisos</span></a>
+              <a href="/contato"><strong>Contato</strong><span>Falar com a equipe</span></a>
+            </div>
+          </div>
+          <aside class="home-trust__cta">
+            <span data-icon="whatsapp"></span>
+            <strong>WhatsApp</strong>
+            <p>09:00 às 13:00 · +55 11 99542-5863</p>
+            <a class="btn btn--whatsapp js-wa" href="#" target="_blank" rel="noopener"><span data-icon="whatsapp"></span> Falar no WhatsApp</a>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>'''
+
+CONTATO = r'''<main id="inicio" tabindex="-1">
+    <section class="page-hero">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Você está aqui">
+          <a href="/">Início</a><span aria-hidden="true">/</span><span aria-current="page">Contato</span>
+        </nav>
+        <span class="eyebrow"><span data-icon="whatsapp"></span> Contato</span>
+        <h1>Fale com a Kōura</h1>
+        <p class="page-hero__desc">Tire dúvidas, peça um orçamento ou envie seus documentos. Atendimento humano pelo WhatsApp, das 09:00 às 13:00.</p>
+        <div class="page-hero__actions">
+          <a class="btn btn--whatsapp js-wa" href="#" target="_blank" rel="noopener"><span data-icon="whatsapp"></span> Falar no WhatsApp</a>
+          <a class="btn btn--ghost-light" href="/servicos">Ver serviços <span data-icon="arrow"></span></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="contato">
+      <div class="container contact">
+        <div data-reveal>
+          <span class="eyebrow"><span data-icon="mail"></span> Atendimento</span>
+          <h2>Como podemos ajudar?</h2>
+          <p style="color:var(--muted)">Respondemos em horário comercial. Para agilizar, informe o serviço e envie os documentos pelo WhatsApp.</p>
+          <div class="contact__info">
+            <div class="contact__item">
+              <span data-icon="whatsapp"></span>
+              <div><strong>WhatsApp</strong><a class="js-wa" href="#" target="_blank" rel="noopener" data-bind="phone">(11) 99542-5863</a></div>
+            </div>
+            <div class="contact__item">
+              <span data-icon="info"></span>
+              <div><strong>Atendimento</strong><span data-bind="address">Atendimento exclusivo via WhatsApp</span></div>
+            </div>
+            <div class="contact__item">
+              <span data-icon="clock"></span>
+              <div><strong>Horário</strong><span data-bind="hours">09:00 às 13:00 · atendimento exclusivo via WhatsApp</span></div>
+            </div>
+          </div>
+        </div>
+
+        <form class="form" id="contactForm" data-reveal aria-describedby="contactNote">
+          <div class="form__row">
+            <div class="field">
+              <label for="contactName">Seu nome</label>
+              <input id="contactName" name="name" type="text" required placeholder="Como podemos chamar você?" />
+            </div>
+            <div class="field">
+              <label for="contactPhone">Telefone</label>
+              <input id="contactPhone" name="phone" type="tel" placeholder="(00) 00000-0000" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="contactService">Serviço de interesse</label>
+            <select id="contactService" name="service"><option value="">Selecione (opcional)</option></select>
+          </div>
+          <div class="field">
+            <label for="contactMessage">Mensagem</label>
+            <textarea id="contactMessage" name="message" placeholder="Conte o que você precisa, dúvidas ou detalhes do serviço."></textarea>
+          </div>
+          <button class="btn btn--primary btn--block" type="submit"><span data-icon="whatsapp"></span> Enviar pelo WhatsApp</button>
+          <p class="form__note" id="contactNote">Ao enviar, abrimos o WhatsApp com sua mensagem já preenchida. Nenhum dado é armazenado neste site.</p>
+        </form>
+      </div>
+    </section>
+
+    <section class="section section--soft">
+      <div class="container">
+        <div class="section-head section-head--center" data-reveal>
+          <span class="eyebrow"><span data-icon="clock"></span> Antes de enviar</span>
+          <h2>O que ajuda no atendimento</h2>
+        </div>
+        <div class="page-cards">
+          <article class="page-card"><span data-icon="doc"></span><h3>Documentos</h3><p>Fotos ou PDFs legíveis dos documentos solicitados no serviço.</p></article>
+          <article class="page-card"><span data-icon="receipt"></span><h3>Detalhes do pedido</h3><p>Quantidade, prazo desejado e se precisa de entrega digital ou impressão.</p></article>
+          <article class="page-card"><span data-icon="shieldcheck"></span><h3>Privacidade</h3><p>Os dados do formulário não são armazenados: a mensagem abre direto no WhatsApp.</p></article>
+        </div>
+      </div>
+    </section>
+  </main>'''
+
+PAGES = [
+    ("categorias.html", "/categorias", "Categorias | Kōura Impressões", "Categorias de serviços da Kōura Impressões: Gov.br, documentos, empresa, impressão, digital e acessórios.", CATEGORIAS),
+    ("servicos.html", "/servicos", "Serviços e preços | Kōura Impressões", "Catálogo completo da Kōura Impressões: currículo, Gov.br, passaporte, MEI, certidões, contratos e impressão.", SERVICOS),
+    ("como-funciona.html", "/como-funciona", "Como funciona | Kōura Impressões", "Veja como funciona o atendimento da Kōura Impressões em 3 passos, documentos, prazos e pagamento.", COMO_FUNCIONA),
+    ("sobre.html", "/sobre", "Sobre | Kōura Impressões", "Conheça a Kōura Impressões, a nova fase da R&B Copiadora: atendimento humano, documentos e impressão.", SOBRE),
+    ("contato.html", "/contato", "Contato | Kōura Impressões", "Fale com a Kōura Impressões pelo WhatsApp +55 11 99542-5863, das 09:00 às 13:00.", CONTATO),
+]
+
+
+def build_page(src: str, filename: str, route: str, title: str, description: str, main_html: str) -> str:
+    start = src.index('<main id="inicio"')
+    end = src.index("</main>", start) + len("</main>")
+    before, after = src[:start], src[end:]
+
+    before = re.sub(r"<title>.*?</title>", f"<title>{esc(title)}</title>", before, count=1, flags=re.S)
+    before = re.sub(
+        r'<meta name="description" content="[^"]*"',
+        f'<meta name="description" content="{esc(description)}"',
+        before,
+        count=1,
+    )
+    before = re.sub(
+        r'(<link rel="canonical" href=")[^"]*(")',
+        rf'\1{SITE}{route}\2',
+        before,
+        count=1,
+    )
+    before = re.sub(r'(<meta property="og:title" content=")[^"]*(")', rf'\1{esc(title)}\2', before, count=1)
+    before = re.sub(r'(<meta property="og:description" content=")[^"]*(")', rf'\1{esc(description)}\2', before, count=1)
+    before = re.sub(r'(<meta property="og:url" content=")[^"]*(")', rf'\1{SITE}{route}\2', before, count=1)
+    before = re.sub(r'(<meta name="twitter:title" content=")[^"]*(")', rf'\1{esc(title)}\2', before, count=1)
+    before = re.sub(r'(<meta name="twitter:description" content=")[^"]*(")', rf'\1{esc(description)}\2', before, count=1)
+
+    # Remove o aria-current da home e marca a rota atual.
+    before = before.replace(' aria-current="page"', "")
+    marker = f'<a href="{route}"'
+    if marker in before:
+        before = before.replace(marker, f'<a href="{route}" aria-current="page"', 1)
+
+    before = before.replace("<body>", f'<body class="page-{filename[:-5]}">', 1)
+    return before + main_html + after
+
+
+def main() -> None:
+    src = INDEX.read_text(encoding="utf-8")
+    for filename, route, title, description, main_html in PAGES:
+        out = ROOT / filename
+        out.write_text(build_page(src, filename, route, title, description, main_html), encoding="utf-8")
+        print(f"gerado {filename}")
+
+
+if __name__ == "__main__":
+    main()

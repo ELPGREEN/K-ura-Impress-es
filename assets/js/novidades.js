@@ -45,7 +45,7 @@
         badge: "Novo",
         ctaType: "link",
         ctaLabel: "Ver serviço",
-        ctaUrl: "index.html#servicos",
+        ctaUrl: "/servicos",
       },
       {
         id: "fallback-impressao",
@@ -56,7 +56,7 @@
         badge: "",
         ctaType: "link",
         ctaLabel: "Ver catálogo",
-        ctaUrl: "index.html#servicos",
+        ctaUrl: "/servicos",
       },
     ],
   };
@@ -137,7 +137,7 @@
       if (cta) {
         parts.push('<a class="btn btn--primary" href="' + esc(cta.href) + '"' + (cta.external ? ' target="_blank" rel="noopener"' : "") + ">" + icon(cta.icon || "send") + " " + esc(cta.label) + "</a>");
       }
-      parts.push('<a class="btn btn--ghost btn--ghost-light" href="index.html#servicos">Ver serviços</a>');
+      parts.push('<a class="btn btn--ghost btn--ghost-light" href="/servicos">Ver serviços</a>');
       actions.innerHTML = parts.join("");
     }
     const hours = $(".news-hero__hours");

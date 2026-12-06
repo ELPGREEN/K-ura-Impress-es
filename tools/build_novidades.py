@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parent.parent
 INDEX = ROOT / "index.html"
 OUT = ROOT / "novidades.html"
 SITE = "https://koura-impressoes.vercel.app"
-VERSION = "20261215"
+VERSION = "20261216"
 
 MAIN = r'''<main id="inicio" tabindex="-1">
     <section class="news-hero" id="newsBanner" aria-labelledby="newsBannerTitle">
@@ -29,7 +29,7 @@ MAIN = r'''<main id="inicio" tabindex="-1">
           <p id="newsBannerSubtitle">Condições especiais, novos serviços e recados importantes — tudo em um só lugar, com atendimento humano pelo WhatsApp das 09:00 às 13:00.</p>
           <div class="news-hero__actions" id="newsBannerActions">
             <a class="btn btn--primary" href="https://wa.me/5511995425863?text=Ol%C3%A1%21%20Vim%20pelas%20novidades%20da%20K%C5%8Dura%20e%20quero%20saber%20mais." target="_blank" rel="noopener"><span data-icon="whatsapp"></span> Falar no WhatsApp</a>
-            <a class="btn btn--ghost btn--ghost-light" href="index.html#servicos">Ver serviços</a>
+            <a class="btn btn--ghost btn--ghost-light" href="/servicos">Ver serviços</a>
           </div>
           <p class="news-hero__hours"><span data-icon="clock"></span> Atendimento 09:00 às 13:00 · WhatsApp +55 11 99542-5863</p>
         </div>
@@ -44,7 +44,7 @@ MAIN = r'''<main id="inicio" tabindex="-1">
             <h2>Propagandas, novidades e promoções</h2>
             <p>Publicado pela equipe da Kōura. Atualize a página para ver as novidades mais recentes.</p>
           </div>
-          <a class="btn btn--ghost" href="index.html#servicos">Ver catálogo <span data-icon="arrow"></span></a>
+          <a class="btn btn--ghost" href="/servicos">Ver catálogo <span data-icon="arrow"></span></a>
         </div>
         <div id="newsSections" class="news-sections" aria-live="polite">
           <section class="news-group" data-type="promo">
@@ -76,7 +76,7 @@ MAIN = r'''<main id="inicio" tabindex="-1">
                   <div class="news-card__meta"><span class="news-badge news-badge--news">Novidade</span></div>
                   <h4>Suporte Gov.br sem sair de casa</h4>
                   <p>Ajuda com senha, nível da conta e acesso a serviços públicos pelo WhatsApp.</p>
-                  <a class="btn btn--ghost btn--sm" href="index.html#servicos">Ver serviço</a>
+                  <a class="btn btn--ghost btn--sm" href="/servicos">Ver serviço</a>
                 </div>
               </article>
             </div>
@@ -93,7 +93,7 @@ MAIN = r'''<main id="inicio" tabindex="-1">
                   <div class="news-card__meta"><span class="news-badge news-badge--ad">Propaganda</span></div>
                   <h4>Impressão e papelaria no mesmo lugar</h4>
                   <p>Impressões, cópias, encadernação e acessórios com atendimento rápido.</p>
-                  <a class="btn btn--ghost btn--sm" href="index.html#servicos">Ver catálogo</a>
+                  <a class="btn btn--ghost btn--sm" href="/servicos">Ver catálogo</a>
                 </div>
               </article>
             </div>
@@ -125,19 +125,8 @@ def main() -> None:
     before = re.sub(r'(<meta name="twitter:description" content=")[^"]*(")', r'\1Promoções, novidades e avisos da Kōura Impressões.\2', before, count=1)
 
     # Link de novidades no menu e rodapé
-    before = before.replace(
-        '<li><a href="novidades.html">Novidades</a></li>',
-        '<li><a href="novidades.html" aria-current="page">Novidades</a></li>',
-    )
-    before = before.replace(
-        '<a href="novidades.html">Novidades</a>\n            <a href="#como-funciona">',
-        '<a href="novidades.html" aria-current="page">Novidades</a>\n            <a href="#como-funciona">',
-    )
-
-    # Links de âncora passam a apontar para a home
-    anchor = re.compile(r'href="#([A-Za-z][\w-]*)"')
-    before = anchor.sub(r'href="index.html#\1"', before)
-    after = anchor.sub(r'href="index.html#\1"', after)
+    before = before.replace(' aria-current="page"', "")
+    before = before.replace('<a href="/novidades"', '<a href="/novidades" aria-current="page"', 1)
 
     before = before.replace("<body>", '<body class="page-news">', 1)
 

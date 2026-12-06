@@ -10,39 +10,13 @@
   <link rel="icon" href="favicon.png" type="image/png" sizes="64x64" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <link rel="stylesheet" href="assets/css/styles.css" />
-  <link rel="stylesheet" href="banners/koura-banners.css" />
 </head>
 <body>
   <a class="skip-link" href="#conta-main">Ir para o conteúdo principal</a>
 
-  <div class="topbar">
-    <div class="container topbar__inner">
-      <div class="topbar__ticker" role="marquee" aria-label="Avisos e destaques da Kōura Impressões">
-        <div class="topbar__ticker-track">
-          <div class="topbar__ticker-group">
-            <span class="topbar__item"><span data-icon="spark"></span> A antiga R&amp;B Copiadora agora é Kōura Impressões</span>
-            <span class="topbar__item"><span data-icon="resume"></span> Currículo Objetivo em destaque · solicite pelo WhatsApp</span>
-            <span class="topbar__item"><span data-icon="shieldcheck"></span> Gov.br, passaporte, MEI e certidões</span>
-            <span class="topbar__item"><span data-icon="printer"></span> 2ª via de contas, boletos e impressões</span>
-            <span class="topbar__item"><span data-icon="clock"></span> 09:00 às 13:00 · atendimento exclusivo via WhatsApp</span>
-            <span class="topbar__item"><span data-icon="whatsapp"></span> +55 11 99542-5863</span>
-          </div>
-          <div class="topbar__ticker-group" aria-hidden="true">
-            <span class="topbar__item"><span data-icon="spark"></span> A antiga R&amp;B Copiadora agora é Kōura Impressões</span>
-            <span class="topbar__item"><span data-icon="resume"></span> Currículo Objetivo em destaque · solicite pelo WhatsApp</span>
-            <span class="topbar__item"><span data-icon="shieldcheck"></span> Gov.br, passaporte, MEI e certidões</span>
-            <span class="topbar__item"><span data-icon="printer"></span> 2ª via de contas, boletos e impressões</span>
-            <span class="topbar__item"><span data-icon="clock"></span> 09:00 às 13:00 · atendimento exclusivo via WhatsApp</span>
-            <span class="topbar__item"><span data-icon="whatsapp"></span> +55 11 99542-5863</span>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <header class="site-header" id="topo" role="banner">
     <div class="container header__inner">
-      <a class="logo" href="index.html">
+      <a class="logo" href="/">
         <span class="sr-only">Página inicial: </span>
         <img class="logo__mark logo__mark--img" src="assets/img/koura-logo.webp" alt="" width="42" height="42" />
         <span>
@@ -52,15 +26,18 @@
       </a>
       <nav class="nav" id="nav" aria-label="Navegação principal">
         <ul>
-          <li><a href="index.html#inicio">Início</a></li>
-          <li><a href="index.html#categorias">Categorias</a></li>
-          <li><a href="index.html#servicos">Serviços</a></li>
-          <li><a href="index.html#contato">Contato</a></li>
-          <li><a href="conta.html" aria-current="page">Minha conta</a></li>
+          <li><a href="/">Início</a></li>
+          <li><a href="/categorias">Categorias</a></li>
+          <li><a href="/servicos">Serviços</a></li>
+          <li><a href="/como-funciona">Como funciona</a></li>
+          <li><a href="/sobre">Sobre</a></li>
+          <li><a href="/contato">Contato</a></li>
+          <li><a href="/novidades">Novidades</a></li>
+          <li><a href="/conta" aria-current="page">Minha conta</a></li>
         </ul>
       </nav>
       <div class="header__actions">
-        <a class="btn btn--ghost btn--sm" href="index.html#servicos">Catálogo</a>
+        <a class="btn btn--whatsapp btn--sm" href="https://wa.me/5511995425863?text=Ol%C3%A1%21%20Preciso%20de%20atendimento%20da%20K%C5%8Dura%20Impress%C3%B5es." target="_blank" rel="noopener"><span data-icon="whatsapp"></span> WhatsApp</a>
         <button class="menu-toggle" id="menuToggle" type="button" aria-label="Abrir menu" aria-controls="nav" aria-expanded="false">
           <span data-icon="menu"></span>
         </button>
@@ -228,14 +205,19 @@
   </main>
 
   <footer class="site-footer" role="contentinfo">
-    <div class="container footer__bottom">
-      <span>© <span id="year"></span> <span data-bind="brand">Kōura Impressões</span>. Todos os direitos reservados.</span>
-      <span><a href="index.html">Voltar ao site</a> · <a href="privacidade.html">Privacidade</a> · <a href="termos.html">Termos</a></span>
+    <div class="container">
+      <div class="footer__links footer__links--inline">
+        <a href="/">Início</a><a href="/categorias">Categorias</a><a href="/servicos">Serviços</a><a href="/como-funciona">Como funciona</a><a href="/sobre">Sobre</a><a href="/contato">Contato</a><a href="/novidades">Novidades</a><a href="/conta">Minha conta</a>
+      </div>
+      <div class="footer__bottom">
+        <span>© <span id="year"></span> <span data-bind="brand">Kōura Impressões</span>. Todos os direitos reservados. <span data-bind="hours">09:00 às 13:00</span> · +55 11 99542-5863.</span>
+        <span><a href="/privacidade">Privacidade</a> · <a href="/termos">Termos</a> · Preços sujeitos a confirmação.</span>
+      </div>
     </div>
   </footer>
 
-  <script src="assets/js/config.js?v=20261215"></script>
-  <script src="assets/js/icons.js?v=20261215"></script>
-  <script src="conta.js?v=20261215"></script>
+  <script src="assets/js/config.js?v=20261216"></script>
+  <script src="assets/js/icons.js?v=20261216"></script>
+  <script src="conta.js?v=20261216"></script>
 </body>
 </html>
