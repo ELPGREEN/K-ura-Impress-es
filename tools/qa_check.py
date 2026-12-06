@@ -11,6 +11,7 @@ import os
 import re
 import sys
 from html.parser import HTMLParser
+from urllib.parse import urlsplit, unquote
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
@@ -92,8 +93,9 @@ def check_links():
                 if u.startswith("#") and len(u) > 1 and u[1:] not in ids[f]:
                     print(f"  ✗ âncora {f} -> {u}"); ok = False
                 continue
-            path, _, frag = u.partition("#")
-            path = path.lstrip("/")
+            parts = urlsplit(unquote(u))
+            path = parts.path.lstrip("/")
+            frag = parts.fragment
             full = os.path.normpath(os.path.join(os.path.dirname(f), path)) if not os.path.isabs(path) else path
             target = full if os.path.exists(full) else path
             if not os.path.exists(target):
