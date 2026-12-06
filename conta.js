@@ -614,6 +614,13 @@
     if (!accountTabs) return;
     const buttons = ACCOUNT_TABS.map((t) => document.getElementById(t.btn)).filter(Boolean);
     const activate = (key, focus) => showAccountTab(key, { focus });
+    accountTabs.addEventListener('wheel', (e) => {
+      if (Math.abs(e.deltaX) >= Math.abs(e.deltaY)) return;
+      if (accountTabs.scrollWidth <= accountTabs.clientWidth + 2) return;
+      const before = accountTabs.scrollLeft;
+      accountTabs.scrollLeft += e.deltaY;
+      if (accountTabs.scrollLeft !== before) e.preventDefault();
+    }, { passive: false });
     ACCOUNT_TABS.forEach((t) => {
       const btn = document.getElementById(t.btn);
       if (btn) btn.addEventListener('click', () => activate(t.key, false));

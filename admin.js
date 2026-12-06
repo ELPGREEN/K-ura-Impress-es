@@ -1955,6 +1955,13 @@
         tabs[next].focus();
         tabs[next].click();
       });
+      adminNav.addEventListener('wheel', (e) => {
+        if (Math.abs(e.deltaX) >= Math.abs(e.deltaY)) return;
+        if (adminNav.scrollWidth <= adminNav.clientWidth + 2) return;
+        const before = adminNav.scrollLeft;
+        adminNav.scrollLeft += e.deltaY;
+        if (adminNav.scrollLeft !== before) e.preventDefault();
+      }, { passive: false });
     }
 
     if (adminRefreshAllBtn) adminRefreshAllBtn.addEventListener('click', async () => {

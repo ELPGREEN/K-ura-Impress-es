@@ -543,6 +543,15 @@
     badge.classList.add("is-bump");
   }
 
+  function setupCartDrawerLayout() {
+    const body = $("#cartBody");
+    if (!body) return;
+    const suggestions = $("#cartSuggestions");
+    const identify = $("#cartIdentify");
+    if (suggestions && suggestions.parentElement !== body) body.appendChild(suggestions);
+    if (identify && identify.parentElement !== body) body.appendChild(identify);
+  }
+
   function renderCart() {
     const badge = $("#cartBadge");
     const itemsWrap = $("#cartItems");
@@ -570,6 +579,8 @@
     if (totalEl) totalEl.textContent = money(cartTotal());
     if (checkout) checkout.disabled = state.cart.length === 0;
     if (clear) clear.hidden = state.cart.length === 0;
+    const identify = $("#cartIdentify");
+    if (identify) identify.hidden = state.cart.length === 0;
 
     const suggestions = $("#cartSuggestions");
     if (suggestions) {
@@ -1538,6 +1549,7 @@
     renderPills();
     renderCatalog();
     renderFeaturedServices();
+    setupCartDrawerLayout();
     renderCart();
     fillContactServices();
     bindEvents();
