@@ -58,9 +58,15 @@
         <div class="admin-tabs" role="tablist" aria-label="Seções do painel">
           <button class="admin-tab is-active" id="tabBtnOrders" type="button" role="tab" aria-selected="true" aria-controls="tabOrders">Pedidos</button>
           <button class="admin-tab" id="tabBtnDocs" type="button" role="tab" aria-selected="false" aria-controls="tabDocs">Modelos &amp; Gerador PDF</button>
+          <button class="admin-tab" id="tabBtnContacts" type="button" role="tab" aria-selected="false" aria-controls="tabContacts">Contatos</button>
         </div>
 
         <div id="tabOrders" role="tabpanel" aria-labelledby="tabBtnOrders">
+
+        <div id="hoursWarning" class="admin-hours" role="status" hidden>
+          <span data-icon="clock"></span>
+          Fora do horário de atendimento (09:00 às 13:00). Evite disparos agora.
+        </div>
 
         <section class="admin-finance" aria-label="Controle financeiro">
           <div class="admin-finance__head">
@@ -99,6 +105,13 @@
             <div id="expensesList" class="admin-expenses__list" aria-live="polite"></div>
           </div>
         </section>
+
+        <div class="admin-scopes" role="group" aria-label="Filtrar pedidos">
+          <button type="button" class="admin-scope is-active" data-scope="active">Fila</button>
+          <button type="button" class="admin-scope" data-scope="paid">Pagos</button>
+          <button type="button" class="admin-scope" data-scope="unpaid">Não pagos</button>
+          <button type="button" class="admin-scope" data-scope="archived">Arquivados</button>
+        </div>
 
         <button type="button" class="btn btn--primary btn--sm" id="toggleManualOrder">+ Novo pedido manual</button>
 
@@ -216,7 +229,8 @@
                 <div class="field">
                   <span>Cor de destaque</span>
                   <div class="docgen__swatches" id="docSwatches">
-                    <button type="button" class="docgen__swatch is-active" data-accent="#0f4a3f" style="--sw:#0f4a3f" aria-label="Verde Kōura"></button>
+                    <button type="button" class="docgen__swatch is-active" data-accent="#0b1b33" style="--sw:#0b1b33" aria-label="Azul marinho"></button>
+                    <button type="button" class="docgen__swatch" data-accent="#0f4a3f" style="--sw:#0f4a3f" aria-label="Verde Kōura"></button>
                     <button type="button" class="docgen__swatch" data-accent="#145342" style="--sw:#145342" aria-label="Petrol"></button>
                     <button type="button" class="docgen__swatch" data-accent="#1d4ed8" style="--sw:#1d4ed8" aria-label="Azul"></button>
                     <button type="button" class="docgen__swatch" data-accent="#0e7490" style="--sw:#0e7490" aria-label="Teal"></button>
@@ -224,7 +238,7 @@
                     <button type="button" class="docgen__swatch" data-accent="#7f1d1d" style="--sw:#7f1d1d" aria-label="Vinho"></button>
                     <button type="button" class="docgen__swatch" data-accent="#b45309" style="--sw:#b45309" aria-label="Dourado"></button>
                     <button type="button" class="docgen__swatch" data-accent="#4c1d95" style="--sw:#4c1d95" aria-label="Roxo"></button>
-                    <input type="color" id="docAccentCustom" value="#0f4a3f" aria-label="Cor personalizada" />
+                    <input type="color" id="docAccentCustom" value="#0b1b33" aria-label="Cor personalizada" />
                   </div>
                 </div>
                 <div class="field">
@@ -404,6 +418,28 @@
             </div>
           </div>
         </div><!-- /tabDocs -->
+
+        <div id="tabContacts" role="tabpanel" aria-labelledby="tabBtnContacts" hidden>
+          <div class="admin-crm__head">
+            <div>
+              <span class="eyebrow"><span data-icon="user"></span> Contatos</span>
+              <h1>Base de clientes</h1>
+              <p class="account-muted">Pedidos agrupados por WhatsApp/e-mail, com saldo e histórico.</p>
+            </div>
+            <button type="button" class="btn btn--ghost btn--sm" id="refreshContactsBtn">Atualizar</button>
+          </div>
+
+          <div class="admin-toolbar">
+            <label class="search admin-search">
+              <span class="sr-only">Buscar contato</span>
+              <span data-icon="search"></span>
+              <input type="search" id="contactsSearch" placeholder="Nome, telefone, e-mail ou protocolo…" autocomplete="off" />
+            </label>
+            <label class="admin-check"><input type="checkbox" id="contactsUnpaidOnly" /> Só com saldo em aberto</label>
+          </div>
+
+          <div id="contactsList" class="admin-contacts" aria-live="polite"></div>
+        </div>
       </section>
     </div>
   </main>

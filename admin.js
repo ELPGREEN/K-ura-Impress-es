@@ -13,12 +13,15 @@
 
   let allOrders = [];
   let healthTimer = null;
+  let hoursTimer = null;
+  let orderScope = 'active';
 
   const STATUS = [
     { value: 'recebido', label: 'Novo' },
     { value: 'aguardando_documentos', label: 'Aguardando Dados' },
     { value: 'em_andamento', label: 'Em Andamento' },
-    { value: 'aguardando_pagamento', label: 'Aguardando Pagamento' },
+    { value: 'pronto', label: 'Pronto' },
+    { value: 'aguardando_pagamento', label: 'Pronto' },
     { value: 'concluido', label: 'Concluído' },
     { value: 'cancelado', label: 'Cancelado' },
   ];
@@ -41,6 +44,18 @@
   function orderTotal(o) {
     if (o.finalPrice != null) return Number(o.finalPrice) || 0;
     return (Number(o.serviceValue) || 0) + (Number(o.officialFee) || 0);
+  }
+  function paymentGroupOf(o) {
+    if (o.paymentGroup) return o.paymentGroup;
+    if (o.paymentStatus === 'sinal_50') return 'partial';
+    if (['pago_pix', 'pago_dinheiro', 'pago_cartao', 'isento'].includes(o.paymentStatus)) return 'paid';
+    return 'unpaid';
+  }
+  function balanceOf(o) {
+    const total = orderTotal(o);
+    if (paymentGroupOf(o) === 'paid') return 0;
+    if (paymentGroupOf(o) === 'partial') return Math.max(0, total - (Number(o.paidAmount) || 0));
+    return total;
   }
   function orderServiceValue(o) {
     if (o.serviceValue != null) return Number(o.serviceValue) || 0;
@@ -137,7 +152,9 @@
     logoutBtn.hidden = false;
     checkHealth();
     loadExpenses(financeMonth);
+    updateHoursWarning();
     if (!healthTimer) healthTimer = setInterval(checkHealth, 30000);
+    if (!hoursTimer) hoursTimer = setInterval(updateHoursWarning, 60000);
   }
 
   /* ---------------- Monitor do banco ---------------- */
@@ -204,6 +221,15 @@
     const q = ($('#adminSearch').value || '').trim().toLowerCase();
     const st = $('#adminStatusFilter').value;
     let list = allOrders.slice();
+
+    if (orderScope === 'archived') {
+      list = list.filter((o) => o.archived);
+    } else {
+      list = list.filter((o) => !o.archived);
+      if (orderScope === 'paid') list = list.filter((o) => paymentGroupOf(o) === 'paid');
+      if (orderScope === 'unpaid') list = list.filter((o) => paymentGroupOf(o) !== 'paid');
+    }
+
     if (st) list = list.filter((o) => o.status === st);
     if (q) {
       const qDigits = digits(q);
@@ -215,6 +241,29 @@
       });
     }
     renderOrders(list);
+  }
+
+  function showTab(which) {
+    const isOrders = which === 'orders';
+    const isDocs = which === 'docs';
+    const isContacts = which === 'contacts';
+    const btnOrders = $('#tabBtnOrders');
+    const btnDocs = $('#tabBtnDocs');
+    const btnContacts = $('#tabBtnContacts');
+    const panelOrders = $('#tabOrders');
+    const panelDocs = $('#tabDocs');
+    const panelContacts = $('#tabContacts');
+    if (!btnOrders || !btnDocs) return;
+    btnOrders.classList.toggle('is-active', isOrders);
+    btnDocs.classList.toggle('is-active', isDocs);
+    if (btnContacts) btnContacts.classList.toggle('is-active', isContacts);
+    btnOrders.setAttribute('aria-selected', isOrders ? 'true' : 'false');
+    btnDocs.setAttribute('aria-selected', isDocs ? 'true' : 'false');
+    if (btnContacts) btnContacts.setAttribute('aria-selected', isContacts ? 'true' : 'false');
+    panelOrders.hidden = !isOrders;
+    panelDocs.hidden = !isDocs;
+    if (panelContacts) panelContacts.hidden = !isContacts;
+    if (isContacts) renderContacts();
   }
 
   async function loadOrders() {
@@ -275,9 +324,11 @@
         if (!card) return;
         const rawService = card.querySelector('.js-service-value')?.value.trim();
         const rawFee = card.querySelector('.js-official-fee')?.value.trim();
+        const rawPaid = card.querySelector('.js-paid-amount')?.value.trim();
         const paymentStatus = card.querySelector('.js-payment-status')?.value;
         const serviceValue = rawService === '' ? null : Number(rawService.replace(',', '.'));
         const officialFee = rawFee === '' ? null : Number(rawFee.replace(',', '.'));
+        const paidAmount = rawPaid === '' ? null : Number(rawPaid.replace(',', '.'));
         if (serviceValue != null && (!Number.isFinite(serviceValue) || serviceValue < 0)) {
           showAlert('Valor do serviço inválido.', 'error');
           return;
@@ -290,7 +341,7 @@
         try {
           const data = await api('/api/orders', {
             method: 'PATCH',
-            body: JSON.stringify({ protocol, serviceValue, officialFee, paymentStatus }),
+            body: JSON.stringify({ protocol, serviceValue, officialFee, paidAmount, paymentStatus }),
           });
           const o = allOrders.find((x) => x.protocol === protocol);
           if (o && data.order) {
@@ -298,7 +349,9 @@
             o.officialFee = data.order.officialFee;
             o.finalPrice = data.order.finalPrice;
             o.paymentStatus = data.order.paymentStatus;
+            o.paymentGroup = data.order.paymentGroup;
             o.paidAt = data.order.paidAt;
+            o.paidAmount = data.order.paidAmount;
           }
           renderStats(allOrders);
           renderFinance();
@@ -350,14 +403,21 @@
     const phone = order.whatsapp || '';
     const hist = historyCount(phone);
 
-    const msgData = `Olá${name ? ', ' + name : ''}! Sobre o pedido ${order.protocol} da Kōura Impressões: precisamos de alguns dados/documentos para dar andamento. Pode enviar por aqui? Obrigado!`;
-    const price = order.finalPrice != null ? fmtMoney(order.finalPrice) : fmtMoney(order.total);
-    const msgPix = `Olá${name ? ', ' + name : ''}! Sobre o pedido ${order.protocol}: o valor fechado é ${price}. Quando puder, envie o comprovante do Pix por aqui. Obrigado!`;
-    const msgDone = `Olá${name ? ', ' + name : ''}! Seu pedido ${order.protocol} está concluído ✅. A entrega/envio será combinada por aqui. Obrigado!`;
+    const itemsSummary = (order.items || []).map((i) => `${i.qty}x ${i.name}`).join(', ') || 'serviços solicitados';
+    const hours = 'Atendimento: 09:00 às 13:00 (exclusivo via WhatsApp).';
+    const msgData = `Olá${name ? ', ' + name : ''}! Recebemos seu pedido ${order.protocol} na Kōura Impressões.\n\nItens: ${itemsSummary}.\n\nPara dar andamento, envie por aqui os documentos/dados necessários. ${hours}`;
+    const total = orderTotal(order);
+    const svc = order.serviceValue != null ? `Serviço: ${fmtMoney(order.serviceValue)}` : '';
+    const fee = order.officialFee != null && Number(order.officialFee) > 0 ? `Repasse/taxa oficial: ${fmtMoney(order.officialFee)}` : '';
+    const bal = paymentGroupOf(order) === 'partial' ? `Já pago (sinal): ${fmtMoney(order.paidAmount || 0)}. Saldo: ${fmtMoney(balanceOf(order))}` : `Total: ${fmtMoney(total)}`;
+    const msgPix = `Olá${name ? ', ' + name : ''}! Sobre o pedido ${order.protocol}:\n${[svc, fee].filter(Boolean).join('\n')}\n${bal}\n\nPode enviar o comprovante do Pix por aqui. ${hours}`;
+    const msgDone = `Olá${name ? ', ' + name : ''}! Pagamento confirmado ✅ e seu pedido ${order.protocol} está concluído. O arquivo/protocolo está pronto. ${hours}\nAcompanhe em /conta.html ou peça novamente quando precisar.`;
 
     const linkData = waLink(phone, msgData);
     const linkPix = waLink(phone, msgPix);
     const linkDone = waLink(phone, msgDone);
+    const last = Array.isArray(order.notifications) && order.notifications.length ? order.notifications[order.notifications.length - 1] : null;
+    const notifyLabel = { data: 'Dados', charge: 'Cobrança', delivery: 'Entrega' };
 
     const statusOpts = STATUS
       .map((s) => `<option value="${s.value}" ${order.status === s.value ? 'selected' : ''}>${s.label}</option>`)
@@ -410,6 +470,13 @@
           </div>
 
           <div class="admin-field">
+            <label for="paid-${escapeHtml(order.protocol)}">Sinal pago (R$)</label>
+            <input type="number" min="0" step="0.01" inputmode="decimal" id="paid-${escapeHtml(order.protocol)}"
+                   class="js-paid-amount" data-protocol="${escapeHtml(order.protocol)}"
+                   value="${order.paidAmount != null ? order.paidAmount : ''}" placeholder="0,00" />
+          </div>
+
+          <div class="admin-field">
             <label for="pay-${escapeHtml(order.protocol)}">Pagamento</label>
             <select id="pay-${escapeHtml(order.protocol)}" class="js-payment-status admin-status-select" data-protocol="${escapeHtml(order.protocol)}">${payOpts}</select>
           </div>
@@ -431,15 +498,23 @@
         </div>
 
         <div class="admin-order-total-row">
-          <span>Total cobrado: <strong>${fmtMoney(orderTotal(order))}</strong> · Estimado: ${fmtMoney(order.total)}</span>
-          <button type="button" class="btn btn--primary btn--xs js-save-finance" data-protocol="${escapeHtml(order.protocol)}">Salvar valores</button>
+          <span>
+            Total cobrado: <strong>${fmtMoney(orderTotal(order))}</strong>
+            ${paymentGroupOf(order) === 'partial' ? ` · Saldo: <strong>${fmtMoney(balanceOf(order))}</strong>` : ''}
+            · Estimado: ${fmtMoney(order.total)}
+          </span>
+          <div class="admin-order-total-actions">
+            <button type="button" class="btn btn--ghost btn--xs js-archive" data-protocol="${escapeHtml(order.protocol)}" data-archived="${order.archived ? '1' : '0'}" data-group="${paymentGroupOf(order)}">${order.archived ? 'Desarquivar' : 'Arquivar'}</button>
+            <button type="button" class="btn btn--primary btn--xs js-save-finance" data-protocol="${escapeHtml(order.protocol)}">Salvar valores</button>
+          </div>
         </div>
 
         <div class="admin-wa-row" aria-label="Disparos prontos de WhatsApp">
-          ${linkData ? `<a class="btn btn--ghost btn--sm" href="${linkData}" target="_blank" rel="noopener">Pedir dados/documentos</a>` : ''}
-          ${linkPix ? `<a class="btn btn--ghost btn--sm" href="${linkPix}" target="_blank" rel="noopener">Enviar cobrança Pix</a>` : ''}
-          ${linkDone ? `<a class="btn btn--whatsapp btn--sm" href="${linkDone}" target="_blank" rel="noopener">Avisar conclusão/entrega</a>` : ''}
+          ${linkData ? `<a class="btn btn--ghost btn--sm js-notify" data-type="data" data-protocol="${escapeHtml(order.protocol)}" href="${linkData}" target="_blank" rel="noopener">Pedir dados/documentos</a>` : ''}
+          ${linkPix ? `<a class="btn btn--ghost btn--sm js-notify" data-type="charge" data-protocol="${escapeHtml(order.protocol)}" href="${linkPix}" target="_blank" rel="noopener">Enviar cobrança Pix</a>` : ''}
+          ${linkDone ? `<a class="btn btn--whatsapp btn--sm js-notify" data-type="delivery" data-protocol="${escapeHtml(order.protocol)}" href="${linkDone}" target="_blank" rel="noopener">Avisar conclusão/entrega</a>` : ''}
         </div>
+        ${last ? `<p class="admin-last-notify">Última notificação: ${escapeHtml(notifyLabel[last.type] || last.type)} em ${fmtDate(last.at)}</p>` : ''}
       </article>`;
   }
 
@@ -455,12 +530,17 @@
   function renderFinance() {
     const today = todayISO();
     const paidOrders = allOrders.filter((o) => PAID.includes(o.paymentStatus));
-    const receivedToday = paidOrders
+    const receivedToday = allOrders
       .filter((o) => o.paidAt && String(o.paidAt).slice(0, 10) === today)
-      .reduce((sum, o) => sum + orderTotal(o), 0);
+      .reduce((sum, o) => {
+        const g = paymentGroupOf(o);
+        if (g === 'paid') return sum + orderTotal(o);
+        if (g === 'partial') return sum + (Number(o.paidAmount) || 0);
+        return sum;
+      }, 0);
     const pending = allOrders
-      .filter((o) => OPEN_PAYMENT.includes(o.paymentStatus || 'pendente') && o.status !== 'cancelado')
-      .reduce((sum, o) => sum + orderTotal(o), 0);
+      .filter((o) => paymentGroupOf(o) !== 'paid' && o.status !== 'cancelado')
+      .reduce((sum, o) => sum + balanceOf(o), 0);
     const monthPaid = paidOrders.filter((o) => monthOf(o.paidAt) === financeMonth);
     const revenue = monthPaid.reduce((sum, o) => sum + orderServiceValue(o), 0);
     const fees = monthPaid.reduce((sum, o) => sum + (Number(o.officialFee) || 0), 0);
@@ -695,6 +775,97 @@
     }
   }
 
+  /* ---------------- Contatos ---------------- */
+
+  function buildContacts() {
+    const map = new Map();
+    allOrders.forEach((o) => {
+      const phone = normalizePhone(o.whatsapp);
+      const email = String(o.email || '').toLowerCase();
+      const key = phone || email || (o.customerName || 'sem-contato').toLowerCase();
+      if (!map.has(key)) {
+        map.set(key, { key, name: o.customerName || '', phone: o.whatsapp || '', email: '', orders: [], legacy: false });
+      }
+      const c = map.get(key);
+      if (!c.name && o.customerName) c.name = o.customerName;
+      if (!c.email && email) c.email = email;
+      if (!c.phone && o.whatsapp) c.phone = o.whatsapp;
+      c.orders.push(o);
+      if (o.source === 'legacy' || o.source === 'rb') c.legacy = true;
+    });
+
+    return Array.from(map.values()).map((c) => {
+      const paid = c.orders.filter((o) => paymentGroupOf(o) === 'paid');
+      const open = c.orders.filter((o) => paymentGroupOf(o) !== 'paid');
+      const spent = paid.reduce((sum, o) => sum + orderTotal(o), 0);
+      const balance = open.reduce((sum, o) => sum + balanceOf(o), 0);
+      const last = c.orders.slice().sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)))[0];
+      return {
+        ...c,
+        total: c.orders.length,
+        paidCount: paid.length,
+        unpaidCount: open.length,
+        spent,
+        balance,
+        lastAt: last ? last.createdAt : null,
+      };
+    }).sort((a, b) => String(b.lastAt).localeCompare(String(a.lastAt)));
+  }
+
+  function renderContacts() {
+    const wrap = document.getElementById('contactsList');
+    if (!wrap) return;
+    const q = (document.getElementById('contactsSearch').value || '').trim().toLowerCase();
+    const onlyOpen = document.getElementById('contactsUnpaidOnly').checked;
+    let list = buildContacts();
+    if (onlyOpen) list = list.filter((c) => c.balance > 0);
+    if (q) {
+      const qDigits = digits(q);
+      list = list.filter((c) => {
+        const hay = `${c.name} ${c.phone} ${c.email} ${c.orders.map((o) => o.protocol).join(' ')}`.toLowerCase();
+        if (hay.includes(q)) return true;
+        if (qDigits.length >= 8 && normalizePhone(c.phone).includes(qDigits)) return true;
+        return false;
+      });
+    }
+    if (!list.length) {
+      wrap.innerHTML = '<p class="account-muted">Nenhum contato encontrado.</p>';
+      return;
+    }
+    wrap.innerHTML = list.map((c) => `
+      <article class="contact-card">
+        <div class="contact-card__head">
+          <div>
+            <strong>${escapeHtml(c.name || 'Sem nome')}</strong>
+            <span class="contact-origin ${c.legacy ? 'is-legacy' : ''}">${c.legacy ? 'Legado R&B' : 'Kōura'}</span>
+          </div>
+          <span class="contact-card__last">${c.lastAt ? 'Último: ' + fmtDate(c.lastAt) : ''}</span>
+        </div>
+        <p class="contact-card__meta">${escapeHtml(c.phone || '—')}${c.email ? ' · ' + escapeHtml(c.email) : ''}</p>
+        <div class="contact-card__stats">
+          <span><strong>${c.total}</strong> pedidos</span>
+          <span><strong>${c.paidCount}</strong> pagos</span>
+          <span><strong>${c.unpaidCount}</strong> em aberto</span>
+          <span>Gasto <strong>${fmtMoney(c.spent)}</strong></span>
+          ${c.balance > 0 ? `<span class="contact-balance">Saldo <strong>${fmtMoney(c.balance)}</strong></span>` : ''}
+        </div>
+        <div class="contact-card__actions">
+          ${c.phone ? `<a class="btn btn--whatsapp btn--xs" href="${waLink(c.phone, 'Olá' + (c.name ? ', ' + c.name : '') + '! Falo sobre seus pedidos na Kōura Impressões.')}" target="_blank" rel="noopener">WhatsApp</a>` : ''}
+          <button type="button" class="btn btn--ghost btn--xs js-contact-history" data-phone="${escapeHtml(c.phone)}">Histórico</button>
+          <button type="button" class="btn btn--ghost btn--xs js-client" data-phone="${escapeHtml(c.phone)}" data-email="${escapeHtml(c.email)}" data-name="${escapeHtml(c.name)}">Ficha</button>
+        </div>
+      </article>`).join('');
+  }
+
+  function updateHoursWarning() {
+    const el = document.getElementById('hoursWarning');
+    if (!el) return;
+    const now = new Date();
+    const minutes = now.getHours() * 60 + now.getMinutes();
+    const open = minutes >= 9 * 60 && minutes < 13 * 60;
+    el.hidden = open;
+  }
+
   /* ---------------- Eventos ---------------- */
   function bind() {
     bindPasswordToggles();
@@ -730,6 +901,28 @@
     $('#adminSearch').addEventListener('input', applyFilters);
     $('#adminStatusFilter').addEventListener('change', applyFilters);
 
+    const btnOrders = $('#tabBtnOrders');
+    const btnDocs = $('#tabBtnDocs');
+    const btnContacts = $('#tabBtnContacts');
+    if (btnOrders) btnOrders.addEventListener('click', () => showTab('orders'));
+    if (btnDocs) btnDocs.addEventListener('click', () => showTab('docs'));
+    if (btnContacts) btnContacts.addEventListener('click', () => showTab('contacts'));
+
+    $$('.admin-scope').forEach((b) => {
+      b.addEventListener('click', () => {
+        orderScope = b.getAttribute('data-scope') || 'active';
+        $$('.admin-scope').forEach((x) => x.classList.toggle('is-active', x === b));
+        applyFilters();
+      });
+    });
+
+    const contactsSearch = $('#contactsSearch');
+    if (contactsSearch) contactsSearch.addEventListener('input', renderContacts);
+    const contactsUnpaid = $('#contactsUnpaidOnly');
+    if (contactsUnpaid) contactsUnpaid.addEventListener('change', renderContacts);
+    const refreshContacts = $('#refreshContactsBtn');
+    if (refreshContacts) refreshContacts.addEventListener('click', async () => { await loadOrders(); renderContacts(); });
+
     const fm = document.getElementById('financeMonth');
     if (fm) {
       fm.value = financeMonth;
@@ -762,6 +955,57 @@
     document.addEventListener('click', (e) => {
       const clientBtn = e.target.closest('.js-client');
       if (clientBtn) { openClientProfile(clientBtn); return; }
+
+      const archiveBtn = e.target.closest('.js-archive');
+      if (archiveBtn) {
+        const protocol = archiveBtn.getAttribute('data-protocol');
+        const isArchived = archiveBtn.getAttribute('data-archived') === '1';
+        const group = archiveBtn.getAttribute('data-group');
+        if (!isArchived && group !== 'paid') {
+          if (!window.confirm('Este pedido não está pago. Arquivar mesmo assim?')) return;
+        }
+        archiveBtn.disabled = true;
+        api('/api/orders', { method: 'PATCH', body: JSON.stringify({ protocol, archived: !isArchived }) })
+          .then((data) => {
+            const o = allOrders.find((x) => x.protocol === protocol);
+            if (o) o.archived = !isArchived;
+            showAlert(!isArchived ? 'Pedido arquivado.' : 'Pedido devolvido à fila.', 'success');
+            applyFilters();
+          })
+          .catch((err) => showAlert(err.message, 'error'))
+          .finally(() => { archiveBtn.disabled = false; });
+        return;
+      }
+
+      const notifyBtn = e.target.closest('.js-notify');
+      if (notifyBtn) {
+        const protocol = notifyBtn.getAttribute('data-protocol');
+        const type = notifyBtn.getAttribute('data-type');
+        api('/api/orders', { method: 'PATCH', body: JSON.stringify({ protocol, notification: type }) })
+          .then((data) => {
+            const o = allOrders.find((x) => x.protocol === protocol);
+            if (o && data.order) {
+              o.notifications = data.order.notifications;
+              o.lastNotification = data.order.lastNotification;
+            }
+            applyFilters();
+          })
+          .catch(() => {});
+        return;
+      }
+
+      const contactHistory = e.target.closest('.js-contact-history');
+      if (contactHistory) {
+        const phone = contactHistory.getAttribute('data-phone');
+        orderScope = 'active';
+        $$('.admin-scope').forEach((x) => x.classList.toggle('is-active', x.getAttribute('data-scope') === 'active'));
+        document.getElementById('adminSearch').value = phone;
+        document.getElementById('adminStatusFilter').value = '';
+        showTab('orders');
+        applyFilters();
+        showAlert('Mostrando o histórico de ' + phone + '.', 'info');
+        return;
+      }
       const del = e.target.closest('.js-exp-del');
       if (del) { deleteExpense(del.getAttribute('data-id')); return; }
       if (e.target.closest('.js-close-profile')) {
@@ -806,7 +1050,7 @@
   if (!preview) return;
 
   const DRAFT_KEY = 'koura-doc-drafts-v1';
-  let accent = '#0f4a3f';
+  let accent = '#0b1b33';
   let photoData = '';
 
   const el = {
@@ -892,7 +1136,7 @@
     if (rm) rm.hidden = !photoData;
   }
   function setAccent(hex) {
-    accent = hex || '#0f4a3f';
+    accent = hex || '#0b1b33';
     const custom = $('#docAccentCustom');
     if (custom) custom.value = accent;
     $$('#docSwatches [data-accent]').forEach((b) => {
@@ -1578,7 +1822,7 @@ body { font-family: Inter, "Segoe UI", Arial, sans-serif; font-size: 11pt; line-
 .doc-photo { width: 28mm; height: 36mm; object-fit: cover; border-radius: 3mm; border: 1px solid #cfdad7; flex: none; }
 .doc-21__avatar--photo { overflow: hidden; }
 .doc-21__avatar--photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.doc-sheet { --cv-accent: #0f4a3f; }
+.doc-sheet { --cv-accent: #0b1b33; }
 .doc-sheet h2 { color: var(--cv-accent); }
 .doc-classic h1, .doc-fj h1 { color: var(--cv-accent); }
 .doc-modern__head { border-bottom-color: var(--cv-accent); }
@@ -1588,6 +1832,22 @@ body { font-family: Inter, "Segoe UI", Arial, sans-serif; font-size: 11pt; line-
 .doc-21__block h2 { color: var(--cv-accent); }
 .doc-21__bar i { background: var(--cv-accent); }
 .doc-21__org { color: var(--cv-accent); }
+.doc-classic, .doc-modern, .doc-fj, .doc-21 { --cv-accent: #0b1b33; background: #ffffff; }
+.doc-classic h1, .doc-classic h2, .doc-modern h1, .doc-modern h2,
+.doc-fj h1, .doc-fj h2, .doc-21 h1, .doc-21 h2, .doc-21 h3 { color: var(--cv-accent); }
+.doc-classic h2, .doc-modern h2, .doc-fj h2, .doc-21 h2 { border-bottom-color: color-mix(in srgb, var(--cv-accent) 22%, #ffffff); }
+.doc-head-row, .doc-modern__head { border-bottom-color: color-mix(in srgb, var(--cv-accent) 30%, #ffffff); }
+.doc-photo { border-color: color-mix(in srgb, var(--cv-accent) 30%, #ffffff); }
+.doc-fj__obj { background: color-mix(in srgb, var(--cv-accent) 6%, #ffffff); border-left-color: var(--cv-accent); }
+.doc-fj__skills li, .doc-fj__avail { border-color: color-mix(in srgb, var(--cv-accent) 24%, #ffffff); background: color-mix(in srgb, var(--cv-accent) 4%, #ffffff); }
+.doc-21__side { background: linear-gradient(180deg, color-mix(in srgb, var(--cv-accent) 7%, #ffffff) 0%, color-mix(in srgb, var(--cv-accent) 4%, #f3f4f6) 100%); }
+.doc-21__avatar { background: var(--cv-accent); }
+.doc-21 .doc-21__job { color: var(--cv-accent); }
+.doc-21__block h2, .doc-21__section h2 { color: var(--cv-accent); border-bottom-color: color-mix(in srgb, var(--cv-accent) 22%, #ffffff); }
+.doc-21__contacts span { color: color-mix(in srgb, var(--cv-accent) 60%, #6a7a76); }
+.doc-21__org { color: var(--cv-accent); }
+.doc-21__bar { background: color-mix(in srgb, var(--cv-accent) 15%, #ffffff); }
+.doc-21__bar i { background: var(--cv-accent); }
 @media print { @page { size: A4; margin: 14mm; } body { background: #fff; } .doc-sheet { width: auto; min-height: auto; margin: 0; padding: 0; } .doc-sheet section { break-inside: avoid; } }
 `;
 
@@ -1622,18 +1882,26 @@ body { font-family: Inter, "Segoe UI", Arial, sans-serif; font-size: 11pt; line-
   /* ---------- abas ---------- */
   function showTab(which) {
     const isOrders = which === 'orders';
+    const isDocs = which === 'docs';
+    const isContacts = which === 'contacts';
     const btnOrders = $('#tabBtnOrders');
     const btnDocs = $('#tabBtnDocs');
+    const btnContacts = $('#tabBtnContacts');
     const panelOrders = $('#tabOrders');
     const panelDocs = $('#tabDocs');
+    const panelContacts = $('#tabContacts');
     if (!btnOrders || !btnDocs) return;
     btnOrders.classList.toggle('is-active', isOrders);
-    btnDocs.classList.toggle('is-active', !isOrders);
+    btnDocs.classList.toggle('is-active', isDocs);
+    if (btnContacts) btnContacts.classList.toggle('is-active', isContacts);
     btnOrders.setAttribute('aria-selected', isOrders ? 'true' : 'false');
-    btnDocs.setAttribute('aria-selected', isOrders ? 'false' : 'true');
+    btnDocs.setAttribute('aria-selected', isDocs ? 'true' : 'false');
+    if (btnContacts) btnContacts.setAttribute('aria-selected', isContacts ? 'true' : 'false');
     panelOrders.hidden = !isOrders;
-    panelDocs.hidden = isOrders;
-    if (!isOrders) render();
+    panelDocs.hidden = !isDocs;
+    if (panelContacts) panelContacts.hidden = !isContacts;
+    if (isDocs) render();
+    if (isContacts) renderContacts();
   }
 
   /* ---------- preencher a partir de um pedido ---------- */
@@ -1662,11 +1930,6 @@ body { font-family: Inter, "Segoe UI", Arial, sans-serif; font-size: 11pt; line-
 
   /* ---------- eventos ---------- */
   function bind() {
-    const btnOrders = $('#tabBtnOrders');
-    const btnDocs = $('#tabBtnDocs');
-    if (btnOrders) btnOrders.addEventListener('click', () => showTab('orders'));
-    if (btnDocs) btnDocs.addEventListener('click', () => showTab('docs'));
-
     el.template.addEventListener('change', () => {
       saveDraft();
       try { localStorage.setItem('koura-doc-template', currentTemplate()); } catch { /* ignore */ }

@@ -13,7 +13,20 @@ const ORDERS_KEY = 'koura:orders:v2';
 const MAX_ORDERS = 2000;
 const PAYMENT_STATUSES = ['pendente', 'sinal_50', 'pago_pix', 'pago_dinheiro', 'pago_cartao', 'isento'];
 const PAID_STATUSES = ['pago_pix', 'pago_dinheiro', 'pago_cartao'];
-const ORDER_STATUSES = ['recebido', 'aguardando_documentos', 'em_andamento', 'aguardando_pagamento', 'concluido', 'cancelado'];
+const PAYMENT_ALIASES = { unpaid: 'pendente', partial: 'sinal_50', paid: 'pago_pix' };
+
+function normalizePaymentStatus(value) {
+  const v = String(value || '');
+  if (PAYMENT_ALIASES[v]) return PAYMENT_ALIASES[v];
+  return PAYMENT_STATUSES.includes(v) ? v : 'pendente';
+}
+
+function paymentGroup(status) {
+  if (status === 'sinal_50') return 'partial';
+  if (['pago_pix', 'pago_dinheiro', 'pago_cartao', 'isento'].includes(status)) return 'paid';
+  return 'unpaid';
+}
+const ORDER_STATUSES = ['recebido', 'aguardando_documentos', 'em_andamento', 'pronto', 'aguardando_pagamento', 'concluido', 'cancelado'];
 
 function cleanStr(v, max) {
   return String(v || '').trim().slice(0, max);
@@ -86,7 +99,14 @@ function publicOrder(order, { includeContact = true } = {}) {
     serviceValue: order.serviceValue != null ? order.serviceValue : null,
     officialFee: order.officialFee != null ? order.officialFee : null,
     paymentStatus: order.paymentStatus || 'pendente',
+    paymentGroup: paymentGroup(order.paymentStatus || 'pendente'),
     paidAt: order.paidAt || null,
+    paidAmount: order.paidAmount != null ? order.paidAmount : null,
+    archived: Boolean(order.archived),
+    notifications: Array.isArray(order.notifications) ? order.notifications.slice(-20) : [],
+    lastNotification: Array.isArray(order.notifications) && order.notifications.length
+      ? order.notifications[order.notifications.length - 1]
+      : null,
     adminNote: includeContact ? (order.adminNote || '') : undefined,
     source: order.source || 'site',
   };
@@ -178,7 +198,7 @@ module.exports = async function handler(req, res) {
       if (officialFee != null && (!Number.isFinite(officialFee) || officialFee < 0)) {
         return sendJson(res, 400, { error: 'Repasse/taxa inválido.' });
       }
-      const paymentStatus = PAYMENT_STATUSES.includes(body.paymentStatus) ? body.paymentStatus : 'pendente';
+      const paymentStatus = normalizePaymentStatus(body.paymentStatus);
 
       // Se logado, força vínculo com o e-mail da sessão
       const ownerEmail = (customer && customer.email) ? normalizeEmail(customer.email) : email;
@@ -211,7 +231,10 @@ module.exports = async function handler(req, res) {
         serviceValue,
         officialFee,
         paymentStatus,
-        paidAt: PAID_STATUSES.includes(paymentStatus) ? nowIso() : null,
+        paidAt: (PAID_STATUSES.includes(paymentStatus) || paymentStatus === 'sinal_50') ? nowIso() : null,
+        paidAmount: null,
+        archived: false,
+        notifications: [],
         adminNote: '',
         source: body.source ? cleanStr(body.source, 40) : 'site',
       };
@@ -254,10 +277,33 @@ module.exports = async function handler(req, res) {
         orders[idx].officialFee = v;
       }
       if (body.paymentStatus !== undefined) {
-        const ps = cleanStr(body.paymentStatus, 40);
-        if (!PAYMENT_STATUSES.includes(ps)) return sendJson(res, 400, { error: 'Status financeiro inválido.' });
+        const raw = cleanStr(body.paymentStatus, 40);
+        if (!PAYMENT_STATUSES.includes(raw) && !PAYMENT_ALIASES[raw]) {
+          return sendJson(res, 400, { error: 'Status financeiro inválido.' });
+        }
+        const ps = normalizePaymentStatus(raw);
         orders[idx].paymentStatus = ps;
-        orders[idx].paidAt = PAID_STATUSES.includes(ps) ? (orders[idx].paidAt || nowIso()) : null;
+        orders[idx].paidAt = (PAID_STATUSES.includes(ps) || ps === 'sinal_50')
+          ? (orders[idx].paidAt || nowIso())
+          : null;
+      }
+      if (body.paidAmount !== undefined) {
+        const v = parseMoney(body.paidAmount);
+        if (Number.isNaN(v)) return sendJson(res, 400, { error: 'Valor pago inválido.' });
+        orders[idx].paidAmount = v;
+      }
+      if (body.archived !== undefined) {
+        orders[idx].archived = Boolean(body.archived);
+      }
+      if (body.notification !== undefined) {
+        const type = cleanStr(body.notification, 20);
+        const allowedNotify = ['data', 'charge', 'delivery'];
+        if (!allowedNotify.includes(type)) return sendJson(res, 400, { error: 'Tipo de notificação inválido.' });
+        if (!Array.isArray(orders[idx].notifications)) orders[idx].notifications = [];
+        orders[idx].notifications.push({ type, at: nowIso() });
+        if (orders[idx].notifications.length > 20) {
+          orders[idx].notifications = orders[idx].notifications.slice(-20);
+        }
       }
       if (body.finalPrice !== undefined) {
         const fp = parseMoney(body.finalPrice);

@@ -87,3 +87,13 @@
   font-weight: 600;
 }
 .cv-tools__remove:hover { background: #f3f8f6; }
+
+
+/* Cor escolhida: títulos, subtítulos e bordas (padrão azul marinho) */
+:root { --cv-accent: #0b1b33; }
+.sheet { background: #ffffff; }
+.cv-classic h1, .cv-classic h2, .cv-modern h1, .cv-modern h2 { color: var(--cv-accent); }
+.cv-classic h2, .cv-modern h2 { border-bottom-color: color-mix(in srgb, var(--cv-accent) 22%, #ffffff); }
+.cv-modern__head { border-bottom-color: color-mix(in srgb, var(--cv-accent) 30%, #ffffff); }
+.doc-photo { border-color: color-mix(in srgb, var(--cv-accent) 30%, #ffffff); }
+.cv-modern__row h2 { color: var(--cv-accent); }

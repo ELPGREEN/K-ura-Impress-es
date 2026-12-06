@@ -144,6 +144,12 @@ Requer **Upstash Redis** + variáveis na Vercel: `UPSTASH_REDIS_REST_URL`, `UPST
 - Perfil salvo (nome, WhatsApp, observações padrão) usado para preencher o checkout.
 
 ### `/admin` — Financeiro e clientes
+- **Três dimensões por pedido**: pagamento (`unpaid/partial/paid`), funil (Novo → Aguardando Dados → Em Andamento → **Pronto** → Concluído/Cancelado) e **arquivamento** (com confirmação se houver saldo).
+- **Abas de fila**: Fila · Pagos · Não pagos · Arquivados.
+- **Saldo parcial**: sinal pago (`paidAmount`) e saldo restante exibidos/idempotentes no card.
+- **Contatos**: aba com base unificada (telefone/e-mail), origem Kōura/legado R&B, pedidos pagos/em aberto, total gasto, saldo e último atendimento; filtro “só com saldo”.
+- **Notificações assistidas**: 3 modelos de WhatsApp (dados, cobrança, entrega) que registram tipo/data no pedido; aviso visual fora do horário 09:00–13:00.
+- **Currículos**: padrão **branco + cinza claro + azul-marinho escuro (`#0b1b33`)**; a cor escolhida pinta títulos, subtítulos, bordas e fundos suaves (sempre claros).
 - **Por pedido**: **Serviço (R$)** e **Repasse/taxa oficial (R$)** separados; total = soma dos dois.
 - **Status financeiro**: Pendente · Sinal 50% · Pago (Pix) · Pago (Dinheiro) · Pago (Cartão) · Isento (com `paidAt` automático).
 - **Topo do painel**: recebido hoje, a receber, serviços/repasses do mês, despesas do mês, lucro líquido e **Exportar CSV**.

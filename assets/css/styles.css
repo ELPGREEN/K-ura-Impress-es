@@ -3417,3 +3417,58 @@ body.is-expanding { overflow: hidden; }
   .expense-row__date, .expense-row__cat { grid-column: auto; }
   .expense-row__desc { grid-column: 1 / -1; }
 }
+
+/* =========================================================
+   CURRÍCULOS — cor escolhida aplicada a títulos, subtítulos,
+   bordas e fundos suaves (padrão: branco/cinza + azul marinho)
+   ========================================================= */
+.doc-classic, .doc-modern, .doc-fj, .doc-21 { --cv-accent: #0b1b33; background: #ffffff; }
+
+.doc-classic h1, .doc-classic h2,
+.doc-modern h1, .doc-modern h2,
+.doc-fj h1, .doc-fj h2,
+.doc-21 h1, .doc-21 h2, .doc-21 h3 { color: var(--cv-accent); }
+
+.doc-classic .doc-classic__contact,
+.doc-modern .doc-modern__contact,
+.doc-fj .doc-classic__contact { color: #4b5450; }
+
+.doc-classic h2,
+.doc-modern h2,
+.doc-fj h2,
+.doc-21 h2 {
+  border-bottom-color: color-mix(in srgb, var(--cv-accent) 22%, #ffffff);
+}
+
+.doc-head-row,
+.doc-modern__head { border-bottom-color: color-mix(in srgb, var(--cv-accent) 30%, #ffffff); }
+.doc-photo { border-color: color-mix(in srgb, var(--cv-accent) 30%, #ffffff); }
+
+.doc-fj__obj {
+  background: color-mix(in srgb, var(--cv-accent) 6%, #ffffff);
+  border-left-color: var(--cv-accent);
+}
+.doc-fj__skills li,
+.doc-fj__avail {
+  border-color: color-mix(in srgb, var(--cv-accent) 24%, #ffffff);
+  background: color-mix(in srgb, var(--cv-accent) 4%, #ffffff);
+}
+
+.doc-21__side {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--cv-accent) 7%, #ffffff) 0%,
+    color-mix(in srgb, var(--cv-accent) 4%, #f3f4f6) 100%
+  );
+}
+.doc-21__avatar { background: var(--cv-accent); }
+.doc-21 .doc-21__job { color: var(--cv-accent); }
+.doc-21__block h2,
+.doc-21__section h2 {
+  color: var(--cv-accent);
+  border-bottom-color: color-mix(in srgb, var(--cv-accent) 22%, #ffffff);
+}
+.doc-21__contacts span { color: color-mix(in srgb, var(--cv-accent) 60%, #6a7a76); }
+.doc-21__org { color: var(--cv-accent); }
+.doc-21__bar { background: color-mix(in srgb, var(--cv-accent) 15%, #ffffff); }
+.doc-21__bar i { background: var(--cv-accent); }

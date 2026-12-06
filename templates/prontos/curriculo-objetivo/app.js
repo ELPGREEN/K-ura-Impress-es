@@ -2,7 +2,7 @@
 (function () {
   const ACCENT_KEY = 'koura-cv-accent';
   const PHOTO_KEY = 'koura-cv-photo';
-  const DEFAULT_ACCENT = '#0f4a3f';
+  const DEFAULT_ACCENT = '#0b1b33';
 
   const root = document.documentElement;
   const photoImg = document.getElementById('cvPhotoImg');
