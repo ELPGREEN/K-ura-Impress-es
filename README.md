@@ -78,6 +78,7 @@ As páginas públicas rodam em qualquer servidor estático, mas `/conta`, `/admi
 
 1. Copie `.env.example` para `.env.local` e preencha:
    - `UPSTASH_REDIS_REST_URL` e `UPSTASH_REDIS_REST_TOKEN` (console.upstash.com/redis → REST API)
+   - `ADMIN_EMAIL` (e-mail do `/admin`, padrão `adm@koura.com`)
    - `ADMIN_PASSWORD` (senha do `/admin`)
    - `AUTH_SECRET` (string aleatória de 32+ caracteres)
 2. Instale a CLI da Vercel (se ainda não tiver): `npm i -g vercel`
@@ -158,7 +159,7 @@ As fontes Urbanist, Poppins e Inter estão em `assets/fonts/` e são carregadas 
 
 ## Painéis (cliente e administrador)
 
-Requer **Upstash Redis** + variáveis na Vercel: `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`, `ADMIN_PASSWORD`, `AUTH_SECRET` (veja `.env.example`).
+Requer **Upstash Redis** + variáveis na Vercel: `KV_REST_API_URL`/`KV_REST_API_TOKEN` (ou `UPSTASH_*`), `ADMIN_EMAIL` (padrão `adm@koura.com`), `ADMIN_PASSWORD`, `AUTH_SECRET` (veja `.env.example`). O login do admin é **e-mail + senha**.
 
 ### `/conta` — painel do cliente
 - Checkout **sem cadastro** continua disponível na loja; a conta é opcional.
