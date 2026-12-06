@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kōura Impressões | Currículo Objetivo, Assessoria Gov.br e Despachante Documental</title>
+  <meta name="description" content="A antiga R&B Copiadora agora é Kōura Impressões. Elaboração de Currículo Objetivo, Senha Gov.br, Passaporte, Licença de Pescador, Boletos e Impressões via WhatsApp (09h às 13h).">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#catalogo">Ir direto para o catálogo de serviços</a>
+
+  <div class="top-notice" role="region" aria-label="Aviso de transição de marca e horário">
+    <div class="container top-notice__inner">
+      <p class="top-notice__brand">
+        <span class="badge-gold">Comunicado Oficial</span>
+        A antiga <strong>R&amp;B Copiadora</strong> agora é <strong>Kōura Impressões</strong> — a mesma confiança e agilidade de sempre!
+      </p>
+      <div class="top-notice__hours" id="live-hours-status">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="live-hours-text">Atendimento exclusivo WhatsApp: 09:00 às 13:00</span>
+      </div>
+    </div>
+  </div>
+
+  <header class="site-header">
+    <div class="container header__inner">
+      <a href="#topo" class="brand" aria-label="Kōura Impressões - Página inicial">
+        <span class="brand__mark" aria-hidden="true">Kō</span>
+        <span class="brand__text">
+          <strong>Kōura Impressões</strong>
+          <small>Antiga R&amp;B Copiadora</small>
+        </span>
+      </a>
+
+      <nav class="main-nav" aria-label="Navegação principal">
+        <a href="#catalogo">Serviços</a>
+        <a href="#como-funciona">Como Funciona</a>
+        <a href="#transparencia">Transparência</a>
+      </nav>
+
+      <div class="header__actions">
+        <button type="button" class="btn btn-primary btn-cart-trigger" id="open-cart-btn" aria-controls="cart-drawer" aria-expanded="false">
+          <span>Meu Pedido</span>
+          <span class="cart-count" id="header-cart-count">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="topo">
+    <section class="hero">
+      <div class="container hero__grid">
+        <div class="hero__content">
+          <p class="eyebrow">Serviços Administrativos, Assessoria Gov.br e Copiadora Rápida</p>
+          <h1>Resolva documentos, currículo e burocracias digitais direto pelo WhatsApp.</h1>
+          <p class="hero__subtitle">
+            Sem filas e sem formulários confusos. Escolha o serviço abaixo, gere seu protocolo na hora e finalize com atendimento humano das <strong>09:00 às 13:00</strong>.
+          </p>
+          <div class="hero__cta-row">
+            <a href="#catalogo" class="btn btn-primary btn-lg">Escolher Serviço Agora</a>
+          </div>
+          <ul class="hero__trust-list">
+            <li>Atendimento exclusivo no WhatsApp oficial: +55 11 99542-5863</li>
+            <li>Protocolo único automático para acompanhar seu pedido</li>
+            <li>Transparência total sobre taxas públicas versus assessoria privada</li>
+          </ul>
+        </div>
+
+        <aside class="hero__highlight-card" aria-label="Serviço carro-chefe">
+          <div class="highlight-card__header">
+            <span class="badge-gold">Serviço Carro-Chefe</span>
+            <span class="tag-aqua">Alta Procura</span>
+          </div>
+          <h2>Elaboração de Currículo Objetivo</h2>
+          <p>
+            Currículo estruturado para leitura rápida de recrutadores e sistemas de seleção, pronto em PDF para envio digital ou impressão.
+          </p>
+          <ul class="check-list">
+            <li>Organização estratégica de experiências e competências</li>
+            <li>Formatação limpa sem poluição visual</li>
+            <li>Revisão ortográfica e envio rápido pelo WhatsApp</li>
+          </ul>
+          <button type="button" class="btn btn-outline btn-block" id="featured-add-btn">
+            + Incluir Currículo no Pedido
+          </button>
+        </aside>
+      </div>
+    </section>
+
+    <section id="catalogo" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">Catálogo Organizado</p>
+            <h2>Selecione os serviços do seu pedido</h2>
+            <p class="section-lead">Combine quantos serviços precisar no mesmo protocolo antes de abrir o WhatsApp.</p>
+          </div>
+          <div class="catalog-search-wrap">
+            <label for="service-search" class="sr-only">Buscar serviço</label>
+            <input type="search" id="service-search" class="input" placeholder="Buscar: currículo, gov.br, passaporte...">
+          </div>
+        </div>
+
+        <div class="category-tabs" role="tablist" aria-label="Filtrar serviços por categoria">
+          <button type="button" class="tab-btn is-active" role="tab" aria-selected="true" data-category="todos">Todos</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-category="carreira">Carreira</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-category="govbr">Gov.br &amp; Despachante</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-category="copiadora">Contas &amp; Impressões</button>
+        </div>
+
+        <div class="services-grid" id="services-grid" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section id="como-funciona" class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">Fluxo Simples</p>
+            <h2>Como funciona o atendimento da Kōura Impressões</h2>
+          </div>
+        </div>
+
+        <div class="steps-grid">
+          <article class="step-card">
+            <span class="step-number">01</span>
+            <h3>Monte seu pedido e informe seu WhatsApp</h3>
+            <p>Selecione os serviços necessários no catálogo, informe seu nome completo e número com DDD para gerar seu protocolo exclusivo.</p>
+          </article>
+          <article class="step-card">
+            <span class="step-number">02</span>
+            <h3>Confirmação no WhatsApp (09:00 às 13:00)</h3>
+            <p>O resumo formatado abre diretamente no nosso WhatsApp oficial (+55 11 99542-5863). Pedidos fora do horário ficam na fila prioritária da manhã seguinte.</p>
+          </article>
+          <article class="step-card">
+            <span class="step-number">03</span>
+            <h3>Execução e entrega organizada</h3>
+            <p>Após o envio das informações necessárias e confirmação do pagamento da assessoria, entregamos seus documentos digitais em PDF ou combinamos suas impressões.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="transparencia" class="section">
+      <div class="container transparency-grid">
+        <article class="info-panel">
+          <p class="eyebrow">História e Continuidade</p>
+          <h2>Da R&amp;B Copiadora para a Kōura Impressões</h2>
+          <p>
+            A antiga <strong>R&amp;B Copiadora</strong> agora é <strong>Kōura Impressões</strong> — a mesma confiança e agilidade de sempre!
+            Atualizamos nossa identidade e digitalizamos todo o fluxo de pedidos para atender você com mais rapidez exclusivamente pelo WhatsApp oficial, das <strong>09:00 às 13:00</strong>.
+          </p>
+          <p class="muted-note">
+            Caso encontre listagens antigas da R&amp;B Copiadora com outro horário em buscadores externos, utilize sempre os canais oficiais desta página.
+          </p>
+        </article>
+
+        <article class="info-panel info-panel--accent">
+          <p class="eyebrow">Transparência em Serviços Públicos</p>
+          <h2>Regras claras para Gov.br, Passaporte e Pesca</h2>
+          <ul class="plain-list">
+            <li><strong>Assessoria privada:</strong> A Kōura Impressões presta serviço particular de digitação, conferência documental e orientação digital; não somos órgão governamental.</li>
+            <li><strong>Taxas oficiais à parte:</strong> Na solicitação de Passaporte (taxa comum R$ 257,25 via PagTesouro) e na Licença de Pescador Amador (taxa federal anual de R$ 20,00 desembarcada ou R$ 60,00 embarcada, com isenções legais), as guias oficiais pertencem ao portal governamental em nome do titular.</li>
+            <li><strong>Etapas presenciais:</strong> Para Passaporte, o comparecimento do titular ao posto da Polícia Federal para coleta biométrica e retirada continua obrigatório conforme norma federal.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer__grid">
+      <div>
+        <strong>Kōura Impressões</strong>
+        <p>Antiga R&amp;B Copiadora — Serviços Administrativos, Despachante Documental, Assessoria Digital (Gov.br) e Copiadora Rápida.</p>
+      </div>
+      <div>
+        <strong>Atendimento Oficial</strong>
+        <p>WhatsApp: <a href="https://wa.me/5511995425863" target="_blank" rel="noopener noreferrer">+55 11 99542-5863</a></p>
+        <p>Horário: 09:00 às 13:00 (Exclusivo via WhatsApp)</p>
+      </div>
+      <div class="footer__admin">
+        <strong>Área Operacional</strong>
+        <p><a href="/admin" class="footer__admin-link">Acesso Restrito (Equipe CRM)</a></p>
+      </div>
+    </div>
+  </footer>
+
+  <div class="mobile-cart-bar" id="mobile-cart-bar" hidden>
+    <div class="mobile-cart-bar__info">
+      <strong id="mobile-bar-count">0 serviços</strong>
+      <span id="mobile-bar-total">Pronto para enviar</span>
+    </div>
+    <button type="button" class="btn btn-primary" id="mobile-bar-open-btn">Revisar e Enviar</button>
+  </div>
+
+  <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+  <aside class="cart-drawer" id="cart-drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" hidden>
+    <div class="cart-drawer__header">
+      <div>
+        <h2 id="drawer-title">Finalizar Pedido</h2>
+        <p class="drawer-subtitle">Gere seu protocolo e abra direto no WhatsApp</p>
+      </div>
+      <button type="button" class="btn-icon" id="close-cart-btn" aria-label="Fechar pedido">&times;</button>
+    </div>
+
+    <div class="cart-drawer__body">
+      <div id="cart-items-container"></div>
+
+      <div class="cart-summary" id="cart-summary" hidden>
+        <div class="summary-row">
+          <span>Resumo financeiro</span>
+          <strong id="cart-total-display">Sob consulta no WhatsApp</strong>
+        </div>
+        <p class="summary-hint" id="cart-quote-hint">
+          Taxas públicas governamentais (quando aplicáveis) são pagas separadamente pelo titular nos portais oficiais.
+        </p>
+      </div>
+
+      <form id="checkout-form" class="checkout-form" novalidate>
+        <div class="field">
+          <label for="customer-name">Seu nome completo *</label>
+          <input type="text" id="customer-name" class="input" autocomplete="name" placeholder="Ex.: Maria Aparecida Silva" required>
+          <small class="field-error" id="error-name"></small>
+        </div>
+
+        <div class="field">
+          <label for="customer-phone">Seu WhatsApp com DDD *</label>
+          <input type="tel" id="customer-phone" class="input" autocomplete="tel" inputmode="numeric" placeholder="(11) 99542-5863" required>
+          <small class="field-error" id="error-phone"></small>
+        </div>
+
+        <div class="field">
+          <label for="customer-notes">Observações do pedido (opcional)</label>
+          <textarea id="customer-notes" class="input textarea" rows="3" placeholder="Ex.: Currículo para vaga de auxiliar administrativo ou impressão de 10 páginas P&B."></textarea>
+        </div>
+
+        <div id="checkout-feedback" class="alert" role="status" hidden></div>
+
+        <button type="submit" class="btn btn-primary btn-lg btn-block" id="submit-order-btn">
+          Gerar Protocolo e Abrir WhatsApp
+        </button>
+      </form>
+    </div>
+  </aside>
+
+  <script src="/app.js"></script>
+</body>
+</html>
