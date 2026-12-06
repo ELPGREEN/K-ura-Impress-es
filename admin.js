@@ -441,6 +441,10 @@
     fjDisponibilidade: $('#docFjDisponibilidade'), fjHabilidades: $('#docFjHabilidades'),
     declType: $('#docDeclType'), declBody: $('#docDeclBody'), declDoc: $('#docDeclDoc'),
     declCity: $('#docDeclCity'), declDate: $('#docDeclDate'),
+    cvEmpresa: $('#docCvEmpresa'), cvVaga: $('#docCvVaga'), cvBody: $('#docCvBody'),
+    cvCity: $('#docCvCity'), cvDate: $('#docCvDate'),
+    ctContratante: $('#docCtContratante'), ctDoc: $('#docCtDoc'), ctObjeto: $('#docCtObjeto'),
+    ctValor: $('#docCtValor'), ctPrazo: $('#docCtPrazo'), ctCity: $('#docCtCity'), ctDate: $('#docCtDate'),
     protocol: $('#docProtocol'), serviceDesc: $('#docServiceDesc'), amount: $('#docAmount'),
     pay: $('#docPay'), recCity: $('#docRecCity'), recDate: $('#docRecDate'),
   };
@@ -448,8 +452,11 @@
   const COMMON = ['name', 'city', 'phone', 'email', 'linkedin'];
   const TEMPLATE_FIELDS = {
     classic: ['objetivo', 'resumo', 'experiencia', 'formacao', 'competencias'],
+    modern: ['objetivo', 'resumo', 'experiencia', 'formacao', 'competencias'],
     firstjob: ['fjObjetivo', 'fjCursos', 'fjDisponibilidade', 'fjHabilidades'],
+    cover: ['cvEmpresa', 'cvVaga', 'cvBody', 'cvCity', 'cvDate'],
     declaration: ['declType', 'declBody', 'declDoc', 'declCity', 'declDate'],
+    contract: ['ctContratante', 'ctDoc', 'ctObjeto', 'ctValor', 'ctPrazo', 'ctCity', 'ctDate'],
     receipt: ['protocol', 'serviceDesc', 'amount', 'pay', 'recCity', 'recDate'],
   };
 
@@ -487,6 +494,43 @@
     } catch { return shortDate(iso); }
   }
   function setStatus(msg) { if (statusEl) statusEl.textContent = msg || ''; }
+  function addItemRow(it) {
+    const wrap = document.querySelector('#docItemsRows');
+    if (!wrap) return;
+    const row = document.createElement('div');
+    row.className = 'docgen__item-row';
+    row.innerHTML = `
+      <input type="number" class="js-item-qty" min="1" max="99" value="${it && it.qty ? it.qty : 1}" aria-label="Quantidade" />
+      <input type="text" class="js-item-desc" value="${esc(it && it.desc ? it.desc : '')}" placeholder="Item / serviço" aria-label="Descrição do item" />
+      <input type="number" class="js-item-unit" min="0" step="0.01" value="${it && it.unit != null ? it.unit : ''}" placeholder="R$ unit." aria-label="Valor unitário" />
+      <button type="button" class="js-item-remove" aria-label="Remover item">×</button>`;
+    wrap.appendChild(row);
+    row.querySelector('.js-item-remove').addEventListener('click', () => { row.remove(); updateItemsTotal(); saveDraft(); render(); });
+    wrap.dataset.empty = 'false';
+    updateItemsTotal();
+  }
+  function setItems(items) {
+    const wrap = document.querySelector('#docItemsRows');
+    if (!wrap) return;
+    wrap.innerHTML = '';
+    (Array.isArray(items) ? items : []).forEach((it) => addItemRow(it));
+  }
+  function readItems() {
+    return $$('#docItemsRows .docgen__item-row').map((row) => {
+      const qty = Math.max(1, Math.min(99, Number(row.querySelector('.js-item-qty').value) || 1));
+      const desc = row.querySelector('.js-item-desc').value.trim();
+      const unitRaw = row.querySelector('.js-item-unit').value;
+      const unit = unitRaw === '' ? null : Number(unitRaw);
+      return { qty, desc, unit: Number.isFinite(unit) ? unit : null };
+    }).filter((it) => it.desc);
+  }
+  function itemsTotal() {
+    return readItems().reduce((sum, it) => sum + (it.unit != null ? it.unit * it.qty : 0), 0);
+  }
+  function updateItemsTotal() {
+    const elTotal = document.querySelector('#docItemsTotal');
+    if (elTotal) elTotal.textContent = money(itemsTotal());
+  }
   function fmtPhone(v) {
     const d = String(v || '').replace(/\D/g, '');
     if (d.length === 11) return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
@@ -512,6 +556,7 @@
     const d = readDrafts();
     const { common, fields } = collect();
     d.common = common;
+    if (currentTemplate() === 'receipt') fields.items = readItems();
     d[currentTemplate()] = fields;
     writeDrafts(d);
     if (manual) setStatus('Rascunho salvo no navegador.');
@@ -521,6 +566,9 @@
     if (d.common) COMMON.forEach((k) => setVal(k, d.common[k]));
     const fields = d[currentTemplate()];
     if (fields) (TEMPLATE_FIELDS[currentTemplate()] || []).forEach((k) => setVal(k, fields[k]));
+    if (currentTemplate() === 'receipt' && Array.isArray(fields && fields.items)) {
+      setItems(fields.items);
+    }
     if (!silent) setStatus('Rascunho restaurado.');
     render();
   }
@@ -530,16 +578,23 @@
 
   function applyVisibility() {
     const t = currentTemplate();
-    $$('[data-doc-group]').forEach((fs) => { fs.hidden = fs.getAttribute('data-doc-group') !== t; });
+    $$('[data-doc-group]').forEach((fs) => {
+      const g = fs.getAttribute('data-doc-group');
+      fs.hidden = g === 'classic' ? !(t === 'classic' || t === 'modern') : g !== t;
+    });
   }
 
   function render() {
     const t = currentTemplate();
     applyVisibility();
     const html = t === 'classic' ? renderClassic()
+      : t === 'modern' ? renderModern()
       : t === 'firstjob' ? renderFirstJob()
+      : t === 'cover' ? renderCover()
       : t === 'declaration' ? renderDeclaration()
+      : t === 'contract' ? renderContract()
       : renderReceipt();
+    updateItemsTotal();
     preview.innerHTML = html;
   }
 
@@ -572,6 +627,35 @@
         ${exp.length ? `<section><h2>Experiência Profissional</h2><div class="doc-classic__entries">${expHtml}</div></section>` : ''}
         ${form.length ? `<section><h2>Formação Acadêmica</h2><div class="doc-classic__entries">${form.map((l) => `<p>${esc(l)}</p>`).join('')}</div></section>` : ''}
         ${skills.length ? `<section><h2>Competências</h2><ul class="doc-classic__skills">${skills.map((s) => `<li>${esc(s)}</li>`).join('')}</ul></section>` : ''}
+      </article>`;
+  }
+
+  function renderModern() {
+    const name = val('name') || 'Nome do Cliente';
+    const objetivo = val('objetivo');
+    const resumo = val('resumo');
+    const exp = lines(val('experiencia'));
+    const form = lines(val('formacao'));
+    const skills = splitList(val('competencias'));
+    const contact = [val('city'), fmtPhone(val('phone')), val('email'), val('linkedin')]
+      .filter(Boolean).map((x) => `<span>${esc(x)}</span>`).join('');
+
+    const entries = (arr) => arr.map((line) => {
+      const m = line.match(/^(.{2,90}?)\s+[—–-]\s+(.+)$/);
+      return m ? `<p><strong>${esc(m[1])}</strong> — ${esc(m[2])}</p>` : `<p>${esc(line)}</p>`;
+    }).join('');
+
+    return `
+      <article class="doc-sheet doc-modern">
+        <header class="doc-modern__head">
+          <h1>${esc(name)}</h1>
+          <p class="doc-modern__contact">${contact}</p>
+        </header>
+        ${objetivo ? `<section class="doc-modern__row"><h2>Objetivo</h2><div><p>${esc(objetivo)}</p></div></section>` : ''}
+        ${resumo ? `<section class="doc-modern__row"><h2>Resumo</h2><div><p>${esc(resumo)}</p></div></section>` : ''}
+        ${exp.length ? `<section class="doc-modern__row"><h2>Experiência</h2><div class="doc-classic__entries">${entries(exp)}</div></section>` : ''}
+        ${form.length ? `<section class="doc-modern__row"><h2>Formação</h2><div class="doc-classic__entries">${entries(form)}</div></section>` : ''}
+        ${skills.length ? `<section class="doc-modern__row"><h2>Competências</h2><div><ul class="doc-classic__skills">${skills.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div></section>` : ''}
       </article>`;
   }
 
@@ -620,11 +704,26 @@
     const name = val('name') || 'Cliente';
     const phone = val('phone');
     const protocol = val('protocol');
-    const desc = lines(val('serviceDesc'));
+    const items = readItems();
+    const obs = lines(val('serviceDesc'));
     const amount = val('amount');
     const pay = val('pay');
     const city = val('recCity') || 'São Paulo/SP';
     const date = shortDate(val('recDate'));
+    const total = amount !== '' ? Number(amount) : itemsTotal();
+
+    const itemRows = items.map((it) => {
+      const line = it.unit != null ? money(it.unit * it.qty) : '—';
+      const unit = it.unit != null ? money(it.unit) : '—';
+      return `<tr><td>${esc(it.desc)}</td><td class="doc-num">${it.qty}</td><td class="doc-num">${unit}</td><td class="doc-num">${line}</td></tr>`;
+    }).join('');
+
+    const table = items.length
+      ? `<table class="doc-receipt__items">
+          <thead><tr><th>Descrição</th><th class="doc-num">Qtd</th><th class="doc-num">Valor unit.</th><th class="doc-num">Total</th></tr></thead>
+          <tbody>${itemRows}</tbody>
+        </table>`
+      : `<table><tbody><tr><th>Serviço prestado</th><td>${obs.length ? obs.map((d) => esc(d)).join('<br/>') : '—'}</td></tr></tbody></table>`;
 
     return `
       <article class="doc-sheet doc-receipt">
@@ -639,18 +738,97 @@
         <table>
           <tbody>
             <tr><th>Cliente</th><td>${esc(name)}</td><th>WhatsApp</th><td>${esc(fmtPhone(phone) || '—')}</td></tr>
-            <tr><th>Serviço prestado</th><td colspan="3">${desc.length ? desc.map((d) => esc(d)).join('<br/>') : '—'}</td></tr>
           </tbody>
         </table>
 
-        <div class="doc-receipt__total"><span>Valor pago</span><strong>${amount !== '' ? money(amount) : 'R$ —'}</strong></div>
+        ${table}
+
+        <div class="doc-receipt__total"><span>Valor pago</span><strong>${total ? money(total) : 'R$ —'}</strong></div>
         <p class="doc-receipt__meta">Forma de pagamento: ${esc(pay || '—')}</p>
+        ${obs.length && items.length ? `<p class="doc-receipt__meta">${obs.map((d) => esc(d)).join('<br/>')}</p>` : ''}
 
         <p class="doc-receipt__city">${esc(city)}, ${esc(date)}.</p>
 
         <div class="doc-receipt__sign">
           <span class="doc-decl__line"></span>
           Kōura Impressões · +55 11 99542-5863
+        </div>
+      </article>`;
+  }
+
+  function renderCover() {
+    const name = val('name') || 'Nome do Cliente';
+    const empresa = val('cvEmpresa');
+    const vaga = val('cvVaga');
+    const body = lines(val('cvBody'));
+    const city = val('cvCity') || 'São Paulo/SP';
+    const date = shortDate(val('cvDate'));
+
+    return `
+      <article class="doc-sheet doc-cover">
+        <header class="doc-cover__head">
+          <h1>${esc(name)}</h1>
+          <p class="doc-classic__contact">${contactSpans()}</p>
+        </header>
+
+        <p class="doc-cover__date">${esc(city)}, ${esc(date)}.</p>
+
+        ${(empresa || vaga) ? `<div class="doc-cover__to">
+          ${empresa ? `<strong>${esc(empresa)}</strong>` : ''}
+          ${vaga ? `<span>Ref.: ${esc(vaga)}</span>` : ''}
+        </div>` : ''}
+
+        <p>Prezado(a)${empresa ? ' responsável pela ' + esc(empresa) : ''},</p>
+
+        ${body.length ? body.map((p) => `<p>${esc(p)}</p>`).join('') : '<p>Escreva aqui sua apresentação e motivação para a vaga.</p>'}
+
+        <p class="doc-cover__close">Atenciosamente,</p>
+        <p class="doc-cover__sign"><strong>${esc(name)}</strong><br/>${esc(fmtPhone(val('phone')))} · ${esc(val('email'))}</p>
+      </article>`;
+  }
+
+  function renderContract() {
+    const contratante = val('ctContratante') || 'Contratante';
+    const doc = val('ctDoc');
+    const objeto = val('ctObjeto');
+    const valor = val('ctValor');
+    const prazo = val('ctPrazo');
+    const city = val('ctCity') || 'São Paulo/SP';
+    const date = shortDate(val('ctDate'));
+
+    return `
+      <article class="doc-sheet doc-contract">
+        <h1 class="doc-contract__title">CONTRATO DE PRESTAÇÃO DE SERVIÇOS</h1>
+
+        <h2>1. DAS PARTES</h2>
+        <p><strong>CONTRATANTE:</strong> ${esc(contratante)}${doc ? ', inscrito(a) no CPF/CNPJ sob nº ' + esc(doc) : ''}.</p>
+        <p><strong>CONTRATADA:</strong> Kōura Impressões (antiga R&amp;B Copiadora), atendimento exclusivo via WhatsApp — +55 11 99542-5863.</p>
+
+        <h2>2. DO OBJETO</h2>
+        <p>${objeto ? esc(objeto) : 'Prestação de serviços administrativos, documentos e impressão.'}</p>
+
+        <h2>3. DO VALOR</h2>
+        <p>Pelo serviço descrito, a CONTRATANTE pagará à CONTRATADA o valor de <strong>${valor !== '' ? money(valor) : 'R$ —'}</strong>.</p>
+
+        <h2>4. DO PRAZO</h2>
+        <p>O prazo de execução é de ${prazo ? esc(prazo) : '—'}, contado do recebimento dos documentos necessários.</p>
+
+        <h2>5. DAS DISPOSIÇÕES GERAIS</h2>
+        <p>Os documentos serão enviados e o atendimento será realizado exclusivamente via WhatsApp. O pagamento e o prazo poderão ser ajustados por acordo entre as partes. Fica eleito o foro da comarca de ${esc(city)} para dirimir eventuais dúvidas.</p>
+
+        <p class="doc-contract__city">${esc(city)}, ${esc(date)}.</p>
+
+        <div class="doc-contract__sign">
+          <div>
+            <span class="doc-decl__line"></span>
+            <strong>${esc(contratante)}</strong>
+            <span>CONTRATANTE</span>
+          </div>
+          <div>
+            <span class="doc-decl__line"></span>
+            <strong>Kōura Impressões</strong>
+            <span>CONTRATADA</span>
+          </div>
         </div>
       </article>`;
   }
@@ -690,7 +868,8 @@
     setVal('phone', order.whatsapp || '');
     setVal('email', order.email || '');
     setVal('protocol', order.protocol || '');
-    setVal('serviceDesc', (order.items || []).map((i) => `${i.qty}x ${i.name}`).join('\n'));
+    setItems((order.items || []).map((i) => ({ qty: i.qty || 1, desc: i.name, unit: i.unitPrice != null ? i.unitPrice : null })));
+    setVal('serviceDesc', '');
     const value = order.finalPrice != null ? order.finalPrice : (order.total || '');
     setVal('amount', value);
     setVal('recDate', todayISO());
@@ -740,12 +919,16 @@
     $('#tabDocs').addEventListener('input', onInput);
     $('#tabDocs').addEventListener('change', onInput);
 
+    const addItemBtn = $('#docItemAdd');
+    if (addItemBtn) addItemBtn.addEventListener('click', () => { addItemRow(); render(); saveDraft(); });
+
     $('#docPrintBtn').addEventListener('click', printDoc);
     $('#docSaveDraftBtn').addEventListener('click', () => saveDraft(true));
     $('#docLoadDraftBtn').addEventListener('click', () => loadDraft(false));
     $('#docClearBtn').addEventListener('click', () => {
       COMMON.forEach((k) => setVal(k, ''));
       (TEMPLATE_FIELDS[currentTemplate()] || []).forEach((k) => setVal(k, ''));
+      if (currentTemplate() === 'receipt') setItems([]);
       setVal('declDate', todayISO());
       setVal('recDate', todayISO());
       const d = readDrafts();
@@ -772,6 +955,8 @@
     } catch { /* ignore */ }
     if (el.declDate && !el.declDate.value) el.declDate.value = todayISO();
     if (el.recDate && !el.recDate.value) el.recDate.value = todayISO();
+    if (el.cvDate && !el.cvDate.value) el.cvDate.value = todayISO();
+    if (el.ctDate && !el.ctDate.value) el.ctDate.value = todayISO();
     bind();
     loadDraft(true);
     render();

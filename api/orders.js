@@ -141,7 +141,10 @@ module.exports = async function handler(req, res) {
     if (req.method === 'POST') {
       const ip = getClientIp(req);
       const rl = await rateLimit(`orders-create:${ip}`, 20, 60 * 15);
-      if (!rl.ok) return sendJson(res, 429, { error: 'Muitas tentativas. Aguarde alguns minutos.' });
+      if (!rl.ok) {
+        res.setHeader('Retry-After', String(rl.reset || 900));
+        return sendJson(res, 429, { error: 'Muitas tentativas. Aguarde alguns minutos.' });
+      }
 
       const body = await readJsonBody(req);
       const items = normalizeItems(body.items);

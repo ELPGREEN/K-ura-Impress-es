@@ -60,6 +60,33 @@ python3 -m http.server 4173
 
 Abra <http://localhost:4173>.
 
+## Testar login, pedidos e gerador localmente
+
+As páginas públicas rodam em qualquer servidor estático, mas `/conta`, `/admin` e `/api/*` precisam das funções serverless.
+
+1. Copie `.env.example` para `.env.local` e preencha:
+   - `UPSTASH_REDIS_REST_URL` e `UPSTASH_REDIS_REST_TOKEN` (console.upstash.com/redis → REST API)
+   - `ADMIN_PASSWORD` (senha do `/admin`)
+   - `AUTH_SECRET` (string aleatória de 32+ caracteres)
+2. Instale a CLI da Vercel (se ainda não tiver): `npm i -g vercel`
+3. Na pasta do projeto: `vercel dev` (usa `.env.local` e sobe `/api` + páginas em `http://localhost:3000`).
+4. Checklist rápido:
+   - `/conta`: criar conta, sair, entrar de novo.
+   - Loja: adicionar serviços, finalizar com nome + WhatsApp e conferir o protocolo `KOU-...` no WhatsApp.
+   - `/conta`: ver o pedido, testar “Refazer pedido” e o atalho de WhatsApp do protocolo.
+   - `/admin`: login, KPIs, mudar status, lançar valor fechado, nota interna e os 3 disparos de WhatsApp.
+   - `/admin` → “Modelos & Gerador PDF”: gerar currículo, carta, declaração, recibo e contrato; imprimir/salvar PDF (só a folha sai) e restaurar rascunho.
+
+> Sem `vercel dev`, `python3 -m http.server` serve apenas o site estático — as chamadas `/api/*` darão 404 (esperado).
+
+## Publicar na Vercel (passo a passo)
+
+1. Envie o código para o GitHub (branch `main`). A Vercel faz o deploy automático.
+2. No projeto da Vercel: **Settings → Environment Variables** e cadastre `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`, `ADMIN_PASSWORD` e `AUTH_SECRET` (Production e Preview).
+3. Faça **Redeploy** para aplicar as variáveis.
+4. Rotas: `/` (loja), `/conta`, `/admin` (noindex), `/api/health` (status do Redis).
+5. Se preferir CLI: `vercel --prod` na pasta do projeto.
+
 ## Onde editar
 
 ### Marca, WhatsApp e contatos — `assets/js/config.js`

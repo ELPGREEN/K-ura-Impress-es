@@ -3163,3 +3163,58 @@ body.is-expanding { overflow: hidden; }
   .docgen__row { grid-template-columns: 1fr; }
   .docgen__paper { padding: 10px; }
 }
+
+/* Gerador — itens do recibo/orçamento */
+.docgen__items { border: 1px dashed rgba(14,75,69,0.2); border-radius: 10px; padding: 10px; display: grid; gap: 8px; }
+.docgen__items-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.78rem; font-weight: 800; text-transform: uppercase; letter-spacing: .03em; color: #516b67; }
+.docgen__items-rows { display: grid; gap: 6px; }
+.docgen__item-row { display: grid; grid-template-columns: 64px minmax(0,1fr) 100px 32px; gap: 6px; align-items: center; }
+.docgen__item-row input { min-height: 38px; padding: 6px 8px; border: 1px solid rgba(14,75,69,0.2); border-radius: 8px; font: inherit; font-size: 0.88rem; color: #163330; background: #fff; min-width: 0; }
+.docgen__item-row .js-item-remove { width: 32px; height: 32px; border: 0; border-radius: 8px; background: #f2f5f4; color: #b42318; font-size: 1.1rem; line-height: 1; cursor: pointer; }
+.docgen__item-row .js-item-remove:hover { background: #fdebec; }
+.docgen__items-total { margin: 0; text-align: right; font-size: 0.84rem; color: #35514d; }
+.docgen__items-total strong { color: #0a3d35; }
+.doc-receipt__items .doc-num { text-align: right; white-space: nowrap; }
+.doc-receipt__items th.doc-num { text-align: right; }
+.doc-receipt__items td:first-child { width: 55%; }
+
+/* Currículo moderno */
+.doc-modern { padding: 14mm; }
+.doc-modern__head { border-bottom: 3px solid #0f4a3f; padding-bottom: 8px; margin-bottom: 4px; }
+.doc-modern__head h1 { font-size: 23pt; color: #0a3d35; }
+.doc-modern__contact { margin-top: 6px !important; color: #3c4541; font-size: 9.8pt; }
+.doc-modern__contact span + span::before { content: " · "; color: #8a9793; }
+.doc-modern__row { display: grid; grid-template-columns: 34mm minmax(0,1fr); gap: 6mm; margin-top: 13px; }
+.doc-modern__row h2 {
+  border-bottom: 0;
+  margin: 0;
+  padding: 0;
+  font-size: 8.8pt;
+  color: #1e6b5a;
+  letter-spacing: .1em;
+}
+.doc-modern__row > div { min-width: 0; }
+.doc-modern__row p { margin: 0 0 4px; }
+
+/* Carta de apresentação */
+.doc-cover { padding: 18mm 17mm; }
+.doc-cover__head { border-bottom: 1px solid #cfdad7; padding-bottom: 8px; }
+.doc-cover__head h1 { font-size: 20pt; color: #0a3d35; }
+.doc-cover__date { text-align: right; margin-top: 12mm !important; font-size: 10pt; color: #3c4541; }
+.doc-cover__to { margin: 8mm 0 6mm; display: grid; gap: 2px; }
+.doc-cover__to strong { font-size: 11pt; }
+.doc-cover__to span { font-size: 10pt; color: #3c4541; }
+.doc-cover p { margin: 0 0 10px; text-align: justify; line-height: 1.65; }
+.doc-cover__close { margin-top: 12mm !important; }
+.doc-cover__sign { margin-top: 5mm !important; }
+
+/* Contrato */
+.doc-contract { padding: 16mm 16mm; font-size: 10.6pt; }
+.doc-contract__title { text-align: center; font-size: 14pt !important; letter-spacing: .05em; margin-bottom: 8mm !important; }
+.doc-contract h2 { margin-top: 9mm; }
+.doc-contract p { margin: 0 0 8px; text-align: justify; line-height: 1.6; }
+.doc-contract__city { margin-top: 12mm !important; }
+.doc-contract__sign { display: grid; grid-template-columns: 1fr 1fr; gap: 14mm; margin-top: 18mm; text-align: center; font-size: 9.5pt; }
+.doc-contract__sign .doc-decl__line { width: 100%; margin-bottom: 2mm; }
+.doc-contract__sign strong { display: block; }
+.doc-contract__sign span:last-child { color: #4b5450; font-size: 8.5pt; letter-spacing: .06em; }

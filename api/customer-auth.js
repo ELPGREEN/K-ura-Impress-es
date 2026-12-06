@@ -84,7 +84,10 @@ module.exports = async function handler(req, res) {
 
       if (action === 'register') {
         const rl = await rateLimit(`customer-register:${ip}`, 10, 60 * 60);
-        if (!rl.ok) return sendJson(res, 429, { error: 'Muitas tentativas. Aguarde um pouco.' });
+        if (!rl.ok) {
+          res.setHeader('Retry-After', String(rl.reset || 3600));
+          return sendJson(res, 429, { error: 'Muitas tentativas. Aguarde um pouco.' });
+        }
 
         const email = normalizeEmail(body.email);
         const password = String(body.password || '');
@@ -116,7 +119,10 @@ module.exports = async function handler(req, res) {
 
       if (action === 'login') {
         const rl = await rateLimit(`customer-login:${ip}`, 15, 60 * 15);
-        if (!rl.ok) return sendJson(res, 429, { error: 'Muitas tentativas. Aguarde alguns minutos.' });
+        if (!rl.ok) {
+          res.setHeader('Retry-After', String(rl.reset || 900));
+          return sendJson(res, 429, { error: 'Muitas tentativas. Aguarde alguns minutos.' });
+        }
 
         const email = normalizeEmail(body.email);
         const password = String(body.password || '');

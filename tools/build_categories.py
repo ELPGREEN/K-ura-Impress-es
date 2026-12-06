@@ -218,7 +218,7 @@ def cta_section(cat: dict) -> str:
         <div class="cat-cta" data-reveal>
           <div>
             <h2>Precisa resolver algo em {esc(cat["name"])}?</h2>
-            <p>Fale com a gente pelo WhatsApp, envie seus documentos e receba orientação sobre prazo e valor. Atendimento das 9h às 13h.</p>
+            <p>Fale com a gente pelo WhatsApp, envie seus documentos e receba orientação sobre prazo e valor. Atendimento das 09:00 às 13:00.</p>
           </div>
           <a class="btn btn--whatsapp js-wa" href="#" target="_blank" rel="noopener" data-wa-message="Olá! Vim pelo site da Kōura Impressões e gostaria de atendimento em {esc(cat["name"])}."><span data-icon="whatsapp"></span> Chamar no WhatsApp</a>
         </div>

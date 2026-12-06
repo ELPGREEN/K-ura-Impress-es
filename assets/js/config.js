@@ -16,12 +16,12 @@ window.SITE_CONFIG = {
   email: "",
 
   address: "Atendimento exclusivo via WhatsApp",
-  hours: "9h às 13h · atendimento exclusivo via WhatsApp",
+  hours: "09:00 às 13:00 · atendimento exclusivo via WhatsApp",
   instagram: "",
   mapsUrl: "",
 
   // Aviso da transição de marca (aparece na barra superior e no rodapé)
-  legacyName: "A antiga R&B Copiadora agora é Kōura Impressões",
+  legacyName: "A antiga R&B Copiadora agora é Kōura Impressões — a mesma confiança e agilidade de sempre!",
 
   // Mensagem inicial padrão dos botões de WhatsApp
   defaultMessage: "Olá! Vim pelo site da Kōura Impressões e gostaria de atendimento.",

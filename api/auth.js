@@ -30,6 +30,7 @@ module.exports = async function handler(req, res) {
       const ip = getClientIp(req);
       const rl = await rateLimit(`admin-login:${ip}`, 10, 60 * 15); // 10 tentativas / 15 min
       if (!rl.ok) {
+        res.setHeader('Retry-After', String(rl.reset || 900));
         return sendJson(res, 429, { error: 'Muitas tentativas. Aguarde alguns minutos.' });
       }
 

@@ -73,7 +73,8 @@ function serializeCookie(name, value, options = {}) {
   parts.push(`Path=${options.path || '/'}`);
   if (options.httpOnly !== false) parts.push('HttpOnly');
   parts.push(`SameSite=${options.sameSite || 'Lax'}`);
-  if (options.secure !== false) parts.push('Secure');
+  const isProd = process.env.VERCEL_ENV === 'production' || process.env.NODE_ENV === 'production';
+  if (options.secure !== false && isProd) parts.push('Secure');
   if (typeof options.maxAge === 'number') parts.push(`Max-Age=${options.maxAge}`);
   if (options.expires) parts.push(`Expires=${options.expires.toUTCString()}`);
   return parts.join('; ');

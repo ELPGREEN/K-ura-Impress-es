@@ -115,10 +115,13 @@
               <label class="field">
                 <span>Modelo</span>
                 <select id="docTemplate">
-                  <option value="classic">Currículo Objetivo — Clássico (ATS)</option>
+                  <option value="classic">Currículo Objetivo — Clássico (ATS · Jake's)</option>
+                  <option value="modern">Currículo Moderno PT-BR (Modern Curriculum)</option>
                   <option value="firstjob">Currículo — Primeiro Emprego / Operacional</option>
+                  <option value="cover">Carta de Apresentação</option>
                   <option value="declaration">Declaração (residência / comparecimento)</option>
-                  <option value="receipt">Recibo / Comprovante Kōura Impressões</option>
+                  <option value="receipt">Recibo / Orçamento Kōura (com itens)</option>
+                  <option value="contract">Contrato de Prestação de Serviço</option>
                 </select>
               </label>
 
@@ -150,6 +153,17 @@
                 <label class="field"><span>Habilidades práticas (separadas por vírgula)</span><input type="text" id="docFjHabilidades" placeholder="Atendimento, organização, informática" autocomplete="off" /></label>
               </fieldset>
 
+              <fieldset class="docgen__group" data-doc-group="cover" hidden>
+                <legend>Carta de apresentação</legend>
+                <label class="field"><span>Empresa / destinatário</span><input type="text" id="docCvEmpresa" placeholder="Empresa X — Recursos Humanos" autocomplete="off" /></label>
+                <label class="field"><span>Vaga / assunto</span><input type="text" id="docCvVaga" placeholder="Vaga de Auxiliar Administrativo" autocomplete="off" /></label>
+                <label class="field"><span>Corpo da carta</span><textarea id="docCvBody" rows="8" placeholder="Escreva a apresentação, experiência e motivação para a vaga."></textarea></label>
+                <div class="docgen__row">
+                  <label class="field"><span>Cidade</span><input type="text" id="docCvCity" placeholder="São Paulo/SP" autocomplete="off" /></label>
+                  <label class="field"><span>Data</span><input type="date" id="docCvDate" /></label>
+                </div>
+              </fieldset>
+
               <fieldset class="docgen__group" data-doc-group="declaration" hidden>
                 <legend>Declaração</legend>
                 <label class="field"><span>Título</span>
@@ -170,7 +184,15 @@
               <fieldset class="docgen__group" data-doc-group="receipt" hidden>
                 <legend>Recibo</legend>
                 <label class="field"><span>Protocolo</span><input type="text" id="docProtocol" placeholder="KOU-AAAAMMDD-XXXX" autocomplete="off" /></label>
-                <label class="field"><span>Descrição do serviço</span><textarea id="docServiceDesc" rows="3" placeholder="1x Currículo Objetivo&#10;10x Impressão A4"></textarea></label>
+                <div class="docgen__items">
+                  <div class="docgen__items-head">
+                    <span>Itens do serviço</span>
+                    <button type="button" class="btn btn--ghost btn--xs" id="docItemAdd">Adicionar item</button>
+                  </div>
+                  <div id="docItemsRows" class="docgen__items-rows"></div>
+                  <p class="docgen__items-total">Total dos itens: <strong id="docItemsTotal">R$ 0,00</strong></p>
+                </div>
+                <label class="field"><span>Observações (opcional)</span><textarea id="docServiceDesc" rows="2" placeholder="Ex.: entrega em PDF pelo WhatsApp."></textarea></label>
                 <div class="docgen__row">
                   <label class="field"><span>Valor (R$)</span><input type="number" id="docAmount" min="0" step="0.01" inputmode="decimal" /></label>
                   <label class="field"><span>Pagamento</span>
@@ -184,6 +206,23 @@
                 <div class="docgen__row">
                   <label class="field"><span>Cidade</span><input type="text" id="docRecCity" placeholder="São Paulo/SP" autocomplete="off" /></label>
                   <label class="field"><span>Data</span><input type="date" id="docRecDate" /></label>
+                </div>
+              </fieldset>
+
+              <fieldset class="docgen__group" data-doc-group="contract" hidden>
+                <legend>Contrato</legend>
+                <div class="docgen__row">
+                  <label class="field"><span>Contratante (nome)</span><input type="text" id="docCtContratante" autocomplete="off" /></label>
+                  <label class="field"><span>CPF/CNPJ do contratante</span><input type="text" id="docCtDoc" autocomplete="off" /></label>
+                </div>
+                <label class="field"><span>Objeto do contrato</span><textarea id="docCtObjeto" rows="3" placeholder="Prestação de serviços de elaboração de currículo e impressões."></textarea></label>
+                <div class="docgen__row">
+                  <label class="field"><span>Valor (R$)</span><input type="number" id="docCtValor" min="0" step="0.01" inputmode="decimal" /></label>
+                  <label class="field"><span>Prazo de execução</span><input type="text" id="docCtPrazo" placeholder="5 dias úteis" autocomplete="off" /></label>
+                </div>
+                <div class="docgen__row">
+                  <label class="field"><span>Cidade</span><input type="text" id="docCtCity" placeholder="São Paulo/SP" autocomplete="off" /></label>
+                  <label class="field"><span>Data</span><input type="date" id="docCtDate" /></label>
                 </div>
               </fieldset>
 
