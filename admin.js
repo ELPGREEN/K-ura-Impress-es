@@ -445,6 +445,10 @@
     cvCity: $('#docCvCity'), cvDate: $('#docCvDate'),
     ctContratante: $('#docCtContratante'), ctDoc: $('#docCtDoc'), ctObjeto: $('#docCtObjeto'),
     ctValor: $('#docCtValor'), ctPrazo: $('#docCtPrazo'), ctCity: $('#docCtCity'), ctDate: $('#docCtDate'),
+    t21Job: $('#doc21Job'), t21Birth: $('#doc21Birth'), t21Address: $('#doc21Address'),
+    t21Site: $('#doc21Site'), t21Linkedin: $('#doc21Linkedin'), t21Github: $('#doc21Github'),
+    t21Skype: $('#doc21Skype'), t21Stack: $('#doc21Stack'), t21Phone: $('#doc21Phone'),
+    t21About: $('#doc21About'), t21Other: $('#doc21Other'),
     protocol: $('#docProtocol'), serviceDesc: $('#docServiceDesc'), amount: $('#docAmount'),
     pay: $('#docPay'), recCity: $('#docRecCity'), recDate: $('#docRecDate'),
   };
@@ -457,6 +461,7 @@
     cover: ['cvEmpresa', 'cvVaga', 'cvBody', 'cvCity', 'cvDate'],
     declaration: ['declType', 'declBody', 'declDoc', 'declCity', 'declDate'],
     contract: ['ctContratante', 'ctDoc', 'ctObjeto', 'ctValor', 'ctPrazo', 'ctCity', 'ctDate'],
+    twenty: ['t21Job', 't21Birth', 't21Address', 't21Site', 't21Linkedin', 't21Github', 't21Skype', 't21Stack', 't21Phone', 't21About', 't21Other'],
     receipt: ['protocol', 'serviceDesc', 'amount', 'pay', 'recCity', 'recDate'],
   };
 
@@ -538,6 +543,95 @@
     return String(v || '');
   }
 
+  const REPEAT_SETS = {
+    edu: { wrap: '#docEduRows', fields: [
+      { k: 'period', ph: '1990 - 1995' }, { k: 'title', ph: 'Curso / título' },
+      { k: 'org', ph: 'Instituição' }, { k: 'desc', ph: 'Descrição (opcional)', area: true },
+    ] },
+    cert: { wrap: '#docCertRows', fields: [
+      { k: 'period', ph: 'desde 2020' }, { k: 'desc', ph: 'Certificação / curso' }, { k: 'org', ph: 'Instituição' },
+    ] },
+    award: { wrap: '#docAwardRows', fields: [
+      { k: 'period', ph: '2024' }, { k: 'text', ph: 'Prêmio / conquista', area: true },
+    ] },
+    exp: { wrap: '#docExpRows', fields: [
+      { k: 'period', ph: 'desde 2019' }, { k: 'title', ph: 'Cargo' },
+      { k: 'org', ph: 'Empresa' }, { k: 'desc', ph: 'Atividades', area: true },
+    ] },
+    skill: { wrap: '#docSkillRows', fields: [
+      { k: 'name', ph: 'Idioma / habilidade' }, { k: 'level', ph: '0-6', type: 'number', min: 0, max: 6, step: 0.5 },
+    ] },
+    side: { wrap: '#docSideRows', fields: [
+      { k: 'title', ph: 'Título da seção' }, { k: 'text', ph: 'Conteúdo', area: true },
+    ] },
+  };
+
+  function addRepeatRow(setKey, data) {
+    const cfg = REPEAT_SETS[setKey];
+    if (!cfg) return;
+    const wrap = document.querySelector(cfg.wrap);
+    if (!wrap) return;
+    const row = document.createElement('div');
+    row.className = 'docgen__repeat-row';
+    row.dataset.set = setKey;
+    cfg.fields.forEach((f) => {
+      const v = data && data[f.k] != null ? data[f.k] : '';
+      if (f.area) {
+        const ta = document.createElement('textarea');
+        ta.rows = 2;
+        ta.dataset.k = f.k;
+        ta.placeholder = f.ph;
+        ta.value = v;
+        row.appendChild(ta);
+      } else {
+        const inp = document.createElement('input');
+        inp.type = f.type || 'text';
+        if (f.min != null) inp.min = f.min;
+        if (f.max != null) inp.max = f.max;
+        if (f.step != null) inp.step = f.step;
+        inp.dataset.k = f.k;
+        inp.placeholder = f.ph;
+        inp.value = v;
+        if (f.k === 'level') inp.classList.add('js-skill-level');
+        row.appendChild(inp);
+      }
+    });
+    const rm = document.createElement('button');
+    rm.type = 'button';
+    rm.className = 'js-repeat-remove';
+    rm.setAttribute('aria-label', 'Remover item');
+    rm.textContent = '×';
+    rm.addEventListener('click', () => { row.remove(); render(); saveDraft(); });
+    row.appendChild(rm);
+    wrap.appendChild(row);
+  }
+
+  function readRows(setKey) {
+    const cfg = REPEAT_SETS[setKey];
+    if (!cfg) return [];
+    return $$(cfg.wrap + ' .docgen__repeat-row').map((row) => {
+      const out = {};
+      $$('[data-k]', row).forEach((el) => {
+        let v = String(el.value || '').trim();
+        if (el.dataset.k === 'level') {
+          const n = Number(v);
+          v = Number.isFinite(n) ? Math.max(0, Math.min(6, n)) : 0;
+        }
+        out[el.dataset.k] = v;
+      });
+      return out;
+    }).filter((r) => Object.values(r).some((v) => String(v).trim() !== ''));
+  }
+
+  function setRows(setKey, arr) {
+    const cfg = REPEAT_SETS[setKey];
+    if (!cfg) return;
+    const wrap = document.querySelector(cfg.wrap);
+    if (!wrap) return;
+    wrap.innerHTML = '';
+    (Array.isArray(arr) ? arr : []).forEach((item) => addRepeatRow(setKey, item));
+  }
+
   /* ---------- rascunhos ---------- */
   function readDrafts() {
     try { return JSON.parse(localStorage.getItem(DRAFT_KEY) || '{}') || {}; } catch { return {}; }
@@ -557,6 +651,9 @@
     const { common, fields } = collect();
     d.common = common;
     if (currentTemplate() === 'receipt') fields.items = readItems();
+    if (currentTemplate() === 'twenty') {
+      ['edu', 'cert', 'award', 'exp', 'skill', 'side'].forEach((k) => { fields[k] = readRows(k); });
+    }
     d[currentTemplate()] = fields;
     writeDrafts(d);
     if (manual) setStatus('Rascunho salvo no navegador.');
@@ -568,6 +665,9 @@
     if (fields) (TEMPLATE_FIELDS[currentTemplate()] || []).forEach((k) => setVal(k, fields[k]));
     if (currentTemplate() === 'receipt' && Array.isArray(fields && fields.items)) {
       setItems(fields.items);
+    }
+    if (currentTemplate() === 'twenty' && fields) {
+      ['edu', 'cert', 'award', 'exp', 'skill', 'side'].forEach((k) => setRows(k, fields[k]));
     }
     if (!silent) setStatus('Rascunho restaurado.');
     render();
@@ -589,6 +689,7 @@
     applyVisibility();
     const html = t === 'classic' ? renderClassic()
       : t === 'modern' ? renderModern()
+      : t === 'twenty' ? renderTwenty()
       : t === 'firstjob' ? renderFirstJob()
       : t === 'cover' ? renderCover()
       : t === 'declaration' ? renderDeclaration()
@@ -656,6 +757,82 @@
         ${exp.length ? `<section class="doc-modern__row"><h2>Experiência</h2><div class="doc-classic__entries">${entries(exp)}</div></section>` : ''}
         ${form.length ? `<section class="doc-modern__row"><h2>Formação</h2><div class="doc-classic__entries">${entries(form)}</div></section>` : ''}
         ${skills.length ? `<section class="doc-modern__row"><h2>Competências</h2><div><ul class="doc-classic__skills">${skills.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div></section>` : ''}
+      </article>`;
+  }
+
+  function renderTwenty() {
+    const name = val('name') || 'Nome do Cliente';
+    const job = val('t21Job');
+    const about = val('t21About');
+    const other = val('t21Other');
+    const mail = val('email');
+    const phone = val('t21Phone') || fmtPhone(val('phone'));
+    const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('');
+
+    const edu = readRows('edu');
+    const exp = readRows('exp');
+    const cert = readRows('cert');
+    const awards = readRows('award');
+    const skills = readRows('skill').filter((s) => s.name);
+    const sides = readRows('side').filter((s) => s.title || s.text);
+
+    const contacts = [
+      val('t21Birth') ? ['Nascimento', val('t21Birth')] : null,
+      phone ? ['Telefone', phone] : null,
+      val('t21Address') ? ['Endereço', val('t21Address')] : null,
+      mail ? ['E-mail', mail] : null,
+      val('t21Site') ? ['Site', val('t21Site')] : null,
+      val('t21Linkedin') ? ['LinkedIn', val('t21Linkedin')] : null,
+      val('t21Github') ? ['GitHub', val('t21Github')] : null,
+      val('t21Skype') ? ['Skype', val('t21Skype')] : null,
+      val('t21Stack') ? ['Stack Overflow', val('t21Stack')] : null,
+    ].filter(Boolean);
+
+    const entry = (it) => `
+      <div class="doc-21__entry">
+        <span class="doc-21__period">${esc(it.period || '')}</span>
+        <div>
+          ${it.title || it.desc ? `<strong>${esc(it.title || it.desc)}</strong>` : ''}
+          ${it.org ? `<span class="doc-21__org">${esc(it.org)}</span>` : ''}
+          ${it.desc && it.title ? `<p>${esc(it.desc)}</p>` : ''}
+          ${it.text ? `<p>${esc(it.text)}</p>` : ''}
+        </div>
+      </div>`;
+
+    const mainSection = (title, rows) => rows.length
+      ? `<section class="doc-21__section"><h2>${esc(title)}</h2>${rows.map(entry).join('')}</section>`
+      : '';
+
+    const skillRow = (sk) => {
+      const lvl = Math.max(0, Math.min(6, Number(sk.level) || 0));
+      return `<div class="doc-21__skill"><span>${esc(sk.name)}</span><span class="doc-21__bar"><i style="width:${(lvl / 6 * 100).toFixed(0)}%"></i></span></div>`;
+    };
+
+    return `
+      <article class="doc-sheet doc-21">
+        <aside class="doc-21__side">
+          <div class="doc-21__avatar" aria-hidden="true">${esc(initials || 'K')}</div>
+          <h1>${esc(name)}</h1>
+          ${job ? `<p class="doc-21__job">${esc(job)}</p>` : ''}
+
+          ${about ? `<section class="doc-21__block"><h2>Sobre mim</h2><p>${esc(about)}</p></section>` : ''}
+
+          ${contacts.length ? `<section class="doc-21__block"><h2>Contato</h2><ul class="doc-21__contacts">
+            ${contacts.map(([k, v]) => `<li><span>${esc(k)}</span><strong>${esc(v)}</strong></li>`).join('')}
+          </ul></section>` : ''}
+
+          ${skills.length ? `<section class="doc-21__block"><h2>Habilidades</h2>${skills.map(skillRow).join('')}</section>` : ''}
+
+          ${sides.map((sd) => `<section class="doc-21__block"><h2>${esc(sd.title || '')}</h2><p>${esc(sd.text || '')}</p></section>`).join('')}
+        </aside>
+
+        <div class="doc-21__main">
+          ${mainSection('Formação', edu)}
+          ${mainSection('Experiência', exp)}
+          ${mainSection('Cursos e certificações', cert)}
+          ${mainSection('Prêmios', awards)}
+          ${other ? `<section class="doc-21__section"><h2>Outras informações</h2><p>${esc(other).replace(/\n/g, '<br/>')}</p></section>` : ''}
+        </div>
       </article>`;
   }
 
@@ -912,6 +1089,26 @@ body { font-family: Inter, "Segoe UI", Arial, sans-serif; font-size: 11pt; line-
 .doc-modern__row { display: grid; grid-template-columns: 34mm minmax(0,1fr); gap: 6mm; margin-top: 13px; }
 .doc-modern__row h2 { border-bottom: 0; margin: 0; padding: 0; font-size: 8.8pt; color: #1e6b5a; letter-spacing: .1em; }
 .doc-modern__row p { margin: 0 0 4px; }
+.doc-21 { display: grid; grid-template-columns: 64mm minmax(0,1fr); padding: 0; }
+.doc-21__side { background: #f1f7f4; padding: 14mm 8mm; }
+.doc-21__avatar { width: 24mm; height: 24mm; border-radius: 50%; background: #0f4a3f; color: #fff; display: grid; place-items: center; font-family: Urbanist, Inter, Arial, sans-serif; font-size: 18pt; font-weight: 800; margin-bottom: 6mm; }
+.doc-21__side h1 { font-size: 18pt; color: #0a3d35; line-height: 1.1; }
+.doc-21__job { color: #1e6b5a; font-weight: 600; font-size: 9.5pt; margin-top: 2mm !important; }
+.doc-21__block { margin-top: 6mm; }
+.doc-21__block h2 { font-size: 8pt; border-bottom: 1px solid #cfdad7; color: #0f4a3f; margin-bottom: 3mm; }
+.doc-21__contacts { list-style: none; padding: 0; margin: 0; display: grid; gap: 2mm; font-size: 8.6pt; }
+.doc-21__contacts span { display: block; color: #6a7a76; font-size: 7.2pt; text-transform: uppercase; letter-spacing: .06em; }
+.doc-21__contacts strong { font-weight: 600; word-break: break-word; }
+.doc-21__skill { display: grid; gap: 1mm; margin-bottom: 2.4mm; font-size: 8.4pt; }
+.doc-21__bar { display: block; height: 2.2mm; background: #dbe7e3; border-radius: 99px; overflow: hidden; }
+.doc-21__bar i { display: block; height: 100%; background: #1e6b5a; }
+.doc-21__main { padding: 14mm 10mm; }
+.doc-21__section { margin-bottom: 6mm; }
+.doc-21__section h2 { font-size: 9pt; border-bottom: 1.2px solid #cfdad7; color: #0f4a3f; margin-bottom: 3mm; }
+.doc-21__entry { display: grid; grid-template-columns: 22mm minmax(0,1fr); gap: 3mm; margin-bottom: 3mm; font-size: 9pt; }
+.doc-21__period { color: #6a7a76; font-size: 8pt; }
+.doc-21__org { display: block; color: #1e6b5a; font-size: 8.6pt; font-weight: 600; }
+.doc-21__entry p { margin: 1mm 0 0; }
 @media print { @page { size: A4; margin: 14mm; } body { background: #fff; } .doc-sheet { width: auto; min-height: auto; margin: 0; padding: 0; } .doc-sheet section { break-inside: avoid; } }
 `;
 
@@ -967,6 +1164,7 @@ body { font-family: Inter, "Segoe UI", Arial, sans-serif; font-size: 11pt; line-
     setVal('name', order.customerName || '');
     setVal('phone', order.whatsapp || '');
     setVal('email', order.email || '');
+    setVal('t21Phone', order.whatsapp || '');
     setVal('protocol', order.protocol || '');
     setItems((order.items || []).map((i) => ({ qty: i.qty || 1, desc: i.name, unit: i.unitPrice != null ? i.unitPrice : null })));
     setVal('serviceDesc', '');
@@ -996,6 +1194,10 @@ body { font-family: Inter, "Segoe UI", Arial, sans-serif; font-size: 11pt; line-
       const d = readDrafts();
       const fields = d[currentTemplate()];
       if (fields) (TEMPLATE_FIELDS[currentTemplate()] || []).forEach((k) => setVal(k, fields[k]));
+      if (currentTemplate() === 'twenty') {
+        if (!readRows('edu').length) addRepeatRow('edu');
+        if (!readRows('exp').length) addRepeatRow('exp');
+      }
       render();
     });
 
@@ -1038,6 +1240,15 @@ body { font-family: Inter, "Segoe UI", Arial, sans-serif; font-size: 11pt; line-
       writeDrafts(d);
       render();
       setStatus('Formulário limpo.');
+    });
+
+    // linhas repetíveis (formação, cursos, prêmios, experiências, habilidades, seções)
+    document.addEventListener('click', (e) => {
+      const add = e.target.closest('[data-add-row]');
+      if (!add) return;
+      addRepeatRow(add.getAttribute('data-add-row'));
+      render();
+      saveDraft();
     });
 
     // delegação: "Gerar documento" nos cards do CRM

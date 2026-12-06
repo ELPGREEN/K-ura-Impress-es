@@ -117,6 +117,7 @@
                 <select id="docTemplate">
                   <option value="classic">Currículo Objetivo — Clássico (ATS · Jake's)</option>
                   <option value="modern">Currículo Moderno PT-BR (Modern Curriculum)</option>
+                  <option value="twenty">Currículo Twenty One Seconds (2 colunas)</option>
                   <option value="firstjob">Currículo — Primeiro Emprego / Operacional</option>
                   <option value="cover">Carta de Apresentação</option>
                   <option value="declaration">Declaração (residência / comparecimento)</option>
@@ -207,6 +208,60 @@
                   <label class="field"><span>Cidade</span><input type="text" id="docRecCity" placeholder="São Paulo/SP" autocomplete="off" /></label>
                   <label class="field"><span>Data</span><input type="date" id="docRecDate" /></label>
                 </div>
+              </fieldset>
+
+              <fieldset class="docgen__group" data-doc-group="twenty" hidden>
+                <legend>Twenty One Seconds (2 colunas)</legend>
+                <div class="docgen__row">
+                  <label class="field"><span>Cargo / área</span><input type="text" id="doc21Job" placeholder="Auxiliar Administrativo" autocomplete="off" /></label>
+                  <label class="field"><span>Data de nascimento</span><input type="text" id="doc21Birth" placeholder="15 de agosto de 1980" autocomplete="off" /></label>
+                </div>
+                <label class="field"><span>Endereço / cidade</span><input type="text" id="doc21Address" placeholder="São Paulo/SP" autocomplete="off" /></label>
+                <div class="docgen__row">
+                  <label class="field"><span>Site pessoal</span><input type="text" id="doc21Site" autocomplete="off" /></label>
+                  <label class="field"><span>LinkedIn</span><input type="text" id="doc21Linkedin" autocomplete="off" /></label>
+                </div>
+                <div class="docgen__row">
+                  <label class="field"><span>GitHub</span><input type="text" id="doc21Github" autocomplete="off" /></label>
+                  <label class="field"><span>Skype</span><input type="text" id="doc21Skype" autocomplete="off" /></label>
+                </div>
+                <div class="docgen__row">
+                  <label class="field"><span>Stack Overflow</span><input type="text" id="doc21Stack" autocomplete="off" /></label>
+                  <label class="field"><span>Telefone</span><input type="tel" id="doc21Phone" placeholder="+55 11 99999-9999" autocomplete="off" /></label>
+                </div>
+                <label class="field"><span>Sobre mim</span><textarea id="doc21About" rows="3" placeholder="Breve apresentação profissional."></textarea></label>
+
+                <div class="docgen__repeat">
+                  <div class="docgen__repeat-head"><span>Formação</span><button type="button" class="btn btn--ghost btn--xs" data-add-row="edu">Adicionar formação</button></div>
+                  <div id="docEduRows" class="docgen__items-rows"></div>
+                </div>
+
+                <div class="docgen__repeat">
+                  <div class="docgen__repeat-head"><span>Cursos e certificações</span><button type="button" class="btn btn--ghost btn--xs" data-add-row="cert">Adicionar curso</button></div>
+                  <div id="docCertRows" class="docgen__items-rows"></div>
+                </div>
+
+                <div class="docgen__repeat">
+                  <div class="docgen__repeat-head"><span>Prêmios</span><button type="button" class="btn btn--ghost btn--xs" data-add-row="award">Adicionar prêmio</button></div>
+                  <div id="docAwardRows" class="docgen__items-rows"></div>
+                </div>
+
+                <div class="docgen__repeat">
+                  <div class="docgen__repeat-head"><span>Experiência profissional</span><button type="button" class="btn btn--ghost btn--xs" data-add-row="exp">Adicionar experiência</button></div>
+                  <div id="docExpRows" class="docgen__items-rows"></div>
+                </div>
+
+                <div class="docgen__repeat">
+                  <div class="docgen__repeat-head"><span>Habilidades (nível 0–6)</span><button type="button" class="btn btn--ghost btn--xs" data-add-row="skill">Adicionar habilidade</button></div>
+                  <div id="docSkillRows" class="docgen__items-rows"></div>
+                </div>
+
+                <div class="docgen__repeat">
+                  <div class="docgen__repeat-head"><span>Seções laterais</span><button type="button" class="btn btn--ghost btn--xs" data-add-row="side">Adicionar seção</button></div>
+                  <div id="docSideRows" class="docgen__items-rows"></div>
+                </div>
+
+                <label class="field"><span>Outras informações</span><textarea id="doc21Other" rows="4" placeholder="Informações adicionais."></textarea></label>
               </fieldset>
 
               <fieldset class="docgen__group" data-doc-group="contract" hidden>

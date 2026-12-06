@@ -3225,3 +3225,38 @@ body.is-expanding { overflow: hidden; }
 .doc-receipt__parties { display: grid; grid-template-columns: 1fr 1fr; gap: 8mm; margin-bottom: 4mm; }
 .doc-receipt__parties span { display: block; font-size: 8pt; text-transform: uppercase; letter-spacing: 0.08em; color: #0f4a3f; font-weight: 800; margin-bottom: 2px; }
 .doc-receipt__parties strong { display: block; font-size: 10.5pt; }
+
+/* Gerador — linhas repetíveis (Twenty One Seconds) */
+.docgen__repeat { border: 1px dashed rgba(14,75,69,0.2); border-radius: 10px; padding: 10px; display: grid; gap: 8px; }
+.docgen__repeat-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.78rem; font-weight: 800; text-transform: uppercase; letter-spacing: .03em; color: #516b67; }
+.docgen__repeat-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: flex-start; padding: 8px; border: 1px solid rgba(14,75,69,0.14); border-radius: 8px; background: #fbfefd; }
+.docgen__repeat-row input, .docgen__repeat-row textarea {
+  flex: 1 1 120px; min-width: 0; min-height: 36px; padding: 7px 9px;
+  border: 1px solid rgba(14,75,69,0.2); border-radius: 7px; font: inherit; font-size: 0.86rem; color: #163330; background: #fff;
+}
+.docgen__repeat-row input[type="number"] { flex: 0 0 84px; }
+.docgen__repeat-row textarea { flex: 1 1 100%; min-height: 50px; resize: vertical; }
+.docgen__repeat-row .js-repeat-remove { width: 30px; height: 30px; flex: none; border: 0; border-radius: 7px; background: #f2f5f4; color: #b42318; font-size: 1rem; line-height: 1; cursor: pointer; }
+.docgen__repeat-row .js-repeat-remove:hover { background: #fdebec; }
+
+/* Documento Twenty One Seconds (A4) */
+.doc-21 { display: grid; grid-template-columns: 64mm minmax(0,1fr); padding: 0; }
+.doc-21__side { background: #f1f7f4; padding: 14mm 8mm; }
+.doc-21__avatar { width: 24mm; height: 24mm; border-radius: 50%; background: #0f4a3f; color: #fff; display: grid; place-items: center; font-family: Urbanist, Inter, Arial, sans-serif; font-size: 18pt; font-weight: 800; margin-bottom: 6mm; }
+.doc-21__side h1 { font-size: 18pt; color: #0a3d35; line-height: 1.1; }
+.doc-21__job { color: #1e6b5a; font-weight: 600; font-size: 9.5pt; margin-top: 2mm !important; }
+.doc-21__block { margin-top: 6mm; }
+.doc-21__block h2 { font-size: 8pt; border-bottom: 1px solid #cfdad7; color: #0f4a3f; margin-bottom: 3mm; }
+.doc-21__contacts { list-style: none; padding: 0; margin: 0; display: grid; gap: 2mm; font-size: 8.6pt; }
+.doc-21__contacts span { display: block; color: #6a7a76; font-size: 7.2pt; text-transform: uppercase; letter-spacing: .06em; }
+.doc-21__contacts strong { font-weight: 600; word-break: break-word; }
+.doc-21__skill { display: grid; gap: 1mm; margin-bottom: 2.4mm; font-size: 8.4pt; }
+.doc-21__bar { display: block; height: 2.2mm; background: #dbe7e3; border-radius: 99px; overflow: hidden; }
+.doc-21__bar i { display: block; height: 100%; background: #1e6b5a; }
+.doc-21__main { padding: 14mm 10mm; }
+.doc-21__section { margin-bottom: 6mm; }
+.doc-21__section h2 { font-size: 9pt; border-bottom: 1.2px solid #cfdad7; color: #0f4a3f; margin-bottom: 3mm; }
+.doc-21__entry { display: grid; grid-template-columns: 22mm minmax(0,1fr); gap: 3mm; margin-bottom: 3mm; font-size: 9pt; }
+.doc-21__period { color: #6a7a76; font-size: 8pt; }
+.doc-21__org { display: block; color: #1e6b5a; font-size: 8.6pt; font-weight: 600; }
+.doc-21__entry p { margin: 1mm 0 0; }
