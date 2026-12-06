@@ -2,6 +2,7 @@
 const crypto = require('crypto');
 const {
   getCustomerSession,
+  getCustomerSessionVerified,
   setCustomerCookie,
   clearCustomerCookie,
   hashPassword,
@@ -71,7 +72,7 @@ module.exports = async function handler(req, res) {
     }
 
     if (req.method === 'GET') {
-      const session = getCustomerSession(req);
+      const session = await getCustomerSessionVerified(req);
       if (!session || !session.email) return sendJson(res, 200, { authenticated: false });
       const customer = await readCustomer(session.email);
       if (!customer) {
@@ -87,6 +88,19 @@ module.exports = async function handler(req, res) {
       const action = String(body.action || 'login');
 
       if (action === 'logout') {
+        clearCustomerCookie(res);
+        return sendJson(res, 200, { ok: true });
+      }
+
+      if (action === 'logout_all') {
+        const sessionAll = await getCustomerSessionVerified(req);
+        if (!sessionAll || !sessionAll.email) return sendJson(res, 401, { error: 'Faça login para continuar.' });
+        const cust = await readCustomer(sessionAll.email);
+        if (cust) {
+          cust.sessionVersion = Number(cust.sessionVersion || 0) + 1;
+          cust.updatedAt = new Date().toISOString();
+          await writeCustomer(cust);
+        }
         clearCustomerCookie(res);
         return sendJson(res, 200, { ok: true });
       }
@@ -126,7 +140,7 @@ module.exports = async function handler(req, res) {
           updatedAt: now,
         };
         await writeCustomer(customer);
-        setCustomerCookie(res, { email, name });
+        setCustomerCookie(res, { email, name, v: 0 });
         return sendJson(res, 201, { ok: true, customer: publicProfile(customer), recoveryCode });
       }
 
@@ -148,7 +162,7 @@ module.exports = async function handler(req, res) {
           return sendJson(res, 401, { error: 'E-mail ou senha incorretos.' });
         }
 
-        setCustomerCookie(res, { email: customer.email, name: customer.name || '' });
+        setCustomerCookie(res, { email: customer.email, name: customer.name || '', v: Number(customer.sessionVersion || 0) });
         return sendJson(res, 200, { ok: true, customer: publicProfile(customer) });
       }
 
@@ -175,12 +189,12 @@ module.exports = async function handler(req, res) {
         customer.recoveryHash = hashPassword(newCode);
         customer.updatedAt = new Date().toISOString();
         await writeCustomer(customer);
-        setCustomerCookie(res, { email: customer.email, name: customer.name || '' });
+        setCustomerCookie(res, { email: customer.email, name: customer.name || '', v: Number(customer.sessionVersion || 0) });
         return sendJson(res, 200, { ok: true, customer: publicProfile(customer), recoveryCode: newCode });
       }
 
       if (action === 'regen_code') {
-        const session = getCustomerSession(req);
+        const session = await getCustomerSessionVerified(req);
         if (!session || !session.email) return sendJson(res, 401, { error: 'Faça login para continuar.' });
         const customer = await readCustomer(session.email);
         if (!customer) return sendJson(res, 404, { error: 'Conta não encontrada.' });
@@ -192,7 +206,7 @@ module.exports = async function handler(req, res) {
       }
 
       if (action === 'update') {
-        const session = getCustomerSession(req);
+        const session = await getCustomerSessionVerified(req);
         if (!session || !session.email) return sendJson(res, 401, { error: 'Faça login para continuar.' });
 
         const customer = await readCustomer(session.email);
@@ -214,6 +228,7 @@ module.exports = async function handler(req, res) {
             return sendJson(res, 401, { error: 'Senha atual incorreta.' });
           }
           customer.passwordHash = hashPassword(newPassword);
+          customer.sessionVersion = Number(customer.sessionVersion || 0) + 1;
         }
 
         customer.name = name;
@@ -221,7 +236,7 @@ module.exports = async function handler(req, res) {
         customer.notes = notes;
         customer.updatedAt = new Date().toISOString();
         await writeCustomer(customer);
-        setCustomerCookie(res, { email: customer.email, name: customer.name });
+        setCustomerCookie(res, { email: customer.email, name: customer.name, v: Number(customer.sessionVersion || 0) });
         return sendJson(res, 200, { ok: true, customer: publicProfile(customer) });
       }
 

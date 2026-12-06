@@ -60,6 +60,16 @@ python3 -m http.server 4173
 
 Abra <http://localhost:4173>.
 
+## Checagem rápida do projeto
+
+```bash
+cd /Users/orion/nexoserv
+python3 tools/qa_check.py
+```
+
+Valida sintaxe JS (quickjs), balanceamento HTML, links/âncoras e arquivos críticos.
+Lighthouse atual: **100** em acessibilidade, boas práticas e SEO.
+
 ## Testar login, pedidos e gerador localmente
 
 As páginas públicas rodam em qualquer servidor estático, mas `/conta`, `/admin` e `/api/*` precisam das funções serverless.

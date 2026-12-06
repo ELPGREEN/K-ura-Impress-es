@@ -1,7 +1,7 @@
 // api/orders.js - Pedidos (criação, histórico do cliente, gestão admin)
 const {
   getAdminSession,
-  getCustomerSession,
+  getCustomerSessionVerified,
   normalizeEmail,
   isValidEmail,
   readJsonBody,
@@ -144,7 +144,7 @@ module.exports = async function handler(req, res) {
     }
 
     const admin = getAdminSession(req);
-    const customer = getCustomerSession(req);
+    const customer = await getCustomerSessionVerified(req);
 
     if (req.method === 'GET') {
       const wantsAdmin = cleanStr(req.query && req.query.scope, 20) === 'admin';

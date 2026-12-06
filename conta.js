@@ -383,6 +383,20 @@
     const closeRecovery = $('#closeRecoveryBox');
     if (closeRecovery) closeRecovery.addEventListener('click', hideRecoveryBox);
 
+    const logoutAllBtn = $('#logoutAllBtn');
+    if (logoutAllBtn) logoutAllBtn.addEventListener('click', async () => {
+      if (!window.confirm('Encerrar a sessão em todos os dispositivos? Você precisará entrar novamente.')) return;
+      try {
+        await api('/api/customer-auth', { method: 'POST', body: JSON.stringify({ action: 'logout_all' }) });
+      } catch (err) {
+        showAlert(err.message, 'error');
+        return;
+      }
+      hideRecoveryBox();
+      showAuth();
+      showAlert('Sessões encerradas em todos os dispositivos.', 'info');
+    });
+
     const regenBtn = $('#regenCodeBtn');
     if (regenBtn) regenBtn.addEventListener('click', async () => {
       try {

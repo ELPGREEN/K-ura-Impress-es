@@ -1,5 +1,6 @@
 // api/_lib/auth.js
 const crypto = require('crypto');
+const { redisGet } = require('./redis');
 
 const ADMIN_COOKIE = 'koura_admin_session';
 const CUSTOMER_COOKIE = 'koura_customer_session';
@@ -96,6 +97,24 @@ function getAdminSession(req) {
 
 function getCustomerSession(req) {
   return getSession(req, CUSTOMER_COOKIE);
+}
+
+// Sessão do cliente validada contra a versão gravada no cadastro.
+// Trocar a senha / "sair de todos" incrementa sessionVersion e invalida cookies antigos.
+async function getCustomerSessionVerified(req) {
+  const session = getSession(req, CUSTOMER_COOKIE);
+  if (!session || !session.email) return null;
+  try {
+    const raw = await redisGet(`koura:customer:${session.email}`);
+    if (!raw) return null;
+    const customer = typeof raw === 'string' ? JSON.parse(raw) : raw;
+    const current = Number(customer.sessionVersion || 0);
+    if (Number(session.v || 0) !== current) return null;
+    return session;
+  } catch {
+    // Em falha transitória do Redis, mantém a sessão (disponibilidade).
+    return session;
+  }
 }
 
 function setAdminCookie(res, payload) {

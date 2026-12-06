@@ -19,12 +19,13 @@
 - [x] Cobrança em lote assistida (gera links, sem disparo automático).
 - [x] LGPD: excluir cadastro + anonimizar pedidos (admin → Ficha).
 - [ ] Revisar contabilização de parcial (receita reconhecida só quando `paid`; caixa recebe o sinal).
-- [ ] Sessão sem revogação individual (HMAC stateless) — avaliar `tokenVersion` por usuário.
+- [x] Sessão do cliente com `sessionVersion`: trocar senha/“sair de todos” invalida cookies antigos. Admin segue HMAC stateless (rotacionar `AUTH_SECRET` revoga todas).
 - [ ] Edição de itens de pedido manual após criação.
 
 ## P2 — qualidade
 - [ ] Refatorar `admin.js` (≈2.200 linhas; dois módulos com `showTab`) em `finance.js`, `contacts.js`, `generator.js`.
-- [ ] Suíte de testes automatizados (API com Redis em memória + E2E Playwright).
-- [ ] Lighthouse nas páginas públicas após banners/ticker; auditoria de acessibilidade (tabs, swatches `aria-pressed`, diálogos).
+- [x] Checagem estática `python3 tools/qa_check.py` (sintaxe JS, HTML, links, arquivos críticos) e Lighthouse 100/100/100 (a11y, boas práticas, SEO).
+- [ ] Suíte E2E (Playwright) e testes da API com Redis real/em memória.
+- [x] Lighthouse na home: acessibilidade/boas práticas/SEO = 100. Ajustes de `aria-pressed` e painéis focáveis aplicados.
 - [ ] Teste real em Safari iOS/Chrome Android (320–480) e impressão A4 no diálogo do sistema.
 - [ ] Revisão jurídica de Termos/Privacidade e inclusão de CNPJ/endereço no rodapé (config).

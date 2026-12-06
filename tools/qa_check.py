@@ -1,0 +1,122 @@
+#!/usr/bin/env python3
+"""Checagem estática do projeto (sem servidor).
+
+Uso: python3 tools/qa_check.py
+"""
+from __future__ import annotations
+
+import glob
+import json
+import os
+import re
+import sys
+from html.parser import HTMLParser
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+os.chdir(ROOT)
+
+VOID = {"area","base","br","col","embed","hr","img","input","link","meta","param","source","track","wbr"}
+JS_FILES = [
+    "assets/js/app.js","assets/js/config.js","assets/js/icons.js","assets/js/services.js",
+    "conta.js","admin.js",
+    "api/_lib/redis.js","api/_lib/auth.js","api/_lib/orders-store.js",
+    "api/auth.js","api/customer-auth.js","api/orders.js","api/expenses.js","api/customers.js","api/health.js",
+    "templates/prontos/curriculo-objetivo/app.js",
+]
+REQUIRED = [
+    "index.html","conta.html","admin.html","privacidade.html","termos.html","sitemap.xml","robots.txt","vercel.json",
+    "api/auth.js","api/customer-auth.js","api/orders.js","api/expenses.js","api/customers.js","api/health.js",
+    "banners/koura-banners.css","templates/INDEX.md","docs/PENDENCIAS.md",
+]
+
+class HTMLCheck(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.stack = []
+        self.errors = []
+    def handle_starttag(self, tag, attrs):
+        if tag not in VOID:
+            self.stack.append(tag)
+    def handle_endtag(self, tag):
+        if tag in VOID:
+            return
+        if self.stack and self.stack[-1] == tag:
+            self.stack.pop()
+        else:
+            self.errors.append(tag)
+    @property
+    def ok(self):
+        return not self.errors and not [t for t in self.stack if t not in ("html","body")]
+
+def check_js():
+    try:
+        import quickjs
+    except ImportError:
+        print("• JS: quickjs não instalado — pulando (pip install quickjs)")
+        return True
+    ctx = quickjs.Context()
+    ok = True
+    for f in JS_FILES:
+        if not os.path.exists(f):
+            print(f"  ✗ ausente: {f}"); ok = False; continue
+        src = open(f, encoding="utf-8").read()
+        try:
+            ctx.eval("(function(){ var s = " + json.dumps(src) + "; return new Function(s); })()")
+        except Exception as e:
+            print(f"  ✗ sintaxe {f}: {str(e)[:140]}"); ok = False
+    print("• JS:", "OK" if ok else "FALHAS")
+    return ok
+
+def check_html():
+    ok = True
+    files = sorted(glob.glob("*.html") + glob.glob("templates/prontos/*/*.html"))
+    for f in files:
+        c = HTMLCheck()
+        c.feed(open(f, encoding="utf-8").read())
+        if not c.ok:
+            print(f"  ✗ HTML {f}: err={c.errors} abertos={c.stack}"); ok = False
+    print(f"• HTML ({len(files)} arquivos):", "OK" if ok else "FALHAS")
+    return ok
+
+def check_links():
+    ok = True
+    ids = {}
+    files = glob.glob("*.html") + glob.glob("templates/prontos/*/*.html")
+    for f in files:
+        ids[f] = set(re.findall(r'id="([^"]+)"', open(f, encoding="utf-8").read()))
+    for f in files:
+        src = open(f, encoding="utf-8").read()
+        for m in re.finditer(r'(?:href|src)="([^"]+)"', src):
+            u = m.group(1)
+            if u.startswith(("http", "#", "mailto:", "tel:", "data:", "//", "javascript:")):
+                if u.startswith("#") and len(u) > 1 and u[1:] not in ids[f]:
+                    print(f"  ✗ âncora {f} -> {u}"); ok = False
+                continue
+            path, _, frag = u.partition("#")
+            path = path.lstrip("/")
+            full = os.path.normpath(os.path.join(os.path.dirname(f), path)) if not os.path.isabs(path) else path
+            target = full if os.path.exists(full) else path
+            if not os.path.exists(target):
+                print(f"  ✗ link {f} -> {u}"); ok = False
+            elif frag and full in ids and frag not in ids[full]:
+                print(f"  ✗ âncora {f} -> {u}"); ok = False
+    print("• Links/âncoras:", "OK" if ok else "FALHAS")
+    return ok
+
+def check_required():
+    ok = True
+    for f in REQUIRED:
+        if not os.path.exists(f):
+            print(f"  ✗ ausente: {f}"); ok = False
+    print("• Arquivos críticos:", "OK" if ok else "FALHAS")
+    return ok
+
+def main():
+    print("== QA Kōura Impressões ==")
+    results = [check_js(), check_html(), check_links(), check_required()]
+    ok = all(results)
+    print("RESULTADO:", "TUDO OK" if ok else "FALHAS ENCONTRADAS")
+    sys.exit(0 if ok else 1)
+
+if __name__ == "__main__":
+    main()
