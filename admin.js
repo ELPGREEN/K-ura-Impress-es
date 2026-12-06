@@ -27,29 +27,53 @@
   ];
 
   const PAYMENT = [
-    { value: 'pendente', label: 'Pendente' },
-    { value: 'sinal_50', label: 'Sinal 50%' },
-    { value: 'pago_pix', label: 'Pago (Pix)' },
-    { value: 'pago_dinheiro', label: 'Pago (Dinheiro)' },
-    { value: 'pago_cartao', label: 'Pago (Cartão)' },
+    { value: 'unpaid', label: 'Não pago' },
+    { value: 'partial', label: 'Parcial / Sinal' },
+    { value: 'paid', label: 'Pago' },
+  ];
+  const METHOD = [
+    { value: '', label: '—' },
+    { value: 'pix', label: 'Pix' },
+    { value: 'dinheiro', label: 'Dinheiro' },
+    { value: 'cartao', label: 'Cartão' },
     { value: 'isento', label: 'Isento' },
   ];
-  const PAID = ['pago_pix', 'pago_dinheiro', 'pago_cartao'];
-  const OPEN_PAYMENT = ['pendente', 'sinal_50'];
 
-  function paymentLabel(v) {
-    const f = PAYMENT.find((x) => x.value === v);
+  function simplePaymentStatus(o) {
+    const v = String(o && o.paymentStatus || '').toLowerCase();
+    if (['unpaid', 'partial', 'paid'].includes(v)) return v;
+    if (v === 'sinal_50') return 'partial';
+    if (['pago_pix', 'pago_dinheiro', 'pago_cartao', 'isento'].includes(v)) return 'paid';
+    return 'unpaid';
+  }
+  function methodOf(o) {
+    if (o && o.paymentMethod) return o.paymentMethod;
+    const v = String(o && o.paymentStatus || '').toLowerCase();
+    if (v === 'pago_pix') return 'pix';
+    if (v === 'pago_dinheiro') return 'dinheiro';
+    if (v === 'pago_cartao') return 'cartao';
+    if (v === 'isento') return 'isento';
+    return '';
+  }
+  function methodLabel(v) {
+    const f = METHOD.find((x) => x.value === v);
     return f ? f.label : (v || '—');
+  }
+  function paymentLabel(o) {
+    const simple = simplePaymentStatus(o);
+    if (simple === 'paid') {
+      const m = methodOf(o);
+      return m && m !== 'isento' ? 'Pago (' + methodLabel(m) + ')' : 'Pago';
+    }
+    if (simple === 'partial') return 'Parcial / Sinal';
+    return 'Não pago';
   }
   function orderTotal(o) {
     if (o.finalPrice != null) return Number(o.finalPrice) || 0;
     return (Number(o.serviceValue) || 0) + (Number(o.officialFee) || 0);
   }
   function paymentGroupOf(o) {
-    if (o.paymentGroup) return o.paymentGroup;
-    if (o.paymentStatus === 'sinal_50') return 'partial';
-    if (['pago_pix', 'pago_dinheiro', 'pago_cartao', 'isento'].includes(o.paymentStatus)) return 'paid';
-    return 'unpaid';
+    return simplePaymentStatus(o);
   }
   function balanceOf(o) {
     const total = orderTotal(o);
@@ -95,6 +119,12 @@
     return d.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
   }
   function digits(v) { return String(v || '').replace(/\D/g, ''); }
+  function formatPhoneBR(v) {
+    const d = digits(v).replace(/^55/, '');
+    if (d.length === 11) return `+55 (${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
+    if (d.length === 10) return `+55 (${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`;
+    return String(v || '—');
+  }
   function waNumber(phone) {
     const d = digits(phone);
     if (!d) return '';
@@ -205,7 +235,7 @@
     const pagamento = orders.filter((o) => o.status === 'aguardando_pagamento').length;
     const concluido = orders.filter((o) => o.status === 'concluido').length;
     const faturamento = orders
-      .filter((o) => PAID.includes(o.paymentStatus))
+      .filter((o) => simplePaymentStatus(o) === 'paid')
       .reduce((sum, o) => sum + orderServiceValue(o), 0);
 
     $('#statTotal').textContent = String(orders.length);
@@ -326,6 +356,7 @@
         const rawFee = card.querySelector('.js-official-fee')?.value.trim();
         const rawPaid = card.querySelector('.js-paid-amount')?.value.trim();
         const paymentStatus = card.querySelector('.js-payment-status')?.value;
+        const paymentMethod = card.querySelector('.js-payment-method')?.value;
         const serviceValue = rawService === '' ? null : Number(rawService.replace(',', '.'));
         const officialFee = rawFee === '' ? null : Number(rawFee.replace(',', '.'));
         const paidAmount = rawPaid === '' ? null : Number(rawPaid.replace(',', '.'));
@@ -341,7 +372,7 @@
         try {
           const data = await api('/api/orders', {
             method: 'PATCH',
-            body: JSON.stringify({ protocol, serviceValue, officialFee, paidAmount, paymentStatus }),
+            body: JSON.stringify({ protocol, serviceValue, officialFee, paidAmount, paymentStatus, paymentMethod }),
           });
           const o = allOrders.find((x) => x.protocol === protocol);
           if (o && data.order) {
@@ -350,6 +381,7 @@
             o.finalPrice = data.order.finalPrice;
             o.paymentStatus = data.order.paymentStatus;
             o.paymentGroup = data.order.paymentGroup;
+            o.paymentMethod = data.order.paymentMethod;
             o.paidAt = data.order.paidAt;
             o.paidAmount = data.order.paidAmount;
           }
@@ -410,7 +442,8 @@
     const svc = order.serviceValue != null ? `Serviço: ${fmtMoney(order.serviceValue)}` : '';
     const fee = order.officialFee != null && Number(order.officialFee) > 0 ? `Repasse/taxa oficial: ${fmtMoney(order.officialFee)}` : '';
     const bal = paymentGroupOf(order) === 'partial' ? `Já pago (sinal): ${fmtMoney(order.paidAmount || 0)}. Saldo: ${fmtMoney(balanceOf(order))}` : `Total: ${fmtMoney(total)}`;
-    const msgPix = `Olá${name ? ', ' + name : ''}! Sobre o pedido ${order.protocol}:\n${[svc, fee].filter(Boolean).join('\n')}\n${bal}\n\nPode enviar o comprovante do Pix por aqui. ${hours}`;
+    const pixKey = (window.SITE_CONFIG && window.SITE_CONFIG.pixKey) ? String(window.SITE_CONFIG.pixKey) : '';
+    const msgPix = `Olá${name ? ', ' + name : ''}! Sobre o pedido ${order.protocol}:\n${[svc, fee].filter(Boolean).join('\n')}\n${bal}\n\n${pixKey ? 'Chave Pix: ' + pixKey + '. ' : ''}Pode enviar o comprovante do Pix por aqui. ${hours}`;
     const msgDone = `Olá${name ? ', ' + name : ''}! Pagamento confirmado ✅ e seu pedido ${order.protocol} está concluído. O arquivo/protocolo está pronto. ${hours}\nAcompanhe em /conta.html ou peça novamente quando precisar.`;
 
     const linkData = waLink(phone, msgData);
@@ -423,11 +456,15 @@
       .map((s) => `<option value="${s.value}" ${order.status === s.value ? 'selected' : ''}>${s.label}</option>`)
       .join('');
 
+    const simplePay = simplePaymentStatus(order);
     const payOpts = PAYMENT
-      .map((p) => `<option value="${p.value}" ${(order.paymentStatus || 'pendente') === p.value ? 'selected' : ''}>${p.label}</option>`)
+      .map((p) => `<option value="${p.value}" ${simplePay === p.value ? 'selected' : ''}>${p.label}</option>`)
+      .join('');
+    const methodOpts = METHOD
+      .map((m) => `<option value="${m.value}" ${methodOf(order) === m.value ? 'selected' : ''}>${m.label}</option>`)
       .join('');
 
-    const payTag = `<span class="payment-tag payment-tag--${escapeHtml(order.paymentStatus || 'pendente')}">${escapeHtml(paymentLabel(order.paymentStatus))}</span>`;
+    const payTag = `<span class="payment-tag payment-tag--${escapeHtml(simplePay)}">${escapeHtml(paymentLabel(order))}</span>`;
 
     return `
       <article class="order-card admin-order-card">
@@ -444,7 +481,7 @@
 
         <div class="admin-order-meta">
           <span><strong>Cliente:</strong> ${name ? `<button type="button" class="admin-client-link js-client" data-email="${escapeHtml(order.email || '')}" data-phone="${escapeHtml(phone)}" data-name="${escapeHtml(name)}">${escapeHtml(name)}</button>` : '—'}</span>
-          <span><strong>WhatsApp:</strong> ${phone ? `<a href="${linkData}" target="_blank" rel="noopener">${escapeHtml(phone)}</a>` : '—'}</span>
+          <span><strong>WhatsApp:</strong> ${phone ? `<a href="${linkData}" target="_blank" rel="noopener">${escapeHtml(formatPhoneBR(phone))}</a>` : '—'}</span>
           <span><strong>E-mail:</strong> ${escapeHtml(order.email || '—')}</span>
           ${phone ? `<button type="button" class="btn btn--ghost btn--xs js-history" data-phone="${escapeHtml(phone)}">Histórico (${hist})</button>` : ''}
         </div>
@@ -479,6 +516,11 @@
           <div class="admin-field">
             <label for="pay-${escapeHtml(order.protocol)}">Pagamento</label>
             <select id="pay-${escapeHtml(order.protocol)}" class="js-payment-status admin-status-select" data-protocol="${escapeHtml(order.protocol)}">${payOpts}</select>
+          </div>
+
+          <div class="admin-field">
+            <label for="method-${escapeHtml(order.protocol)}">Forma</label>
+            <select id="method-${escapeHtml(order.protocol)}" class="js-payment-method admin-status-select" data-protocol="${escapeHtml(order.protocol)}">${methodOpts}</select>
           </div>
 
           <div class="admin-field">
@@ -529,7 +571,7 @@
 
   function renderFinance() {
     const today = todayISO();
-    const paidOrders = allOrders.filter((o) => PAID.includes(o.paymentStatus));
+    const paidOrders = allOrders.filter((o) => simplePaymentStatus(o) === 'paid');
     const receivedToday = allOrders
       .filter((o) => o.paidAt && String(o.paidAt).slice(0, 10) === today)
       .reduce((sum, o) => {
@@ -637,7 +679,7 @@
         rows.push([
           'Pedido', o.protocol, String(o.createdAt || '').slice(0, 10), o.customerName || '', o.whatsapp || '', o.email || '',
           (o.items || []).map((i) => `${i.qty}x ${i.name}`).join(' | '),
-          statusLabel(o.status), paymentLabel(o.paymentStatus), String(orderServiceValue(o)).replace('.', ','),
+          statusLabel(o.status), paymentLabel(o), String(orderServiceValue(o)).replace('.', ','),
           String(o.officialFee || 0).replace('.', ','), String(orderTotal(o)).replace('.', ','), o.adminNote || '',
         ]);
       });
@@ -677,7 +719,7 @@
       } catch { profile = null; }
     }
 
-    const paid = mine.filter((o) => PAID.includes(o.paymentStatus));
+    const paid = mine.filter((o) => simplePaymentStatus(o) === 'paid');
     const ticket = paid.length ? paid.reduce((sum, o) => sum + orderTotal(o), 0) / paid.length : 0;
     const serviceCount = {};
     mine.forEach((o) => (o.items || []).forEach((i) => {
@@ -698,7 +740,7 @@
           <div>
             <span class="eyebrow">Ficha do cliente</span>
             <h2 id="clientProfileTitle">${escapeHtml(name)}</h2>
-            <p class="account-muted">${escapeHtml(phone || '—')}${email ? ' · ' + escapeHtml(email) : ''}</p>
+            <p class="account-muted">${escapeHtml(formatPhoneBR(phone))}${email ? ' · ' + escapeHtml(email) : ''}</p>
           </div>
           <button type="button" class="js-close-profile" aria-label="Fechar">×</button>
         </div>
@@ -758,6 +800,7 @@
       serviceValue: document.getElementById('moServiceValue').value || null,
       officialFee: document.getElementById('moOfficialFee').value || null,
       paymentStatus: document.getElementById('moPayment').value,
+      paymentMethod: document.getElementById('moPaymentMethod').value,
       status: document.getElementById('moStatus').value,
       source: 'manual',
     };
@@ -841,7 +884,7 @@
           </div>
           <span class="contact-card__last">${c.lastAt ? 'Último: ' + fmtDate(c.lastAt) : ''}</span>
         </div>
-        <p class="contact-card__meta">${escapeHtml(c.phone || '—')}${c.email ? ' · ' + escapeHtml(c.email) : ''}</p>
+        <p class="contact-card__meta">${escapeHtml(formatPhoneBR(c.phone))}${c.email ? ' · ' + escapeHtml(c.email) : ''}</p>
         <div class="contact-card__stats">
           <span><strong>${c.total}</strong> pedidos</span>
           <span><strong>${c.paidCount}</strong> pagos</span>

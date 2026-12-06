@@ -161,7 +161,7 @@ Requer **Upstash Redis** + variáveis na Vercel: `UPSTASH_REDIS_REST_URL`, `UPST
 - **Notificações assistidas**: 3 modelos de WhatsApp (dados, cobrança, entrega) que registram tipo/data no pedido; aviso visual fora do horário 09:00–13:00.
 - **Currículos**: padrão **branco + cinza claro + azul-marinho escuro (`#0b1b33`)**; a cor escolhida pinta títulos, subtítulos, bordas e fundos suaves (sempre claros).
 - **Por pedido**: **Serviço (R$)** e **Repasse/taxa oficial (R$)** separados; total = soma dos dois.
-- **Status financeiro**: Pendente · Sinal 50% · Pago (Pix) · Pago (Dinheiro) · Pago (Cartão) · Isento (com `paidAt` automático).
+- **Situação de pagamento**: **Não pago · Parcial/Sinal · Pago** (com **forma**: Pix, Dinheiro, Cartão ou Isento) e `paidAt` automático.
 - **Topo do painel**: recebido hoje, a receber, serviços/repasses do mês, despesas do mês, lucro líquido e **Exportar CSV**.
 - **Despesas**: `POST/GET/DELETE /api/expenses` em `koura:expenses:<AAAA-MM>` (data, categoria, descrição, valor).
 - **Pedido manual**: botão “+ Novo pedido manual” (itens `qtd; descrição; valor`, valores e status).

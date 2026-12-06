@@ -12,6 +12,9 @@ window.SITE_CONFIG = {
   whatsapp: "5511995425863",
   whatsappDisplay: "(11) 99542-5863",
 
+  // Chave Pix exibida nas mensagens de cobrança (deixe "" para omitir)
+  pixKey: "",
+
   // E-mail (deixe vazio para ocultar os links de e-mail)
   email: "",
 

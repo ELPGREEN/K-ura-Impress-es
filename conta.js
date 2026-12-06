@@ -46,15 +46,16 @@
 
   const KOURA_WA = '5511995425863';
 
-  const PAY_LABELS = {
-    pendente: 'Pagamento pendente',
-    sinal_50: 'Sinal 50%',
-    pago_pix: 'Pago (Pix)',
-    pago_dinheiro: 'Pago (Dinheiro)',
-    pago_cartao: 'Pago (Cartão)',
-    isento: 'Isento',
-  };
-  function payLabel(s) { return PAY_LABELS[s] || 'Pagamento pendente'; }
+  const METHOD_LABELS = { pix: 'Pix', dinheiro: 'Dinheiro', cartao: 'Cartão', isento: 'Isento' };
+  function payLabel(order) {
+    const s = String(order && order.paymentStatus || '');
+    if (s === 'partial' || s === 'sinal_50') return 'Parcial / Sinal';
+    if (s === 'paid' || ['pago_pix', 'pago_dinheiro', 'pago_cartao', 'isento'].includes(s)) {
+      const m = order.paymentMethod || (s === 'pago_pix' ? 'pix' : s === 'pago_dinheiro' ? 'dinheiro' : s === 'pago_cartao' ? 'cartao' : s === 'isento' ? 'isento' : '');
+      return m && m !== 'isento' ? 'Pago (' + (METHOD_LABELS[m] || m) + ')' : 'Pago';
+    }
+    return 'Não pago';
+  }
 
   function protocolWaLink(order) {
     const text = 'Olá! Falo sobre o pedido ' + order.protocol + ' da Kōura Impressões. Vou enviar os documentos/comprovante por aqui.';
@@ -197,7 +198,7 @@
           </div>
           <div class="order-card__tags">
             <span class="order-status order-status--${escapeHtml(order.status || 'recebido')}">${escapeHtml(statusLabel(order.status))}</span>
-            <span class="payment-tag payment-tag--${escapeHtml(order.paymentStatus || 'pendente')}">${escapeHtml(payLabel(order.paymentStatus))}</span>
+            <span class="payment-tag payment-tag--${escapeHtml(order.paymentStatus === 'sinal_50' ? 'partial' : order.paymentStatus || 'unpaid')}">${escapeHtml(payLabel(order))}</span>
           </div>
         </div>
         <ul class="order-card__items">${items || '<li><span>—</span></li>'}</ul>

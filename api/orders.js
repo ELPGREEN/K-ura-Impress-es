@@ -11,40 +11,36 @@ const { redisGet, redisSet, rateLimit, getClientIp, hasRedis } = require('./_lib
 
 const ORDERS_KEY = 'koura:orders:v2';
 const MAX_ORDERS = 2000;
-const PAYMENT_STATUSES = ['pendente', 'sinal_50', 'pago_pix', 'pago_dinheiro', 'pago_cartao', 'isento'];
-const PAID_STATUSES = ['pago_pix', 'pago_dinheiro', 'pago_cartao'];
-const PAYMENT_ALIASES = { unpaid: 'pendente', partial: 'sinal_50', paid: 'pago_pix' };
-
-const STAGE_TO_STATUS = {
-  new: 'recebido',
-  waiting_info: 'aguardando_documentos',
-  in_progress: 'em_andamento',
-  ready: 'pronto',
-  completed: 'concluido',
-  canceled: 'cancelado',
+const PAYMENT_METHODS = ['pix', 'dinheiro', 'cartao', 'isento', ''];
+const LEGACY_PAYMENT = {
+  pendente: { status: 'unpaid', method: '' },
+  sinal_50: { status: 'partial', method: '' },
+  pago_pix: { status: 'paid', method: 'pix' },
+  pago_dinheiro: { status: 'paid', method: 'dinheiro' },
+  pago_cartao: { status: 'paid', method: 'cartao' },
+  isento: { status: 'paid', method: 'isento' },
+  unpaid: { status: 'unpaid', method: '' },
+  partial: { status: 'partial', method: '' },
+  paid: { status: 'paid', method: '' },
 };
-const STATUS_TO_STAGE = Object.fromEntries(Object.entries(STAGE_TO_STATUS).map(([k, v]) => [v, k]));
-STATUS_TO_STAGE.aguardando_pagamento = 'ready';
 
-function paymentMethodOf(status) {
-  if (status === 'pago_pix') return 'pix';
-  if (status === 'pago_dinheiro') return 'dinheiro';
-  if (status === 'pago_cartao') return 'cartao';
-  if (status === 'isento') return 'isento';
-  return '';
-}
-
-function normalizePaymentStatus(value) {
-  const v = String(value || '');
-  if (PAYMENT_ALIASES[v]) return PAYMENT_ALIASES[v];
-  return PAYMENT_STATUSES.includes(v) ? v : 'pendente';
+function normalizePayment(value) {
+  const raw = String(value || '').toLowerCase();
+  return LEGACY_PAYMENT[raw] || { status: 'unpaid', method: '' };
 }
 
 function paymentGroup(status) {
-  if (status === 'sinal_50') return 'partial';
-  if (['pago_pix', 'pago_dinheiro', 'pago_cartao', 'isento'].includes(status)) return 'paid';
+  if (status === 'partial') return 'partial';
+  if (status === 'paid' || status === 'isento') return 'paid';
   return 'unpaid';
 }
+
+function resolveMethod(order, rawStatus) {
+  if (order.paymentMethod !== undefined && order.paymentMethod !== null) return order.paymentMethod;
+  const legacy = LEGACY_PAYMENT[String(rawStatus || '').toLowerCase()];
+  return legacy ? legacy.method : '';
+}
+
 const ORDER_STATUSES = ['recebido', 'aguardando_documentos', 'em_andamento', 'pronto', 'aguardando_pagamento', 'concluido', 'cancelado'];
 
 function cleanStr(v, max) {
@@ -104,7 +100,9 @@ function calcTotal(items) {
 
 function publicOrder(order, { includeContact = true } = {}) {
   const status = order.status || 'recebido';
-  const ps = order.paymentStatus || 'pendente';
+  const rawPay = String(order.paymentStatus || 'unpaid').toLowerCase();
+  const normalizedPay = LEGACY_PAYMENT[rawPay] || { status: ['unpaid', 'partial', 'paid'].includes(rawPay) ? rawPay : 'unpaid', method: '' };
+  const ps = normalizedPay.status;
   const group = paymentGroup(ps);
   const lastNotif = Array.isArray(order.notifications) && order.notifications.length
     ? order.notifications[order.notifications.length - 1]
@@ -122,7 +120,7 @@ function publicOrder(order, { includeContact = true } = {}) {
     serviceSummary: (order.items || []).map((i) => `${i.qty}x ${i.name}`).join(', '),
     internalNote: includeContact ? (order.adminNote || '') : undefined,
     paymentStatusSimple: group,
-    paymentMethod: paymentMethodOf(ps),
+    paymentMethod: resolveMethod(order, rawPay),
     lastWhatsAppAction: lastNotif ? {
       type: lastNotif.type,
       label: ({ data: 'Notificação / Dados', charge: 'Cobrança (Pagamento)', delivery: 'Entrega / Conclusão', notification: 'Notificação' })[lastNotif.type] || lastNotif.type,
@@ -240,7 +238,10 @@ module.exports = async function handler(req, res) {
       if (officialFee != null && (!Number.isFinite(officialFee) || officialFee < 0)) {
         return sendJson(res, 400, { error: 'Repasse/taxa inválido.' });
       }
-      const paymentStatus = normalizePaymentStatus(body.paymentStatus);
+      const payNorm = normalizePayment(body.paymentStatus);
+      const paymentStatus = payNorm.status;
+      let paymentMethod = body.paymentMethod !== undefined ? cleanStr(body.paymentMethod, 20) : payNorm.method;
+      if (!PAYMENT_METHODS.includes(paymentMethod)) paymentMethod = '';
 
       // Se logado, força vínculo com o e-mail da sessão
       const ownerEmail = (customer && customer.email) ? normalizeEmail(customer.email) : email;
@@ -273,7 +274,8 @@ module.exports = async function handler(req, res) {
         serviceValue,
         officialFee,
         paymentStatus,
-        paidAt: (PAID_STATUSES.includes(paymentStatus) || paymentStatus === 'sinal_50') ? nowIso() : null,
+        paymentMethod,
+        paidAt: (paymentStatus === 'paid' || paymentStatus === 'partial') ? nowIso() : null,
         paidAmount: null,
         archived: false,
         notifications: [],
@@ -341,15 +343,19 @@ module.exports = async function handler(req, res) {
         orders[idx].officialFee = v;
       }
       if (body.paymentStatus !== undefined) {
-        const raw = cleanStr(body.paymentStatus, 40);
-        if (!PAYMENT_STATUSES.includes(raw) && !PAYMENT_ALIASES[raw]) {
-          return sendJson(res, 400, { error: 'Status financeiro inválido.' });
-        }
-        const ps = normalizePaymentStatus(raw);
-        orders[idx].paymentStatus = ps;
-        orders[idx].paidAt = (PAID_STATUSES.includes(ps) || ps === 'sinal_50')
+        const raw = cleanStr(body.paymentStatus, 40).toLowerCase();
+        if (!LEGACY_PAYMENT[raw]) return sendJson(res, 400, { error: 'Status financeiro inválido.' });
+        const pay = normalizePayment(raw);
+        orders[idx].paymentStatus = pay.status;
+        if (body.paymentMethod === undefined && pay.method) orders[idx].paymentMethod = pay.method;
+        orders[idx].paidAt = (pay.status === 'paid' || pay.status === 'partial')
           ? (orders[idx].paidAt || nowIso())
           : null;
+      }
+      if (body.paymentMethod !== undefined) {
+        const pm = cleanStr(body.paymentMethod, 20);
+        if (!PAYMENT_METHODS.includes(pm)) return sendJson(res, 400, { error: 'Forma de pagamento inválida.' });
+        orders[idx].paymentMethod = pm;
       }
       if (body.paidAmount !== undefined) {
         const v = parseMoney(body.paidAmount);

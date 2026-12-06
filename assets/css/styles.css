@@ -3489,3 +3489,26 @@ body.is-expanding { overflow: hidden; }
   font-size: 1.15rem;
   letter-spacing: 0.12em;
 }
+
+/* Etiquetas de pagamento — modelo simples (unpaid/partial/paid) */
+.payment-tag--unpaid { background: #fee2e2; color: #991b1b; }
+.payment-tag--partial { background: #fef3c7; color: #92400e; }
+.payment-tag--paid { background: #dcfce7; color: #166534; }
+
+/* Correções de layout do admin */
+[hidden] { display: none !important; }
+.admin-tabs { flex-wrap: wrap; }
+.admin-scopes { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.admin-scope {
+  border: 1px solid #c5d6d3;
+  background: #fff;
+  color: #153632;
+  border-radius: 999px;
+  padding: 8px 14px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.admin-scope.is-active { background: #0e4b45; color: #fff; border-color: #0e4b45; }
+.admin-scope:focus-visible { outline: 2px solid #1e6b5a; outline-offset: 2px; }
+.admin-check { display: inline-flex; align-items: center; gap: 6px; font-size: 0.85rem; font-weight: 600; color: #35514d; }

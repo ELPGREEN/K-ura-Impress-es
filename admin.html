@@ -107,7 +107,7 @@
         </section>
 
         <div class="admin-scopes" role="group" aria-label="Filtrar pedidos">
-          <button type="button" class="admin-scope is-active" data-scope="active">Fila</button>
+          <button type="button" class="admin-scope is-active" data-scope="active">Todos ativos</button>
           <button type="button" class="admin-scope" data-scope="paid">Pagos</button>
           <button type="button" class="admin-scope" data-scope="unpaid">Não pagos</button>
           <button type="button" class="admin-scope" data-scope="archived">Arquivados</button>
@@ -135,9 +135,18 @@
             <label class="field"><span>Repasse/taxa (R$)</span><input type="number" id="moOfficialFee" min="0" step="0.01" /></label>
             <label class="field"><span>Pagamento</span>
               <select id="moPayment">
-                <option value="pendente">Pendente</option><option value="sinal_50">Sinal 50%</option>
-                <option value="pago_pix">Pago (Pix)</option><option value="pago_dinheiro">Pago (Dinheiro)</option>
-                <option value="pago_cartao">Pago (Cartão)</option><option value="isento">Isento</option>
+                <option value="unpaid">Não pago</option>
+                <option value="partial">Parcial / Sinal</option>
+                <option value="paid">Pago</option>
+              </select>
+            </label>
+            <label class="field"><span>Forma</span>
+              <select id="moPaymentMethod">
+                <option value="">—</option>
+                <option value="pix">Pix</option>
+                <option value="dinheiro">Dinheiro</option>
+                <option value="cartao">Cartão</option>
+                <option value="isento">Isento</option>
               </select>
             </label>
             <label class="field admin-manual__items"><span>Observações</span><textarea id="moNotes" rows="2"></textarea></label>
