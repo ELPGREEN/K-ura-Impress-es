@@ -119,7 +119,7 @@ function publicOrder(order, { includeContact = true, admin = false } = {}) {
     amount: total,
     stage: STATUS_TO_STAGE[status] || 'new',
     serviceSummary: (order.items || []).map((i) => `${i.qty}x ${i.name}`).join(', '),
-    internalNote: includeContact ? (order.adminNote || '') : undefined,
+    internalNote: admin ? (order.adminNote || '') : undefined,
     paymentStatusSimple: group,
     paymentMethod: resolveMethod(order, rawPay),
     lastWhatsAppAction: lastNotif ? {
@@ -150,7 +150,7 @@ function publicOrder(order, { includeContact = true, admin = false } = {}) {
     lastNotification: Array.isArray(order.notifications) && order.notifications.length
       ? order.notifications[order.notifications.length - 1]
       : null,
-    adminNote: includeContact ? (order.adminNote || '') : undefined,
+    adminNote: admin ? (order.adminNote || '') : undefined,
     source: order.source || 'site',
     paymentPreference: order.paymentPreference || 'a_combinar',
     deliveryMethod: order.deliveryMethod || 'whatsapp',
