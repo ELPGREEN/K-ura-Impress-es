@@ -453,6 +453,6 @@ module.exports = async function handler(req, res) {
     return sendJson(res, 405, { error: 'Método não permitido.' });
   } catch (err) {
     console.error('api/orders error', err);
-    return sendJson(res, 500, { error: 'Erro interno.' });
+    return sendJson(res, 500, { error: 'Erro interno.', detail: String((err && err.message) || err).slice(0, 300) });
   }
 };
