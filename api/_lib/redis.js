@@ -2,8 +2,10 @@
 // Cliente REST mínimo para Upstash Redis (compatível com Vercel KV).
 
 function getRedisConfig() {
-  const url = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
+  // A integração Vercel KV é a fonte de escrita deste projeto.
+  // Variáveis vazias/whitespace são ignoradas; UPSTASH fica como fallback.
+  const url = String(process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || '').trim();
+  const token = String(process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || '').trim();
   return { url, token };
 }
 
