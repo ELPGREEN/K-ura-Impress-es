@@ -49,6 +49,13 @@ function normalizeItem(body) {
     return { error: 'Imagem inválida: use um caminho assets/… ou URL https.' };
   }
 
+  let featuredOrder = null;
+  if (body.featuredOrder !== null && body.featuredOrder !== undefined && body.featuredOrder !== '') {
+    const n = Number(body.featuredOrder);
+    if (!Number.isFinite(n) || n < 0 || n > 999) return { error: 'Ordem de destaque inválida (0 a 999).' };
+    featuredOrder = Math.round(n);
+  }
+
   return {
     item: {
       name,
@@ -60,6 +67,9 @@ function normalizeItem(body) {
       details: Array.isArray(body.details) ? body.details.map((d) => cleanStr(d, 160)).filter(Boolean).slice(0, 12) : [],
       image,
       icon: cleanStr(body.icon, 40) || 'star',
+      badge: cleanStr(body.badge, 40),
+      featured: body.featured === true,
+      featuredOrder,
       active: body.active !== false,
       hidden: body.hidden === true,
       archived: body.archived === true,
@@ -121,7 +131,7 @@ module.exports = async function handler(req, res) {
       if (body.active !== undefined) items[idx].active = Boolean(body.active);
       if (body.hidden !== undefined) items[idx].hidden = Boolean(body.hidden);
       if (body.archived !== undefined) items[idx].archived = Boolean(body.archived);
-      if (body.name !== undefined || body.category !== undefined || body.price !== undefined || body.desc !== undefined || body.short !== undefined || body.details !== undefined || body.image !== undefined || body.unit !== undefined || body.icon !== undefined || body.hidden !== undefined || body.archived !== undefined) {
+      if (body.name !== undefined || body.category !== undefined || body.price !== undefined || body.desc !== undefined || body.short !== undefined || body.details !== undefined || body.image !== undefined || body.unit !== undefined || body.icon !== undefined || body.badge !== undefined || body.featured !== undefined || body.featuredOrder !== undefined || body.hidden !== undefined || body.archived !== undefined) {
         const merged = normalizeItem({ ...items[idx], ...body });
         if (merged.error) return sendJson(res, 400, { error: merged.error });
         items[idx] = { ...items[idx], ...merged.item, id };

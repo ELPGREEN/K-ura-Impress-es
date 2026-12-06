@@ -62,6 +62,7 @@
         <div class="admin-tabs" role="tablist" aria-label="Seções do painel">
           <button class="admin-tab is-active" id="tabBtnOrders" type="button" role="tab" aria-selected="true" aria-controls="tabOrders">Pedidos</button>
           <button class="admin-tab" id="tabBtnCatalog" type="button" role="tab" aria-selected="false" aria-controls="tabCatalog">Catálogo</button>
+          <button class="admin-tab" id="tabBtnNews" type="button" role="tab" aria-selected="false" aria-controls="tabNews">Novidades &amp; Banners</button>
           <button class="admin-tab" id="tabBtnDocs" type="button" role="tab" aria-selected="false" aria-controls="tabDocs">Modelos &amp; Gerador PDF</button>
           <button class="admin-tab" id="tabBtnContacts" type="button" role="tab" aria-selected="false" aria-controls="tabContacts">Contatos</button>
         </div>
@@ -221,10 +222,66 @@
           <div class="admin-scopes" id="catalogFilters" role="group" aria-label="Filtrar catálogo">
             <button type="button" class="admin-scope is-active" data-catalog-filter="all">Todos</button>
             <button type="button" class="admin-scope" data-catalog-filter="active">Ativos</button>
+            <button type="button" class="admin-scope" data-catalog-filter="featured">Em destaque</button>
             <button type="button" class="admin-scope" data-catalog-filter="paused">Pausados</button>
             <button type="button" class="admin-scope" data-catalog-filter="archived">Arquivados</button>
           </div>
           <div id="catalogList" class="admin-catalog" aria-live="polite"></div>
+        </div>
+
+        <div id="tabNews" role="tabpanel" aria-labelledby="tabBtnNews" tabindex="0" hidden>
+          <div class="admin-crm__head">
+            <div>
+              <span class="eyebrow"><span data-icon="spark"></span> Novidades &amp; Banners</span>
+              <h1>Novidades da Kōura</h1>
+              <p class="account-muted">Banner e cards de propaganda, novidade e promoção exibidos em <strong>/novidades</strong> após atualizar a página.</p>
+            </div>
+            <div class="admin-order-actions">
+              <button type="button" class="btn btn--primary btn--sm" id="newNewsItem">+ Nova publicação</button>
+              <button type="button" class="btn btn--ghost btn--sm" id="refreshNewsBtn">Atualizar</button>
+            </div>
+          </div>
+
+          <section class="account-card news-admin-banner">
+            <div class="docgen__head">
+              <h2>Banner principal</h2>
+              <p class="account-muted">Fica no topo de /novidades. Se ficar inativo ou vazio, a página usa o banner padrão da marca.</p>
+            </div>
+            <form id="newsBannerForm" class="account-form">
+              <div class="docgen__row">
+                <label class="field"><span>Selo do banner</span><input type="text" name="badge" maxlength="40" placeholder="Novidade" /></label>
+                <label class="field"><span>Título</span><input type="text" name="title" maxlength="120" placeholder="Currículo Objetivo com condição especial" /></label>
+              </div>
+              <label class="field"><span>Subtítulo / mensagem</span><textarea name="subtitle" rows="2" maxlength="400" placeholder="Conte a novidade, promoção ou aviso."></textarea></label>
+              <div class="docgen__row">
+                <label class="field"><span>Imagem (assets/… ou URL https)</span><input type="text" name="image" list="newsImages" placeholder="assets/img/services/curriculo.webp" /></label>
+                <label class="field"><span>Ação do botão</span>
+                  <select name="ctaType">
+                    <option value="whatsapp">WhatsApp</option>
+                    <option value="link">Link interno/externo</option>
+                    <option value="none">Sem botão</option>
+                  </select>
+                </label>
+              </div>
+              <div class="docgen__row">
+                <label class="field"><span>Texto do botão</span><input type="text" name="ctaLabel" maxlength="60" placeholder="Falar no WhatsApp" /></label>
+                <label class="field"><span>Mensagem (WhatsApp) ou link</span><input type="text" name="ctaUrl" maxlength="500" placeholder="Olá! Quero saber mais sobre a novidade." /></label>
+              </div>
+              <label class="checkout-check"><input type="checkbox" name="active" checked /> Banner ativo em /novidades</label>
+              <div class="account-form__actions">
+                <button type="submit" class="btn btn--primary btn--sm">Salvar banner</button>
+                <button type="button" class="btn btn--ghost btn--sm" id="clearNewsBanner">Remover banner</button>
+              </div>
+            </form>
+          </section>
+
+          <div class="admin-scopes" id="newsFilters" role="group" aria-label="Filtrar novidades">
+            <button type="button" class="admin-scope is-active" data-news-filter="all">Todos</button>
+            <button type="button" class="admin-scope" data-news-filter="active">Ativos</button>
+            <button type="button" class="admin-scope" data-news-filter="paused">Pausados</button>
+            <button type="button" class="admin-scope" data-news-filter="archived">Arquivados</button>
+          </div>
+          <div id="newsList" class="admin-catalog" aria-live="polite"></div>
         </div>
 
         <div id="tabDocs" role="tabpanel" aria-labelledby="tabBtnDocs" tabindex="0" hidden>
@@ -513,6 +570,10 @@
     <div id="catalogContent"></div>
   </dialog>
 
+  <dialog id="newsDialog" class="admin-profile-dialog" aria-labelledby="newsItemTitle">
+    <div id="newsContent"></div>
+  </dialog>
+
   <dialog id="deliverableDialog" class="admin-profile-dialog" aria-labelledby="deliverableTitle">
     <div id="deliverableContent"></div>
   </dialog>
@@ -529,12 +590,14 @@
     <div id="clientProfileContent"></div>
   </dialog>
 
+  <datalist id="newsImages"></datalist>
+
   <!-- Área de impressão: só o documento sai no PDF -->
   <div id="printRoot" aria-hidden="true"></div>
 
-  <script src="assets/js/config.js?v=20261214"></script>
-  <script src="assets/js/icons.js?v=20261214"></script>
-  <script src="assets/js/services.js?v=20261214"></script>
-  <script src="admin.js?v=20261214"></script>
+  <script src="assets/js/config.js?v=20261215"></script>
+  <script src="assets/js/icons.js?v=20261215"></script>
+  <script src="assets/js/services.js?v=20261215"></script>
+  <script src="admin.js?v=20261215"></script>
 </body>
 </html>

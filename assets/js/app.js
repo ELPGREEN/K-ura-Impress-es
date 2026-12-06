@@ -321,7 +321,10 @@
 
   function serviceCardHtml(s) {
     const cat = catById(s.category);
-    const popular = s.popular ? '<span class="service-card__tag">Popular</span>' : "";
+    const customBadge = String(s.badge || "").trim();
+    const popular = customBadge
+      ? '<span class="service-card__tag">' + esc(customBadge) + "</span>"
+      : (s.popular ? '<span class="service-card__tag">Popular</span>' : "");
     const priced = s.price != null;
 
     const action = priced
@@ -413,7 +416,18 @@
     const grid = $("#featuredServicesGrid");
     if (!grid) return;
 
-    let featured = SERVICES.filter((s) => s.popular && isAvailable(s));
+    const configured = SERVICES
+      .filter((s) => s.featured === true && isAvailable(s))
+      .slice()
+      .sort((a, b) => {
+        const oa = a.featuredOrder == null ? 999 : Number(a.featuredOrder);
+        const ob = b.featuredOrder == null ? 999 : Number(b.featuredOrder);
+        if (oa !== ob) return oa - ob;
+        return String(a.name || "").localeCompare(String(b.name || ""), "pt-BR");
+      });
+    let featured = configured.slice(0, 6);
+    // Compatibilidade: sem destaques configurados, mantém os populares/primeiros.
+    if (!featured.length) featured = SERVICES.filter((s) => s.popular && isAvailable(s)).slice(0, 6);
     if (!featured.length) featured = SERVICES.filter(isAvailable).slice(0, 3);
     featured = featured.slice(0, 6);
 

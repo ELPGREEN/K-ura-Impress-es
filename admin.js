@@ -17,6 +17,9 @@
   let orderScope = 'active';
   let catalogOverrides = [];
   let catalogFilter = 'all';
+  let newsData = { banner: null, items: [] };
+  let newsFilter = 'all';
+  const NEWS_TYPE_LABEL = { ad: 'Propaganda', news: 'Novidade', promo: 'Promoção' };
 
   const STATUS = [
     { value: 'recebido', label: 'Novo' },
@@ -288,29 +291,36 @@
     const isDocs = which === 'docs';
     const isContacts = which === 'contacts';
     const isCatalog = which === 'catalog';
+    const isNews = which === 'news';
     const btnOrders = $('#tabBtnOrders');
     const btnDocs = $('#tabBtnDocs');
     const btnContacts = $('#tabBtnContacts');
     const btnCatalog = $('#tabBtnCatalog');
+    const btnNews = $('#tabBtnNews');
     const panelOrders = $('#tabOrders');
     const panelDocs = $('#tabDocs');
     const panelContacts = $('#tabContacts');
     const panelCatalog = $('#tabCatalog');
+    const panelNews = $('#tabNews');
     if (!btnOrders || !btnDocs) return;
     btnOrders.classList.toggle('is-active', isOrders);
     btnDocs.classList.toggle('is-active', isDocs);
     if (btnContacts) btnContacts.classList.toggle('is-active', isContacts);
     if (btnCatalog) btnCatalog.classList.toggle('is-active', isCatalog);
+    if (btnNews) btnNews.classList.toggle('is-active', isNews);
     btnOrders.setAttribute('aria-selected', isOrders ? 'true' : 'false');
     btnDocs.setAttribute('aria-selected', isDocs ? 'true' : 'false');
     if (btnContacts) btnContacts.setAttribute('aria-selected', isContacts ? 'true' : 'false');
     if (btnCatalog) btnCatalog.setAttribute('aria-selected', isCatalog ? 'true' : 'false');
+    if (btnNews) btnNews.setAttribute('aria-selected', isNews ? 'true' : 'false');
     panelOrders.hidden = !isOrders;
     panelDocs.hidden = !isDocs;
     if (panelContacts) panelContacts.hidden = !isContacts;
     if (panelCatalog) panelCatalog.hidden = !isCatalog;
+    if (panelNews) panelNews.hidden = !isNews;
     if (isContacts) renderContacts();
     if (isCatalog) loadCatalogAdmin();
+    if (isNews) loadNewsAdmin();
     if (isDocs && window.__kouraLoadClients) window.__kouraLoadClients();
   }
 
@@ -1264,6 +1274,7 @@
     const items = allItems.filter((s) => {
       if (catalogFilter === 'archived') return s.archived === true;
       if (s.archived === true) return false;
+      if (catalogFilter === 'featured') return s.featured === true;
       if (catalogFilter === 'active') return s.active !== false;
       if (catalogFilter === 'paused') return s.active === false;
       return true;
@@ -1289,9 +1300,10 @@
           <span>${escapeHtml(catLabel(s.category))} · ${s.price == null ? 'Sob consulta' : fmtMoney(s.price)}</span>
         </div>
         <span class="catalog-badge ${badgeClass}">${badge}</span>
-        <span class="catalog-origin">${s.base ? 'Base' : 'Novo'}</span>
+        <span class="catalog-origin">${s.base ? 'Base' : 'Novo'}${s.featured ? ' · ★ Destaque' : ''}</span>
         <div class="catalog-row__actions">
           <button type="button" class="btn btn--ghost btn--xs js-catalog-edit" data-id="${escapeHtml(s.id)}">Editar</button>
+          <button type="button" class="btn btn--ghost btn--xs js-catalog-feature" data-id="${escapeHtml(s.id)}" data-featured="${s.featured ? '1' : '0'}">${s.featured ? 'Remover destaque' : 'Destacar'}</button>
           <button type="button" class="btn btn--ghost btn--xs js-catalog-toggle" data-id="${escapeHtml(s.id)}" data-active="${s.active === false ? '0' : '1'}">${s.active === false ? 'Ativar' : 'Pausar'}</button>
           <button type="button" class="btn btn--ghost btn--xs js-catalog-archive" data-id="${escapeHtml(s.id)}" data-archived="${archived ? '1' : '0'}">${archived ? 'Desarquivar' : 'Arquivar'}</button>
           ${s.base ? `<button type="button" class="btn btn--ghost btn--xs js-catalog-remove" data-id="${escapeHtml(s.id)}" data-base="1">Desativar</button>` : `<button type="button" class="btn btn--ghost btn--xs js-catalog-remove" data-id="${escapeHtml(s.id)}" data-base="0">Apagar</button>`}
@@ -1348,6 +1360,11 @@
             <datalist id="catalogImages">${imageOptions}</datalist>
             <img id="catalogImagePreview" class="catalog-image-preview" alt="" ${item && item.image ? `src="${escapeHtml(item.image)}"` : 'hidden'} />
           </label>
+          <div class="docgen__row">
+            <label class="field"><span>Ordem em destaque (menor aparece antes)</span><input type="number" name="featuredOrder" min="0" max="999" step="1" value="${item && item.featuredOrder != null ? item.featuredOrder : ''}" placeholder="0" /></label>
+            <label class="field"><span>Selo curto (ex.: Carro-Chefe, Mais Pedido)</span><input type="text" name="badge" maxlength="40" value="${item ? escapeHtml(item.badge || '') : ''}" placeholder="Carro-Chefe" /></label>
+          </div>
+          <label class="checkout-check"><input type="checkbox" name="featured" ${item && item.featured ? 'checked' : ''} /> Exibir em Serviços em Destaque na loja</label>
           <label class="checkout-check"><input type="checkbox" name="active" ${!item || item.active !== false ? 'checked' : ''} /> Ativo na loja</label>
           <label class="checkout-check"><input type="checkbox" name="archived" ${item && item.archived ? 'checked' : ''} /> Arquivado (fora da vitrine e da fila)</label>
           <div class="account-form__actions">
@@ -1379,6 +1396,9 @@
         desc: form.desc.value.trim(),
         details: form.details.value.split('\n').map((x) => x.trim()).filter(Boolean),
         image: form.image.value.trim(),
+        featured: form.featured.checked,
+        featuredOrder: form.featuredOrder.value === '' ? null : Number(form.featuredOrder.value),
+        badge: form.badge.value.trim(),
         active: form.active.checked,
         archived: form.archived.checked,
         base: item ? Boolean(item.base) : false,
@@ -1389,6 +1409,177 @@
         if (typeof dialog.close === 'function' && dialog.open) dialog.close();
         showAlert('Item salvo no catálogo.', 'success');
         await loadCatalogAdmin();
+      } catch (err) {
+        showAlert(err.message, 'error');
+      }
+    });
+    if (typeof dialog.showModal === 'function') dialog.showModal();
+    else dialog.setAttribute('open', '');
+  }
+
+  /* ---------------- Novidades & Banners ---------------- */
+
+  function newsTypeLabel(type) {
+    return NEWS_TYPE_LABEL[type] || 'Novidade';
+  }
+
+  function newsImageOptions() {
+    const set = new Set();
+    (window.SERVICES || []).forEach((s) => s.image && set.add(s.image));
+    (window.CATEGORIES || []).forEach((c) => c.image && set.add(c.image));
+    if (newsData.banner && newsData.banner.image) set.add(newsData.banner.image);
+    (newsData.items || []).forEach((i) => i.image && set.add(i.image));
+    return Array.from(set).map((u) => `<option value="${escapeHtml(u)}"></option>`).join('');
+  }
+
+  function populateNewsImages() {
+    const dl = document.getElementById('newsImages');
+    if (dl) dl.innerHTML = newsImageOptions();
+  }
+
+  function renderNewsBanner() {
+    const form = document.getElementById('newsBannerForm');
+    if (!form) return;
+    const f = form.elements;
+    const b = newsData.banner || {};
+    f.badge.value = b.badge || '';
+    f.title.value = b.title || '';
+    f.subtitle.value = b.subtitle || '';
+    f.image.value = b.image || '';
+    f.ctaType.value = b.ctaType || 'whatsapp';
+    f.ctaLabel.value = b.ctaLabel || '';
+    f.ctaUrl.value = b.ctaUrl || '';
+    f.active.checked = b.active !== false;
+  }
+
+  function renderNewsAdmin() {
+    const wrap = document.getElementById('newsList');
+    if (!wrap) return;
+    populateNewsImages();
+    renderNewsBanner();
+    const items = (newsData.items || []).filter((i) => {
+      if (newsFilter === 'archived') return i.archived === true;
+      if (i.archived === true) return false;
+      if (newsFilter === 'active') return i.active !== false;
+      if (newsFilter === 'paused') return i.active === false;
+      return true;
+    });
+    if (!items.length) {
+      wrap.innerHTML = '<p class="account-muted">Nenhuma publicação neste filtro. Use “+ Nova publicação”.</p>';
+      return;
+    }
+    const sorted = items.slice().sort((a, b) => {
+      const oa = a.order == null ? 999 : Number(a.order);
+      const ob = b.order == null ? 999 : Number(b.order);
+      if (oa !== ob) return oa - ob;
+      return String(b.createdAt || '').localeCompare(String(a.createdAt || ''));
+    });
+    wrap.innerHTML = sorted.map((i) => {
+      const archived = i.archived === true;
+      const paused = !archived && i.active === false;
+      const badge = archived ? 'Arquivado' : paused ? 'Pausado' : 'Ativo';
+      const badgeClass = archived ? 'is-archived' : paused ? 'is-off' : 'is-on';
+      const valid = i.validUntil ? ' · até ' + i.validUntil.split('-').reverse().join('/') : '';
+      return `
+      <article class="catalog-row news-row ${archived ? 'is-archived' : paused ? 'is-paused' : ''}">
+        <div class="catalog-row__id">
+          <strong>${escapeHtml(i.title)}</strong>
+          <span>${escapeHtml(newsTypeLabel(i.type))}${valid} · ordem ${i.order == null ? 0 : i.order}${i.badge ? ' · ' + escapeHtml(i.badge) : ''}</span>
+        </div>
+        <span class="catalog-badge ${badgeClass}">${badge}</span>
+        <span class="catalog-origin">${i.ctaType === 'whatsapp' ? 'WhatsApp' : i.ctaType === 'link' ? 'Link' : 'Sem CTA'}</span>
+        <div class="catalog-row__actions">
+          <button type="button" class="btn btn--ghost btn--xs js-news-edit" data-id="${escapeHtml(i.id)}">Editar</button>
+          <button type="button" class="btn btn--ghost btn--xs js-news-toggle" data-id="${escapeHtml(i.id)}" data-active="${i.active === false ? '0' : '1'}">${i.active === false ? 'Ativar' : 'Pausar'}</button>
+          <button type="button" class="btn btn--ghost btn--xs js-news-archive" data-id="${escapeHtml(i.id)}" data-archived="${archived ? '1' : '0'}">${archived ? 'Desarquivar' : 'Arquivar'}</button>
+          <button type="button" class="btn btn--ghost btn--xs js-news-delete" data-id="${escapeHtml(i.id)}">Apagar</button>
+        </div>
+      </article>`;
+    }).join('');
+  }
+
+  async function loadNewsAdmin() {
+    const wrap = document.getElementById('newsList');
+    if (wrap) wrap.innerHTML = '<p class="account-muted">Carregando novidades…</p>';
+    try {
+      const data = await api('/api/news');
+      newsData = { banner: data.banner || null, items: data.items || [] };
+    } catch (err) {
+      newsData = { banner: null, items: [] };
+      showAlert(err.message, 'error');
+    }
+    renderNewsAdmin();
+  }
+
+  function openNewsDialog(id) {
+    const item = id ? (newsData.items || []).find((i) => i.id === id) : null;
+    const dialog = document.getElementById('newsDialog');
+    const content = document.getElementById('newsContent');
+    if (!dialog || !content) return;
+    const typeOptions = Object.keys(NEWS_TYPE_LABEL).map((t) => `<option value="${t}" ${item && item.type === t ? 'selected' : (!item && t === 'news' ? 'selected' : '')}>${NEWS_TYPE_LABEL[t]}</option>`).join('');
+    const ctaTypes = [['whatsapp', 'WhatsApp'], ['link', 'Link interno/externo'], ['none', 'Sem botão']]
+      .map(([v, label]) => `<option value="${v}" ${item && item.ctaType === v ? 'selected' : (!item && v === 'whatsapp' ? 'selected' : '')}>${label}</option>`).join('');
+    content.innerHTML = `
+      <div class="admin-profile">
+        <div class="admin-profile__head">
+          <div>
+            <span class="eyebrow">Novidades</span>
+            <h2 id="newsItemTitle">${item ? 'Editar publicação' : 'Nova publicação'}</h2>
+            <p class="account-muted">${item ? escapeHtml(item.id) : 'Aparece em /novidades após atualizar a página.'}</p>
+          </div>
+          <button type="button" class="js-close-news" aria-label="Fechar">×</button>
+        </div>
+        <form id="newsForm" class="account-form">
+          <div class="docgen__row">
+            <label class="field"><span>Tipo</span><select name="type">${typeOptions}</select></label>
+            <label class="field"><span>Ordem (menor aparece antes)</span><input type="number" name="order" min="0" max="999" step="1" value="${item && item.order != null ? item.order : 0}" /></label>
+          </div>
+          <label class="field"><span>Título</span><input type="text" name="title" required maxlength="120" value="${item ? escapeHtml(item.title) : ''}" /></label>
+          <label class="field"><span>Descrição</span><textarea name="description" rows="3" maxlength="800">${item ? escapeHtml(item.description || '') : ''}</textarea></label>
+          <div class="docgen__row">
+            <label class="field"><span>Imagem (assets/… ou URL https)</span><input type="text" name="image" list="newsImages" value="${item ? escapeHtml(item.image || '') : ''}" placeholder="assets/img/services/curriculo.webp" /></label>
+            <label class="field"><span>Selo curto (opcional)</span><input type="text" name="badge" maxlength="40" value="${item ? escapeHtml(item.badge || '') : ''}" placeholder="Promoção" /></label>
+          </div>
+          <div class="docgen__row">
+            <label class="field"><span>Validade (opcional)</span><input type="date" name="validUntil" value="${item ? escapeHtml(item.validUntil || '') : ''}" /></label>
+            <label class="field"><span>Ação do botão</span><select name="ctaType">${ctaTypes}</select></label>
+          </div>
+          <div class="docgen__row">
+            <label class="field"><span>Texto do botão</span><input type="text" name="ctaLabel" maxlength="60" value="${item ? escapeHtml(item.ctaLabel || '') : ''}" placeholder="Falar no WhatsApp" /></label>
+            <label class="field"><span>Mensagem (WhatsApp) ou link</span><input type="text" name="ctaUrl" maxlength="500" value="${item ? escapeHtml(item.ctaUrl || '') : ''}" placeholder="Olá! Quero aproveitar a promoção." /></label>
+          </div>
+          <label class="checkout-check"><input type="checkbox" name="active" ${!item || item.active !== false ? 'checked' : ''} /> Ativo em /novidades</label>
+          <label class="checkout-check"><input type="checkbox" name="archived" ${item && item.archived ? 'checked' : ''} /> Arquivado</label>
+          <div class="account-form__actions">
+            <button type="submit" class="btn btn--primary btn--sm">Salvar</button>
+            <button type="button" class="btn btn--ghost btn--sm js-close-news">Cancelar</button>
+          </div>
+        </form>
+      </div>`;
+    const form = document.getElementById('newsForm');
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const f = form.elements;
+      const payload = {
+        type: f.type.value,
+        order: f.order.value === '' ? 0 : Number(f.order.value),
+        title: f.title.value.trim(),
+        description: f.description.value.trim(),
+        image: f.image.value.trim(),
+        badge: f.badge.value.trim(),
+        validUntil: f.validUntil.value,
+        ctaType: f.ctaType.value,
+        ctaLabel: f.ctaLabel.value.trim(),
+        ctaUrl: f.ctaUrl.value.trim(),
+        active: f.active.checked,
+        archived: f.archived.checked,
+      };
+      if (item) payload.id = item.id;
+      try {
+        await api('/api/news', { method: item ? 'PATCH' : 'POST', body: JSON.stringify(payload) });
+        if (typeof dialog.close === 'function' && dialog.open) dialog.close();
+        showAlert(item ? 'Publicação atualizada.' : 'Publicação criada.', 'success');
+        await loadNewsAdmin();
       } catch (err) {
         showAlert(err.message, 'error');
       }
@@ -1438,10 +1629,59 @@
     const btnDocs = $('#tabBtnDocs');
     const btnContacts = $('#tabBtnContacts');
     const btnCatalog = $('#tabBtnCatalog');
+    const btnNews = $('#tabBtnNews');
     if (btnOrders) btnOrders.addEventListener('click', () => showTab('orders'));
     if (btnDocs) btnDocs.addEventListener('click', () => showTab('docs'));
     if (btnContacts) btnContacts.addEventListener('click', () => showTab('contacts'));
     if (btnCatalog) btnCatalog.addEventListener('click', () => showTab('catalog'));
+    if (btnNews) btnNews.addEventListener('click', () => showTab('news'));
+
+    const newNews = document.getElementById('newNewsItem');
+    if (newNews) newNews.addEventListener('click', () => openNewsDialog(null));
+    const refreshNews = document.getElementById('refreshNewsBtn');
+    if (refreshNews) refreshNews.addEventListener('click', loadNewsAdmin);
+    const clearNewsBanner = document.getElementById('clearNewsBanner');
+    if (clearNewsBanner) clearNewsBanner.addEventListener('click', () => {
+      if (!window.confirm('Remover o banner principal de /novidades?')) return;
+      api('/api/news?id=banner', { method: 'DELETE' })
+        .then(() => { showAlert('Banner removido.', 'success'); loadNewsAdmin(); })
+        .catch((err) => showAlert(err.message, 'error'));
+    });
+
+    $$('#newsFilters [data-news-filter]').forEach((b) => {
+      b.addEventListener('click', () => {
+        newsFilter = b.getAttribute('data-news-filter') || 'all';
+        $$('#newsFilters [data-news-filter]').forEach((x) => x.classList.toggle('is-active', x === b));
+        renderNewsAdmin();
+      });
+    });
+
+    const newsBannerForm = document.getElementById('newsBannerForm');
+    if (newsBannerForm) newsBannerForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const f = newsBannerForm.elements;
+      try {
+        await api('/api/news', {
+          method: 'POST',
+          body: JSON.stringify({
+            banner: {
+              badge: f.badge.value.trim(),
+              title: f.title.value.trim(),
+              subtitle: f.subtitle.value.trim(),
+              image: f.image.value.trim(),
+              ctaType: f.ctaType.value,
+              ctaLabel: f.ctaLabel.value.trim(),
+              ctaUrl: f.ctaUrl.value.trim(),
+              active: f.active.checked,
+            },
+          }),
+        });
+        showAlert('Banner salvo. A página /novidades reflete após atualizar.', 'success');
+        await loadNewsAdmin();
+      } catch (err) {
+        showAlert(err.message, 'error');
+      }
+    });
 
     $$('#catalogFilters [data-catalog-filter]').forEach((b) => {
       b.addEventListener('click', () => {
@@ -1558,6 +1798,50 @@
       }
 
       const catEdit = e.target.closest('.js-catalog-edit');
+      const newsEdit = e.target.closest('.js-news-edit');
+      if (newsEdit) { openNewsDialog(newsEdit.getAttribute('data-id')); return; }
+      if (e.target.closest('.js-close-news')) {
+        const dlg = document.getElementById('newsDialog');
+        if (dlg) { if (typeof dlg.close === 'function' && dlg.open) dlg.close(); else dlg.removeAttribute('open'); }
+        return;
+      }
+      const newsToggle = e.target.closest('.js-news-toggle');
+      if (newsToggle) {
+        const id = newsToggle.getAttribute('data-id');
+        const active = newsToggle.getAttribute('data-active') === '1';
+        api('/api/news', { method: 'PATCH', body: JSON.stringify({ id, active: !active }) })
+          .then(() => { showAlert(!active ? 'Publicação ativada.' : 'Publicação pausada.', 'success'); loadNewsAdmin(); })
+          .catch((err) => showAlert(err.message, 'error'));
+        return;
+      }
+      const newsArchive = e.target.closest('.js-news-archive');
+      if (newsArchive) {
+        const id = newsArchive.getAttribute('data-id');
+        const archived = newsArchive.getAttribute('data-archived') === '1';
+        api('/api/news', { method: 'PATCH', body: JSON.stringify({ id, archived: !archived }) })
+          .then(() => { showAlert(!archived ? 'Publicação arquivada.' : 'Publicação desarquivada.', 'success'); loadNewsAdmin(); })
+          .catch((err) => showAlert(err.message, 'error'));
+        return;
+      }
+      const newsDelete = e.target.closest('.js-news-delete');
+      if (newsDelete) {
+        const id = newsDelete.getAttribute('data-id');
+        if (!window.confirm('Apagar esta publicação? Esta ação não pode ser desfeita.')) return;
+        api('/api/news?id=' + encodeURIComponent(id), { method: 'DELETE' })
+          .then(() => { showAlert('Publicação apagada.', 'success'); loadNewsAdmin(); })
+          .catch((err) => showAlert(err.message, 'error'));
+        return;
+      }
+
+      const catFeature = e.target.closest('.js-catalog-feature');
+      if (catFeature) {
+        const id = catFeature.getAttribute('data-id');
+        const featured = catFeature.getAttribute('data-featured') === '1';
+        api('/api/catalog', { method: 'PATCH', body: JSON.stringify({ id, featured: !featured }) })
+          .then(() => { showAlert(!featured ? 'Item marcado como destaque.' : 'Item removido dos destaques.', 'success'); loadCatalogAdmin(); })
+          .catch((err) => showAlert(err.message, 'error'));
+        return;
+      }
       if (catEdit) { openCatalogDialog(catEdit.getAttribute('data-id')); return; }
       if (e.target.closest('.js-close-catalog')) {
         const dlg = document.getElementById('catalogDialog');
@@ -2541,27 +2825,33 @@ body { font-family: Inter, "Segoe UI", Arial, sans-serif; font-size: 11pt; line-
     const isDocs = which === 'docs';
     const isContacts = which === 'contacts';
     const isCatalog = which === 'catalog';
+    const isNews = which === 'news';
     const btnOrders = $('#tabBtnOrders');
     const btnDocs = $('#tabBtnDocs');
     const btnContacts = $('#tabBtnContacts');
     const btnCatalog = $('#tabBtnCatalog');
+    const btnNews = $('#tabBtnNews');
     const panelOrders = $('#tabOrders');
     const panelDocs = $('#tabDocs');
     const panelContacts = $('#tabContacts');
     const panelCatalog = $('#tabCatalog');
+    const panelNews = $('#tabNews');
     if (!btnOrders || !btnDocs) return;
     btnOrders.classList.toggle('is-active', isOrders);
     btnDocs.classList.toggle('is-active', isDocs);
     if (btnContacts) btnContacts.classList.toggle('is-active', isContacts);
     if (btnCatalog) btnCatalog.classList.toggle('is-active', isCatalog);
+    if (btnNews) btnNews.classList.toggle('is-active', isNews);
     btnOrders.setAttribute('aria-selected', isOrders ? 'true' : 'false');
     btnDocs.setAttribute('aria-selected', isDocs ? 'true' : 'false');
     if (btnContacts) btnContacts.setAttribute('aria-selected', isContacts ? 'true' : 'false');
     if (btnCatalog) btnCatalog.setAttribute('aria-selected', isCatalog ? 'true' : 'false');
+    if (btnNews) btnNews.setAttribute('aria-selected', isNews ? 'true' : 'false');
     panelOrders.hidden = !isOrders;
     panelDocs.hidden = !isDocs;
     if (panelContacts) panelContacts.hidden = !isContacts;
     if (panelCatalog) panelCatalog.hidden = !isCatalog;
+    if (panelNews) panelNews.hidden = !isNews;
     if (isDocs) render();
     if (isContacts) renderContacts();
   }

@@ -13,6 +13,10 @@
     {
       "source": "/conta",
       "destination": "/conta.html"
+    },
+    {
+      "source": "/novidades",
+      "destination": "/novidades.html"
     }
   ],
   "headers": [

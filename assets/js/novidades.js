@@ -1,0 +1,217 @@
+/* novidades.js — banner e cards públicos de /novidades */
+(function () {
+  "use strict";
+
+  const $ = (s, ctx = document) => ctx.querySelector(s);
+  const CFG = window.SITE_CONFIG || {};
+  const WA = String(CFG.whatsapp || "5511995425863").replace(/\D/g, "");
+  const WA_DISPLAY = CFG.whatsappDisplay || "+55 11 99542-5863";
+  const HOURS = "09:00 às 13:00";
+
+  const TYPE = {
+    promo: { label: "Promoção", title: "Promoções", desc: "Condições especiais por tempo limitado.", fallback: "assets/img/services/curriculo.webp" },
+    news: { label: "Novidade", title: "Novidades", desc: "Novos serviços, melhorias e avisos da Kōura.", fallback: "assets/img/services/senha-gov.webp" },
+    ad: { label: "Propaganda", title: "Propagandas", desc: "Dicas e serviços em destaque.", fallback: "assets/img/services/acessorios.webp" },
+  };
+
+  const FALLBACK = {
+    banner: {
+      badge: "Novidade",
+      title: "Novidades, promoções e avisos da Kōura",
+      subtitle: "Condições especiais, novos serviços e recados importantes — tudo em um só lugar, com atendimento humano pelo WhatsApp das 09:00 às 13:00.",
+      image: "assets/img/hero-woman.webp",
+      ctaType: "whatsapp",
+      ctaLabel: "Falar no WhatsApp",
+      ctaUrl: "Olá! Vim pelas novidades da Kōura e quero saber mais.",
+    },
+    items: [
+      {
+        id: "fallback-curriculo",
+        type: "promo",
+        title: "Currículo Objetivo com condição especial",
+        description: "Currículo pronto para ATS, revisado pela equipe e entregue em PDF pelo WhatsApp.",
+        image: "assets/img/services/curriculo.webp",
+        badge: "Carro-Chefe",
+        ctaType: "whatsapp",
+        ctaLabel: "Falar no WhatsApp",
+        ctaUrl: "Olá! Quero aproveitar a promoção do currículo.",
+      },
+      {
+        id: "fallback-gov",
+        type: "news",
+        title: "Suporte Gov.br sem sair de casa",
+        description: "Ajuda com senha, nível da conta e acesso a serviços públicos pelo WhatsApp.",
+        image: "assets/img/services/senha-gov.webp",
+        badge: "Novo",
+        ctaType: "link",
+        ctaLabel: "Ver serviço",
+        ctaUrl: "index.html#servicos",
+      },
+      {
+        id: "fallback-impressao",
+        type: "ad",
+        title: "Impressão e papelaria no mesmo lugar",
+        description: "Impressões, cópias, encadernação e acessórios com atendimento rápido.",
+        image: "assets/img/services/acessorios.webp",
+        badge: "",
+        ctaType: "link",
+        ctaLabel: "Ver catálogo",
+        ctaUrl: "index.html#servicos",
+      },
+    ],
+  };
+
+  function esc(v) {
+    return String(v == null ? "" : v)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function icon(name) {
+    return typeof window.icon === "function" ? window.icon(name) : "";
+  }
+
+  function wa(message) {
+    const text = String(message || "Olá! Vim pelas novidades da Kōura e quero saber mais.").trim();
+    return "https://wa.me/" + WA + "?text=" + encodeURIComponent(text);
+  }
+
+  function ctaFor(opts) {
+    const type = opts.ctaType || "none";
+    const label = String(opts.ctaLabel || "").trim();
+    const url = String(opts.ctaUrl || "").trim();
+    if (type === "whatsapp") {
+      return {
+        href: wa(url || "Olá! Vim pelas novidades da Kōura e quero saber mais."),
+        label: label || "Falar no WhatsApp",
+        cls: "btn--whatsapp",
+        icon: "whatsapp",
+        external: true,
+      };
+    }
+    if (type === "link" && url) {
+      return {
+        href: url,
+        label: label || "Saiba mais",
+        cls: "btn--ghost",
+        icon: "",
+        external: /^https?:\/\//i.test(url),
+      };
+    }
+    return null;
+  }
+
+  function imageFor(item) {
+    const fallback = (TYPE[item.type] || TYPE.news).fallback;
+    return String(item.image || "").trim() || fallback;
+  }
+
+  function imageTag(src, alt, cls) {
+    return '<img class="' + cls + '" src="' + esc(src) + '" alt="' + esc(alt) + '" width="800" height="500" loading="lazy" decoding="async" />';
+  }
+
+  function renderBanner(banner) {
+    const section = $("#newsBanner");
+    if (!section) return;
+    const b = banner && (banner.title || banner.image) ? banner : FALLBACK.banner;
+    const img = $("#newsBannerImage");
+    if (img) {
+      const src = String(b.image || "").trim() || "assets/img/hero-woman.webp";
+      img.src = src;
+      img.onerror = () => { img.onerror = null; img.src = "assets/img/hero-woman.webp"; };
+    }
+    const badge = $("#newsBannerBadge");
+    if (badge) badge.innerHTML = icon("spark") + " " + esc(b.badge || "Novidades Kōura");
+    const title = $("#newsBannerTitle");
+    if (title) title.textContent = b.title || FALLBACK.banner.title;
+    const subtitle = $("#newsBannerSubtitle");
+    if (subtitle) subtitle.textContent = b.subtitle || FALLBACK.banner.subtitle;
+
+    const actions = $("#newsBannerActions");
+    if (actions) {
+      const cta = ctaFor(b);
+      const parts = [];
+      if (cta) {
+        parts.push('<a class="btn btn--primary" href="' + esc(cta.href) + '"' + (cta.external ? ' target="_blank" rel="noopener"' : "") + ">" + icon(cta.icon || "send") + " " + esc(cta.label) + "</a>");
+      }
+      parts.push('<a class="btn btn--ghost btn--ghost-light" href="index.html#servicos">Ver serviços</a>');
+      actions.innerHTML = parts.join("");
+    }
+    const hours = $(".news-hero__hours");
+    if (hours) hours.innerHTML = icon("clock") + " Atendimento " + HOURS + " · WhatsApp " + esc(WA_DISPLAY);
+  }
+
+  function cardHtml(item) {
+    const t = TYPE[item.type] || TYPE.news;
+    const cta = ctaFor(item);
+    const badge = String(item.badge || "").trim();
+    const valid = item.validUntil ? "Válido até " + item.validUntil.split("-").reverse().join("/") : "";
+    const src = imageFor(item);
+    return (
+      '<article class="news-card news-card--' + esc(item.type || "news") + '">' +
+        '<div class="news-card__media">' +
+          imageTag(src, item.title || "", "news-card__img") +
+          '<span class="news-badge news-badge--' + esc(item.type || "news") + '">' + esc(badge || t.label) + "</span>" +
+        "</div>" +
+        '<div class="news-card__body">' +
+          '<div class="news-card__meta">' +
+            '<span class="news-type">' + esc(t.label) + "</span>" +
+            (valid ? '<span class="news-valid">' + esc(valid) + "</span>" : "") +
+          "</div>" +
+          "<h4>" + esc(item.title) + "</h4>" +
+          (item.description ? "<p>" + esc(item.description) + "</p>" : "") +
+          (cta
+            ? '<a class="btn ' + cta.cls + ' btn--sm" href="' + esc(cta.href) + '"' + (cta.external ? ' target="_blank" rel="noopener"' : "") + ">" + (cta.icon ? icon(cta.icon) : "") + esc(cta.label) + "</a>"
+            : "") +
+        "</div>" +
+      "</article>"
+    );
+  }
+
+  function renderItems(items) {
+    const wrap = $("#newsSections");
+    if (!wrap) return;
+    const list = Array.isArray(items) ? items : [];
+    const byType = { promo: [], news: [], ad: [] };
+    list.forEach((i) => {
+      const type = byType[i.type] ? i.type : "news";
+      byType[type].push(i);
+    });
+    const order = ["promo", "news", "ad"];
+    const groups = order.filter((t) => byType[t].length).map((t) => {
+      const meta = TYPE[t];
+      return (
+        '<section class="news-group" data-type="' + t + '">' +
+          '<div class="news-group__head"><h3>' + esc(meta.title) + "</h3><span class=\"news-group__line\" aria-hidden=\"true\"></span></div>" +
+          '<p class="news-group__desc">' + esc(meta.desc) + "</p>" +
+          '<div class="news-grid">' + byType[t].map(cardHtml).join("") + "</div>" +
+        "</section>"
+      );
+    });
+    wrap.innerHTML = groups.join("");
+    if (!groups.length) {
+      wrap.innerHTML = '<p class="account-muted">Nenhuma novidade publicada agora. Fale com a Kōura no WhatsApp ' + esc(WA_DISPLAY) + ".</p>";
+    }
+  }
+
+  async function init() {
+    renderBanner(FALLBACK.banner);
+    renderItems(FALLBACK.items);
+    try {
+      const res = await fetch("/api/news", { headers: { Accept: "application/json" }, credentials: "same-origin" });
+      if (!res.ok) return;
+      const data = await res.json();
+      renderBanner(data.banner || FALLBACK.banner);
+      renderItems(Array.isArray(data.items) && data.items.length ? data.items : FALLBACK.items);
+    } catch (err) {
+      // mantém o fallback estático
+      console.warn("novidades: usando conteúdo padrão", err);
+    }
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();
