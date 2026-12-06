@@ -3586,3 +3586,9 @@ body.is-expanding { overflow: hidden; }
   .catalog-row__id { grid-column: 1 / -1; }
   .catalog-row__actions { grid-column: 1 / -1; justify-content: flex-start; }
 }
+
+/* Carrinho — sugestões (upsell) */
+.cart-suggest { display: grid; gap: 6px; margin: 10px 0; padding: 10px 12px; border: 1px dashed rgba(14,75,69,0.22); border-radius: 10px; background: #fbfefd; }
+.cart-suggest__title { margin: 0 0 2px; font-size: 0.78rem; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; color: #516b67; }
+.cart-suggest__item { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.86rem; color: #1a3d38; }
+.cart-suggest__item small { display: block; color: #5e6e6a; font-size: 0.78rem; }

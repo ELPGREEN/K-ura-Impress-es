@@ -8,8 +8,9 @@ const {
   sendJson,
   rejectCrossOrigin,
 } = require('./_lib/auth');
-const { redisGet, rateLimit, getClientIp, hasRedis } = require('./_lib/redis');
+const { redisGet, redisCommand, rateLimit, getClientIp, hasRedis } = require('./_lib/redis');
 const { listOrders, getOrder, createOrder, saveOrder } = require('./_lib/orders-store');
+const { priceItems } = require('./_lib/order-pricing');
 
 const PAYMENT_METHODS = ['pix', 'dinheiro', 'cartao', 'isento', ''];
 const PAYMENT_PREFERENCES = ['a_combinar', 'pix', 'dinheiro', 'cartao'];
@@ -151,6 +152,7 @@ function publicOrder(order, { includeContact = true, admin = false } = {}) {
       ? order.notifications[order.notifications.length - 1]
       : null,
     adminNote: admin ? (order.adminNote || '') : undefined,
+    financeAudit: admin && Array.isArray(order.financeAudit) ? order.financeAudit.slice(-20) : undefined,
     source: order.source || 'site',
     paymentPreference: order.paymentPreference || 'a_combinar',
     deliveryMethod: order.deliveryMethod || 'whatsapp',
@@ -227,8 +229,31 @@ module.exports = async function handler(req, res) {
       }
 
       const body = await readJsonBody(req);
-      const items = normalizeItems(body.items);
+      let items = normalizeItems(body.items);
       if (!items.length) return sendJson(res, 400, { error: 'Carrinho vazio ou inválido.' });
+
+      const source = body.source ? cleanStr(body.source, 40) : 'site';
+      const requestId = cleanStr(body.requestId, 80);
+      if (requestId && !/^[A-Za-z0-9_-]{8,80}$/.test(requestId)) {
+        return sendJson(res, 400, { error: 'Identificador de requisição inválido.' });
+      }
+      if (requestId) {
+        const key = 'koura:idem:' + requestId;
+        const savedProtocol = await redisGet(key);
+        if (savedProtocol) {
+          const existing = await getOrder(savedProtocol);
+          if (existing) {
+            return sendJson(res, 200, { ok: true, order: publicOrder(existing), idempotent: true });
+          }
+        }
+      }
+
+      // Preço canônico: só confia no servidor (site). Admin manual/legado mantém o informado.
+      if (source === 'site') {
+        const priced = await priceItems(items);
+        if (priced.error) return sendJson(res, 400, { error: priced.error });
+        items = priced.items;
+      }
 
       const name = cleanStr(body.name, 120);
       const email = normalizeEmail(body.email);
@@ -305,7 +330,7 @@ module.exports = async function handler(req, res) {
         archived: archivedIn,
         notifications: [],
         adminNote: '',
-        source: body.source ? cleanStr(body.source, 40) : 'site',
+        source,
         paymentPreference,
         deliveryMethod,
         deliveryNotes,
@@ -322,6 +347,13 @@ module.exports = async function handler(req, res) {
         }
       }
       if (!created) return sendJson(res, 500, { error: 'Não foi possível registrar o pedido. Tente novamente.' });
+      if (requestId) {
+        try {
+          await redisCommand(['SET', 'koura:idem:' + requestId, order.protocol, 'EX', '86400']);
+        } catch (err) {
+          console.error('idempotency save error', err);
+        }
+      }
       return sendJson(res, 201, { ok: true, order: publicOrder(order) });
     }
 
@@ -334,6 +366,13 @@ module.exports = async function handler(req, res) {
 
       const order = await getOrder(protocol);
       if (!order) return sendJson(res, 404, { error: 'Pedido não encontrado.' });
+      const beforeFinance = {
+        serviceValue: order.serviceValue,
+        officialFee: order.officialFee,
+        paidAmount: order.paidAmount,
+        paymentStatus: order.paymentStatus,
+        finalPrice: order.finalPrice,
+      };
 
       if (body.paymentPreference !== undefined) {
         const pp = cleanStr(body.paymentPreference, 20);
@@ -518,6 +557,18 @@ module.exports = async function handler(req, res) {
       if (body.adminNote !== undefined) {
         order.adminNote = cleanStr(body.adminNote, 1000);
       }
+      const finChanged = [];
+      ['serviceValue', 'officialFee', 'paidAmount', 'paymentStatus', 'finalPrice'].forEach((field) => {
+        if (JSON.stringify(beforeFinance[field]) !== JSON.stringify(order[field])) {
+          finChanged.push({ field, from: beforeFinance[field], to: order[field] });
+        }
+      });
+      if (finChanged.length) {
+        order.financeAudit = Array.isArray(order.financeAudit) ? order.financeAudit : [];
+        finChanged.forEach((c) => order.financeAudit.push({ ...c, at: nowIso(), by: 'admin' }));
+        if (order.financeAudit.length > 100) order.financeAudit = order.financeAudit.slice(-100);
+      }
+
       order.updatedAt = nowIso();
       await saveOrder(order);
       return sendJson(res, 200, { ok: true, order: publicOrder(order, { admin: true }) });

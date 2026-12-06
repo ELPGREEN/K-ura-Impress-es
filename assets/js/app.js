@@ -12,6 +12,7 @@
   const PAGE_CATEGORY = document.body.dataset.category || null;
 
   const CART_KEY = "koura-cart-v1";
+  let pendingRequestId = null;
   const CAT_LABEL = {
     gov: "Governamental",
     docs: "Documentos",
@@ -524,6 +525,28 @@
     if (checkout) checkout.disabled = state.cart.length === 0;
     if (clear) clear.hidden = state.cart.length === 0;
 
+    const suggestions = $("#cartSuggestions");
+    if (suggestions) {
+      if (!state.cart.length) {
+        suggestions.hidden = true;
+        suggestions.innerHTML = "";
+      } else {
+        const inCart = new Set(state.cart.map((i) => i.id));
+        const picks = SERVICES.filter((s) => s.active !== false && s.price != null && !inCart.has(s.id))
+          .sort((a, b) => (Number(Boolean(b.popular)) - Number(Boolean(a.popular))) || (Number(a.price) - Number(b.price)))
+          .slice(0, 2);
+        suggestions.hidden = picks.length === 0;
+        suggestions.innerHTML = picks.length
+          ? '<p class="cart-suggest__title">Complete seu pedido</p>' +
+            picks.map((s) =>
+              '<div class="cart-suggest__item"><span>' + esc(s.name) +
+              '<small>' + money(s.price) + '</small></span>' +
+              '<button class="btn btn--ghost btn--sm" type="button" data-add="' + esc(s.id) + '">Adicionar</button></div>'
+            ).join('')
+          : "";
+      }
+    }
+
     if (!itemsWrap) return;
 
     if (!state.cart.length) {
@@ -772,7 +795,14 @@
     const btn = $("#checkoutBtn");
     if (btn) { btn.disabled = true; btn.setAttribute("aria-busy", "true"); }
 
+    if (!pendingRequestId) {
+      pendingRequestId = (window.crypto && crypto.randomUUID)
+        ? crypto.randomUUID()
+        : "req-" + Date.now() + "-" + Math.random().toString(36).slice(2, 10);
+    }
+
     let protocol = "";
+    let createdOrder = null;
     try {
       const result = await createOrder({
         name: identity.name,
@@ -780,22 +810,30 @@
         email: identity.email,
         items,
         source: "site",
+        requestId: pendingRequestId,
         paymentPreference: identity.paymentPreference,
         deliveryMethod: identity.deliveryMethod,
         deliveryNotes: identity.notes,
       });
       protocol = (result.order && result.order.protocol) || "";
+      createdOrder = result.order || null;
+      pendingRequestId = null;
     } catch (err) {
       // fallback: segue para WhatsApp mesmo sem registro (não perde o pedido)
       console.warn("Falha ao registrar pedido:", err);
       toast("Não foi possível registrar o pedido no sistema, mas vou abrir o WhatsApp.");
     }
 
-    const lines = state.cart.map((item) => {
-      const s = byId(item.id);
-      const total = s.price != null ? " — " + money(Number(s.price) * item.qty) : "";
-      return "• " + item.qty + "x " + s.name + total;
-    });
+    const lines = createdOrder && Array.isArray(createdOrder.items) && createdOrder.items.length
+      ? createdOrder.items.map((it) => {
+          const total = it.unitPrice != null ? " — " + money(Number(it.unitPrice) * it.qty) : "";
+          return "• " + it.qty + "x " + it.name + total;
+        })
+      : state.cart.map((item) => {
+          const s = byId(item.id);
+          const total = s && s.price != null ? " — " + money(Number(s.price) * item.qty) : "";
+          return "• " + item.qty + "x " + (s ? s.name : item.id) + total;
+        });
 
     const msgLines = [
       "Olá! Gostaria de solicitar os serviços abaixo:",
@@ -808,7 +846,7 @@
       "*Itens:*",
       ...lines,
       "",
-      "Total estimado: " + money(cartTotal()),
+      "Total estimado: " + (createdOrder ? money(createdOrder.total) : money(cartTotal())),
       "",
       "Aguardo a confirmação de prazo e pagamento. Obrigado!",
     ];

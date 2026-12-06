@@ -1,0 +1,162 @@
+[
+  {
+    "id": "boletos",
+    "name": "Boletos e segunda via de contas",
+    "category": "digital",
+    "price": 2.5,
+    "unit": "por boleto",
+    "active": true
+  },
+  {
+    "id": "senha-gov",
+    "name": "Recuperação de senha Gov.br",
+    "category": "gov",
+    "price": 17,
+    "unit": "por atendimento",
+    "active": true
+  },
+  {
+    "id": "passaporte",
+    "name": "Solicitação e agendamento de passaporte",
+    "category": "gov",
+    "price": 99,
+    "unit": "por solicitação",
+    "active": true
+  },
+  {
+    "id": "carteirinha-visitante",
+    "name": "Carteirinha de visitante",
+    "category": "docs",
+    "price": 25,
+    "unit": "por carteirinha",
+    "active": true
+  },
+  {
+    "id": "curriculo",
+    "name": "Elaboração de currículo",
+    "category": "emp",
+    "price": 17,
+    "unit": "por currículo",
+    "active": true
+  },
+  {
+    "id": "carteirinha-pesca",
+    "name": "Carteirinha de pesca",
+    "category": "docs",
+    "price": 17,
+    "unit": "por solicitação",
+    "active": true
+  },
+  {
+    "id": "cpfl",
+    "name": "Troca de nome na conta CPFL",
+    "category": "digital",
+    "price": 17,
+    "unit": "por troca",
+    "active": true
+  },
+  {
+    "id": "contratos",
+    "name": "Contratos de locação, compra e venda",
+    "category": "emp",
+    "price": null,
+    "unit": "orçamento personalizado",
+    "active": true
+  },
+  {
+    "id": "lanhouse",
+    "name": "Serviços de Lan House",
+    "category": "digital",
+    "price": null,
+    "unit": "consulte o tempo de uso",
+    "active": true
+  },
+  {
+    "id": "apostilas",
+    "name": "Impressão de apostilas",
+    "category": "impressao",
+    "price": null,
+    "unit": "a partir do número de páginas",
+    "active": true
+  },
+  {
+    "id": "plastificacao",
+    "name": "Plastificação até A3",
+    "category": "impressao",
+    "price": null,
+    "unit": "por documento",
+    "active": true
+  },
+  {
+    "id": "encadernacao",
+    "name": "Encadernação de apostilas",
+    "category": "impressao",
+    "price": null,
+    "unit": "por volume",
+    "active": true
+  },
+  {
+    "id": "mei",
+    "name": "Abertura e fechamento de MEI",
+    "category": "gov",
+    "price": 80,
+    "unit": "por serviço",
+    "active": true
+  },
+  {
+    "id": "gov-prata",
+    "name": "Alteração da conta Gov.br para nível Prata",
+    "category": "gov",
+    "price": 20,
+    "unit": "por conta",
+    "active": true
+  },
+  {
+    "id": "scanner",
+    "name": "Scanner e digitalização de documentos",
+    "category": "impressao",
+    "price": 5,
+    "unit": "por documento",
+    "active": true
+  },
+  {
+    "id": "laser-a3",
+    "name": "Impressão a laser tamanho A3",
+    "category": "impressao",
+    "price": 8,
+    "unit": "por página",
+    "active": true
+  },
+  {
+    "id": "imposto-renda",
+    "name": "Declaração de Imposto de Renda",
+    "category": "gov",
+    "price": 150,
+    "unit": "por declaração",
+    "active": true
+  },
+  {
+    "id": "certidoes",
+    "name": "Antecedentes criminais e certidões",
+    "category": "docs",
+    "price": 7,
+    "unit": "por certidão",
+    "active": true
+  },
+  {
+    "id": "acessorios",
+    "name": "Acessórios para celular",
+    "category": "produtos",
+    "price": null,
+    "unit": "consulte modelos e valores",
+    "active": true
+  },
+  {
+    "id": "licenciamento",
+    "name": "Licenciamento veicular",
+    "category": "docs",
+    "price": 25,
+    "unit": "por veículo",
+    "active": true
+  }
+]

@@ -502,6 +502,7 @@
           <span><strong>E-mail:</strong> ${escapeHtml(order.email || '—')}</span>
           <span><strong>Pagamento pref.:</strong> ${escapeHtml(PREF_LABELS[order.paymentPreference] || 'A combinar')}</span>
           <span><strong>Entrega:</strong> ${escapeHtml(DELIVERY_LABELS[order.deliveryMethod] || 'WhatsApp')}${order.deliveryNotes ? ' · ' + escapeHtml(order.deliveryNotes) : ''}</span>
+          ${Array.isArray(order.financeAudit) && order.financeAudit.length ? `<span><strong>Auditoria fin.:</strong> ${order.financeAudit.length} alteração(ões)</span>` : ''}
           ${phone ? `<button type="button" class="btn btn--ghost btn--xs js-history" data-phone="${escapeHtml(phone)}">Histórico (${hist})</button>` : ''}
         </div>
 
