@@ -44,6 +44,19 @@ function cleanNotes(v) {
   return String(v || '').trim().slice(0, 1000);
 }
 
+function cleanProfile(p) {
+  const src = p && typeof p === 'object' ? p : {};
+  const f = (v, max) => String(v || '').trim().slice(0, max);
+  return {
+    city: f(src.city, 80),
+    objective: f(src.objective, 300),
+    summary: f(src.summary, 1200),
+    experience: f(src.experience, 3000),
+    education: f(src.education, 1200),
+    skills: f(src.skills, 600),
+  };
+}
+
 function makeRecoveryCode() {
   const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   const bytes = crypto.randomBytes(8);
@@ -235,6 +248,7 @@ module.exports = async function handler(req, res) {
         customer.name = name;
         customer.whatsapp = whatsapp;
         customer.notes = notes;
+        if (body.profile !== undefined) customer.profile = cleanProfile(body.profile);
         customer.updatedAt = new Date().toISOString();
         await writeCustomer(customer);
         setCustomerCookie(res, { email: customer.email, name: customer.name, v: Number(customer.sessionVersion || 0) });
