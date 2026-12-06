@@ -1,4 +1,5 @@
 // api/customer-auth.js - Cadastro/login/perfil do cliente
+const crypto = require('crypto');
 const {
   getCustomerSession,
   setCustomerCookie,
@@ -38,6 +39,14 @@ function cleanName(v) {
 
 function cleanNotes(v) {
   return String(v || '').trim().slice(0, 1000);
+}
+
+function makeRecoveryCode() {
+  const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const bytes = crypto.randomBytes(8);
+  let out = '';
+  for (let i = 0; i < 8; i += 1) out += alphabet[bytes[i] % alphabet.length];
+  return out.slice(0, 4) + '-' + out.slice(4);
 }
 
 async function readCustomer(email) {
@@ -102,6 +111,7 @@ module.exports = async function handler(req, res) {
         const existing = await readCustomer(email);
         if (existing) return sendJson(res, 409, { error: 'Já existe uma conta com este e-mail.' });
 
+        const recoveryCode = makeRecoveryCode();
         const now = new Date().toISOString();
         const customer = {
           email,
@@ -109,12 +119,13 @@ module.exports = async function handler(req, res) {
           whatsapp,
           notes: '',
           passwordHash: hashPassword(password),
+          recoveryHash: hashPassword(recoveryCode),
           createdAt: now,
           updatedAt: now,
         };
         await writeCustomer(customer);
         setCustomerCookie(res, { email, name });
-        return sendJson(res, 201, { ok: true, customer: publicProfile(customer) });
+        return sendJson(res, 201, { ok: true, customer: publicProfile(customer), recoveryCode });
       }
 
       if (action === 'login') {
@@ -137,6 +148,45 @@ module.exports = async function handler(req, res) {
 
         setCustomerCookie(res, { email: customer.email, name: customer.name || '' });
         return sendJson(res, 200, { ok: true, customer: publicProfile(customer) });
+      }
+
+      if (action === 'recover') {
+        const rl = await rateLimit(`customer-recover:${ip}`, 10, 60 * 15);
+        if (!rl.ok) {
+          res.setHeader('Retry-After', String(rl.reset || 900));
+          return sendJson(res, 429, { error: 'Muitas tentativas. Aguarde alguns minutos.' });
+        }
+
+        const email = normalizeEmail(body.email);
+        const code = String(body.code || '').trim().toUpperCase();
+        const newPassword = String(body.newPassword || '');
+        if (!isValidEmail(email) || !code) return sendJson(res, 400, { error: 'Informe e-mail e código de recuperação.' });
+        if (newPassword.length < 8) return sendJson(res, 400, { error: 'A nova senha deve ter pelo menos 8 caracteres.' });
+
+        const customer = await readCustomer(email);
+        if (!customer || !customer.recoveryHash || !verifyPassword(code, customer.recoveryHash)) {
+          return sendJson(res, 401, { error: 'E-mail ou código de recuperação inválidos.' });
+        }
+
+        const newCode = makeRecoveryCode();
+        customer.passwordHash = hashPassword(newPassword);
+        customer.recoveryHash = hashPassword(newCode);
+        customer.updatedAt = new Date().toISOString();
+        await writeCustomer(customer);
+        setCustomerCookie(res, { email: customer.email, name: customer.name || '' });
+        return sendJson(res, 200, { ok: true, customer: publicProfile(customer), recoveryCode: newCode });
+      }
+
+      if (action === 'regen_code') {
+        const session = getCustomerSession(req);
+        if (!session || !session.email) return sendJson(res, 401, { error: 'Faça login para continuar.' });
+        const customer = await readCustomer(session.email);
+        if (!customer) return sendJson(res, 404, { error: 'Conta não encontrada.' });
+        const newCode = makeRecoveryCode();
+        customer.recoveryHash = hashPassword(newCode);
+        customer.updatedAt = new Date().toISOString();
+        await writeCustomer(customer);
+        return sendJson(res, 200, { ok: true, recoveryCode: newCode });
       }
 
       if (action === 'update') {

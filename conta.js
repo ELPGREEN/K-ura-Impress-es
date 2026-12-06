@@ -36,7 +36,8 @@
       recebido: 'Novo',
       aguardando_documentos: 'Aguardando Dados',
       em_andamento: 'Em Andamento',
-      aguardando_pagamento: 'Aguardando Pagamento',
+      pronto: 'Pronto',
+      aguardando_pagamento: 'Pronto',
       concluido: 'Concluído',
       cancelado: 'Cancelado',
     };
@@ -102,6 +103,19 @@
   function showAuth() {
     authPanel.hidden = false;
     dashPanel.hidden = true;
+  }
+
+  function showRecoveryBox(code) {
+    if (!code) return;
+    const box = $('#recoveryBox');
+    const codeEl = $('#recoveryCode');
+    if (codeEl) codeEl.textContent = code;
+    if (box) box.hidden = false;
+  }
+
+  function hideRecoveryBox() {
+    const box = $('#recoveryBox');
+    if (box) box.hidden = true;
   }
 
   function showDash(customer) {
@@ -262,7 +276,8 @@
           body: JSON.stringify({ action: 'register', name, email, whatsapp, password }),
         });
         showDash(data.customer);
-        showAlert('Conta criada com sucesso.', 'success');
+        if (data.recoveryCode) showRecoveryBox(data.recoveryCode);
+        showAlert('Conta criada com sucesso. Guarde seu código de recuperação.', 'success');
         await loadOrders();
       } catch (err) {
         showAlert(err.message, 'error');
@@ -304,11 +319,79 @@
       try {
         await api('/api/customer-auth', { method: 'POST', body: JSON.stringify({ action: 'logout' }) });
       } catch { /* ignore */ }
+      hideRecoveryBox();
       showAuth();
       showAlert('Você saiu da conta.', 'info');
     });
 
     $('#refreshOrdersBtn').addEventListener('click', loadOrders);
+
+    // recuperação de senha por código
+    const showRecover = $('#showRecoverBtn');
+    const recoverForm = $('#recoverForm');
+    if (showRecover && recoverForm) {
+      showRecover.addEventListener('click', () => {
+        recoverForm.hidden = !recoverForm.hidden;
+        showRecover.textContent = recoverForm.hidden ? 'Esqueci minha senha / usar código' : 'Voltar para o login';
+      });
+      $('#cancelRecoverBtn').addEventListener('click', () => {
+        recoverForm.reset();
+        recoverForm.hidden = true;
+        showRecover.textContent = 'Esqueci minha senha / usar código';
+      });
+      recoverForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        clearAlert();
+        const email = recoverForm.email.value.trim();
+        const code = recoverForm.code.value.trim();
+        const newPassword = recoverForm.newPassword.value;
+        if (!email || !code) return showAlert('Informe e-mail e código de recuperação.', 'error');
+        if (newPassword.length < 8) return showAlert('A nova senha deve ter pelo menos 8 caracteres.', 'error');
+        const btn = recoverForm.querySelector('button[type="submit"]');
+        btn.disabled = true;
+        try {
+          const data = await api('/api/customer-auth', {
+            method: 'POST',
+            body: JSON.stringify({ action: 'recover', email, code, newPassword }),
+          });
+          recoverForm.reset();
+          recoverForm.hidden = true;
+          showRecover.textContent = 'Esqueci minha senha / usar código';
+          showDash(data.customer);
+          if (data.recoveryCode) showRecoveryBox(data.recoveryCode);
+          showAlert('Senha redefinida. Guarde o novo código de recuperação.', 'success');
+          await loadOrders();
+        } catch (err) {
+          showAlert(err.message, 'error');
+        } finally {
+          btn.disabled = false;
+        }
+      });
+    }
+
+    const copyBtn = $('#copyRecoveryBtn');
+    if (copyBtn) copyBtn.addEventListener('click', async () => {
+      const code = $('#recoveryCode')?.textContent || '';
+      try {
+        await navigator.clipboard.writeText(code);
+        showAlert('Código copiado.', 'success');
+      } catch {
+        showAlert('Selecione e copie o código manualmente.', 'info');
+      }
+    });
+    const closeRecovery = $('#closeRecoveryBox');
+    if (closeRecovery) closeRecovery.addEventListener('click', hideRecoveryBox);
+
+    const regenBtn = $('#regenCodeBtn');
+    if (regenBtn) regenBtn.addEventListener('click', async () => {
+      try {
+        const data = await api('/api/customer-auth', { method: 'POST', body: JSON.stringify({ action: 'regen_code' }) });
+        if (data.recoveryCode) showRecoveryBox(data.recoveryCode);
+        showAlert('Novo código gerado. O anterior deixou de valer.', 'success');
+      } catch (err) {
+        showAlert(err.message, 'error');
+      }
+    });
   }
 
   function renderIcons(root) {

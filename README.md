@@ -136,6 +136,10 @@ As fontes Urbanist, Poppins e Inter estão em `assets/fonts/` e são carregadas 
 Requer **Upstash Redis** + variáveis na Vercel: `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`, `ADMIN_PASSWORD`, `AUTH_SECRET` (veja `.env.example`).
 
 ### `/conta` — painel do cliente
+- Checkout **sem cadastro** continua disponível na loja; a conta é opcional.
+- **Recuperação de senha por código**: no cadastro é gerado um código (exibido uma vez); “Esqueci minha senha / usar código” redefine a senha; é possível gerar novo código logado (o anterior deixa de valer).
+- Status do funil inclui **Pronto** (e o status de pagamento Não pago/Parcial/Pago).
+- Vínculo automático por telefone/e-mail: pedidos de visitante com o mesmo WhatsApp aparecem na conta.
 - Cadastro/login por e-mail e senha (mostrar/ocultar), sessão `HttpOnly` e logout.
 - Pedidos vinculados ao e-mail **ou** WhatsApp do perfil, com protocolo `KOU-...`, data, itens e etiqueta do funil (Novo, Aguardando Dados, Em Andamento, Aguardando Pagamento, Concluído, Cancelado).
 - **Valor fechado** exibido quando o admin lança; senão, total estimado.

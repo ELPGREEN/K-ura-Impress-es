@@ -3472,3 +3472,20 @@ body.is-expanding { overflow: hidden; }
 .doc-21__org { color: var(--cv-accent); }
 .doc-21__bar { background: color-mix(in srgb, var(--cv-accent) 15%, #ffffff); }
 .doc-21__bar i { background: var(--cv-accent); }
+
+/* Conta — recuperação de senha por código */
+.account-link { margin-top: 10px; border: 0; background: none; color: #1e6b5a; font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; padding: 4px 0; align-self: flex-start; }
+.account-link:hover { color: #0a3d35; }
+.account-form__actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.account-recovery { border: 1px dashed #b8ded6; background: #f6fbf9; margin-bottom: 20px; }
+.account-recovery__code {
+  display: inline-block;
+  margin: 6px 0 12px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: #0b1b33;
+  color: #fff;
+  font-family: "SFMono-Regular", Menlo, Consolas, monospace;
+  font-size: 1.15rem;
+  letter-spacing: 0.12em;
+}

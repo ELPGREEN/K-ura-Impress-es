@@ -100,6 +100,29 @@
               </label>
               <button type="submit" class="btn btn--primary">Entrar</button>
             </form>
+            <button type="button" class="account-link" id="showRecoverBtn">Esqueci minha senha / usar código</button>
+            <form id="recoverForm" class="account-form" hidden>
+              <p class="account-muted">Use o código de recuperação gerado no cadastro.</p>
+              <label class="field">
+                <span>E-mail</span>
+                <input type="email" name="email" autocomplete="email" required placeholder="seu@email.com" />
+              </label>
+              <label class="field">
+                <span>Código de recuperação</span>
+                <input type="text" name="code" required placeholder="ABCD-1234" autocomplete="off" />
+              </label>
+              <label class="field">
+                <span>Nova senha (mín. 8 caracteres)</span>
+                <div class="field__password">
+                  <input type="password" name="newPassword" minlength="8" required autocomplete="new-password" />
+                  <button type="button" class="field__toggle" data-toggle-password aria-label="Mostrar senha">Mostrar</button>
+                </div>
+              </label>
+              <div class="account-form__actions">
+                <button type="submit" class="btn btn--primary">Redefinir senha</button>
+                <button type="button" class="btn btn--ghost btn--sm" id="cancelRecoverBtn">Cancelar</button>
+              </div>
+            </form>
           </div>
 
           <div class="account-card">
@@ -127,6 +150,16 @@
               </label>
               <button type="submit" class="btn btn--primary">Criar conta</button>
             </form>
+          </div>
+        </div>
+
+        <div id="recoveryBox" class="account-card account-recovery" hidden>
+          <h2>Guarde seu código de recuperação</h2>
+          <p class="account-muted">Use este código para redefinir a senha se esquecer. Ele é exibido apenas uma vez.</p>
+          <code id="recoveryCode" class="account-recovery__code"></code>
+          <div class="account-form__actions">
+            <button type="button" class="btn btn--primary btn--sm" id="copyRecoveryBtn">Copiar código</button>
+            <button type="button" class="btn btn--ghost btn--sm" id="closeRecoveryBox">Já guardei</button>
           </div>
         </div>
 
@@ -171,6 +204,7 @@
                   </label>
                 </details>
                 <button type="submit" class="btn btn--primary">Salvar dados</button>
+                <button type="button" class="btn btn--ghost btn--sm" id="regenCodeBtn">Gerar novo código de recuperação</button>
               </form>
             </div>
 
