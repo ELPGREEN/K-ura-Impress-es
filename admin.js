@@ -1265,7 +1265,9 @@
       const c = (window.CATEGORIES || []).find((x) => x.id === id);
       return c ? c.name : id;
     };
-    wrap.innerHTML = items.map((s) => `
+    wrap.innerHTML = items.map((s) => {
+      const hasOverride = catalogOverrides.some((o) => o.id === s.id);
+      return `
       <article class="catalog-row ${s.active === false ? 'is-paused' : ''}">
         <div class="catalog-row__id">
           <strong>${escapeHtml(s.name)}</strong>
@@ -1277,8 +1279,10 @@
           <button type="button" class="btn btn--ghost btn--xs js-catalog-edit" data-id="${escapeHtml(s.id)}">Editar</button>
           <button type="button" class="btn btn--ghost btn--xs js-catalog-toggle" data-id="${escapeHtml(s.id)}" data-active="${s.active === false ? '0' : '1'}">${s.active === false ? 'Ativar' : 'Pausar'}</button>
           ${s.base ? `<button type="button" class="btn btn--ghost btn--xs js-catalog-remove" data-id="${escapeHtml(s.id)}" data-base="1">Desativar</button>` : `<button type="button" class="btn btn--ghost btn--xs js-catalog-remove" data-id="${escapeHtml(s.id)}" data-base="0">Remover</button>`}
+          ${s.base && hasOverride ? `<button type="button" class="btn btn--ghost btn--xs js-catalog-reset" data-id="${escapeHtml(s.id)}">Restaurar</button>` : ''}
         </div>
-      </article>`).join('');
+      </article>`;
+    }).join('');
   }
 
   function catalogItemById(id, { includeBase = true } = {}) {
@@ -1522,6 +1526,15 @@
         const active = catToggle.getAttribute('data-active') !== '1';
         api('/api/catalog', { method: 'PATCH', body: JSON.stringify({ id, active }) })
           .then(() => { showAlert(active ? 'Item ativado.' : 'Item pausado.', 'success'); loadCatalogAdmin(); })
+          .catch((err) => showAlert(err.message, 'error'));
+        return;
+      }
+      const catReset = e.target.closest('.js-catalog-reset');
+      if (catReset) {
+        const id = catReset.getAttribute('data-id');
+        if (!window.confirm('Restaurar o item original da loja?')) return;
+        api('/api/catalog?id=' + encodeURIComponent(id), { method: 'DELETE' })
+          .then(() => { showAlert('Item restaurado ao original.', 'success'); loadCatalogAdmin(); })
           .catch((err) => showAlert(err.message, 'error'));
         return;
       }
