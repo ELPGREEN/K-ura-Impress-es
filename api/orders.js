@@ -41,6 +41,17 @@ function resolveMethod(order, rawStatus) {
   return legacy ? legacy.method : '';
 }
 
+const STAGE_TO_STATUS = {
+  new: 'recebido',
+  waiting_info: 'aguardando_documentos',
+  in_progress: 'em_andamento',
+  ready: 'pronto',
+  completed: 'concluido',
+  canceled: 'cancelado',
+};
+const STATUS_TO_STAGE = Object.fromEntries(Object.entries(STAGE_TO_STATUS).map(([k, v]) => [v, k]));
+STATUS_TO_STAGE.aguardando_pagamento = 'ready';
+
 const ORDER_STATUSES = ['recebido', 'aguardando_documentos', 'em_andamento', 'pronto', 'aguardando_pagamento', 'concluido', 'cancelado'];
 
 function cleanStr(v, max) {
@@ -453,6 +464,6 @@ module.exports = async function handler(req, res) {
     return sendJson(res, 405, { error: 'Método não permitido.' });
   } catch (err) {
     console.error('api/orders error', err);
-    return sendJson(res, 500, { error: 'Erro interno.', detail: String((err && err.message) || err).slice(0, 300) });
+    return sendJson(res, 500, { error: 'Erro interno.' });
   }
 };
