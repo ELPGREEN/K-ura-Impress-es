@@ -29,6 +29,14 @@
 - [x] Preenchimento automático + “Salvar no cadastro” (e ao anexar o entregável).
 - [x] Rotas de clientes exigem admin (401 sem sessão).
 
+## Catálogo — produtos e serviços
+- [x] Criar/editar/pausar/ativar/arquivar/desarquivar/apagar itens (base e customizados).
+- [x] Imagem validada (`assets/…` ou URL https), datalist com imagens existentes e preview no admin.
+- [x] Loja e `GET /api/catalog` público ocultam pausados/arquivados; admin vê tudo.
+- [x] Fallback de imagem quebrada para a imagem da categoria.
+- [x] Carrinho limpa itens removidos ao recarregar e avisa o cliente; checkout bloqueia e orienta.
+- [x] Pedidos antigos preservam o snapshot do item (preço/nome da época).
+
 ## Entregáveis do cliente
 - [x] Pedido guarda `deliverable` (tipo, título, HTML/texto/link, nota, publicado).
 - [x] Admin publica pelo diálogo ou pelo gerador (“Anexar ao pedido”).

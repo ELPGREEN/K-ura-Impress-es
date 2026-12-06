@@ -212,6 +212,14 @@ Requer **Upstash Redis** + variáveis na Vercel: `KV_REST_API_URL`/`KV_REST_API_
 - **Escopo seguro**: o CRM consulta `/api/orders?scope=admin`; `/conta` sempre usa a sessão do cliente (não vaza pedidos de terceiros).
 - **Ficha do cliente** (API): `GET /api/customers?email=` (somente admin, sem hash de senha).
 
+### `/admin` — Produtos e Serviços (catálogo)
+- **Criar**: nome, categoria, preço (vazio = sob consulta), unidade, resumo, descrição, itens necessários, ícone e **imagem** (datalist com as imagens de `assets/img/services/` ou URL `https://`).
+- **Editar** itens base e customizados; **Restaurar** volta o item base ao padrão de `services.js`.
+- **Pausar/Ativar** (`active`): some da vitrine e do carrinho, mas continua visível/gerenciável no admin.
+- **Arquivar/Desarquivar** (`archived`): sai da fila principal e da vitrine, preservado para histórico; filtro próprio no admin.
+- **Apagar** (customizados) ou **Desativar** (base) com confirmação; pedidos antigos mantêm o *snapshot* do item.
+- **Filtros**: Todos · Ativos · Pausados · Arquivados. A imagem tem **preview** no diálogo e fallback para a imagem da categoria na loja.
+
 ### `/admin` — Modelos & Gerador PDF (aba interna)
 - Acesso só após o login do admin (nada aparece na loja pública).
 - Modelos A4 prontos: **Currículo Clássico (ATS)**, **Primeiro Emprego/Operacional**, **Declaração** (residência/comparecimento) e **Recibo/Comprovante Kōura**.
