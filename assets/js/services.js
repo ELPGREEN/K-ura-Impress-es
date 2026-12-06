@@ -127,7 +127,7 @@ window.SERVICES = [
     id: "carteirinha-pesca",
     name: "Carteirinha de pesca",
     short: "Solicitação da licença de pesca amadora.",
-    desc: "Solicitamos a carteirinha de pesca amadora e orientamos sobre a validade, categoria e documentos necessários.",
+    desc: "Solicitamos a licença de pescador amador (carteirinha de pesca) e orientamos sobre validade, categoria e documentos necessários.",
     category: "docs",
     price: 17,
     unit: "por solicitação",

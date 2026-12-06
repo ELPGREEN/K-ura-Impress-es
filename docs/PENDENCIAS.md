@@ -23,6 +23,11 @@
 - [x] Sessão do cliente com `sessionVersion`: trocar senha/“sair de todos” invalida cookies antigos. Admin segue HMAC stateless (rotacionar `AUTH_SECRET` revoga todas).
 - [x] Edição de pedido no CRM (nome, WhatsApp, e-mail e itens) com recálculo do estimado.
 
+## Entregáveis do cliente
+- [x] Pedido guarda `deliverable` (tipo, título, HTML/texto/link, nota, publicado).
+- [x] Admin publica pelo diálogo ou pelo gerador (“Anexar ao pedido”).
+- [x] Cliente abre/baixa em `/conta`; rascunhos não aparecem para o cliente.
+
 ## P2 — qualidade
 - [ ] Refatorar `admin.js` (≈2.200 linhas; dois módulos com `showTab`) em `finance.js`, `contacts.js`, `generator.js`.
 - [x] Checagem estática `python3 tools/qa_check.py` (sintaxe JS, HTML, links, arquivos críticos) e Lighthouse 100/100/100 (a11y, boas práticas, SEO).

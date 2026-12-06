@@ -58,11 +58,15 @@
       window.open(d.url, '_blank', 'noopener');
       return;
     }
+    const CSP = '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data: blob:; font-src data:; media-src data:;" />';
+    const withCsp = (html) => /<head[^>]*>/i.test(html)
+      ? html.replace(/<head([^>]*)>/i, '<head$1>' + CSP)
+      : CSP + html;
     const html = d.format === 'html'
-      ? d.content
-      : '<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8" /><title>' + escapeHtml(d.title) +
+      ? withCsp(d.content)
+      : withCsp('<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8" /><title>' + escapeHtml(d.title) +
         '</title><style>body{font-family:Inter,Arial,sans-serif;padding:32px;line-height:1.7;white-space:pre-wrap;color:#16181c}</style></head><body>' +
-        escapeHtml(d.content) + '</body></html>';
+        escapeHtml(d.content) + '</body></html>');
     const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     window.open(url, '_blank', 'noopener');
