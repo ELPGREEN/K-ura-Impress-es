@@ -6,6 +6,7 @@ const {
   readJsonBody,
   sendJson,
   safeEqual,
+  normalizeEmail,
   rejectCrossOrigin,
 } = require('./_lib/auth');
 const { rateLimit, getClientIp } = require('./_lib/redis');
@@ -48,8 +49,14 @@ module.exports = async function handler(req, res) {
       }
 
       const password = String(body.password || '');
+      const adminEmail = normalizeEmail(process.env.ADMIN_EMAIL || 'adm@koura.com');
+      const email = normalizeEmail(body.email);
+      // E-mail é opcional para compatibilidade, mas quando enviado precisa bater.
+      if (email && email !== adminEmail) {
+        return sendJson(res, 401, { error: 'E-mail ou senha incorretos.' });
+      }
       if (!password || !safeEqual(password, adminPassword)) {
-        return sendJson(res, 401, { error: 'Senha incorreta.' });
+        return sendJson(res, 401, { error: 'E-mail ou senha incorretos.' });
       }
 
       setAdminCookie(res, { sub: 'admin' });

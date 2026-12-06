@@ -1117,12 +1117,14 @@
     loginForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       clearAlert();
+      const email = String(loginForm.email.value || '').trim().toLowerCase();
       const password = loginForm.password.value;
+      if (!email) return showAlert('Digite o e-mail do administrador.', 'error');
       if (!password) return showAlert('Digite a senha.', 'error');
       const btn = loginForm.querySelector('button[type="submit"]');
       btn.disabled = true;
       try {
-        await api('/api/auth', { method: 'POST', body: JSON.stringify({ action: 'login', password }) });
+        await api('/api/auth', { method: 'POST', body: JSON.stringify({ action: 'login', email, password }) });
         loginForm.reset();
         showCrm();
         await loadOrders();
