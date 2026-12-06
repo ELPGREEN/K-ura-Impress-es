@@ -31,7 +31,7 @@ window.SITE_CONFIG = {
 
   // Valores exibidos na seção "Sobre"
   stats: [
-    { value: "20+", label: "serviços disponíveis" },
+    { value: "30+", label: "serviços disponíveis" },
     { value: "6", label: "categorias de atendimento" },
     { value: "100%", label: "atendimento pelo WhatsApp" }
   ]
