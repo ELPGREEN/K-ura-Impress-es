@@ -292,7 +292,8 @@ def build_page(html_src: str, cat: dict, cats: list[dict], counts: Counter, bann
 
     title = f'{cat["name"]} | Kōura Impressões'
     desc = cat["desc"]
-    page_url = f'{SITE_URL}/{cat["page"]}'
+    clean_page = cat["page"][:-5] if cat["page"].endswith(".html") else cat["page"]
+    page_url = f'{SITE_URL}/{clean_page}'
     head = re.sub(r"<title>.*?</title>", f"<title>{esc(title)}</title>", head, count=1, flags=re.S)
     head = re.sub(
         r'<meta name="description" content="[^"]*" />',

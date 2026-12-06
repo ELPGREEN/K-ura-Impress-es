@@ -60,6 +60,8 @@ python3 -m http.server 4173
 
 Abra <http://localhost:4173>.
 
+> **URLs**: canonical/OG/sitemap usam caminhos limpos (`/servicos-empresariais`). Os links internos ainda usam `.html` e o `cleanUrls` da Vercel redireciona com 308 — funciona localmente no servidor estático e em produção.
+
 ## Checagem rápida do projeto
 
 ```bash
