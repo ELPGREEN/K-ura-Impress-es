@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <link rel="stylesheet" href="assets/css/styles.css" />
 </head>
-<body class="page-conta">
+<body class="page-conta is-auth-screen">
   <a class="skip-link" href="#conta-main">Ir para o conteúdo principal</a>
 
   <header class="portal-header" role="banner">
@@ -33,9 +33,9 @@
       </div>
 
       <div class="portal-actions">
-        <a class="portal-action" href="/">Voltar para a loja</a>
-        <a class="portal-action" href="/servicos">Catálogo</a>
-        <a class="btn btn--whatsapp btn--sm" href="https://wa.me/5511995425863?text=Ol%C3%A1%21%20Preciso%20de%20atendimento%20da%20K%C5%8Dura%20Impress%C3%B5es." target="_blank" rel="noopener">
+        <a class="portal-action portal-back" href="/">← Voltar ao início</a>
+        <a class="portal-action portal-action--catalog" href="/servicos">Catálogo</a>
+        <a class="btn btn--whatsapp btn--sm portal-wa" href="https://wa.me/5511995425863?text=Ol%C3%A1%21%20Preciso%20de%20atendimento%20da%20K%C5%8Dura%20Impress%C3%B5es." target="_blank" rel="noopener">
           <span data-icon="whatsapp"></span> <span class="btn-label">WhatsApp</span>
           <small class="portal-wa-hours">09:00–13:00</small>
         </a>
@@ -233,18 +233,22 @@
   <footer class="site-footer" role="contentinfo">
     <div class="container">
       <div class="footer__links footer__links--inline">
-        <a href="/">Início</a><a href="/categorias">Categorias</a><a href="/servicos">Serviços</a><a href="/como-funciona">Como funciona</a><a href="/sobre">Sobre</a><a href="/contato">Contato</a><a href="/novidades">Novidades</a><a href="/conta">Minha conta</a>
+        <a href="/">Início</a><a href="/servicos">Serviços</a><a href="/categorias">Categorias</a><a href="/novidades">Novidades</a><a href="/como-funciona">Como funciona</a><a href="/sobre">Sobre</a><a href="/contato">Contato</a><a href="/conta" aria-current="page">Minha conta</a>
       </div>
       <div class="footer__bottom">
         <span>© <span id="year"></span> <span data-bind="brand">Kōura Impressões</span>. Todos os direitos reservados. <span data-bind="hours">09:00 às 13:00</span> · +55 11 99542-5863.</span>
-        <span><a href="/privacidade">Privacidade</a> · <a href="/termos">Termos</a> · Preços sujeitos a confirmação.</span>
+        <div class="footer__legal">
+          <a href="/privacidade">Política de Privacidade</a>
+          <a href="/termos">Termos de Uso</a>
+        </div>
+        <span class="footer__price-note">Preços sujeitos a confirmação no atendimento.</span>
       </div>
     </div>
   </footer>
 
-  <script src="assets/js/config.js?v=20261217"></script>
-  <script src="assets/js/icons.js?v=20261217"></script>
-  <script src="assets/js/services.js?v=20261217"></script>
-  <script src="conta.js?v=20261217"></script>
+  <script src="assets/js/config.js?v=20261218"></script>
+  <script src="assets/js/icons.js?v=20261218"></script>
+  <script src="assets/js/services.js?v=20261218"></script>
+  <script src="conta.js?v=20261218"></script>
 </body>
 </html>

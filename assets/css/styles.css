@@ -4436,3 +4436,68 @@ body.is-expanding { overflow: hidden; }
   .admin-session { padding: 7px 9px; }
   .admin-nav__item { font-size: .8rem; }
 }
+
+/* =========================================================
+   NAVEGAÇÃO PÚBLICA — conta como utilidade e foco visível
+   ========================================================= */
+.nav a.nav__account { color: var(--emerald-700); font-weight: 700; }
+.nav a.nav__account:hover { color: var(--emerald-800); }
+@media (min-width: 1441px) {
+  /* Mantém os 8 itens dentro do container de 1180px em telas grandes. */
+  .header__inner { gap: 12px; }
+  .nav ul { gap: 2px; }
+  .nav a { padding: 9px 7px; font-size: 0.82rem; }
+}
+@media (max-width: 1120px) {
+  .nav a.nav__account {
+    margin-top: 6px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+    border-radius: 0 0 10px 10px;
+  }
+}
+@media (max-width: 380px) {
+  .header__inner { gap: 8px; }
+  .logo { gap: 8px; }
+  .logo__mark { width: 38px; height: 38px; }
+  .logo__name { font-size: 1.08rem; }
+  .header__actions { gap: 6px; }
+  .cart-button, .menu-toggle { padding: 9px 10px; }
+}
+
+/* =========================================================
+   LOGIN / CADASTRO — cabeçalho minimalista, sem menu público
+   ========================================================= */
+.portal-back { font-weight: 700; color: var(--emerald-700); }
+.portal-back:hover { color: var(--emerald-800); }
+body.is-auth-screen .portal-action--catalog,
+body.is-auth-screen .portal-wa,
+body.is-auth-screen .portal-session { display: none !important; }
+body.is-auth-screen .portal-actions { margin-left: auto; }
+@media (max-width: 640px) {
+  body.is-auth-screen .portal-actions {
+    width: auto;
+    display: flex;
+    margin-left: auto;
+  }
+}
+
+/* =========================================================
+   RODAPÉ — leitura, links legais e nota de preços
+   ========================================================= */
+.footer__brand p { margin-top: 18px; max-width: 40ch; }
+.footer__bottom { gap: 10px 24px; align-items: flex-start; }
+.footer__legal { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; }
+.footer__legal a { color: #d7e8e4; font-size: 0.78rem; font-weight: 600; }
+.footer__legal a:hover { color: var(--teal-300); }
+.footer__price-note { flex: 1 1 100%; color: #a9c7c2; font-size: 0.75rem; }
+@media (max-width: 680px) {
+  .footer__bottom { flex-direction: column; align-items: flex-start; }
+  .footer__price-note { max-width: 46ch; }
+}
+@media (max-width: 420px) {
+  .footer__grid { grid-template-columns: 1fr; }
+  .footer__grid > :first-child,
+  .footer__grid > :last-child { grid-column: auto; }
+  .footer__legal { gap: 6px 14px; }
+}

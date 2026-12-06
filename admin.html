@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="assets/css/styles.css" />
 </head>
 <body class="admin-body">
+  <a class="skip-link" href="#admin-main">Ir para o conteúdo principal</a>
   <header class="admin-topbar" role="banner">
     <div class="container admin-topbar__inner">
       <a class="admin-brand" href="/admin" aria-label="Kōura Impressões — painel administrativo">
@@ -40,12 +41,12 @@
         <a class="btn btn--ghost btn--sm" id="adminStoreLink" href="/" target="_blank" rel="noopener" hidden>Ver loja pública</a>
         <button type="button" class="btn btn--ghost btn--sm" id="adminRefreshAllBtn" hidden>Atualizar dados</button>
         <button type="button" class="btn btn--ghost btn--sm" id="adminLogoutBtn" hidden>Sair</button>
-        <a class="btn btn--primary btn--sm" id="adminLoginBack" href="/">Voltar à loja</a>
+        <a class="btn btn--ghost btn--sm" id="adminLoginBack" href="/">← Voltar ao início</a>
       </div>
     </div>
   </header>
 
-  <main class="admin-main">
+  <main class="admin-main" id="admin-main" tabindex="-1">
     <div class="container">
       <div id="adminAlert" class="account-alert" role="status" aria-live="polite" hidden></div>
 
@@ -694,9 +695,9 @@
   <!-- Área de impressão: só o documento sai no PDF -->
   <div id="printRoot" aria-hidden="true"></div>
 
-  <script src="assets/js/config.js?v=20261217"></script>
-  <script src="assets/js/icons.js?v=20261217"></script>
-  <script src="assets/js/services.js?v=20261217"></script>
-  <script src="admin.js?v=20261217"></script>
+  <script src="assets/js/config.js?v=20261218"></script>
+  <script src="assets/js/icons.js?v=20261218"></script>
+  <script src="assets/js/services.js?v=20261218"></script>
+  <script src="admin.js?v=20261218"></script>
 </body>
 </html>

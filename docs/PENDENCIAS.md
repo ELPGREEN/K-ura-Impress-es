@@ -24,7 +24,9 @@
 - [x] Edição de pedido no CRM (nome, WhatsApp, e-mail e itens) com recálculo do estimado.
 
 ## Arquitetura de navegação
-- [x] Menu com os 8 itens e rotas próprias (Início, Categorias, Serviços, Como funciona, Sobre, Contato, Novidades, Minha conta).
+- [x] Menu com os 8 itens e rotas próprias (Início, Serviços, Categorias, Novidades, Como funciona, Sobre, Contato, Minha conta).
+- [x] Login/cadastro com cabeçalho mínimo (marca + voltar ao início), sem menu público.
+- [x] Rodapé em 4 colunas (marca, navegação, categorias, atendimento) com links legais e aviso de preços.
 - [x] Topbar/ticker e banners duplicados removidos da home.
 - [x] Home enxuta: hero único, categorias, destaques, 3 passos e confiança/CTA.
 - [x] Catálogo completo com busca, ordenação e filtros em `/servicos`; busca via `?q`.
@@ -37,7 +39,7 @@
 ## Gerador — dados do cliente
 - [x] Lista de clientes (`SCAN`) e pedidos no seletor do gerador.
 - [x] Perfil profissional salvo no cadastro (`city`, `objective`, `summary`, `experience`, `education`, `skills`).
-- [x] Preenchimento automático + “Salvar no cadastro” (e ao anexar o entregável).
+- [x] Preenchimento automático + botão explícito “Salvar dados no cadastro”.
 - [x] Rotas de clientes exigem admin (401 sem sessão).
 
 ## Catálogo — produtos e serviços

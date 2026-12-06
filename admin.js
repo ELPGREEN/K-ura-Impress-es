@@ -2077,6 +2077,11 @@
 
     const adminNav = document.getElementById('adminNav');
     if (adminNav) {
+      const syncAdminNavOrientation = () => {
+        adminNav.setAttribute('aria-orientation', window.matchMedia('(max-width: 1100px)').matches ? 'horizontal' : 'vertical');
+      };
+      syncAdminNavOrientation();
+      window.addEventListener('resize', syncAdminNavOrientation);
       adminNav.addEventListener('keydown', (e) => {
         const tabs = [...adminNav.querySelectorAll('[role="tab"]')];
         const current = tabs.indexOf(document.activeElement);
@@ -3439,6 +3444,11 @@ body { font-family: Inter, "Segoe UI", Arial, sans-serif; font-size: 11pt; line-
     if (panelNews) panelNews.hidden = !isNews;
     if (isDocs) render();
     if (isContacts) renderContacts();
+    const activeBtn = [btnOverview, btnOrders, btnContacts, btnCatalog, btnNews, btnDocs]
+      .find((b) => b && b.classList.contains('is-active'));
+    if (activeBtn && window.matchMedia('(max-width: 1100px)').matches) {
+      activeBtn.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+    }
   }
 
   /* ---------- preencher a partir de um pedido ---------- */

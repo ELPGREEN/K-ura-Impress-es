@@ -123,12 +123,12 @@
       <nav class="nav" id="nav" aria-label="Navegação principal">
         <ul>
           <li><a href="/">Início</a></li>
-          <li><a href="/categorias" aria-current="page">Categorias</a></li>
           <li><a href="/servicos">Serviços</a></li>
+          <li><a href="/categorias" aria-current="page">Categorias</a></li>
+          <li><a href="/novidades">Novidades</a></li>
           <li><a href="/como-funciona">Como funciona</a></li>
           <li><a href="/sobre">Sobre</a></li>
           <li><a href="/contato">Contato</a></li>
-          <li><a href="/novidades">Novidades</a></li>
           <li><a href="/conta" class="nav__account">Minha conta</a></li>
         </ul>
       </nav>
@@ -211,7 +211,7 @@
   <footer class="footer" role="contentinfo">
     <div class="container">
       <div class="footer__grid">
-        <div>
+        <div class="footer__brand">
           <a class="logo" href="/">
             <span class="sr-only">Página inicial: </span>
             <img class="logo__mark logo__mark--img" src="assets/img/koura-logo.webp" alt="" width="42" height="42" />
@@ -220,7 +220,7 @@
               <span class="logo__tag" data-bind="tagline">Serviços administrativos, documentos e impressão</span>
             </span>
           </a>
-          <p style="margin-top:18px">Central de serviços administrativos, despachante documental e copiadora digital. A antiga R&amp;B Copiadora agora é Kōura Impressões.</p>
+          <p>Central de serviços administrativos, despachante documental e copiadora digital. A antiga R&amp;B Copiadora agora é Kōura Impressões.</p>
           <div class="footer__social" id="footerSocial"></div>
         </div>
 
@@ -228,12 +228,12 @@
           <h3>Navegação</h3>
           <div class="footer__links">
             <a href="/">Início</a>
-            <a href="/categorias">Categorias</a>
             <a href="/servicos">Serviços</a>
+            <a href="/categorias">Categorias</a>
+            <a href="/novidades">Novidades</a>
             <a href="/como-funciona">Como funciona</a>
             <a href="/sobre">Sobre</a>
             <a href="/contato">Contato</a>
-            <a href="/novidades">Novidades</a>
             <a href="/conta">Minha conta</a>
           </div>
         </div>
@@ -247,17 +247,19 @@
           <h3>Atendimento</h3>
           <div class="footer__links">
             <a class="js-wa" href="#" target="_blank" rel="noopener" data-bind="phone"><span class="sr-only">WhatsApp: </span>(11) 99542-5863</a>
+            <span data-bind="hours">09:00 às 13:00 · somente WhatsApp</span>
             <span data-bind="address">Atendimento exclusivo via WhatsApp</span>
-            <span data-bind="hours">09:00 às 13:00 · atendimento exclusivo via WhatsApp</span>
-            <a href="/privacidade">Política de Privacidade</a>
-            <a href="/termos">Termos de Uso</a>
           </div>
         </div>
       </div>
 
       <div class="footer__bottom">
         <span>© <span id="year">2026</span> <span data-bind="brand">Kōura Impressões</span>. Todos os direitos reservados.</span>
-        <span><span data-bind="legacyName">A antiga R&amp;B Copiadora agora é Kōura Impressões</span> · Preços sujeitos a confirmação no atendimento.</span>
+        <div class="footer__legal">
+          <a href="/privacidade">Política de Privacidade</a>
+          <a href="/termos">Termos de Uso</a>
+        </div>
+        <span class="footer__price-note"><span data-bind="legacyName">A antiga R&amp;B Copiadora agora é Kōura Impressões</span> · Preços sujeitos a confirmação no atendimento.</span>
       </div>
     </div>
   </footer>
@@ -443,9 +445,9 @@
   }
   </script>
 
-  <script src="assets/js/config.js?v=20261217" defer></script>
-  <script src="assets/js/icons.js?v=20261217" defer></script>
-  <script src="assets/js/services.js?v=20261217" defer></script>
-  <script src="assets/js/app.js?v=20261217" defer></script>
+  <script src="assets/js/config.js?v=20261218" defer></script>
+  <script src="assets/js/icons.js?v=20261218" defer></script>
+  <script src="assets/js/services.js?v=20261218" defer></script>
+  <script src="assets/js/app.js?v=20261218" defer></script>
 </body>
 </html>

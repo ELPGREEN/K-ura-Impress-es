@@ -35,6 +35,11 @@
 
   function clearAlert() { showAlert(''); }
 
+  /* Login/cadastro usa um cabeçalho mínimo, sem Catálogo/WhatsApp. */
+  function setAuthChrome(isAuth) {
+    document.body.classList.toggle('is-auth-screen', isAuth);
+  }
+
   function fmtMoney(v) {
     return Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
   }
@@ -145,6 +150,7 @@
   function showAuth() {
     authPanel.hidden = false;
     dashPanel.hidden = true;
+    setAuthChrome(true);
     if (portalSession) portalSession.hidden = true;
     if (logoutBtn) logoutBtn.hidden = true;
   }
@@ -198,6 +204,7 @@
   function showDash(customer) {
     authPanel.hidden = true;
     dashPanel.hidden = false;
+    setAuthChrome(false);
     setPortalSession(customer);
     const form = $('#profileForm');
     form.name.value = customer.name || '';
