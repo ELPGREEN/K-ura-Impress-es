@@ -29,6 +29,10 @@
 - [x] Home enxuta: hero único, categorias, destaques, 3 passos e confiança/CTA.
 - [x] Catálogo completo com busca, ordenação e filtros em `/servicos`; busca via `?q`.
 - [x] Rewrites, canonical e sitemap para as novas rotas; responsivo 320–1920+.
+- [x] `/conta`: header com sessão, abas Pedidos/Carrinho/Dados com deep link por hash e teclado (setas/Home/End).
+- [x] `/admin`: topbar com sessão/e-mail, horário e status do Redis; sidebar no desktop e tab bar no mobile.
+- [x] Carrinho: drawer com rolagem própria, formulário do pedido na área rolável e rodapé fixo.
+- [x] Abas horizontais (conta/admin): roda do mouse converte em rolagem e scrollbar fina visível no desktop.
 
 ## Gerador — dados do cliente
 - [x] Lista de clientes (`SCAN`) e pedidos no seletor do gerador.
