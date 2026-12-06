@@ -195,7 +195,7 @@ Requer **Upstash Redis** + variáveis na Vercel: `UPSTASH_REDIS_REST_URL`, `UPST
 - **Situação de pagamento**: **Não pago · Parcial/Sinal · Pago** (com **forma**: Pix, Dinheiro, Cartão ou Isento) e `paidAt` automático.
 - **Topo do painel**: recebido hoje, a receber, serviços/repasses do mês, despesas do mês, lucro líquido e **Exportar CSV**.
 - **Despesas**: `POST/GET/DELETE /api/expenses` em `koura:expenses:<AAAA-MM>` (data, categoria, descrição, valor).
-- **Pedido manual**: botão “+ Novo pedido manual” (itens `qtd; descrição; valor`, valores e status).
+- **Pedido manual**: botão “+ Novo pedido manual” (itens `qtd; descrição; valor`, valores e status) e **edição** de itens/contato em pedidos existentes.
 - **Ficha rápida do cliente**: clique no nome → atendimentos, concluídos, ticket médio, serviços mais pedidos, observações e legado R&B.
 - **Escopo seguro**: o CRM consulta `/api/orders?scope=admin`; `/conta` sempre usa a sessão do cliente (não vaza pedidos de terceiros).
 - **Ficha do cliente** (API): `GET /api/customers?email=` (somente admin, sem hash de senha).

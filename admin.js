@@ -546,6 +546,7 @@
             · Estimado: ${fmtMoney(order.total)}
           </span>
           <div class="admin-order-total-actions">
+            <button type="button" class="btn btn--ghost btn--xs js-edit-order" data-protocol="${escapeHtml(order.protocol)}">Editar</button>
             <button type="button" class="btn btn--ghost btn--xs js-archive" data-protocol="${escapeHtml(order.protocol)}" data-archived="${order.archived ? '1' : '0'}" data-group="${paymentGroupOf(order)}">${order.archived ? 'Desarquivar' : 'Arquivar'}</button>
             <button type="button" class="btn btn--primary btn--xs js-save-finance" data-protocol="${escapeHtml(order.protocol)}">Salvar valores</button>
           </div>
@@ -1046,6 +1047,64 @@
     el.hidden = open;
   }
 
+  /* ---------------- Editar pedido ---------------- */
+
+  function openEditOrder(protocol) {
+    const order = allOrders.find((o) => o.protocol === protocol);
+    const dialog = document.getElementById('editOrderDialog');
+    const content = document.getElementById('editOrderContent');
+    if (!order || !dialog || !content) return;
+    const itemsText = (order.items || []).map((i) => `${i.qty}; ${i.name}; ${i.unitPrice != null ? i.unitPrice : ''}`).join('\n');
+    content.innerHTML = `
+      <div class="admin-profile">
+        <div class="admin-profile__head">
+          <div>
+            <span class="eyebrow">Editar pedido</span>
+            <h2 id="editOrderTitle">${escapeHtml(order.protocol)}</h2>
+            <p class="account-muted">Itens no formato: quantidade; descrição; valor unitário</p>
+          </div>
+          <button type="button" class="js-close-edit" aria-label="Fechar">×</button>
+        </div>
+        <form id="editOrderForm" class="account-form">
+          <label class="field"><span>Nome</span><input type="text" name="name" value="${escapeHtml(order.customerName || '')}" /></label>
+          <label class="field"><span>WhatsApp (com DDD)</span><input type="tel" name="phone" value="${escapeHtml(order.whatsapp || '')}" /></label>
+          <label class="field"><span>E-mail</span><input type="email" name="email" value="${escapeHtml(order.email || '')}" /></label>
+          <label class="field"><span>Itens</span><textarea name="items" rows="4">${escapeHtml(itemsText)}</textarea></label>
+          <div class="account-form__actions">
+            <button type="submit" class="btn btn--primary btn--sm">Salvar pedido</button>
+            <button type="button" class="btn btn--ghost btn--sm js-close-edit">Cancelar</button>
+          </div>
+        </form>
+      </div>`;
+    if (typeof dialog.showModal === 'function') dialog.showModal();
+    else dialog.setAttribute('open', '');
+    const form = document.getElementById('editOrderForm');
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const items = parseManualItems(form.items.value);
+      if (!items.length) return showAlert('Informe ao menos um item.', 'error');
+      const payload = {
+        protocol: order.protocol,
+        customerName: form.name.value.trim(),
+        whatsapp: form.phone.value.trim(),
+        email: form.email.value.trim(),
+        items,
+      };
+      try {
+        const data = await api('/api/orders', { method: 'PATCH', body: JSON.stringify(payload) });
+        const idx = allOrders.findIndex((o) => o.protocol === order.protocol);
+        if (idx !== -1 && data.order) allOrders[idx] = data.order;
+        if (typeof dialog.close === 'function' && dialog.open) dialog.close();
+        showAlert('Pedido atualizado.', 'success');
+        renderStats(allOrders);
+        renderFinance();
+        applyFilters();
+      } catch (err) {
+        showAlert(err.message, 'error');
+      }
+    });
+  }
+
   /* ---------------- Eventos ---------------- */
   function bind() {
     bindPasswordToggles();
@@ -1186,6 +1245,14 @@
             applyFilters();
           })
           .catch(() => {});
+        return;
+      }
+
+      const editBtn = e.target.closest('.js-edit-order');
+      if (editBtn) { openEditOrder(editBtn.getAttribute('data-protocol')); return; }
+      if (e.target.closest('.js-close-edit')) {
+        const dlg = document.getElementById('editOrderDialog');
+        if (dlg) { if (typeof dlg.close === 'function' && dlg.open) dlg.close(); else dlg.removeAttribute('open'); }
         return;
       }
 

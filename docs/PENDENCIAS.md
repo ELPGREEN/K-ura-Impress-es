@@ -20,7 +20,7 @@
 - [x] LGPD: excluir cadastro + anonimizar pedidos (admin → Ficha).
 - [ ] Revisar contabilização de parcial (receita reconhecida só quando `paid`; caixa recebe o sinal).
 - [x] Sessão do cliente com `sessionVersion`: trocar senha/“sair de todos” invalida cookies antigos. Admin segue HMAC stateless (rotacionar `AUTH_SECRET` revoga todas).
-- [ ] Edição de itens de pedido manual após criação.
+- [x] Edição de pedido no CRM (nome, WhatsApp, e-mail e itens) com recálculo do estimado.
 
 ## P2 — qualidade
 - [ ] Refatorar `admin.js` (≈2.200 linhas; dois módulos com `showTab`) em `finance.js`, `contacts.js`, `generator.js`.

@@ -305,6 +305,27 @@ module.exports = async function handler(req, res) {
       const order = await getOrder(protocol);
       if (!order) return sendJson(res, 404, { error: 'Pedido não encontrado.' });
 
+      if (body.items !== undefined) {
+        const newItems = normalizeItems(body.items);
+        if (!newItems.length) return sendJson(res, 400, { error: 'Informe ao menos um item válido.' });
+        order.items = newItems;
+        order.total = calcTotal(newItems);
+      }
+      if (body.customerName !== undefined) {
+        const n = cleanStr(body.customerName, 120);
+        if (n.length < 2) return sendJson(res, 400, { error: 'Nome inválido.' });
+        order.customerName = n;
+      }
+      if (body.whatsapp !== undefined) {
+        const w = cleanPhone(body.whatsapp);
+        if (w && w.length < 10) return sendJson(res, 400, { error: 'WhatsApp inválido (com DDD).' });
+        order.whatsapp = w;
+      }
+      if (body.email !== undefined) {
+        const e = normalizeEmail(body.email);
+        if (e && !isValidEmail(e)) return sendJson(res, 400, { error: 'E-mail inválido.' });
+        order.email = e;
+      }
       if (body.status) {
         const status = cleanStr(body.status, 40);
         if (!ORDER_STATUSES.includes(status)) return sendJson(res, 400, { error: 'Status inválido.' });
