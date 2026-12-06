@@ -3219,11 +3219,9 @@ body.is-expanding { overflow: hidden; }
 .doc-contract__sign strong { display: block; }
 .doc-contract__sign span:last-child { color: #4b5450; font-size: 8.5pt; letter-spacing: .06em; }
 
-/* Gerador — referências Overleaf */
-.docgen__refs { margin-top: 14px; border: 1px solid rgba(14,75,69,0.12); border-radius: 10px; padding: 10px 14px; background: #fbfefd; }
-.docgen__refs summary { cursor: pointer; font-weight: 700; color: #1e6b5a; }
-.docgen__refs summary:hover { color: #0a3d35; }
-.docgen__refs ul { margin: 8px 0 0; padding-left: 18px; display: grid; gap: 4px; }
-.docgen__refs a { color: #145342; font-weight: 600; text-decoration: underline; }
-.docgen__refs a:hover { color: #0a3d35; }
-.docgen__refs .account-muted { margin: 8px 0 0; font-size: 0.8rem; }
+
+
+/* Recibo — blocos De/Para */
+.doc-receipt__parties { display: grid; grid-template-columns: 1fr 1fr; gap: 8mm; margin-bottom: 4mm; }
+.doc-receipt__parties span { display: block; font-size: 8pt; text-transform: uppercase; letter-spacing: 0.08em; color: #0f4a3f; font-weight: 800; margin-bottom: 2px; }
+.doc-receipt__parties strong { display: block; font-size: 10.5pt; }

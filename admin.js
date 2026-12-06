@@ -733,13 +733,21 @@
         </header>
 
         <h1 class="doc-receipt__title">Recibo de Serviço</h1>
-        <p class="doc-receipt__protocol">${protocol ? 'Protocolo: ' + esc(protocol) : 'Protocolo: —'}</p>
 
-        <table>
-          <tbody>
-            <tr><th>Cliente</th><td>${esc(name)}</td><th>WhatsApp</th><td>${esc(fmtPhone(phone) || '—')}</td></tr>
-          </tbody>
-        </table>
+        <div class="doc-receipt__parties">
+          <div>
+            <span>De</span>
+            <strong>Kōura Impressões</strong>
+            +55 11 99542-5863<br/>Atendimento via WhatsApp
+          </div>
+          <div>
+            <span>Para</span>
+            <strong>${esc(name)}</strong>
+            ${esc(fmtPhone(phone) || '—')}${val('email') ? '<br/>' + esc(val('email')) : ''}
+          </div>
+        </div>
+
+        <p class="doc-receipt__meta"><strong>Protocolo:</strong> ${protocol ? esc(protocol) : '—'} &nbsp;·&nbsp; <strong>Data:</strong> ${esc(date)}</p>
 
         ${table}
 
@@ -833,6 +841,98 @@
       </article>`;
   }
 
+  const DOC_CSS = `
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: #fff; color: #16181c; }
+body { font-family: Inter, "Segoe UI", Arial, sans-serif; font-size: 11pt; line-height: 1.45; }
+.doc-sheet { width: 210mm; min-height: 297mm; padding: 16mm 15mm; margin: 0 auto; background: #fff; }
+.doc-sheet h1, .doc-sheet h2, .doc-sheet p { margin: 0; }
+.doc-sheet h1 { font-family: Urbanist, Inter, Arial, sans-serif; font-size: 24pt; line-height: 1.05; letter-spacing: -0.02em; }
+.doc-sheet h2 { font-size: 9.5pt; text-transform: uppercase; letter-spacing: 0.09em; font-weight: 800; color: #0f4a3f; padding-bottom: 3px; border-bottom: 1.2px solid #cfdad7; margin: 0 0 8px; }
+.doc-sheet section { margin-top: 15px; }
+.doc-sheet ul { margin: 0; padding-left: 16px; }
+.doc-sheet li { margin: 2px 0; }
+.doc-muted { color: #4b5450; }
+.doc-classic__contact { margin-top: 7px !important; color: #3c4541; font-size: 10pt; }
+.doc-classic__contact span + span::before { content: " · "; color: #8a9793; }
+.doc-classic__entries p { margin: 0 0 7px; }
+.doc-classic__skills { display: flex; flex-wrap: wrap; gap: 5px 14px; padding: 0; list-style: none; }
+.doc-fj__obj { background: #f1f7f4; border-left: 3px solid #1e6b5a; padding: 10px 12px; border-radius: 4px; }
+.doc-fj__obj h2 { border-bottom: 0; margin-bottom: 4px; }
+.doc-fj__skills { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.doc-fj__skills li { border: 1px solid #cfe0da; background: #f6faf8; padding: 3px 9px; border-radius: 999px; font-size: 9.5pt; }
+.doc-fj__avail { display: inline-block; border: 1px solid #cfe0da; padding: 3px 10px; border-radius: 999px; font-size: 9.5pt; }
+.doc-decl__title { text-align: center; font-size: 15pt !important; letter-spacing: 0.08em; text-transform: uppercase; margin: 8mm 0 10mm !important; }
+.doc-decl__body { text-align: justify; font-size: 11.5pt; line-height: 1.75; text-indent: 12mm; margin-bottom: 10px; }
+.doc-decl__city { text-align: right; margin-top: 14mm !important; }
+.doc-decl__sign { margin-top: 22mm; text-align: center; }
+.doc-decl__line { display: block; width: 75mm; margin: 0 auto 3mm; border-top: 1px solid #1a1d22; }
+.doc-decl__sign strong { display: block; }
+.doc-decl__sign span { display: block; font-size: 9.5pt; color: #4b5450; }
+.doc-receipt__head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; border-bottom: 2px solid #0f4a3f; padding-bottom: 8px; }
+.doc-receipt__brand { font-family: Urbanist, Inter, Arial, sans-serif; font-weight: 800; font-size: 14pt; }
+.doc-receipt__brand span { display: block; font-family: Inter, Arial, sans-serif; font-weight: 500; font-size: 8.5pt; color: #4b5450; }
+.doc-receipt__phone { text-align: right; font-size: 9.5pt; color: #2c3532; }
+.doc-receipt__title { text-align: center; font-size: 15pt !important; margin: 12mm 0 6mm !important; text-transform: uppercase; letter-spacing: 0.06em; }
+.doc-receipt__protocol { text-align: center; color: #4b5450; font-size: 9.5pt; margin-bottom: 8mm !important; }
+.doc-receipt__parties { display: grid; grid-template-columns: 1fr 1fr; gap: 8mm; margin-bottom: 4mm; }
+.doc-receipt__parties span { display: block; font-size: 8pt; text-transform: uppercase; letter-spacing: 0.08em; color: #0f4a3f; font-weight: 800; margin-bottom: 2px; }
+.doc-receipt__parties strong { display: block; font-size: 10.5pt; }
+.doc-receipt table { width: 100%; border-collapse: collapse; margin: 4mm 0; }
+.doc-receipt th, .doc-receipt td { text-align: left; padding: 7px 8px; border-bottom: 1px solid #d8e0dd; font-size: 10pt; vertical-align: top; }
+.doc-receipt th { font-size: 8.5pt; text-transform: uppercase; letter-spacing: 0.06em; color: #0f4a3f; background: #f3f8f6; }
+.doc-receipt .doc-num { text-align: right; white-space: nowrap; }
+.doc-receipt__total { display: flex; justify-content: space-between; align-items: baseline; margin-top: 5mm; padding: 9px 10px; background: #f3f8f6; border-radius: 4px; font-size: 11pt; }
+.doc-receipt__total strong { font-size: 14pt; }
+.doc-receipt__meta { margin-top: 3mm !important; font-size: 9.5pt; color: #3c4541; }
+.doc-receipt__city { margin-top: 10mm !important; text-align: right; font-size: 10pt; }
+.doc-receipt__sign { margin-top: 16mm; text-align: center; font-size: 10pt; }
+.doc-cover__head { border-bottom: 1px solid #cfdad7; padding-bottom: 8px; }
+.doc-cover__head h1 { font-size: 20pt; color: #0a3d35; }
+.doc-cover__date { text-align: right; margin-top: 12mm !important; font-size: 10pt; color: #3c4541; }
+.doc-cover__to { margin: 8mm 0 6mm; }
+.doc-cover__to strong { display: block; font-size: 11pt; }
+.doc-cover__to span { font-size: 10pt; color: #3c4541; }
+.doc-cover p { margin: 0 0 10px; text-align: justify; line-height: 1.65; }
+.doc-cover__close { margin-top: 12mm !important; }
+.doc-cover__sign { margin-top: 5mm !important; }
+.doc-contract { font-size: 10.6pt; }
+.doc-contract__title { text-align: center; font-size: 14pt !important; letter-spacing: .05em; margin-bottom: 8mm !important; }
+.doc-contract h2 { margin-top: 9mm; }
+.doc-contract p { margin: 0 0 8px; text-align: justify; line-height: 1.6; }
+.doc-contract__city { margin-top: 12mm !important; }
+.doc-contract__sign { display: grid; grid-template-columns: 1fr 1fr; gap: 14mm; margin-top: 18mm; text-align: center; font-size: 9.5pt; }
+.doc-contract__sign .doc-decl__line { width: 100%; margin-bottom: 2mm; }
+.doc-contract__sign strong { display: block; }
+.doc-contract__sign span:last-child { color: #4b5450; font-size: 8.5pt; letter-spacing: .06em; }
+.doc-modern__head { border-bottom: 3px solid #0f4a3f; padding-bottom: 8px; }
+.doc-modern__head h1 { font-size: 23pt; color: #0a3d35; }
+.doc-modern__contact { margin-top: 6px !important; color: #3c4541; font-size: 9.8pt; }
+.doc-modern__contact span + span::before { content: " · "; color: #8a9793; }
+.doc-modern__row { display: grid; grid-template-columns: 34mm minmax(0,1fr); gap: 6mm; margin-top: 13px; }
+.doc-modern__row h2 { border-bottom: 0; margin: 0; padding: 0; font-size: 8.8pt; color: #1e6b5a; letter-spacing: .1em; }
+.doc-modern__row p { margin: 0 0 4px; }
+@media print { @page { size: A4; margin: 14mm; } body { background: #fff; } .doc-sheet { width: auto; min-height: auto; margin: 0; padding: 0; } .doc-sheet section { break-inside: avoid; } }
+`;
+
+  function downloadHtml() {
+    render();
+    const safeName = (val('name') || 'documento').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase();
+    const html = '<!DOCTYPE html>\n<html lang="pt-BR">\n<head>\n<meta charset="utf-8" />\n<meta name="viewport" content="width=device-width, initial-scale=1" />\n<title>' +
+      esc((val('name') || 'Documento') + ' — Kōura Impressões') +
+      '</title>\n<style>' + DOC_CSS + '</style>\n</head>\n<body>\n' + preview.innerHTML + '\n</body>\n</html>\n';
+    const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'koura-' + currentTemplate() + (safeName ? '-' + safeName : '') + '.html';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 4000);
+    setStatus('HTML do modelo baixado — abre em qualquer navegador e imprime em A4.');
+  }
+
   /* ---------- impressão ---------- */
   function printDoc() {
     const root = document.getElementById('printRoot');
@@ -923,6 +1023,8 @@
     if (addItemBtn) addItemBtn.addEventListener('click', () => { addItemRow(); render(); saveDraft(); });
 
     $('#docPrintBtn').addEventListener('click', printDoc);
+    const downloadBtn = $('#docDownloadBtn');
+    if (downloadBtn) downloadBtn.addEventListener('click', downloadHtml);
     $('#docSaveDraftBtn').addEventListener('click', () => saveDraft(true));
     $('#docLoadDraftBtn').addEventListener('click', () => loadDraft(false));
     $('#docClearBtn').addEventListener('click', () => {
