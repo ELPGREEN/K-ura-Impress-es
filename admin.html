@@ -414,6 +414,7 @@
               <div class="docgen__actions">
                 <button type="button" class="btn btn--primary" id="docPrintBtn">Imprimir / Salvar PDF</button>
                 <button type="button" class="btn btn--ghost btn--sm" id="docDownloadBtn">Baixar HTML</button>
+                <button type="button" class="btn btn--primary btn--sm" id="docAttachBtn" hidden>Anexar ao pedido</button>
                 <button type="button" class="btn btn--ghost btn--sm" id="docSaveDraftBtn">Salvar rascunho</button>
                 <button type="button" class="btn btn--ghost btn--sm" id="docLoadDraftBtn">Restaurar rascunho</button>
                 <button type="button" class="btn btn--ghost btn--sm" id="docClearBtn">Limpar</button>
@@ -467,6 +468,10 @@
       </section>
     </div>
   </main>
+
+  <dialog id="deliverableDialog" class="admin-profile-dialog" aria-labelledby="deliverableTitle">
+    <div id="deliverableContent"></div>
+  </dialog>
 
   <dialog id="editOrderDialog" class="admin-profile-dialog" aria-labelledby="editOrderTitle">
     <div id="editOrderContent"></div>

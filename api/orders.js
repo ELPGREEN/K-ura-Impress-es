@@ -12,6 +12,10 @@ const { redisGet, rateLimit, getClientIp, hasRedis } = require('./_lib/redis');
 const { listOrders, getOrder, createOrder, saveOrder } = require('./_lib/orders-store');
 
 const PAYMENT_METHODS = ['pix', 'dinheiro', 'cartao', 'isento', ''];
+const PAYMENT_PREFERENCES = ['a_combinar', 'pix', 'dinheiro', 'cartao'];
+const DELIVERY_METHODS = ['whatsapp', 'email', 'retirada'];
+const DELIVERABLE_TYPES = ['curriculo', 'contrato', 'declaracao', 'recibo', 'produto', 'outro'];
+const DELIVERABLE_FORMATS = ['html', 'text', 'link'];
 const LEGACY_PAYMENT = {
   pendente: { status: 'unpaid', method: '' },
   sinal_50: { status: 'partial', method: '' },
@@ -93,7 +97,7 @@ function calcTotal(items) {
   return items.reduce((sum, it) => sum + (it.unitPrice != null ? it.unitPrice * it.qty : 0), 0);
 }
 
-function publicOrder(order, { includeContact = true } = {}) {
+function publicOrder(order, { includeContact = true, admin = false } = {}) {
   const status = order.status || 'recebido';
   const rawPay = String(order.paymentStatus || 'unpaid').toLowerCase();
   const normalizedPay = LEGACY_PAYMENT[rawPay] || { status: ['unpaid', 'partial', 'paid'].includes(rawPay) ? rawPay : 'unpaid', method: '' };
@@ -148,6 +152,12 @@ function publicOrder(order, { includeContact = true } = {}) {
       : null,
     adminNote: includeContact ? (order.adminNote || '') : undefined,
     source: order.source || 'site',
+    paymentPreference: order.paymentPreference || 'a_combinar',
+    deliveryMethod: order.deliveryMethod || 'whatsapp',
+    deliveryNotes: order.deliveryNotes || '',
+    deliverable: order.deliverable && (admin || order.deliverable.published)
+      ? { ...order.deliverable }
+      : null,
   };
 }
 
@@ -177,7 +187,7 @@ module.exports = async function handler(req, res) {
             return hay.includes(q);
           });
         }
-        return sendJson(res, 200, { ok: true, orders: list.map((o) => publicOrder(o)) });
+        return sendJson(res, 200, { ok: true, orders: list.map((o) => publicOrder(o, { admin: true })) });
       }
 
       if (customer && customer.email) {
@@ -246,6 +256,9 @@ module.exports = async function handler(req, res) {
         return sendJson(res, 400, { error: 'Valor pago inválido.' });
       }
       const archivedIn = Boolean(body.archived);
+      const paymentPreference = PAYMENT_PREFERENCES.includes(body.paymentPreference) ? body.paymentPreference : 'a_combinar';
+      const deliveryMethod = DELIVERY_METHODS.includes(body.deliveryMethod) ? body.deliveryMethod : 'whatsapp';
+      const deliveryNotes = cleanStr(body.deliveryNotes, 500);
       let createdAtIn = nowIso();
       if (body.createdAt && !Number.isNaN(Date.parse(body.createdAt))) {
         createdAtIn = new Date(body.createdAt).toISOString();
@@ -293,6 +306,9 @@ module.exports = async function handler(req, res) {
         notifications: [],
         adminNote: '',
         source: body.source ? cleanStr(body.source, 40) : 'site',
+        paymentPreference,
+        deliveryMethod,
+        deliveryNotes,
       };
 
       let created = false;
@@ -319,6 +335,50 @@ module.exports = async function handler(req, res) {
       const order = await getOrder(protocol);
       if (!order) return sendJson(res, 404, { error: 'Pedido não encontrado.' });
 
+      if (body.paymentPreference !== undefined) {
+        const pp = cleanStr(body.paymentPreference, 20);
+        if (!PAYMENT_PREFERENCES.includes(pp)) return sendJson(res, 400, { error: 'Preferência de pagamento inválida.' });
+        order.paymentPreference = pp;
+      }
+      if (body.deliveryMethod !== undefined) {
+        const dm = cleanStr(body.deliveryMethod, 20);
+        if (!DELIVERY_METHODS.includes(dm)) return sendJson(res, 400, { error: 'Forma de entrega inválida.' });
+        order.deliveryMethod = dm;
+      }
+      if (body.deliveryNotes !== undefined) {
+        order.deliveryNotes = cleanStr(body.deliveryNotes, 500);
+      }
+      if (body.deliverable !== undefined) {
+        if (body.deliverable === null) {
+          order.deliverable = null;
+        } else if (typeof body.deliverable === 'object') {
+          const d = body.deliverable;
+          const type = DELIVERABLE_TYPES.includes(d.type) ? d.type : 'outro';
+          const format = DELIVERABLE_FORMATS.includes(d.format) ? d.format : 'html';
+          const title = cleanStr(d.title, 120) || 'Documento';
+          const note = cleanStr(d.note, 500);
+          const url = cleanStr(d.url, 500);
+          const content = String(d.content || '').slice(0, 300000);
+          if (format === 'link' && !/^https?:\/\//i.test(url)) {
+            return sendJson(res, 400, { error: 'Link do entregável inválido.' });
+          }
+          if (format !== 'link' && !content) {
+            return sendJson(res, 400, { error: 'Conteúdo do entregável vazio.' });
+          }
+          const published = d.published !== false;
+          order.deliverable = {
+            type,
+            title,
+            format,
+            content: format === 'link' ? '' : content,
+            url: format === 'link' ? url : '',
+            note,
+            published,
+            deliveredAt: published ? ((order.deliverable && order.deliverable.deliveredAt) || nowIso()) : null,
+            updatedAt: nowIso(),
+          };
+        }
+      }
       if (body.items !== undefined) {
         const newItems = normalizeItems(body.items);
         if (!newItems.length) return sendJson(res, 400, { error: 'Informe ao menos um item válido.' });
@@ -460,7 +520,7 @@ module.exports = async function handler(req, res) {
       }
       order.updatedAt = nowIso();
       await saveOrder(order);
-      return sendJson(res, 200, { ok: true, order: publicOrder(order) });
+      return sendJson(res, 200, { ok: true, order: publicOrder(order, { admin: true }) });
     }
 
     res.setHeader('Allow', 'GET, POST, PATCH');

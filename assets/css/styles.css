@@ -3525,3 +3525,37 @@ body.is-expanding { overflow: hidden; }
 .legal h2 { margin-top: 26px; }
 .legal p { margin: 0 0 12px; line-height: 1.7; color: #35514d; }
 .legal a { color: #1e6b5a; text-decoration: underline; }
+
+/* Checkout — pagamento/entrega */
+.checkout-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.field--compact select,
+.field--compact textarea {
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 12px;
+  border: 1px solid rgba(14,75,69,0.22);
+  border-radius: 10px;
+  font: inherit;
+  font-size: 0.9rem;
+  color: #163330;
+  background: #fbfefd;
+}
+.field--compact textarea { min-height: 56px; resize: vertical; }
+@media (max-width: 420px) { .checkout-pair { grid-template-columns: 1fr; } }
+
+/* Conta — pagamento/entrega e documento entregue */
+.order-card__meta { margin: 10px 0 0; font-size: 0.86rem; color: #4b5450; }
+.order-card__deliverable {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border: 1px solid #b8ded6;
+  background: #f3fbf8;
+  border-radius: 10px;
+  font-size: 0.9rem;
+}
+.checkout-check { display: flex; align-items: center; gap: 8px; font-size: 0.86rem; color: #35514d; }

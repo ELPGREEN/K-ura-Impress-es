@@ -746,6 +746,29 @@
           <span>E-mail (opcional, para acompanhar pedido)</span>
           <input type="email" id="checkoutEmail" autocomplete="email" placeholder="seu@email.com" />
         </label>
+        <div class="checkout-pair">
+          <label class="field field--compact">
+            <span>Forma de pagamento</span>
+            <select id="checkoutPayment">
+              <option value="a_combinar">A combinar</option>
+              <option value="pix">Pix</option>
+              <option value="dinheiro">Dinheiro</option>
+              <option value="cartao">Cartão</option>
+            </select>
+          </label>
+          <label class="field field--compact">
+            <span>Entrega</span>
+            <select id="checkoutDelivery">
+              <option value="whatsapp">WhatsApp</option>
+              <option value="email">E-mail</option>
+              <option value="retirada">Retirada no local</option>
+            </select>
+          </label>
+        </div>
+        <label class="field field--compact">
+          <span>Observações / entrega (opcional)</span>
+          <textarea id="checkoutNotes" rows="2" placeholder="Ex.: enviar PDF pelo WhatsApp; retirar na loja."></textarea>
+        </label>
         <p class="cart-identify__hint" id="cartAccountHint"><a href="conta.html">Entrar ou criar conta</a> para salvar seus dados e acompanhar pedidos.</p>
       </div>
       <button class="btn btn--whatsapp btn--block" id="checkoutBtn" type="button" disabled><span data-icon="whatsapp"></span> Finalizar pelo WhatsApp</button>

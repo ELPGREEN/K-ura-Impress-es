@@ -39,6 +39,9 @@
     { value: 'isento', label: 'Isento' },
   ];
 
+  const PREF_LABELS = { a_combinar: 'A combinar', pix: 'Pix', dinheiro: 'Dinheiro', cartao: 'Cartão' };
+  const DELIVERY_LABELS = { whatsapp: 'WhatsApp', email: 'E-mail', retirada: 'Retirada no local' };
+
   function simplePaymentStatus(o) {
     const v = String(o && o.paymentStatus || '').toLowerCase();
     if (['unpaid', 'partial', 'paid'].includes(v)) return v;
@@ -487,11 +490,14 @@
           <span><strong>Cliente:</strong> ${name ? `<button type="button" class="admin-client-link js-client" data-email="${escapeHtml(order.email || '')}" data-phone="${escapeHtml(phone)}" data-name="${escapeHtml(name)}">${escapeHtml(name)}</button>` : '—'}</span>
           <span><strong>WhatsApp:</strong> ${phone ? `<a href="${linkData}" target="_blank" rel="noopener">${escapeHtml(formatPhoneBR(phone))}</a>` : '—'}</span>
           <span><strong>E-mail:</strong> ${escapeHtml(order.email || '—')}</span>
+          <span><strong>Pagamento pref.:</strong> ${escapeHtml(PREF_LABELS[order.paymentPreference] || 'A combinar')}</span>
+          <span><strong>Entrega:</strong> ${escapeHtml(DELIVERY_LABELS[order.deliveryMethod] || 'WhatsApp')}${order.deliveryNotes ? ' · ' + escapeHtml(order.deliveryNotes) : ''}</span>
           ${phone ? `<button type="button" class="btn btn--ghost btn--xs js-history" data-phone="${escapeHtml(phone)}">Histórico (${hist})</button>` : ''}
         </div>
 
         ${order.notes ? `<p class="admin-order-notes"><strong>Obs. do cliente:</strong> ${escapeHtml(order.notes)}</p>` : ''}
         ${order.adminNote ? `<p class="admin-order-notes"><strong>Nota interna:</strong> ${escapeHtml(order.adminNote)}</p>` : ''}
+        ${order.deliverable ? `<p class="admin-order-notes"><strong>Entregável:</strong> ${escapeHtml(order.deliverable.title)} (${order.deliverable.published ? 'publicado' : 'oculto'})</p>` : ''}
 
         <ul class="order-card__items">${items || '<li><span>—</span></li>'}</ul>
 
@@ -540,6 +546,7 @@
           <div class="admin-field">
             <label>Documento</label>
             <button type="button" class="btn btn--primary btn--xs js-generate-doc" data-protocol="${escapeHtml(order.protocol)}">Gerar documento</button>
+            <button type="button" class="btn btn--ghost btn--xs js-deliverable" data-protocol="${escapeHtml(order.protocol)}">${order.deliverable ? 'Editar entrega' : 'Entregar'}</button>
           </div>
         </div>
 
@@ -1109,6 +1116,108 @@
     });
   }
 
+  /* ---------------- Entregável do pedido ---------------- */
+
+  function openDeliverableDialog(protocol) {
+    const order = allOrders.find((o) => o.protocol === protocol);
+    const dialog = document.getElementById('deliverableDialog');
+    const content = document.getElementById('deliverableContent');
+    if (!order || !dialog || !content) return;
+    const d = order.deliverable || {};
+    const typeOpts = [
+      ['curriculo', 'Currículo'], ['contrato', 'Contrato'], ['declaracao', 'Declaração'],
+      ['recibo', 'Recibo'], ['produto', 'Produto digital'], ['outro', 'Outro'],
+    ].map(([v, l]) => `<option value="${v}" ${d.type === v ? 'selected' : ''}>${l}</option>`).join('');
+    const formatOpts = [['html', 'HTML (documento pronto)'], ['text', 'Texto'], ['link', 'Link externo']]
+      .map(([v, l]) => `<option value="${v}" ${(d.format || 'html') === v ? 'selected' : ''}>${l}</option>`).join('');
+
+    content.innerHTML = `
+      <div class="admin-profile">
+        <div class="admin-profile__head">
+          <div>
+            <span class="eyebrow">Entrega do pedido</span>
+            <h2 id="deliverableTitle">${escapeHtml(order.protocol)}</h2>
+            <p class="account-muted">O cliente verá o documento em /conta assim que publicado.</p>
+          </div>
+          <button type="button" class="js-close-deliverable" aria-label="Fechar">×</button>
+        </div>
+        <form id="deliverableForm" class="account-form">
+          <div class="docgen__row">
+            <label class="field"><span>Tipo</span><select name="type">${typeOpts}</select></label>
+            <label class="field"><span>Formato</span><select name="format">${formatOpts}</select></label>
+          </div>
+          <label class="field"><span>Título</span><input type="text" name="title" value="${escapeHtml(d.title || '')}" placeholder="Ex.: Currículo Objetivo — Maria" /></label>
+          <label class="field" data-field="content"><span>Conteúdo HTML/texto</span>
+            <textarea name="content" rows="6" placeholder="Cole o HTML do documento ou o texto.">${escapeHtml(d.content || '')}</textarea>
+          </label>
+          <label class="field" data-field="url" hidden><span>Link (https://…)</span>
+            <input type="text" name="url" value="${escapeHtml(d.url || '')}" />
+          </label>
+          <label class="field"><span>Observação para o cliente (opcional)</span><input type="text" name="note" value="${escapeHtml(d.note || '')}" /></label>
+          <label class="checkout-check"><input type="checkbox" name="published" ${d.published === false ? '' : 'checked'} /> Publicado (visível no painel do cliente)</label>
+          <div class="account-form__actions">
+            <button type="submit" class="btn btn--primary btn--sm">Salvar entrega</button>
+            ${order.deliverable ? '<button type="button" class="btn btn--ghost btn--sm js-remove-deliverable">Remover entrega</button>' : ''}
+            <button type="button" class="btn btn--ghost btn--sm js-close-deliverable">Cancelar</button>
+          </div>
+        </form>
+      </div>`;
+
+    const form = document.getElementById('deliverableForm');
+    const syncFormat = () => {
+      const fmt = form.format.value;
+      form.querySelector('[data-field="content"]').hidden = fmt === 'link';
+      form.querySelector('[data-field="url"]').hidden = fmt !== 'link';
+    };
+    form.format.addEventListener('change', syncFormat);
+    syncFormat();
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const payload = {
+        protocol: order.protocol,
+        deliverable: {
+          type: form.type.value,
+          title: form.title.value.trim(),
+          format: form.format.value,
+          content: form.content.value,
+          url: form.url.value.trim(),
+          note: form.note.value.trim(),
+          published: form.published.checked,
+        },
+      };
+      try {
+        const data = await api('/api/orders', { method: 'PATCH', body: JSON.stringify(payload) });
+        const idx = allOrders.findIndex((o) => o.protocol === order.protocol);
+        if (idx !== -1 && data.order) allOrders[idx] = data.order;
+        if (typeof dialog.close === 'function' && dialog.open) dialog.close();
+        showAlert('Entrega salva e disponível para o cliente.', 'success');
+        renderStats(allOrders);
+        applyFilters();
+      } catch (err) {
+        showAlert(err.message, 'error');
+      }
+    });
+
+    const removeBtn = form.querySelector('.js-remove-deliverable');
+    if (removeBtn) removeBtn.addEventListener('click', async () => {
+      if (!window.confirm('Remover a entrega deste pedido?')) return;
+      try {
+        const data = await api('/api/orders', { method: 'PATCH', body: JSON.stringify({ protocol: order.protocol, deliverable: null }) });
+        const idx = allOrders.findIndex((o) => o.protocol === order.protocol);
+        if (idx !== -1 && data.order) allOrders[idx] = data.order;
+        if (typeof dialog.close === 'function' && dialog.open) dialog.close();
+        showAlert('Entrega removida.', 'info');
+        applyFilters();
+      } catch (err) {
+        showAlert(err.message, 'error');
+      }
+    });
+
+    if (typeof dialog.showModal === 'function') dialog.showModal();
+    else dialog.setAttribute('open', '');
+  }
+
   /* ---------------- Eventos ---------------- */
   function bind() {
     bindPasswordToggles();
@@ -1254,6 +1363,14 @@
         return;
       }
 
+      const deliverableBtn = e.target.closest('.js-deliverable');
+      if (deliverableBtn) { openDeliverableDialog(deliverableBtn.getAttribute('data-protocol')); return; }
+      if (e.target.closest('.js-close-deliverable')) {
+        const dlg = document.getElementById('deliverableDialog');
+        if (dlg) { if (typeof dlg.close === 'function' && dlg.open) dlg.close(); else dlg.removeAttribute('open'); }
+        return;
+      }
+
       const editBtn = e.target.closest('.js-edit-order');
       if (editBtn) { openEditOrder(editBtn.getAttribute('data-protocol')); return; }
       if (e.target.closest('.js-close-edit')) {
@@ -1341,6 +1458,7 @@
   const DRAFT_KEY = 'koura-doc-drafts-v1';
   let accent = '#0b1b33';
   let photoData = '';
+  let currentDocProtocol = '';
 
   const el = {
     template: $('#docTemplate'),
@@ -2215,8 +2333,11 @@ body { font-family: Inter, "Segoe UI", Arial, sans-serif; font-size: 11pt; line-
     applyVisibility();
     render();
     saveDraft();
+    currentDocProtocol = order.protocol || '';
+    const attachBtn = document.getElementById('docAttachBtn');
+    if (attachBtn) attachBtn.hidden = !currentDocProtocol;
     showTab('docs');
-    setStatus('Documento preenchido a partir do pedido ' + (order.protocol || '') + '. Confira os dados e imprima.');
+    setStatus('Documento preenchido a partir do pedido ' + (order.protocol || '') + '. Confira, imprima e anexe ao pedido.');
     const form = $('.docgen__form');
     if (form) form.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
@@ -2282,6 +2403,44 @@ body { font-family: Inter, "Segoe UI", Arial, sans-serif; font-size: 11pt; line-
     $('#docPrintBtn').addEventListener('click', printDoc);
     const downloadBtn = $('#docDownloadBtn');
     if (downloadBtn) downloadBtn.addEventListener('click', downloadHtml);
+
+    const attachBtn = $('#docAttachBtn');
+    if (attachBtn) attachBtn.addEventListener('click', async () => {
+      if (!currentDocProtocol) { setStatus('Abra o gerador pelo botão “Gerar documento” de um pedido.'); return; }
+      render();
+      const model = currentTemplate();
+      const typeMap = { classic: 'curriculo', modern: 'curriculo', firstjob: 'curriculo', twenty: 'curriculo', cover: 'outro', declaration: 'declaracao', receipt: 'recibo', contract: 'contrato' };
+      const labelMap = { classic: 'Currículo Objetivo', modern: 'Currículo Moderno', firstjob: 'Currículo Primeiro Emprego', twenty: 'Currículo Twenty One Seconds', cover: 'Carta de Apresentação', declaration: 'Declaração', receipt: 'Recibo', contract: 'Contrato' };
+      const full = '<!DOCTYPE html>\n<html lang="pt-BR"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>' +
+        esc((labelMap[model] || 'Documento') + ' — ' + (val('name') || currentDocProtocol)) +
+        '</title><style>' + DOC_CSS + '</style></head><body>' + preview.innerHTML + '</body></html>';
+      attachBtn.disabled = true;
+      try {
+        const res = await fetch('/api/orders', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'same-origin',
+          body: JSON.stringify({
+            protocol: currentDocProtocol,
+            deliverable: {
+              type: typeMap[model] || 'outro',
+              title: (labelMap[model] || 'Documento') + ' — ' + (val('name') || currentDocProtocol),
+              format: 'html',
+              content: full,
+              published: true,
+              note: 'Documento gerado no painel.',
+            },
+          }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || 'Falha ao anexar.');
+        setStatus('Documento anexado ao pedido ' + currentDocProtocol + ' e liberado em /conta.');
+      } catch (err) {
+        setStatus('Falha ao anexar: ' + err.message);
+      } finally {
+        attachBtn.disabled = false;
+      }
+    });
     $('#docSaveDraftBtn').addEventListener('click', () => saveDraft(true));
     $('#docLoadDraftBtn').addEventListener('click', () => loadDraft(false));
     $('#docClearBtn').addEventListener('click', () => {

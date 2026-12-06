@@ -47,6 +47,28 @@
   const KOURA_WA = '5511995425863';
 
   const METHOD_LABELS = { pix: 'Pix', dinheiro: 'Dinheiro', cartao: 'Cartão', isento: 'Isento' };
+  const PREF_LABELS = { a_combinar: 'A combinar', pix: 'Pix', dinheiro: 'Dinheiro', cartao: 'Cartão' };
+  const DELIVERY_LABELS = { whatsapp: 'WhatsApp', email: 'E-mail', retirada: 'Retirada no local' };
+  const DELIVERABLES = {};
+
+  function openDeliverable(order) {
+    const d = order && order.deliverable;
+    if (!d) return;
+    if (d.format === 'link') {
+      window.open(d.url, '_blank', 'noopener');
+      return;
+    }
+    const html = d.format === 'html'
+      ? d.content
+      : '<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8" /><title>' + escapeHtml(d.title) +
+        '</title><style>body{font-family:Inter,Arial,sans-serif;padding:32px;line-height:1.7;white-space:pre-wrap;color:#16181c}</style></head><body>' +
+        escapeHtml(d.content) + '</body></html>';
+    const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    window.open(url, '_blank', 'noopener');
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  }
+
   function payLabel(order) {
     const s = String(order && order.paymentStatus || '');
     if (s === 'partial' || s === 'sinal_50') return 'Parcial / Sinal';
@@ -158,7 +180,15 @@
         ordersList.innerHTML = '<p class="account-muted">Você ainda não tem pedidos. <a href="index.html#servicos">Ver serviços</a></p>';
         return;
       }
+      orders.map((o) => { if (o.deliverable) DELIVERABLES[o.protocol] = o.deliverable; return o; });
       ordersList.innerHTML = orders.map(renderOrder).join('');
+      $$('.js-open-deliverable', ordersList).forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const proto = btn.getAttribute('data-protocol');
+          const ord = orders.find((o) => o.protocol === proto);
+          openDeliverable(ord);
+        });
+      });
       $$('.js-reorder', ordersList).forEach((btn) => {
         btn.addEventListener('click', () => {
           const raw = btn.getAttribute('data-items');
@@ -202,6 +232,20 @@
           </div>
         </div>
         <ul class="order-card__items">${items || '<li><span>—</span></li>'}</ul>
+        <p class="order-card__meta">
+          Pagamento: ${escapeHtml(PREF_LABELS[order.paymentPreference] || 'A combinar')}
+          · Entrega: ${escapeHtml(DELIVERY_LABELS[order.deliveryMethod] || 'WhatsApp')}
+          ${order.deliveryNotes ? ' · ' + escapeHtml(order.deliveryNotes) : ''}
+        </p>
+        ${order.deliverable ? `<div class="order-card__deliverable">
+          <div>
+            <strong>Documento entregue:</strong> ${escapeHtml(order.deliverable.title)}
+            ${order.deliverable.note ? `<span class="muted"> — ${escapeHtml(order.deliverable.note)}</span>` : ''}
+          </div>
+          <button type="button" class="btn btn--primary btn--sm js-open-deliverable" data-protocol="${escapeHtml(order.protocol)}">
+            ${order.deliverable.format === 'link' ? 'Abrir link' : 'Abrir documento'}
+          </button>
+        </div>` : ''}
         <div class="order-card__foot order-card__foot--wrap">
           ${valueLine}
           <div class="order-card__actions">

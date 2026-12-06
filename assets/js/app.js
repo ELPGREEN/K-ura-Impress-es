@@ -648,6 +648,9 @@
       name: String(($("#checkoutName") && $("#checkoutName").value) || "").trim(),
       whatsapp: String(($("#checkoutWhatsApp") && $("#checkoutWhatsApp").value) || "").trim(),
       email: String(($("#checkoutEmail") && $("#checkoutEmail").value) || "").trim(),
+      paymentPreference: String(($("#checkoutPayment") && $("#checkoutPayment").value) || "a_combinar"),
+      deliveryMethod: String(($("#checkoutDelivery") && $("#checkoutDelivery").value) || "whatsapp"),
+      notes: String(($("#checkoutNotes") && $("#checkoutNotes").value) || "").trim(),
     };
   }
 
@@ -656,9 +659,15 @@
     const name = $("#checkoutName");
     const wa = $("#checkoutWhatsApp");
     const email = $("#checkoutEmail");
+    const pay = $("#checkoutPayment");
+    const delivery = $("#checkoutDelivery");
+    const notes = $("#checkoutNotes");
     if (name && data.name && (force || !name.value)) name.value = data.name;
     if (wa && data.whatsapp && (force || !wa.value)) wa.value = data.whatsapp;
     if (email && data.email && (force || !email.value)) email.value = data.email;
+    if (pay && data.paymentPreference) pay.value = data.paymentPreference;
+    if (delivery && data.deliveryMethod) delivery.value = data.deliveryMethod;
+    if (notes && data.notes && (force || !notes.value)) notes.value = data.notes;
   }
 
   const CHECKOUT_ID_KEY = "koura-checkout-id";
@@ -669,6 +678,9 @@
         name: identity.name || "",
         whatsapp: identity.whatsapp || "",
         email: identity.email || "",
+        paymentPreference: identity.paymentPreference || "a_combinar",
+        deliveryMethod: identity.deliveryMethod || "whatsapp",
+        notes: identity.notes || "",
       }));
     } catch (e) { /* ignore */ }
   }
@@ -720,6 +732,11 @@
       const el = $("#checkoutWhatsApp"); if (el) el.focus();
       return;
     }
+    if (identity.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(identity.email)) {
+      toast("E-mail inválido. Corrija ou deixe em branco.");
+      const el = $("#checkoutEmail"); if (el) el.focus();
+      return;
+    }
 
     const items = state.cart.map((item) => {
       const s = byId(item.id);
@@ -745,6 +762,9 @@
         email: identity.email,
         items,
         source: "site",
+        paymentPreference: identity.paymentPreference,
+        deliveryMethod: identity.deliveryMethod,
+        deliveryNotes: identity.notes,
       });
       protocol = (result.order && result.order.protocol) || "";
     } catch (err) {
