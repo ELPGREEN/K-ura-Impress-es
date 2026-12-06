@@ -37,6 +37,13 @@
 - [x] Carrinho limpa itens removidos ao recarregar e avisa o cliente; checkout bloqueia e orienta.
 - [x] Pedidos antigos preservam o snapshot do item (preço/nome da época).
 
+## Destaques e novidades
+- [x] `featured`, `featuredOrder` e selo no catálogo (API/admin) com seção na home e fallback.
+- [x] API `/api/news` (banner + itens ad/news/promo) em `koura:news:v1`, leitura pública e escrita admin.
+- [x] Aba **Novidades & Banners** com banner, criar/editar/pausar/arquivar/apagar e validade.
+- [x] Página `/novidades` com URL limpa, indexável, banner e cards responsivos; fallback sem conteúdo.
+- [x] Testes reais de API, UI e mobile 360/430 (sem rolagem horizontal).
+
 ## Entregáveis do cliente
 - [x] Pedido guarda `deliverable` (tipo, título, HTML/texto/link, nota, publicado).
 - [x] Admin publica pelo diálogo ou pelo gerador (“Anexar ao pedido”).

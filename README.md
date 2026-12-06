@@ -220,7 +220,13 @@ Requer **Upstash Redis** + variáveis na Vercel: `KV_REST_API_URL`/`KV_REST_API_
 - **Pausar/Ativar** (`active`): some da vitrine e do carrinho, mas continua visível/gerenciável no admin.
 - **Arquivar/Desarquivar** (`archived`): sai da fila principal e da vitrine, preservado para histórico; filtro próprio no admin.
 - **Apagar** (customizados) ou **Desativar** (base) com confirmação; pedidos antigos mantêm o *snapshot* do item.
-- **Filtros**: Todos · Ativos · Pausados · Arquivados. A imagem tem **preview** no diálogo e fallback para a imagem da categoria na loja.
+- **Em destaque**: marque `featured`, defina `featuredOrder` (menor aparece antes) e um **selo curto** (ex.: *Carro-Chefe*, *Mais Pedido*). A home exibe a seção “Destaques da Kōura” com esses itens; sem destaques configurados, mantém os populares como fallback.
+- **Filtros**: Todos · Ativos · Em destaque · Pausados · Arquivados. A imagem tem **preview** no diálogo e fallback para a imagem da categoria na loja.
+
+### Página `/novidades` e admin
+- Página pública `novidades.html` (URL limpa `/novidades`) com **banner principal** e cards de **Propaganda / Novidade / Promoção**, mantendo o cabeçalho, rodapé e estilo do site.
+- Aba **Novidades & Banners** no `/admin`: editar o banner (selo, título, subtítulo, imagem, CTA WhatsApp/link, ativo) e criar/editar/pausar/arquivar/apagar publicações, com validade opcional e ordem.
+- API `api/news.js`: leitura pública em `koura:news:v1`; escrita somente admin (`401` sem sessão), validação de imagem/link e ocultação automática de pausados, arquivados e expirados. Sem conteúdo cadastrado, a página usa um fallback seguro da marca.
 
 ### `/admin` — Modelos & Gerador PDF (aba interna)
 - Acesso só após o login do admin (nada aparece na loja pública).

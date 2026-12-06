@@ -18,15 +18,15 @@ os.chdir(ROOT)
 
 VOID = {"area","base","br","col","embed","hr","img","input","link","meta","param","source","track","wbr"}
 JS_FILES = [
-    "assets/js/app.js","assets/js/config.js","assets/js/icons.js","assets/js/services.js",
+    "assets/js/app.js","assets/js/config.js","assets/js/icons.js","assets/js/services.js","assets/js/novidades.js",
     "conta.js","admin.js",
     "api/_lib/redis.js","api/_lib/auth.js","api/_lib/orders-store.js",
-    "api/auth.js","api/customer-auth.js","api/orders.js","api/expenses.js","api/customers.js","api/health.js",
+    "api/auth.js","api/customer-auth.js","api/orders.js","api/expenses.js","api/customers.js","api/health.js","api/catalog.js","api/news.js",
     "templates/prontos/curriculo-objetivo/app.js",
 ]
 REQUIRED = [
-    "index.html","conta.html","admin.html","privacidade.html","termos.html","sitemap.xml","robots.txt","vercel.json",
-    "api/auth.js","api/customer-auth.js","api/orders.js","api/expenses.js","api/customers.js","api/health.js",
+    "index.html","conta.html","admin.html","novidades.html","privacidade.html","termos.html","sitemap.xml","robots.txt","vercel.json",
+    "api/auth.js","api/customer-auth.js","api/orders.js","api/expenses.js","api/customers.js","api/health.js","api/catalog.js","api/news.js",
     "banners/koura-banners.css","templates/INDEX.md","docs/PENDENCIAS.md",
 ]
 

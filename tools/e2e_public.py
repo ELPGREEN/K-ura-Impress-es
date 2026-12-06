@@ -93,11 +93,12 @@ def main():
     st, me = call("/api/customer-auth")
     check("sessão do cliente autenticada", st == 200 and me.get("authenticated") is True, st)
 
-    st, created = call("/api/orders", {"name": "QA E2E", "email": email, "whatsapp": phone, "items": [{"id": "qa", "name": "Serviço QA", "qty": 2, "unitPrice": 10}]})
+    # O servidor ignora o preço enviado pelo cliente e usa o catálogo canônico.
+    st, created = call("/api/orders", {"name": "QA E2E", "email": email, "whatsapp": phone, "items": [{"id": "curriculo", "name": "Preço adulterado", "qty": 2, "unitPrice": 0.01}]})
     order = created.get("order") or {}
     proto = order.get("protocol")
     check("pedido 201", st == 201 and bool(proto), st)
-    check("amount = total estimado", order.get("amount") == 20 and order.get("total") == 20, order.get("amount"))
+    check("preço canônico (2 x R$ 17)", order.get("amount") == 34 and order.get("total") == 34, order.get("amount"))
 
     st, mine = call("/api/orders")
     found = any(o.get("protocol") == proto for o in (mine.get("orders") or []))
