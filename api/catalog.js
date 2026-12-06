@@ -75,7 +75,10 @@ module.exports = async function handler(req, res) {
 
     if (req.method === 'GET') {
       const items = await readItems();
-      return sendJson(res, 200, { ok: true, items });
+      // Admin vê tudo (inclusive pausados/arquivados); a loja só vê o que está disponível.
+      if (getAdminSession(req)) return sendJson(res, 200, { ok: true, items, scope: 'admin' });
+      const visible = items.filter((i) => i && i.active !== false && i.hidden !== true && i.archived !== true);
+      return sendJson(res, 200, { ok: true, items: visible });
     }
 
     if (rejectCrossOrigin(req, res)) return;
