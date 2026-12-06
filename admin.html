@@ -61,6 +61,7 @@
       <section id="adminCrmPanel" class="admin-crm" hidden>
         <div class="admin-tabs" role="tablist" aria-label="Seções do painel">
           <button class="admin-tab is-active" id="tabBtnOrders" type="button" role="tab" aria-selected="true" aria-controls="tabOrders">Pedidos</button>
+          <button class="admin-tab" id="tabBtnCatalog" type="button" role="tab" aria-selected="false" aria-controls="tabCatalog">Catálogo</button>
           <button class="admin-tab" id="tabBtnDocs" type="button" role="tab" aria-selected="false" aria-controls="tabDocs">Modelos &amp; Gerador PDF</button>
           <button class="admin-tab" id="tabBtnContacts" type="button" role="tab" aria-selected="false" aria-controls="tabContacts">Contatos</button>
         </div>
@@ -204,6 +205,21 @@
           <p class="account-muted">Carregando pedidos…</p>
         </div>
         </div><!-- /tabOrders -->
+
+        <div id="tabCatalog" role="tabpanel" aria-labelledby="tabBtnCatalog" tabindex="0" hidden>
+          <div class="admin-crm__head">
+            <div>
+              <span class="eyebrow"><span data-icon="layers"></span> Catálogo</span>
+              <h1>Produtos e serviços</h1>
+              <p class="account-muted">As mudanças aparecem na loja após atualizar a página.</p>
+            </div>
+            <div class="admin-order-actions">
+              <button type="button" class="btn btn--primary btn--sm" id="newCatalogItem">+ Novo item</button>
+              <button type="button" class="btn btn--ghost btn--sm" id="refreshCatalogBtn">Atualizar</button>
+            </div>
+          </div>
+          <div id="catalogList" class="admin-catalog" aria-live="polite"></div>
+        </div>
 
         <div id="tabDocs" role="tabpanel" aria-labelledby="tabBtnDocs" tabindex="0" hidden>
           <div class="docgen">
@@ -469,6 +485,10 @@
     </div>
   </main>
 
+  <dialog id="catalogDialog" class="admin-profile-dialog" aria-labelledby="catalogTitle">
+    <div id="catalogContent"></div>
+  </dialog>
+
   <dialog id="deliverableDialog" class="admin-profile-dialog" aria-labelledby="deliverableTitle">
     <div id="deliverableContent"></div>
   </dialog>
@@ -488,8 +508,9 @@
   <!-- Área de impressão: só o documento sai no PDF -->
   <div id="printRoot" aria-hidden="true"></div>
 
-  <script src="assets/js/config.js?v=20261206"></script>
-  <script src="assets/js/icons.js?v=20261206"></script>
-  <script src="admin.js?v=20261206"></script>
+  <script src="assets/js/config.js?v=20261207"></script>
+  <script src="assets/js/icons.js?v=20261207"></script>
+  <script src="assets/js/services.js?v=20261207"></script>
+  <script src="admin.js?v=20261207"></script>
 </body>
 </html>

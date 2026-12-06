@@ -141,7 +141,7 @@
   /* ---------------- Categorias ---------------- */
 
   function countInCategory(id) {
-    return SERVICES.filter((s) => s.category === id).length;
+    return SERVICES.filter((s) => s.category === id && s.active !== false).length;
   }
 
   function renderCategories() {
@@ -268,7 +268,7 @@
 
   function getFiltered() {
     const q = normalize(state.q).trim();
-    let list = SERVICES.slice();
+    let list = SERVICES.filter((s) => s.active !== false);
 
     if (state.cat !== "all") {
       list = list.filter((s) => s.category === state.cat);
@@ -410,7 +410,7 @@
     const grid = $("#featuredServicesGrid");
     if (!grid) return;
 
-    let featured = SERVICES.filter((s) => s.popular);
+    let featured = SERVICES.filter((s) => s.popular && s.active !== false);
     if (!featured.length) featured = SERVICES.slice(0, 3);
     featured = featured.slice(0, 6);
 
@@ -426,7 +426,7 @@
       if (!Array.isArray(parsed)) return [];
       return parsed
         .map((item) => ({ id: String(item.id || ""), qty: Math.max(1, Math.min(99, Number(item.qty) || 1)) }))
-        .filter((item) => byId(item.id));
+        .filter((item) => { const s = byId(item.id); return Boolean(s && s.active !== false); });
     } catch (e) {
       return [];
     }
@@ -454,6 +454,10 @@
   function addToCart(id, qty) {
     const service = byId(id);
     if (!service || service.price == null) return;
+    if (service.active === false) {
+      toast("Este item está indisponível no momento.");
+      return;
+    }
     const q = Math.max(1, Number(qty) || 1);
     const found = state.cart.find((item) => item.id === id);
     if (found) {
@@ -720,6 +724,20 @@
 
   async function checkout() {
     if (!state.cart.length) return;
+    const unavailable = state.cart.filter((item) => {
+      const s = byId(item.id);
+      return !s || s.active === false;
+    });
+    if (unavailable.length) {
+      state.cart = state.cart.filter((item) => {
+        const s = byId(item.id);
+        return Boolean(s && s.active !== false);
+      });
+      saveCart();
+      renderCart();
+      toast("Um item saiu do catálogo e foi removido do carrinho. Revise o pedido.");
+      return;
+    }
     const identity = getCheckoutIdentity();
     if (!identity.name || identity.name.length < 2) {
       toast("Informe seu nome para finalizar o pedido.");
@@ -1400,7 +1418,35 @@
     } catch (e) { /* ignore */ }
   }
 
-  function init() {
+  async function loadCatalogOverrides() {
+    try {
+      const res = await fetch("/api/catalog", { headers: { Accept: "application/json" } });
+      if (!res.ok) return;
+      const data = await res.json();
+      const overrides = Array.isArray(data.items) ? data.items : [];
+      if (!overrides.length) return;
+      const map = new Map(SERVICES.map((s) => [s.id, s]));
+      overrides.forEach((o) => {
+        const cat = CATEGORIES.find((c) => c.id === o.category);
+        const entry = {
+          ...o,
+          active: o.active !== false,
+          image: o.image || (cat ? cat.image : ""),
+        };
+        if (map.has(o.id)) map.set(o.id, { ...map.get(o.id), ...entry, base: true });
+        else map.set(o.id, { ...entry, base: false });
+      });
+      const merged = Array.from(map.values());
+      SERVICES.length = 0;
+      SERVICES.push(...merged);
+      state.cart = loadCart();
+    } catch (e) {
+      /* mantém o catálogo estático */
+    }
+  }
+
+  async function init() {
+    await loadCatalogOverrides();
     applyConfig();
     hydrateIcons();
     renderCategories();

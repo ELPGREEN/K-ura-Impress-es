@@ -15,6 +15,7 @@
   let healthTimer = null;
   let hoursTimer = null;
   let orderScope = 'active';
+  let catalogOverrides = [];
 
   const STATUS = [
     { value: 'recebido', label: 'Novo' },
@@ -284,12 +285,15 @@
     const isOrders = which === 'orders';
     const isDocs = which === 'docs';
     const isContacts = which === 'contacts';
+    const isCatalog = which === 'catalog';
     const btnOrders = $('#tabBtnOrders');
     const btnDocs = $('#tabBtnDocs');
     const btnContacts = $('#tabBtnContacts');
+    const btnCatalog = $('#tabBtnCatalog');
     const panelOrders = $('#tabOrders');
     const panelDocs = $('#tabDocs');
     const panelContacts = $('#tabContacts');
+    const panelCatalog = $('#tabCatalog');
     if (!btnOrders || !btnDocs) return;
     btnOrders.classList.toggle('is-active', isOrders);
     btnDocs.classList.toggle('is-active', isDocs);
@@ -1218,6 +1222,137 @@
     else dialog.setAttribute('open', '');
   }
 
+  /* ---------------- Catálogo ---------------- */
+
+  async function loadCatalogAdmin() {
+    try {
+      const data = await api('/api/catalog');
+      catalogOverrides = data.items || [];
+    } catch (err) {
+      catalogOverrides = [];
+      showAlert(err.message, 'error');
+    }
+    renderCatalogAdmin();
+  }
+
+  function mergedCatalog() {
+    const base = (window.SERVICES || []).map((s) => ({ ...s, base: true, active: s.active !== false }));
+    const map = new Map(base.map((s) => [s.id, s]));
+    catalogOverrides.forEach((o) => {
+      if (map.has(o.id) || o.base) {
+        const current = map.get(o.id) || {};
+        map.set(o.id, { ...current, ...o, base: true, active: o.active !== false });
+      } else {
+        map.set(o.id, { ...o, base: false, active: o.active !== false });
+      }
+    });
+    return Array.from(map.values());
+  }
+
+  function renderCatalogAdmin() {
+    const wrap = document.getElementById('catalogList');
+    if (!wrap) return;
+    const items = mergedCatalog();
+    if (!items.length) {
+      wrap.innerHTML = '<p class="account-muted">Nenhum item no catálogo.</p>';
+      return;
+    }
+    const catLabel = (id) => {
+      const c = (window.CATEGORIES || []).find((x) => x.id === id);
+      return c ? c.name : id;
+    };
+    wrap.innerHTML = items.map((s) => `
+      <article class="catalog-row ${s.active === false ? 'is-paused' : ''}">
+        <div class="catalog-row__id">
+          <strong>${escapeHtml(s.name)}</strong>
+          <span>${escapeHtml(catLabel(s.category))} · ${s.price == null ? 'Sob consulta' : fmtMoney(s.price)}</span>
+        </div>
+        <span class="catalog-badge ${s.active === false ? 'is-off' : 'is-on'}">${s.active === false ? 'Pausado' : 'Ativo'}</span>
+        <span class="catalog-origin">${s.base ? 'Base' : 'Novo'}</span>
+        <div class="catalog-row__actions">
+          <button type="button" class="btn btn--ghost btn--xs js-catalog-edit" data-id="${escapeHtml(s.id)}">Editar</button>
+          <button type="button" class="btn btn--ghost btn--xs js-catalog-toggle" data-id="${escapeHtml(s.id)}" data-active="${s.active === false ? '0' : '1'}">${s.active === false ? 'Ativar' : 'Pausar'}</button>
+          ${s.base ? `<button type="button" class="btn btn--ghost btn--xs js-catalog-remove" data-id="${escapeHtml(s.id)}" data-base="1">Desativar</button>` : `<button type="button" class="btn btn--ghost btn--xs js-catalog-remove" data-id="${escapeHtml(s.id)}" data-base="0">Remover</button>`}
+        </div>
+      </article>`).join('');
+  }
+
+  function catalogItemById(id, { includeBase = true } = {}) {
+    const override = catalogOverrides.find((o) => o.id === id);
+    if (override) return { ...override, base: override.base || Boolean((window.SERVICES || []).find((s) => s.id === id)) };
+    if (!includeBase) return null;
+    const base = (window.SERVICES || []).find((s) => s.id === id);
+    return base ? { ...base, base: true, active: true } : null;
+  }
+
+  function openCatalogDialog(id) {
+    const item = id ? catalogItemById(id) : null;
+    const dialog = document.getElementById('catalogDialog');
+    const content = document.getElementById('catalogContent');
+    if (!dialog || !content) return;
+    const cats = (window.CATEGORIES || []).map((c) => `<option value="${c.id}" ${item && item.category === c.id ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('');
+    const details = item && Array.isArray(item.details) ? item.details.join('\n') : '';
+    content.innerHTML = `
+      <div class="admin-profile">
+        <div class="admin-profile__head">
+          <div>
+            <span class="eyebrow">Catálogo</span>
+            <h2 id="catalogTitle">${item ? 'Editar item' : 'Novo item'}</h2>
+            <p class="account-muted">${item ? escapeHtml(item.id) : 'O ID será gerado pelo nome.'}</p>
+          </div>
+          <button type="button" class="js-close-catalog" aria-label="Fechar">×</button>
+        </div>
+        <form id="catalogForm" class="account-form">
+          <label class="field"><span>Nome</span><input type="text" name="name" required value="${item ? escapeHtml(item.name) : ''}" /></label>
+          <div class="docgen__row">
+            <label class="field"><span>Categoria</span><select name="category">${cats}</select></label>
+            <label class="field"><span>Preço (R$; vazio = sob consulta)</span><input type="number" name="price" min="0" step="0.01" value="${item && item.price != null ? item.price : ''}" /></label>
+          </div>
+          <div class="docgen__row">
+            <label class="field"><span>Unidade</span><input type="text" name="unit" value="${item ? escapeHtml(item.unit || '') : ''}" placeholder="unidade, página…" /></label>
+            <label class="field"><span>Ícone</span><input type="text" name="icon" value="${item ? escapeHtml(item.icon || 'star') : 'star'}" /></label>
+          </div>
+          <label class="field"><span>Resumo curto</span><input type="text" name="short" value="${item ? escapeHtml(item.short || '') : ''}" /></label>
+          <label class="field"><span>Descrição</span><textarea name="desc" rows="3">${item ? escapeHtml(item.desc || '') : ''}</textarea></label>
+          <label class="field"><span>Itens necessários (um por linha)</span><textarea name="details" rows="3">${escapeHtml(details)}</textarea></label>
+          <label class="field"><span>Imagem (URL opcional)</span><input type="text" name="image" value="${item ? escapeHtml(item.image || '') : ''}" placeholder="assets/img/services/…" /></label>
+          <label class="checkout-check"><input type="checkbox" name="active" ${!item || item.active !== false ? 'checked' : ''} /> Ativo na loja</label>
+          <div class="account-form__actions">
+            <button type="submit" class="btn btn--primary btn--sm">Salvar</button>
+            <button type="button" class="btn btn--ghost btn--sm js-close-catalog">Cancelar</button>
+          </div>
+        </form>
+      </div>`;
+    const form = document.getElementById('catalogForm');
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const payload = {
+        name: form.name.value.trim(),
+        category: form.category.value,
+        price: form.price.value === '' ? null : Number(form.price.value),
+        unit: form.unit.value.trim(),
+        icon: form.icon.value.trim() || 'star',
+        short: form.short.value.trim(),
+        desc: form.desc.value.trim(),
+        details: form.details.value.split('\n').map((x) => x.trim()).filter(Boolean),
+        image: form.image.value.trim(),
+        active: form.active.checked,
+        base: item ? Boolean(item.base) : false,
+      };
+      if (item) payload.id = item.id;
+      try {
+        await api('/api/catalog', { method: 'POST', body: JSON.stringify(payload) });
+        if (typeof dialog.close === 'function' && dialog.open) dialog.close();
+        showAlert('Item salvo no catálogo.', 'success');
+        await loadCatalogAdmin();
+      } catch (err) {
+        showAlert(err.message, 'error');
+      }
+    });
+    if (typeof dialog.showModal === 'function') dialog.showModal();
+    else dialog.setAttribute('open', '');
+  }
+
   /* ---------------- Eventos ---------------- */
   function bind() {
     bindPasswordToggles();
@@ -1258,9 +1393,16 @@
     const btnOrders = $('#tabBtnOrders');
     const btnDocs = $('#tabBtnDocs');
     const btnContacts = $('#tabBtnContacts');
+    const btnCatalog = $('#tabBtnCatalog');
     if (btnOrders) btnOrders.addEventListener('click', () => showTab('orders'));
     if (btnDocs) btnDocs.addEventListener('click', () => showTab('docs'));
     if (btnContacts) btnContacts.addEventListener('click', () => showTab('contacts'));
+    if (btnCatalog) btnCatalog.addEventListener('click', () => showTab('catalog'));
+
+    const newCatalog = document.getElementById('newCatalogItem');
+    if (newCatalog) newCatalog.addEventListener('click', () => openCatalogDialog(null));
+    const refreshCatalog = document.getElementById('refreshCatalogBtn');
+    if (refreshCatalog) refreshCatalog.addEventListener('click', loadCatalogAdmin);
 
     $$('.admin-scope').forEach((b) => {
       b.addEventListener('click', () => {
@@ -1360,6 +1502,39 @@
             applyFilters();
           })
           .catch(() => {});
+        return;
+      }
+
+      const catEdit = e.target.closest('.js-catalog-edit');
+      if (catEdit) { openCatalogDialog(catEdit.getAttribute('data-id')); return; }
+      if (e.target.closest('.js-close-catalog')) {
+        const dlg = document.getElementById('catalogDialog');
+        if (dlg) { if (typeof dlg.close === 'function' && dlg.open) dlg.close(); else dlg.removeAttribute('open'); }
+        return;
+      }
+      const catToggle = e.target.closest('.js-catalog-toggle');
+      if (catToggle) {
+        const id = catToggle.getAttribute('data-id');
+        const active = catToggle.getAttribute('data-active') !== '1';
+        api('/api/catalog', { method: 'PATCH', body: JSON.stringify({ id, active }) })
+          .then(() => { showAlert(active ? 'Item ativado.' : 'Item pausado.', 'success'); loadCatalogAdmin(); })
+          .catch((err) => showAlert(err.message, 'error'));
+        return;
+      }
+      const catRemove = e.target.closest('.js-catalog-remove');
+      if (catRemove) {
+        const id = catRemove.getAttribute('data-id');
+        const isBase = catRemove.getAttribute('data-base') === '1';
+        if (!window.confirm(isBase ? 'Desativar este item na loja?' : 'Remover este item do catálogo?')) return;
+        if (isBase) {
+          api('/api/catalog', { method: 'PATCH', body: JSON.stringify({ id, active: false }) })
+            .then(() => { showAlert('Item desativado.', 'success'); loadCatalogAdmin(); })
+            .catch((err) => showAlert(err.message, 'error'));
+        } else {
+          api('/api/catalog?id=' + encodeURIComponent(id), { method: 'DELETE' })
+            .then(() => { showAlert('Item removido.', 'success'); loadCatalogAdmin(); })
+            .catch((err) => showAlert(err.message, 'error'));
+        }
         return;
       }
 
@@ -2295,24 +2470,31 @@ body { font-family: Inter, "Segoe UI", Arial, sans-serif; font-size: 11pt; line-
     const isOrders = which === 'orders';
     const isDocs = which === 'docs';
     const isContacts = which === 'contacts';
+    const isCatalog = which === 'catalog';
     const btnOrders = $('#tabBtnOrders');
     const btnDocs = $('#tabBtnDocs');
     const btnContacts = $('#tabBtnContacts');
+    const btnCatalog = $('#tabBtnCatalog');
     const panelOrders = $('#tabOrders');
     const panelDocs = $('#tabDocs');
     const panelContacts = $('#tabContacts');
+    const panelCatalog = $('#tabCatalog');
     if (!btnOrders || !btnDocs) return;
     btnOrders.classList.toggle('is-active', isOrders);
     btnDocs.classList.toggle('is-active', isDocs);
     if (btnContacts) btnContacts.classList.toggle('is-active', isContacts);
+    if (btnCatalog) btnCatalog.classList.toggle('is-active', isCatalog);
     btnOrders.setAttribute('aria-selected', isOrders ? 'true' : 'false');
     btnDocs.setAttribute('aria-selected', isDocs ? 'true' : 'false');
     if (btnContacts) btnContacts.setAttribute('aria-selected', isContacts ? 'true' : 'false');
+    if (btnCatalog) btnCatalog.setAttribute('aria-selected', isCatalog ? 'true' : 'false');
     panelOrders.hidden = !isOrders;
     panelDocs.hidden = !isDocs;
     if (panelContacts) panelContacts.hidden = !isContacts;
+    if (panelCatalog) panelCatalog.hidden = !isCatalog;
     if (isDocs) render();
     if (isContacts) renderContacts();
+    if (isCatalog) loadCatalogAdmin();
   }
 
   /* ---------- preencher a partir de um pedido ---------- */
