@@ -651,14 +651,33 @@
     };
   }
 
-  function setCheckoutIdentity(data) {
+  function setCheckoutIdentity(data, force) {
     if (!data) return;
     const name = $("#checkoutName");
     const wa = $("#checkoutWhatsApp");
     const email = $("#checkoutEmail");
-    if (name && data.name && !name.value) name.value = data.name;
-    if (wa && data.whatsapp && !wa.value) wa.value = data.whatsapp;
-    if (email && data.email && !email.value) email.value = data.email;
+    if (name && data.name && (force || !name.value)) name.value = data.name;
+    if (wa && data.whatsapp && (force || !wa.value)) wa.value = data.whatsapp;
+    if (email && data.email && (force || !email.value)) email.value = data.email;
+  }
+
+  const CHECKOUT_ID_KEY = "koura-checkout-id";
+
+  function saveCheckoutIdentity(identity) {
+    try {
+      localStorage.setItem(CHECKOUT_ID_KEY, JSON.stringify({
+        name: identity.name || "",
+        whatsapp: identity.whatsapp || "",
+        email: identity.email || "",
+      }));
+    } catch (e) { /* ignore */ }
+  }
+
+  function prefillCheckoutIdentity(force) {
+    try {
+      const saved = JSON.parse(localStorage.getItem(CHECKOUT_ID_KEY) || "null");
+      if (saved) setCheckoutIdentity(saved, force);
+    } catch (e) { /* ignore */ }
   }
 
   async function loadCustomerSession() {
@@ -666,7 +685,7 @@
       const res = await fetch("/api/customer-auth", { credentials: "same-origin" });
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.authenticated && data.customer) {
-        setCheckoutIdentity(data.customer);
+        setCheckoutIdentity(data.customer, true);
         const hint = $("#cartAccountHint");
         if (hint) hint.innerHTML = 'Logado como <strong>' + esc(data.customer.name || data.customer.email) + '</strong>. <a href="conta.html">Ver minha conta</a>';
         return data.customer;
@@ -712,6 +731,8 @@
         unit: s.unit || "",
       };
     });
+
+    saveCheckoutIdentity(identity);
 
     const btn = $("#checkoutBtn");
     if (btn) { btn.disabled = true; btn.setAttribute("aria-busy", "true"); }
@@ -1349,6 +1370,7 @@
     try {
       const params = new URLSearchParams(window.location.search);
       if (params.get("refazer") === "1") {
+        prefillCheckoutIdentity(false);
         openCart();
         toast("Itens do pedido anterior foram adicionados ao carrinho.");
         params.delete("refazer");
@@ -1373,6 +1395,7 @@
     setupScrollProgress();
     setupParallax();
     setupCardExpand();
+    prefillCheckoutIdentity(false);
     loadCustomerSession();
     handleRefazerParam();
   }

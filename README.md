@@ -104,6 +104,26 @@ Variáveis principais:
 
 As fontes Urbanist, Poppins e Inter estão em `assets/fonts/` e são carregadas via `@font-face`.
 
+## Painéis (cliente e administrador)
+
+Requer **Upstash Redis** + variáveis na Vercel: `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`, `ADMIN_PASSWORD`, `AUTH_SECRET` (veja `.env.example`).
+
+### `/conta` — painel do cliente
+- Cadastro/login por e-mail e senha (mostrar/ocultar), sessão `HttpOnly` e logout.
+- Pedidos vinculados ao e-mail **ou** WhatsApp do perfil, com protocolo `KOU-...`, data, itens e etiqueta do funil (Novo, Aguardando Dados, Em Andamento, Aguardando Pagamento, Concluído, Cancelado).
+- **Valor fechado** exibido quando o admin lança; senão, total estimado.
+- **Refazer pedido** em 1 clique: repõe os itens no carrinho, preenche nome/WhatsApp e gera novo protocolo no checkout.
+- Atalho de WhatsApp por pedido já citando o protocolo (envio de PDF/foto/Pix).
+- Perfil salvo (nome, WhatsApp, observações padrão) usado para preencher o checkout.
+
+### `/admin` — CRM do administrador
+- KPIs do funil: total, novos, em aberto, aguardando pagamento, concluídos e **faturamento fechado**.
+- Busca instantânea (nome/telefone/protocolo) + filtro por etapa.
+- Gestão por pedido: status do funil, **valor fechado (R$)**, nota interna (invisível ao cliente).
+- Três disparos prontos de WhatsApp (pedir dados/documentos, cobrança Pix com valor, aviso de conclusão).
+- **Histórico do cliente em 1 clique** (contagem por telefone; filtra os atendimentos anteriores).
+- Monitor do banco (Upstash Redis) com indicador de conexão; login por senha com rate limit e logout.
+
 ## Banners e letreiro da topbar
 
 - A pasta `banners/` tem os 4 banners (`koura-banners.html`/`.css` + `koura_banners.tsx` para React).

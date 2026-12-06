@@ -20,6 +20,10 @@
         </span>
       </a>
       <div class="admin-header__actions">
+        <span class="admin-health" id="adminHealth" role="status" title="Conexão com o Upstash Redis">
+          <span class="admin-health__dot" aria-hidden="true"></span>
+          <span id="adminHealthLabel">Verificando banco…</span>
+        </span>
         <a class="btn btn--ghost btn--sm" href="index.html" target="_blank" rel="noopener">Ver site</a>
         <button type="button" class="btn btn--ghost btn--sm" id="adminLogoutBtn" hidden>Sair</button>
       </div>
@@ -61,10 +65,12 @@
         </div>
 
         <div class="admin-stats" id="adminStats">
-          <div class="admin-stat"><strong id="statTotal">0</strong><span>Total</span></div>
-          <div class="admin-stat"><strong id="statRecebido">0</strong><span>Recebidos</span></div>
-          <div class="admin-stat"><strong id="statAndamento">0</strong><span>Em andamento</span></div>
+          <div class="admin-stat"><strong id="statTotal">0</strong><span>Total de pedidos</span></div>
+          <div class="admin-stat"><strong id="statNovos">0</strong><span>Novos</span></div>
+          <div class="admin-stat"><strong id="statAberto">0</strong><span>Em aberto</span></div>
+          <div class="admin-stat"><strong id="statPagamento">0</strong><span>Aguardando pagamento</span></div>
           <div class="admin-stat"><strong id="statConcluido">0</strong><span>Concluídos</span></div>
+          <div class="admin-stat admin-stat--money"><strong id="statFaturamento">R$ 0,00</strong><span>Faturamento fechado</span></div>
         </div>
 
         <div class="admin-toolbar">
@@ -77,9 +83,10 @@
             <label for="adminStatusFilter">Status</label>
             <select id="adminStatusFilter">
               <option value="">Todos</option>
-              <option value="recebido">Recebido</option>
-              <option value="em_andamento">Em andamento</option>
-              <option value="aguardando_documentos">Aguardando documentos</option>
+              <option value="recebido">Novo</option>
+              <option value="aguardando_documentos">Aguardando Dados</option>
+              <option value="em_andamento">Em Andamento</option>
+              <option value="aguardando_pagamento">Aguardando Pagamento</option>
               <option value="concluido">Concluído</option>
               <option value="cancelado">Cancelado</option>
             </select>

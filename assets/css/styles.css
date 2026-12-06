@@ -2955,3 +2955,66 @@ body.is-expanding { overflow: hidden; }
 .field--compact > span { font-size: 0.76rem; }
 .field--compact input { min-height: 42px; padding: 9px 12px; font-size: 0.9rem; }
 .cart-identify.is-hidden { display: none; }
+
+/* Admin — extras do CRM (funil, valores, WhatsApp, monitor) */
+.btn--xs { padding: 7px 11px; font-size: 0.76rem; min-height: 34px; border-radius: 8px; }
+.admin-health {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  background: #eef2f1;
+  color: #516b67;
+  white-space: nowrap;
+}
+.admin-health__dot { width: 8px; height: 8px; border-radius: 50%; background: #9aa8a4; flex: none; }
+.admin-health.is-ok { background: #eaf8f0; color: #1f7a45; }
+.admin-health.is-ok .admin-health__dot { background: #1f9d55; box-shadow: 0 0 0 3px rgba(31,157,85,.16); }
+.admin-health.is-error { background: #fdebec; color: #b42318; }
+.admin-health.is-error .admin-health__dot { background: #d92d20; box-shadow: 0 0 0 3px rgba(217,45,32,.14); }
+.admin-health.is-warn { background: #fff7e6; color: #a15c00; }
+.admin-health.is-warn .admin-health__dot { background: #d99100; }
+
+.admin-stat--money strong { font-size: 1.3rem; }
+.admin-stats { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+@media (max-width: 1100px) { .admin-stats { grid-template-columns: repeat(3, minmax(0,1fr)); } }
+@media (max-width: 620px) { .admin-stats { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+
+.admin-order-finance {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: end;
+  padding: 14px;
+  margin-top: 12px;
+  background: #f3f8f7;
+  border: 1px solid rgba(14,75,69,0.1);
+  border-radius: 12px;
+}
+.admin-field { display: grid; gap: 6px; }
+.admin-field label { font-size: 0.76rem; font-weight: 800; color: #516b67; text-transform: uppercase; letter-spacing: .03em; }
+.admin-field small { color: #6a7a76; font-size: 0.76rem; }
+.admin-price { display: flex; gap: 8px; }
+.admin-price input {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 40px;
+  padding: 8px 10px;
+  border: 1px solid rgba(14,75,69,0.22);
+  border-radius: 8px;
+  font: inherit;
+  color: #163330;
+  background: #fff;
+}
+.admin-wa-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.order-card__foot--wrap { flex-wrap: wrap; }
+.order-card__actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.order-card__total.is-final strong { color: #1f7a45; }
+
+@media (max-width: 760px) {
+  .admin-order-finance { grid-template-columns: 1fr; }
+  .admin-wa-row .btn { flex: 1 1 auto; justify-content: center; }
+}

@@ -1,4 +1,6 @@
 User-agent: *
 Allow: /
+Disallow: /admin
+Disallow: /conta
 
 Sitemap: https://koura-impressoes.vercel.app/sitemap.xml

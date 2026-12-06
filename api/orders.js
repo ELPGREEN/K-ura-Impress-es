@@ -79,6 +79,8 @@ function publicOrder(order, { includeContact = true } = {}) {
     notes: order.notes || '',
     items: order.items || [],
     total: order.total || 0,
+    finalPrice: order.finalPrice != null ? order.finalPrice : null,
+    adminNote: includeContact ? (order.adminNote || '') : undefined,
     source: order.source || 'site',
   };
 }
@@ -111,8 +113,22 @@ module.exports = async function handler(req, res) {
       if (customer && customer.email) {
         const orders = await readOrders();
         const email = normalizeEmail(customer.email);
+        // telefone do perfil para também casar pedidos feitos sem login
+        let profilePhone = '';
+        try {
+          const raw = await redisGet(`koura:customer:${email}`);
+          if (raw) {
+            const c = typeof raw === 'string' ? JSON.parse(raw) : raw;
+            profilePhone = String(c.whatsapp || '').replace(/\D/g, '').replace(/^55/, '');
+          }
+        } catch { profilePhone = ''; }
+
         const mine = orders
-          .filter((o) => normalizeEmail(o.email) === email)
+          .filter((o) => {
+            if (normalizeEmail(o.email) === email) return true;
+            const oPhone = String(o.whatsapp || '').replace(/\D/g, '').replace(/^55/, '');
+            return Boolean(profilePhone && oPhone && oPhone === profilePhone);
+          })
           .slice()
           .reverse()
           .map((o) => publicOrder(o));
@@ -164,6 +180,8 @@ module.exports = async function handler(req, res) {
         notes,
         items,
         total: calcTotal(items),
+        finalPrice: null,
+        adminNote: '',
         source: body.source ? cleanStr(body.source, 40) : 'site',
       };
 
@@ -182,11 +200,22 @@ module.exports = async function handler(req, res) {
       const idx = orders.findIndex((o) => o.protocol === protocol);
       if (idx === -1) return sendJson(res, 404, { error: 'Pedido não encontrado.' });
 
-      const allowed = ['recebido', 'em_andamento', 'aguardando_documentos', 'concluido', 'cancelado'];
+      const allowed = ['recebido', 'aguardando_documentos', 'em_andamento', 'aguardando_pagamento', 'concluido', 'cancelado'];
       if (body.status) {
         const status = cleanStr(body.status, 40);
         if (!allowed.includes(status)) return sendJson(res, 400, { error: 'Status inválido.' });
         orders[idx].status = status;
+      }
+      if (body.finalPrice !== undefined) {
+        if (body.finalPrice === null || body.finalPrice === '') {
+          orders[idx].finalPrice = null;
+        } else {
+          const fp = Number(body.finalPrice);
+          if (!Number.isFinite(fp) || fp < 0 || fp > 1000000) {
+            return sendJson(res, 400, { error: 'Valor fechado inválido.' });
+          }
+          orders[idx].finalPrice = Math.round(fp * 100) / 100;
+        }
       }
       if (body.adminNote !== undefined) {
         orders[idx].adminNote = cleanStr(body.adminNote, 1000);

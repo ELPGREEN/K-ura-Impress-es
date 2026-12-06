@@ -33,13 +33,21 @@
 
   function statusLabel(s) {
     const map = {
-      recebido: 'Recebido',
-      em_andamento: 'Em andamento',
-      aguardando_documentos: 'Aguardando documentos',
+      recebido: 'Novo',
+      aguardando_documentos: 'Aguardando Dados',
+      em_andamento: 'Em Andamento',
+      aguardando_pagamento: 'Aguardando Pagamento',
       concluido: 'Concluído',
       cancelado: 'Cancelado',
     };
     return map[s] || s || '—';
+  }
+
+  const KOURA_WA = '5511995425863';
+
+  function protocolWaLink(order) {
+    const text = 'Olá! Falo sobre o pedido ' + order.protocol + ' da Kōura Impressões. Vou enviar os documentos/comprovante por aqui.';
+    return 'https://wa.me/' + KOURA_WA + '?text=' + encodeURIComponent(text);
   }
 
   async function api(url, options = {}) {
@@ -152,6 +160,10 @@
       return `<li><span>${it.qty}x ${escapeHtml(it.name)}</span><span>${total}</span></li>`;
     }).join('');
     const itemsAttr = escapeHtml(JSON.stringify((order.items || []).map((it) => ({ id: it.id, qty: it.qty }))));
+    const hasFinal = order.finalPrice != null;
+    const valueLine = hasFinal
+      ? `<span class="order-card__total is-final">Valor fechado: <strong>${fmtMoney(order.finalPrice)}</strong></span>`
+      : `<span class="order-card__total">Total estimado: <strong>${fmtMoney(order.total)}</strong></span>`;
     return `
       <article class="order-card">
         <div class="order-card__head">
@@ -162,9 +174,12 @@
           <span class="order-status order-status--${escapeHtml(order.status || 'recebido')}">${escapeHtml(statusLabel(order.status))}</span>
         </div>
         <ul class="order-card__items">${items || '<li><span>—</span></li>'}</ul>
-        <div class="order-card__foot">
-          <span class="order-card__total">Total estimado: <strong>${fmtMoney(order.total)}</strong></span>
-          <button type="button" class="btn btn--ghost btn--sm js-reorder" data-items="${itemsAttr}">Refazer pedido</button>
+        <div class="order-card__foot order-card__foot--wrap">
+          ${valueLine}
+          <div class="order-card__actions">
+            <a class="btn btn--whatsapp btn--sm" href="${protocolWaLink(order)}" target="_blank" rel="noopener">Enviar documentos / Pix</a>
+            <button type="button" class="btn btn--ghost btn--sm js-reorder" data-items="${itemsAttr}">Refazer pedido</button>
+          </div>
         </div>
       </article>`;
   }
