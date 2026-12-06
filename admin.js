@@ -10,6 +10,11 @@
   const logoutBtn = $('#adminLogoutBtn');
   const healthEl = $('#adminHealth');
   const healthLabel = $('#adminHealthLabel');
+  const adminSessionInfo = $('#adminSessionInfo');
+  const adminSessionEmailEl = $('#adminSessionEmail');
+  const adminStoreLink = $('#adminStoreLink');
+  const adminRefreshAllBtn = $('#adminRefreshAllBtn');
+  const adminLoginBack = $('#adminLoginBack');
 
   let allOrders = [];
   let healthTimer = null;
@@ -184,16 +189,37 @@
     });
   }
 
+  function setAdminEmail(email) {
+    if (adminSessionEmailEl) adminSessionEmailEl.textContent = email || 'adm@koura.com';
+  }
+
+  function setNavBadge(id, count, hideZero = false) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const n = Number(count) || 0;
+    el.textContent = String(n);
+    el.hidden = hideZero && n === 0;
+  }
+
   function showLogin() {
     loginPanel.hidden = false;
     crmPanel.hidden = true;
-    logoutBtn.hidden = true;
+    if (logoutBtn) logoutBtn.hidden = true;
+    if (adminSessionInfo) adminSessionInfo.hidden = true;
+    if (adminStoreLink) adminStoreLink.hidden = true;
+    if (adminRefreshAllBtn) adminRefreshAllBtn.hidden = true;
+    if (adminLoginBack) adminLoginBack.hidden = false;
   }
 
   function showCrm() {
     loginPanel.hidden = true;
     crmPanel.hidden = false;
-    logoutBtn.hidden = false;
+    if (logoutBtn) logoutBtn.hidden = false;
+    if (adminSessionInfo) adminSessionInfo.hidden = false;
+    if (adminStoreLink) adminStoreLink.hidden = false;
+    if (adminRefreshAllBtn) adminRefreshAllBtn.hidden = false;
+    if (adminLoginBack) adminLoginBack.hidden = true;
+    showTab('overview');
     checkHealth();
     loadExpenses(financeMonth);
     loadClients();
@@ -235,6 +261,7 @@
     try {
       const data = await api('/api/auth', { method: 'GET' });
       if (data.authenticated) {
+        setAdminEmail(data.email);
         showCrm();
         await loadOrders();
       } else {
@@ -294,6 +321,7 @@
     set('kpiActiveHint', allOrders.filter((o) => !o.archived && o.status !== 'cancelado' && paymentGroupOf(o) === 'paid').length + ' pagos · ' + allOrders.filter((o) => !o.archived && o.status !== 'cancelado' && paymentGroupOf(o) !== 'paid').length + ' em aberto');
     set('kpiArchived', String(archivedCount));
 
+    setNavBadge('navBadgeOrders', activeCount);
     renderPaymentChart();
     renderMonthChart();
     renderCategoryChart();
@@ -432,37 +460,47 @@
   }
 
   function showTab(which) {
+    const isOverview = which === 'overview';
     const isOrders = which === 'orders';
     const isDocs = which === 'docs';
     const isContacts = which === 'contacts';
     const isCatalog = which === 'catalog';
     const isNews = which === 'news';
+    const btnOverview = $('#tabBtnOverview');
     const btnOrders = $('#tabBtnOrders');
     const btnDocs = $('#tabBtnDocs');
     const btnContacts = $('#tabBtnContacts');
     const btnCatalog = $('#tabBtnCatalog');
     const btnNews = $('#tabBtnNews');
+    const panelOverview = $('#tabOverview');
     const panelOrders = $('#tabOrders');
     const panelDocs = $('#tabDocs');
     const panelContacts = $('#tabContacts');
     const panelCatalog = $('#tabCatalog');
     const panelNews = $('#tabNews');
     if (!btnOrders || !btnDocs) return;
+    if (btnOverview) btnOverview.classList.toggle('is-active', isOverview);
     btnOrders.classList.toggle('is-active', isOrders);
     btnDocs.classList.toggle('is-active', isDocs);
     if (btnContacts) btnContacts.classList.toggle('is-active', isContacts);
     if (btnCatalog) btnCatalog.classList.toggle('is-active', isCatalog);
     if (btnNews) btnNews.classList.toggle('is-active', isNews);
+    if (btnOverview) btnOverview.setAttribute('aria-selected', isOverview ? 'true' : 'false');
     btnOrders.setAttribute('aria-selected', isOrders ? 'true' : 'false');
     btnDocs.setAttribute('aria-selected', isDocs ? 'true' : 'false');
     if (btnContacts) btnContacts.setAttribute('aria-selected', isContacts ? 'true' : 'false');
     if (btnCatalog) btnCatalog.setAttribute('aria-selected', isCatalog ? 'true' : 'false');
     if (btnNews) btnNews.setAttribute('aria-selected', isNews ? 'true' : 'false');
+    if (panelOverview) panelOverview.hidden = !isOverview;
     panelOrders.hidden = !isOrders;
     panelDocs.hidden = !isDocs;
     if (panelContacts) panelContacts.hidden = !isContacts;
     if (panelCatalog) panelCatalog.hidden = !isCatalog;
     if (panelNews) panelNews.hidden = !isNews;
+    [btnOverview, btnOrders, btnDocs, btnContacts, btnCatalog, btnNews].forEach((btn) => {
+      if (btn) btn.tabIndex = btn.classList.contains('is-active') ? 0 : -1;
+    });
+    if (isOverview) renderDashboard();
     if (isContacts) { if (!clientsLoaded) loadClients(); else { renderContacts(); renderDashboard(); } }
     if (isCatalog) loadCatalogAdmin();
     if (isNews) loadNewsAdmin();
@@ -1256,6 +1294,7 @@
     const filter = filterEl ? filterEl.value : 'all';
     const all = buildContacts();
     renderClientsKpis(all);
+    setNavBadge('navBadgeClients', all.length);
 
     let list = all.slice();
     if (filter === 'balance') list = list.filter((c) => c.balance > 0);
@@ -1327,12 +1366,15 @@
   }
 
   function updateHoursWarning() {
-    const el = document.getElementById('hoursWarning');
-    if (!el) return;
     const now = new Date();
     const minutes = now.getHours() * 60 + now.getMinutes();
     const open = minutes >= 9 * 60 && minutes < 13 * 60;
-    el.hidden = open;
+    const warning = document.getElementById('hoursWarning');
+    if (warning) warning.hidden = open;
+    const chip = document.getElementById('adminHoursStatus');
+    const label = document.getElementById('adminHoursLabel');
+    if (chip) chip.classList.toggle('is-open', open);
+    if (label) label.textContent = (open ? 'Atendimento ativo' : 'Fora do horário') + ' · 09:00 às 13:00';
   }
 
   /* ---------------- Editar pedido ---------------- */
@@ -1527,6 +1569,7 @@
     const wrap = document.getElementById('catalogList');
     if (!wrap) return;
     const allItems = mergedCatalog();
+    setNavBadge('navBadgeCatalog', allItems.filter((s) => s.active !== false && s.archived !== true).length);
     const items = allItems.filter((s) => {
       if (catalogFilter === 'archived') return s.archived === true;
       if (s.archived === true) return false;
@@ -1713,6 +1756,7 @@
     if (!wrap) return;
     populateNewsImages();
     renderNewsBanner();
+    setNavBadge('navBadgeNews', (newsData.items || []).filter((i) => i.active !== false && i.archived !== true).length);
     const items = (newsData.items || []).filter((i) => {
       if (newsFilter === 'archived') return i.archived === true;
       if (i.archived === true) return false;
@@ -1859,7 +1903,8 @@
       const btn = loginForm.querySelector('button[type="submit"]');
       btn.disabled = true;
       try {
-        await api('/api/auth', { method: 'POST', body: JSON.stringify({ action: 'login', email, password }) });
+        const session = await api('/api/auth', { method: 'POST', body: JSON.stringify({ action: 'login', email, password }) });
+        setAdminEmail(session.email || email);
         loginForm.reset();
         showCrm();
         await loadOrders();
@@ -1881,16 +1926,51 @@
     $('#adminSearch').addEventListener('input', applyFilters);
     $('#adminStatusFilter').addEventListener('change', applyFilters);
 
+    const btnOverview = $('#tabBtnOverview');
     const btnOrders = $('#tabBtnOrders');
     const btnDocs = $('#tabBtnDocs');
     const btnContacts = $('#tabBtnContacts');
     const btnCatalog = $('#tabBtnCatalog');
     const btnNews = $('#tabBtnNews');
+    if (btnOverview) btnOverview.addEventListener('click', () => showTab('overview'));
     if (btnOrders) btnOrders.addEventListener('click', () => showTab('orders'));
     if (btnDocs) btnDocs.addEventListener('click', () => showTab('docs'));
     if (btnContacts) btnContacts.addEventListener('click', () => showTab('contacts'));
     if (btnCatalog) btnCatalog.addEventListener('click', () => showTab('catalog'));
     if (btnNews) btnNews.addEventListener('click', () => showTab('news'));
+
+    const adminNav = document.getElementById('adminNav');
+    if (adminNav) {
+      adminNav.addEventListener('keydown', (e) => {
+        const tabs = [...adminNav.querySelectorAll('[role="tab"]')];
+        const current = tabs.indexOf(document.activeElement);
+        if (current < 0) return;
+        let next = current;
+        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = (current + 1) % tabs.length;
+        else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = (current - 1 + tabs.length) % tabs.length;
+        else if (e.key === 'Home') next = 0;
+        else if (e.key === 'End') next = tabs.length - 1;
+        else return;
+        e.preventDefault();
+        tabs[next].focus();
+        tabs[next].click();
+      });
+    }
+
+    if (adminRefreshAllBtn) adminRefreshAllBtn.addEventListener('click', async () => {
+      adminRefreshAllBtn.disabled = true;
+      try {
+        await loadOrders();
+        await loadClients();
+        await loadCatalogAdmin();
+        await loadNewsAdmin();
+        await loadExpenses(financeMonth);
+        checkHealth();
+        showAlert('Dados atualizados.', 'success');
+      } finally {
+        adminRefreshAllBtn.disabled = false;
+      }
+    });
 
     const newNews = document.getElementById('newNewsItem');
     if (newNews) newNews.addEventListener('click', () => openNewsDialog(null));
@@ -3098,32 +3178,38 @@ body { font-family: Inter, "Segoe UI", Arial, sans-serif; font-size: 11pt; line-
 
   /* ---------- abas ---------- */
   function showTab(which) {
+    const isOverview = which === 'overview';
     const isOrders = which === 'orders';
     const isDocs = which === 'docs';
     const isContacts = which === 'contacts';
     const isCatalog = which === 'catalog';
     const isNews = which === 'news';
+    const btnOverview = $('#tabBtnOverview');
     const btnOrders = $('#tabBtnOrders');
     const btnDocs = $('#tabBtnDocs');
     const btnContacts = $('#tabBtnContacts');
     const btnCatalog = $('#tabBtnCatalog');
     const btnNews = $('#tabBtnNews');
+    const panelOverview = $('#tabOverview');
     const panelOrders = $('#tabOrders');
     const panelDocs = $('#tabDocs');
     const panelContacts = $('#tabContacts');
     const panelCatalog = $('#tabCatalog');
     const panelNews = $('#tabNews');
     if (!btnOrders || !btnDocs) return;
+    if (btnOverview) btnOverview.classList.toggle('is-active', isOverview);
     btnOrders.classList.toggle('is-active', isOrders);
     btnDocs.classList.toggle('is-active', isDocs);
     if (btnContacts) btnContacts.classList.toggle('is-active', isContacts);
     if (btnCatalog) btnCatalog.classList.toggle('is-active', isCatalog);
     if (btnNews) btnNews.classList.toggle('is-active', isNews);
+    if (btnOverview) btnOverview.setAttribute('aria-selected', isOverview ? 'true' : 'false');
     btnOrders.setAttribute('aria-selected', isOrders ? 'true' : 'false');
     btnDocs.setAttribute('aria-selected', isDocs ? 'true' : 'false');
     if (btnContacts) btnContacts.setAttribute('aria-selected', isContacts ? 'true' : 'false');
     if (btnCatalog) btnCatalog.setAttribute('aria-selected', isCatalog ? 'true' : 'false');
     if (btnNews) btnNews.setAttribute('aria-selected', isNews ? 'true' : 'false');
+    if (panelOverview) panelOverview.hidden = !isOverview;
     panelOrders.hidden = !isOrders;
     panelDocs.hidden = !isDocs;
     if (panelContacts) panelContacts.hidden = !isContacts;

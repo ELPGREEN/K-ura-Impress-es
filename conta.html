@@ -14,33 +14,32 @@
 <body class="page-conta">
   <a class="skip-link" href="#conta-main">Ir para o conteúdo principal</a>
 
-  <header class="site-header" id="topo" role="banner">
-    <div class="container header__inner">
-      <a class="logo" href="/">
-        <span class="sr-only">Página inicial: </span>
+  <header class="portal-header" role="banner">
+    <div class="container portal-header__inner">
+      <a class="portal-brand" href="/" aria-label="Kōura Impressões — voltar à loja">
         <img class="logo__mark logo__mark--img" src="assets/img/koura-logo.webp" alt="" width="42" height="42" />
         <span>
-          <span class="logo__name">Kōura Impressões</span>
-          <span class="logo__tag">Serviços administrativos, documentos e impressão</span>
+          <span class="portal-brand__name">Kōura Impressões</span>
+          <span class="portal-brand__tag">Área do Cliente</span>
         </span>
       </a>
-      <nav class="nav" id="nav" aria-label="Navegação principal">
-        <ul>
-          <li><a href="/">Início</a></li>
-          <li><a href="/categorias">Categorias</a></li>
-          <li><a href="/servicos">Serviços</a></li>
-          <li><a href="/como-funciona">Como funciona</a></li>
-          <li><a href="/sobre">Sobre</a></li>
-          <li><a href="/contato">Contato</a></li>
-          <li><a href="/novidades">Novidades</a></li>
-          <li><a href="/conta" aria-current="page">Minha conta</a></li>
-        </ul>
-      </nav>
-      <div class="header__actions">
-        <a class="btn btn--whatsapp btn--sm" href="https://wa.me/5511995425863?text=Ol%C3%A1%21%20Preciso%20de%20atendimento%20da%20K%C5%8Dura%20Impress%C3%B5es." target="_blank" rel="noopener"><span data-icon="whatsapp"></span> <span class="btn-label">WhatsApp</span></a>
-        <button class="menu-toggle" id="menuToggle" type="button" aria-label="Abrir menu" aria-controls="nav" aria-expanded="false">
-          <span data-icon="menu"></span>
-        </button>
+
+      <div class="portal-session" id="portalSession" hidden>
+        <span class="portal-session__dot" aria-hidden="true"></span>
+        <div>
+          <strong id="portalCustomerName">Cliente</strong>
+          <span id="portalCustomerEmail">—</span>
+        </div>
+      </div>
+
+      <div class="portal-actions">
+        <a class="portal-action" href="/">Voltar para a loja</a>
+        <a class="portal-action" href="/servicos">Catálogo</a>
+        <a class="btn btn--whatsapp btn--sm" href="https://wa.me/5511995425863?text=Ol%C3%A1%21%20Preciso%20de%20atendimento%20da%20K%C5%8Dura%20Impress%C3%B5es." target="_blank" rel="noopener">
+          <span data-icon="whatsapp"></span> <span class="btn-label">WhatsApp</span>
+          <small class="portal-wa-hours">09:00–13:00</small>
+        </a>
+        <button type="button" class="btn btn--ghost btn--sm" id="logoutBtn" hidden>Sair</button>
       </div>
     </div>
   </header>
@@ -142,19 +141,59 @@
 
         <!-- DASHBOARD (logado) -->
         <div id="dashboardPanel" class="account-dashboard" hidden>
-          <div class="account-card account-card--wide">
-            <div class="account-card__head">
-              <div>
-                <h2>Olá, <span id="customerNameLabel">cliente</span></h2>
-                <p class="account-muted" id="customerEmailLabel"></p>
-              </div>
-              <button type="button" class="btn btn--ghost btn--sm" id="logoutBtn">Sair</button>
-            </div>
-          </div>
+          <nav class="account-tabs" id="accountTabs" role="tablist" aria-label="Seções da área do cliente">
+            <button class="account-tab is-active" id="tabBtnAccountOrders" type="button" role="tab" aria-selected="true" aria-controls="tabAccountOrders" tabindex="0">
+              <span data-icon="receipt"></span> Meus Pedidos &amp; Entregas
+              <span class="account-tab__badge" id="accountOrdersBadge">0</span>
+            </button>
+            <button class="account-tab" id="tabBtnAccountCart" type="button" role="tab" aria-selected="false" aria-controls="tabAccountCart" tabindex="-1">
+              <span data-icon="cart"></span> Meu Carrinho / Novo Pedido
+              <span class="account-tab__badge" id="accountCartBadge">0</span>
+            </button>
+            <button class="account-tab" id="tabBtnAccountProfile" type="button" role="tab" aria-selected="false" aria-controls="tabAccountProfile" tabindex="-1">
+              <span data-icon="user"></span> Meus Dados &amp; Preferências
+            </button>
+          </nav>
 
-          <div class="account-grid">
+          <section id="tabAccountOrders" class="account-panel" role="tabpanel" aria-labelledby="tabBtnAccountOrders" tabindex="0">
+            <div class="account-card account-card--wide">
+              <div class="account-card__head">
+                <div>
+                  <h2>Meus pedidos e entregas</h2>
+                  <p class="account-muted">Acompanhe status, pagamento, documentos e refaça um pedido.</p>
+                </div>
+                <button type="button" class="btn btn--ghost btn--sm" id="refreshOrdersBtn">Atualizar</button>
+              </div>
+              <div id="ordersList" class="orders-list" aria-live="polite">
+                <p class="account-muted">Carregando pedidos…</p>
+              </div>
+            </div>
+          </section>
+
+          <section id="tabAccountCart" class="account-panel" role="tabpanel" aria-labelledby="tabBtnAccountCart" tabindex="0" hidden>
+            <div class="account-card account-card--wide">
+              <div class="account-card__head">
+                <div>
+                  <h2>Meu carrinho / novo pedido</h2>
+                  <p class="account-muted">Itens salvos neste navegador. Finalize no catálogo para enviar pelo WhatsApp.</p>
+                </div>
+                <a class="btn btn--ghost btn--sm" href="/servicos">Continuar comprando</a>
+              </div>
+              <div id="accountCartList" class="account-cart" aria-live="polite"></div>
+              <div class="account-cart__summary">
+                <span>Total estimado</span>
+                <strong id="accountCartTotal">R$ 0,00</strong>
+              </div>
+              <div class="account-form__actions">
+                <a class="btn btn--primary" id="accountCheckoutBtn" href="/servicos?cart=1">Finalizar no catálogo</a>
+                <button type="button" class="btn btn--ghost btn--sm" id="accountCartClear">Limpar carrinho</button>
+              </div>
+            </div>
+          </section>
+
+          <section id="tabAccountProfile" class="account-panel" role="tabpanel" aria-labelledby="tabBtnAccountProfile" tabindex="0" hidden>
             <div class="account-card">
-              <h2>Meus dados</h2>
+              <h2>Meus dados e preferências</h2>
               <p class="account-muted">Dados usados para agilizar seu atendimento.</p>
               <form id="profileForm" class="account-form" novalidate>
                 <label class="field">
@@ -185,20 +224,7 @@
                 <button type="button" class="btn btn--ghost btn--sm" id="logoutAllBtn">Sair de todos os dispositivos</button>
               </form>
             </div>
-
-            <div class="account-card">
-              <div class="account-card__head">
-                <div>
-                  <h2>Meus pedidos</h2>
-                  <p class="account-muted">Acompanhe o status e refaça um pedido.</p>
-                </div>
-                <button type="button" class="btn btn--ghost btn--sm" id="refreshOrdersBtn">Atualizar</button>
-              </div>
-              <div id="ordersList" class="orders-list" aria-live="polite">
-                <p class="account-muted">Carregando pedidos…</p>
-              </div>
-            </div>
-          </div>
+          </section>
         </div>
       </div>
     </section>
@@ -218,6 +244,7 @@
 
   <script src="assets/js/config.js?v=20261216"></script>
   <script src="assets/js/icons.js?v=20261216"></script>
+  <script src="assets/js/services.js?v=20261216"></script>
   <script src="conta.js?v=20261216"></script>
 </body>
 </html>

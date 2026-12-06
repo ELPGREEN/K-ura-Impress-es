@@ -1488,11 +1488,14 @@
   function handleRefazerParam() {
     try {
       const params = new URLSearchParams(window.location.search);
-      if (params.get("refazer") === "1") {
+      const refazer = params.get("refazer") === "1";
+      const abrirCarrinho = params.get("cart") === "1";
+      if (refazer || abrirCarrinho) {
         prefillCheckoutIdentity(false);
         openCart();
-        toast("Itens do pedido anterior foram adicionados ao carrinho.");
+        toast(refazer ? "Itens do pedido anterior foram adicionados ao carrinho." : "Carrinho aberto para finalizar seu pedido.");
         params.delete("refazer");
+        params.delete("cart");
         const url = window.location.pathname + (params.toString() ? "?" + params.toString() : "") + window.location.hash;
         window.history.replaceState({}, "", url);
       }

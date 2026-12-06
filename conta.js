@@ -9,6 +9,21 @@
   const authPanel = $('#authPanel');
   const dashPanel = $('#dashboardPanel');
   const ordersList = $('#ordersList');
+  const portalSession = $('#portalSession');
+  const portalCustomerName = $('#portalCustomerName');
+  const portalCustomerEmail = $('#portalCustomerEmail');
+  const logoutBtn = $('#logoutBtn');
+  const accountTabs = $('#accountTabs');
+  const accountCartList = $('#accountCartList');
+  const accountCartTotal = $('#accountCartTotal');
+  const accountCartBadge = $('#accountCartBadge');
+  const accountOrdersBadge = $('#accountOrdersBadge');
+
+  const ACCOUNT_TABS = [
+    { key: 'orders', hash: 'pedidos', btn: 'tabBtnAccountOrders', panel: 'tabAccountOrders' },
+    { key: 'cart', hash: 'carrinho', btn: 'tabBtnAccountCart', panel: 'tabAccountCart' },
+    { key: 'profile', hash: 'dados', btn: 'tabBtnAccountProfile', panel: 'tabAccountProfile' },
+  ];
 
   function showAlert(msg, type = 'info') {
     if (!alertBox) return;
@@ -130,6 +145,41 @@
   function showAuth() {
     authPanel.hidden = false;
     dashPanel.hidden = true;
+    if (portalSession) portalSession.hidden = true;
+    if (logoutBtn) logoutBtn.hidden = true;
+  }
+
+  function setPortalSession(customer) {
+    if (!customer) return;
+    if (portalSession) portalSession.hidden = false;
+    if (logoutBtn) logoutBtn.hidden = false;
+    if (portalCustomerName) portalCustomerName.textContent = customer.name || 'Cliente';
+    if (portalCustomerEmail) portalCustomerEmail.textContent = customer.email || '';
+  }
+
+  function showAccountTab(key, { focus = false, updateHash = true } = {}) {
+    const tab = ACCOUNT_TABS.find((t) => t.key === key) || ACCOUNT_TABS[0];
+    ACCOUNT_TABS.forEach((t) => {
+      const btn = document.getElementById(t.btn);
+      const panel = document.getElementById(t.panel);
+      const active = t.key === tab.key;
+      if (btn) {
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-selected', active ? 'true' : 'false');
+        btn.tabIndex = active ? 0 : -1;
+      }
+      if (panel) panel.hidden = !active;
+    });
+    if (focus) document.getElementById(tab.btn)?.focus();
+    if (tab.key === 'cart') renderAccountCart();
+    if (updateHash && !dashPanel.hidden) {
+      try { history.replaceState(null, '', '#' + tab.hash); } catch { /* ignore */ }
+    }
+  }
+
+  function hashTab() {
+    const hash = String(location.hash || '').replace('#', '');
+    return ACCOUNT_TABS.find((t) => t.hash === hash)?.key || 'orders';
   }
 
   function showRecoveryBox(code) {
@@ -148,14 +198,15 @@
   function showDash(customer) {
     authPanel.hidden = true;
     dashPanel.hidden = false;
-    $('#customerNameLabel').textContent = customer.name || 'cliente';
-    $('#customerEmailLabel').textContent = customer.email || '';
+    setPortalSession(customer);
     const form = $('#profileForm');
     form.name.value = customer.name || '';
     form.whatsapp.value = customer.whatsapp || '';
     form.notes.value = customer.notes || '';
     form.currentPassword.value = '';
     form.newPassword.value = '';
+    showAccountTab(hashTab(), { updateHash: false });
+    renderAccountCart();
   }
 
   async function loadSession() {
@@ -181,9 +232,11 @@
       const data = await api('/api/orders', { method: 'GET' });
       const orders = data.orders || [];
       if (!orders.length) {
-        ordersList.innerHTML = '<p class="account-muted">Você ainda não tem pedidos. <a href="index.html#servicos">Ver serviços</a></p>';
+        ordersList.innerHTML = '<p class="account-muted">Você ainda não tem pedidos. <a href="/servicos">Ver serviços</a></p>';
+        if (accountOrdersBadge) { accountOrdersBadge.textContent = '0'; accountOrdersBadge.hidden = true; }
         return;
       }
+      if (accountOrdersBadge) { accountOrdersBadge.textContent = String(orders.length); accountOrdersBadge.hidden = orders.length === 0; }
       orders.map((o) => { if (o.deliverable) DELIVERABLES[o.protocol] = o.deliverable; return o; });
       ordersList.innerHTML = orders.map(renderOrder).join('');
       $$('.js-open-deliverable', ordersList).forEach((btn) => {
@@ -279,7 +332,7 @@
     });
     localStorage.setItem(CART_KEY, JSON.stringify(cart));
     // Redireciona para o catálogo; a vitrine abre o carrinho ao detectar ?refazer=1
-    window.location.href = 'index.html?refazer=1#servicos';
+    window.location.href = '/servicos?refazer=1';
   }
 
   function bindForms() {
@@ -364,7 +417,7 @@
       }
     });
 
-    $('#logoutBtn').addEventListener('click', async () => {
+    if (logoutBtn) logoutBtn.addEventListener('click', async () => {
       try {
         await api('/api/customer-auth', { method: 'POST', body: JSON.stringify({ action: 'logout' }) });
       } catch { /* ignore */ }
@@ -457,6 +510,130 @@
     });
   }
 
+  /* ---------------- Carrinho local ---------------- */
+
+  function serviceById(id) {
+    return (window.SERVICES || []).find((s) => s.id === id) || null;
+  }
+
+  function loadAccountCart() {
+    let cart = [];
+    try { cart = JSON.parse(localStorage.getItem(CART_KEY) || '[]'); } catch { cart = []; }
+    if (!Array.isArray(cart)) return [];
+    const seen = new Map();
+    cart.forEach((item) => {
+      const id = String(item && item.id || '').trim();
+      if (!id) return;
+      const qty = Math.max(1, Math.min(99, Number(item.qty) || 1));
+      seen.set(id, { id, qty });
+    });
+    return Array.from(seen.values());
+  }
+
+  function saveAccountCart(cart) {
+    try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch { /* ignore */ }
+    renderAccountCart();
+  }
+
+  function cartTotals(cart) {
+    return cart.reduce((acc, item) => {
+      const service = serviceById(item.id);
+      const price = service && service.price != null ? Number(service.price) : null;
+      acc.qty += item.qty;
+      if (price != null) acc.total += price * item.qty;
+      else acc.hasQuote = true;
+      return acc;
+    }, { qty: 0, total: 0, hasQuote: false });
+  }
+
+  function renderAccountCart() {
+    if (!accountCartList) return;
+    const cart = loadAccountCart();
+    const totals = cartTotals(cart);
+    if (accountCartBadge) {
+      accountCartBadge.textContent = String(totals.qty);
+      accountCartBadge.hidden = totals.qty === 0;
+    }
+    if (accountCartTotal) {
+      accountCartTotal.textContent = fmtMoney(totals.total) + (totals.hasQuote ? ' + sob consulta' : '');
+    }
+    if (!cart.length) {
+      accountCartList.innerHTML = '<p class="account-muted">Seu carrinho está vazio. <a href="/servicos">Escolha um serviço no catálogo</a> para começar.</p>';
+      return;
+    }
+    accountCartList.innerHTML = cart.map((item) => {
+      const service = serviceById(item.id);
+      const name = service ? service.name : 'Serviço selecionado';
+      const unit = service && service.price != null ? fmtMoney(service.price) : 'Sob consulta';
+      const total = service && service.price != null ? fmtMoney(service.price * item.qty) : 'Sob consulta';
+      return `
+        <article class="account-cart__item" data-id="${escapeHtml(item.id)}">
+          <div class="account-cart__info">
+            <strong>${escapeHtml(name)}</strong>
+            <span>${escapeHtml(unit)} · ${service && service.unit ? escapeHtml(service.unit) : 'unidade'}</span>
+          </div>
+          <div class="account-cart__qty" aria-label="Quantidade de ${escapeHtml(name)}">
+            <button type="button" data-cart-action="dec" aria-label="Diminuir quantidade">−</button>
+            <span>${item.qty}</span>
+            <button type="button" data-cart-action="inc" aria-label="Aumentar quantidade">+</button>
+          </div>
+          <strong class="account-cart__line-total">${total}</strong>
+          <button type="button" class="account-cart__remove" data-cart-action="remove" aria-label="Remover ${escapeHtml(name)}">×</button>
+        </article>`;
+    }).join('');
+  }
+
+  function bindAccountCart() {
+    if (accountCartList) {
+      accountCartList.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-cart-action]');
+        if (!btn) return;
+        const row = btn.closest('[data-id]');
+        const id = row && row.getAttribute('data-id');
+        if (!id) return;
+        const cart = loadAccountCart();
+        const item = cart.find((x) => x.id === id);
+        if (!item) return;
+        const action = btn.getAttribute('data-cart-action');
+        if (action === 'inc') item.qty = Math.min(99, item.qty + 1);
+        if (action === 'dec') item.qty = Math.max(1, item.qty - 1);
+        if (action === 'remove') cart.splice(cart.indexOf(item), 1);
+        saveAccountCart(cart);
+      });
+    }
+    const clear = $('#accountCartClear');
+    if (clear) clear.addEventListener('click', () => {
+      if (!loadAccountCart().length) return;
+      if (!window.confirm('Limpar todos os itens do carrinho?')) return;
+      saveAccountCart([]);
+      showAlert('Carrinho limpo.', 'info');
+    });
+  }
+
+  function bindAccountTabs() {
+    if (!accountTabs) return;
+    const buttons = ACCOUNT_TABS.map((t) => document.getElementById(t.btn)).filter(Boolean);
+    const activate = (key, focus) => showAccountTab(key, { focus });
+    ACCOUNT_TABS.forEach((t) => {
+      const btn = document.getElementById(t.btn);
+      if (btn) btn.addEventListener('click', () => activate(t.key, false));
+    });
+    accountTabs.addEventListener('keydown', (e) => {
+      const current = buttons.indexOf(document.activeElement);
+      if (current < 0) return;
+      let next = current;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = (current + 1) % buttons.length;
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = (current - 1 + buttons.length) % buttons.length;
+      else if (e.key === 'Home') next = 0;
+      else if (e.key === 'End') next = buttons.length - 1;
+      else return;
+      e.preventDefault();
+      const tab = ACCOUNT_TABS[next];
+      activate(tab.key, true);
+      buttons[next].scrollIntoView({ block: 'nearest', inline: 'center' });
+    });
+  }
+
   function renderIcons(root) {
     $$('[data-icon]', root || document).forEach((el) => {
       const name = el.getAttribute('data-icon');
@@ -471,6 +648,12 @@
     bindPasswordToggles();
     bindMenu();
     bindForms();
+    bindAccountTabs();
+    bindAccountCart();
+    renderAccountCart();
+    window.addEventListener('storage', (e) => {
+      if (e.key === CART_KEY) renderAccountCart();
+    });
     loadSession();
 
     const y = $('#year');

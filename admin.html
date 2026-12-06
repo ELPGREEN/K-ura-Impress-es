@@ -10,22 +10,37 @@
   <link rel="stylesheet" href="assets/css/styles.css" />
 </head>
 <body class="admin-body">
-  <header class="admin-header">
-    <div class="container admin-header__inner">
-      <a class="logo" href="index.html">
+  <header class="admin-topbar" role="banner">
+    <div class="container admin-topbar__inner">
+      <a class="admin-brand" href="/admin" aria-label="Kōura Impressões — painel administrativo">
         <img class="logo__mark logo__mark--img" src="assets/img/koura-logo.webp" alt="" width="42" height="42" />
         <span>
-          <span class="logo__name">Kōura Impressões</span>
-          <span class="logo__tag">Painel administrativo</span>
+          <span class="admin-brand__name">Kōura Impressões</span>
+          <span class="admin-brand__tag">Painel Administrativo</span>
         </span>
       </a>
-      <div class="admin-header__actions">
+
+      <div class="admin-session" id="adminSessionInfo" hidden>
+        <span class="admin-session__dot" aria-hidden="true"></span>
+        <div>
+          <strong id="adminSessionEmail">adm@koura.com</strong>
+          <span>Administrador</span>
+        </div>
+        <span class="admin-hours-chip" id="adminHoursStatus">
+          <i aria-hidden="true"></i>
+          <span id="adminHoursLabel">09:00 às 13:00</span>
+        </span>
         <span class="admin-health" id="adminHealth" role="status" title="Conexão com o Upstash Redis">
           <span class="admin-health__dot" aria-hidden="true"></span>
-          <span id="adminHealthLabel">Verificando banco…</span>
+          <span id="adminHealthLabel">Redis</span>
         </span>
-        <a class="btn btn--ghost btn--sm" href="index.html" target="_blank" rel="noopener">Ver site</a>
+      </div>
+
+      <div class="admin-topbar__actions">
+        <a class="btn btn--ghost btn--sm" id="adminStoreLink" href="/" target="_blank" rel="noopener" hidden>Ver loja pública</a>
+        <button type="button" class="btn btn--ghost btn--sm" id="adminRefreshAllBtn" hidden>Atualizar dados</button>
         <button type="button" class="btn btn--ghost btn--sm" id="adminLogoutBtn" hidden>Sair</button>
+        <a class="btn btn--primary btn--sm" id="adminLoginBack" href="/">Voltar à loja</a>
       </div>
     </div>
   </header>
@@ -54,27 +69,47 @@
             </label>
             <button type="submit" class="btn btn--primary">Entrar</button>
           </form>
+          <a class="admin-login__back" href="/">← Voltar para a loja pública</a>
         </div>
       </section>
 
       <!-- CRM -->
       <section id="adminCrmPanel" class="admin-crm" hidden>
-        <div class="admin-tabs" role="tablist" aria-label="Seções do painel">
-          <button class="admin-tab is-active" id="tabBtnOrders" type="button" role="tab" aria-selected="true" aria-controls="tabOrders">Pedidos</button>
-          <button class="admin-tab" id="tabBtnCatalog" type="button" role="tab" aria-selected="false" aria-controls="tabCatalog">Catálogo</button>
-          <button class="admin-tab" id="tabBtnNews" type="button" role="tab" aria-selected="false" aria-controls="tabNews">Novidades &amp; Banners</button>
-          <button class="admin-tab" id="tabBtnDocs" type="button" role="tab" aria-selected="false" aria-controls="tabDocs">Modelos &amp; Gerador PDF</button>
-          <button class="admin-tab" id="tabBtnContacts" type="button" role="tab" aria-selected="false" aria-controls="tabContacts">Clientes / Cadastros</button>
-        </div>
+        <div class="admin-shell">
+          <aside class="admin-sidebar" aria-label="Navegação do painel">
+            <div class="admin-sidebar__head">
+              <span class="admin-sidebar__eyebrow">Operação</span>
+              <strong>Menu do painel</strong>
+            </div>
+            <nav class="admin-nav" id="adminNav" role="tablist" aria-label="Seções do painel" aria-orientation="vertical">
+              <button class="admin-nav__item is-active" id="tabBtnOverview" type="button" role="tab" aria-selected="true" aria-controls="tabOverview" tabindex="0">
+                <span data-icon="chart"></span><span>Visão Geral</span>
+              </button>
+              <button class="admin-nav__item" id="tabBtnOrders" type="button" role="tab" aria-selected="false" aria-controls="tabOrders" tabindex="-1">
+                <span data-icon="receipt"></span><span>Pedidos &amp; CRM</span><span class="admin-nav__badge" id="navBadgeOrders">0</span>
+              </button>
+              <button class="admin-nav__item" id="tabBtnContacts" type="button" role="tab" aria-selected="false" aria-controls="tabContacts" tabindex="-1">
+                <span data-icon="user"></span><span>Clientes / Cadastros</span><span class="admin-nav__badge" id="navBadgeClients">0</span>
+              </button>
+              <button class="admin-nav__item" id="tabBtnCatalog" type="button" role="tab" aria-selected="false" aria-controls="tabCatalog" tabindex="-1">
+                <span data-icon="layers"></span><span>Produtos &amp; Serviços</span><span class="admin-nav__badge" id="navBadgeCatalog">0</span>
+              </button>
+              <button class="admin-nav__item" id="tabBtnNews" type="button" role="tab" aria-selected="false" aria-controls="tabNews" tabindex="-1">
+                <span data-icon="spark"></span><span>Novidades &amp; Banners</span><span class="admin-nav__badge" id="navBadgeNews">0</span>
+              </button>
+              <button class="admin-nav__item" id="tabBtnDocs" type="button" role="tab" aria-selected="false" aria-controls="tabDocs" tabindex="-1">
+                <span data-icon="doc"></span><span>Gerador de Documentos</span>
+              </button>
+            </nav>
+            <div class="admin-sidebar__foot">
+              <span>Kōura Impressões</span>
+              <small>Atendimento 09:00 às 13:00</small>
+            </div>
+          </aside>
+          <div class="admin-content">
 
-        <div id="tabOrders" role="tabpanel" aria-labelledby="tabBtnOrders" tabindex="0">
-
-        <div id="hoursWarning" class="admin-hours" role="status" hidden>
-          <span data-icon="clock"></span>
-          Fora do horário de atendimento (09:00 às 13:00). Evite disparos agora.
-        </div>
-
-        <section class="admin-dashboard" aria-label="Visão geral e gráficos">
+        <section id="tabOverview" role="tabpanel" aria-labelledby="tabBtnOverview" tabindex="0">
+<section class="admin-dashboard" aria-label="Visão geral e gráficos">
           <div class="admin-finance__head">
             <div>
               <span class="eyebrow"><span data-icon="receipt"></span> Visão geral</span>
@@ -145,7 +180,32 @@
           </div>
         </section>
 
-        <div class="admin-scopes" role="group" aria-label="Filtrar pedidos">
+        </section>
+
+        <div id="tabOrders" role="tabpanel" aria-labelledby="tabBtnOrders" tabindex="0" hidden>
+        <div class="admin-crm__head">
+          <div>
+            <span class="eyebrow"><span data-icon="layers"></span> Pedidos &amp; CRM</span>
+            <h1>Pedidos &amp; CRM</h1>
+            <p class="account-muted">Acompanhe o funil, pagamentos, arquivamento, WhatsApp e entregas.</p>
+          </div>
+          <div class="admin-order-actions">
+            <button type="button" class="btn btn--ghost btn--sm" id="refreshAdminOrdersBtn">Atualizar pedidos</button>
+          </div>
+        </div>
+
+
+        <div class="admin-stats" id="adminStats">
+          <div class="admin-stat"><strong id="statTotal">0</strong><span>Total de pedidos</span></div>
+          <div class="admin-stat"><strong id="statNovos">0</strong><span>Novos</span></div>
+          <div class="admin-stat"><strong id="statAberto">0</strong><span>Em aberto</span></div>
+          <div class="admin-stat"><strong id="statPagamento">0</strong><span>Aguardando pagamento</span></div>
+          <div class="admin-stat"><strong id="statConcluido">0</strong><span>Concluídos</span></div>
+          <div class="admin-stat admin-stat--money"><strong id="statFaturamento">R$ 0,00</strong><span>Faturamento fechado</span></div>
+        </div>
+
+
+                <div class="admin-scopes" role="group" aria-label="Filtrar pedidos">
           <button type="button" class="admin-scope is-active" data-scope="active">Todos ativos</button>
           <button type="button" class="admin-scope" data-scope="paid">Pagos</button>
           <button type="button" class="admin-scope" data-scope="unpaid">Não pagos</button>
@@ -195,24 +255,6 @@
             <button type="button" class="btn btn--ghost btn--sm" id="cancelManualOrder">Cancelar</button>
           </div>
         </form>
-
-        <div class="admin-crm__head">
-          <div>
-            <span class="eyebrow"><span data-icon="layers"></span> CRM</span>
-            <h1>Pedidos</h1>
-            <p class="account-muted">Acompanhe, atualize status e gerencie os pedidos da Kōura.</p>
-          </div>
-          <button type="button" class="btn btn--ghost btn--sm" id="refreshAdminOrdersBtn">Atualizar</button>
-        </div>
-
-        <div class="admin-stats" id="adminStats">
-          <div class="admin-stat"><strong id="statTotal">0</strong><span>Total de pedidos</span></div>
-          <div class="admin-stat"><strong id="statNovos">0</strong><span>Novos</span></div>
-          <div class="admin-stat"><strong id="statAberto">0</strong><span>Em aberto</span></div>
-          <div class="admin-stat"><strong id="statPagamento">0</strong><span>Aguardando pagamento</span></div>
-          <div class="admin-stat"><strong id="statConcluido">0</strong><span>Concluídos</span></div>
-          <div class="admin-stat admin-stat--money"><strong id="statFaturamento">R$ 0,00</strong><span>Faturamento fechado</span></div>
-        </div>
 
         <div class="admin-toolbar">
           <label class="search admin-search">
@@ -612,6 +654,8 @@
 
           <div id="contactsList" class="admin-contacts" aria-live="polite"></div>
         </div>
+        </div><!-- /admin-content -->
+        </div><!-- /admin-shell -->
       </section>
     </div>
   </main>

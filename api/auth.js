@@ -16,7 +16,11 @@ module.exports = async function handler(req, res) {
     if (req.method === 'GET') {
       const session = getAdminSession(req);
       if (!session) return sendJson(res, 200, { authenticated: false });
-      return sendJson(res, 200, { authenticated: true, role: 'admin' });
+      return sendJson(res, 200, {
+        authenticated: true,
+        role: 'admin',
+        email: normalizeEmail(process.env.ADMIN_EMAIL || 'adm@koura.com'),
+      });
     }
 
     if (req.method === 'DELETE') {
@@ -60,7 +64,7 @@ module.exports = async function handler(req, res) {
       }
 
       setAdminCookie(res, { sub: 'admin' });
-      return sendJson(res, 200, { ok: true, role: 'admin' });
+      return sendJson(res, 200, { ok: true, role: 'admin', email: adminEmail });
     }
 
     res.setHeader('Allow', 'GET, POST, DELETE');
