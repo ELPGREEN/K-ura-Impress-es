@@ -8,13 +8,32 @@ const TYPES = ['ad', 'news', 'promo'];
 const CTA_TYPES = ['whatsapp', 'link', 'none'];
 
 function cleanStr(v, max) {
-  return String(v || '').trim().slice(0, max);
+  return String(v == null ? '' : v).trim().slice(0, max);
 }
 
 function slugify(v) {
   return String(v || '')
     .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
     .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60);
+}
+
+function toBool(v) {
+  if (v === true || v === 1) return true;
+  if (v === false || v === 0 || v == null || v === '') return false;
+  const s = String(v).trim().toLowerCase();
+  return s === '1' || s === 'true' || s === 'on' || s === 'yes' || s === 'sim';
+}
+
+function toNumber(v) {
+  if (v == null || v === '') return null;
+  let s = String(v).trim().replace(/[^\d,.-]/g, '');
+  if (!s) return null;
+  const hasComma = s.includes(',');
+  const hasDot = s.includes('.');
+  if (hasComma && hasDot) s = s.replace(/\./g, '').replace(',', '.');
+  else if (hasComma) s = s.replace(',', '.');
+  const n = Number(s);
+  return Number.isFinite(n) ? n : NaN;
 }
 
 function todayISO() {
@@ -25,13 +44,18 @@ function isValidImage(image) {
   return !image || /^(https?:\/\/|\/?assets\/)/i.test(image);
 }
 
+function isValidLink(url) {
+  return /^https?:\/\//i.test(url) || /^(\/(?!\/)|#|\.\/)/.test(url) || /^[\w./-]+\.html(#.*)?$/i.test(url);
+}
+
 function normalizeCta(body) {
   const ctaType = CTA_TYPES.includes(body.ctaType) ? body.ctaType : 'none';
   const ctaLabel = cleanStr(body.ctaLabel, 60);
-  const ctaUrl = cleanStr(body.ctaUrl, 500);
-  if (ctaType === 'link' && ctaUrl) {
-    const ok = /^https?:\/\//i.test(ctaUrl) || /^(\/(?!\/)|#|\.\/)/.test(ctaUrl) || /^[\w./-]+\.html(#.*)?$/i.test(ctaUrl);
-    if (!ok) return { error: 'Link do botão inválido: use https://, /caminho ou página.html.' };
+  // Sem botão, nenhum texto/link fica salvo para não reaparecer ao reativar.
+  const ctaUrl = ctaType === 'none' ? '' : cleanStr(body.ctaUrl, 500);
+  if (ctaType === 'link') {
+    if (!ctaUrl) return { error: 'Informe o link do botão (https://…, /caminho ou página.html).' };
+    if (!isValidLink(ctaUrl)) return { error: 'Link do botão inválido: use https://, /caminho ou página.html.' };
   }
   return {
     ctaType,
@@ -45,7 +69,7 @@ function normalizeBanner(body) {
   const subtitle = cleanStr(body.subtitle, 400);
   const image = cleanStr(body.image, 300);
   const badge = cleanStr(body.badge, 40);
-  const active = body.active !== false;
+  const active = body.active === undefined ? true : toBool(body.active);
   if (!isValidImage(image)) return { error: 'Imagem do banner inválida: use assets/… ou URL https.' };
   if (active && title.length < 2) return { error: 'Informe o título do banner.' };
   const cta = normalizeCta(body);
@@ -66,23 +90,36 @@ function normalizeBanner(body) {
 function normalizeItem(body) {
   const title = cleanStr(body.title || body.name, 120);
   if (title.length < 2) return { error: 'Título inválido.' };
-  const type = TYPES.includes(body.type) ? body.type : 'news';
+
+  let type = 'news';
+  if (body.type !== undefined && body.type !== '') {
+    if (!TYPES.includes(body.type)) return { error: 'Tipo inválido: use propaganda, novidade ou promoção.' };
+    type = body.type;
+  }
+
   const description = cleanStr(body.description || body.desc, 800);
   const image = cleanStr(body.image, 300);
   if (!isValidImage(image)) return { error: 'Imagem inválida: use assets/… ou URL https.' };
   const badge = cleanStr(body.badge, 40);
+
   const validUntilRaw = cleanStr(body.validUntil, 10);
   if (validUntilRaw && !/^\d{4}-\d{2}-\d{2}$/.test(validUntilRaw)) {
     return { error: 'Validade inválida: use AAAA-MM-DD.' };
   }
-  let order = 0;
-  if (body.order !== null && body.order !== undefined && body.order !== '') {
-    const n = Number(body.order);
-    if (!Number.isFinite(n) || n < 0 || n > 999) return { error: 'Ordem inválida (0 a 999).' };
-    order = Math.round(n);
+  if (validUntilRaw) {
+    const d = new Date(validUntilRaw + 'T00:00:00');
+    if (Number.isNaN(d.getTime())) return { error: 'Validade inválida.' };
   }
+
+  const orderNumber = toNumber(body.order);
+  if (orderNumber !== null && (!Number.isFinite(orderNumber) || orderNumber < 0 || orderNumber > 999)) {
+    return { error: 'Ordem inválida (0 a 999).' };
+  }
+  const order = orderNumber === null ? 0 : Math.round(orderNumber);
+
   const cta = normalizeCta(body);
   if (cta.error) return { error: cta.error };
+
   return {
     item: {
       type,
@@ -93,8 +130,8 @@ function normalizeItem(body) {
       validUntil: validUntilRaw,
       order,
       ...cta,
-      active: body.active !== false,
-      archived: body.archived === true,
+      active: body.active === undefined ? true : toBool(body.active),
+      archived: toBool(body.archived),
       updatedAt: new Date().toISOString(),
     },
   };
@@ -174,22 +211,27 @@ module.exports = async function handler(req, res) {
       }
 
       // Novo card
-      const normalized = normalizeItem(body);
-      if (normalized.error) return sendJson(res, 400, { error: normalized.error });
       let id = cleanStr(body.id, 60);
-      if (id) {
-        if (!/^[a-z0-9-]{2,60}$/.test(id)) return sendJson(res, 400, { error: 'ID inválido.' });
-      } else {
+      if (id && !/^[a-z0-9-]{2,60}$/.test(id)) return sendJson(res, 400, { error: 'ID inválido.' });
+      const existing = id ? data.items.find((i) => i.id === id) || null : null;
+      if (!existing && data.items.length >= MAX_ITEMS) {
+        return sendJson(res, 400, { error: 'Limite de publicações atingido.' });
+      }
+
+      const normalized = normalizeItem({ ...(existing || {}), ...body });
+      if (normalized.error) return sendJson(res, 400, { error: normalized.error });
+
+      if (!id) {
         const base = slugify(normalized.item.title) || 'novidade';
         let n = 1;
         id = base;
-        const existing = new Set(data.items.map((i) => i.id));
-        while (existing.has(id)) { n += 1; id = `${base}-${n}`; }
+        const used = new Set(data.items.map((i) => i.id));
+        while (used.has(id)) { n += 1; id = `${base}-${n}`; }
       }
-      if (data.items.length >= MAX_ITEMS) return sendJson(res, 400, { error: 'Limite de publicações atingido.' });
-      const item = { id, ...normalized.item, createdAt: new Date().toISOString() };
+
+      const item = { id, ...normalized.item, createdAt: (existing && existing.createdAt) || new Date().toISOString() };
       const idx = data.items.findIndex((i) => i.id === id);
-      if (idx !== -1) data.items[idx] = { ...data.items[idx], ...item };
+      if (idx !== -1) data.items[idx] = { ...data.items[idx], ...item, id };
       else data.items.push(item);
       await writeData(data);
       return sendJson(res, 200, { ok: true, item });
@@ -211,14 +253,22 @@ module.exports = async function handler(req, res) {
       const idx = data.items.findIndex((i) => i.id === id);
       if (idx === -1) return sendJson(res, 404, { error: 'Publicação não encontrada.' });
 
-      const merged = normalizeItem({ ...data.items[idx], ...body });
-      if (merged.error) return sendJson(res, 400, { error: merged.error });
-      data.items[idx] = {
-        ...data.items[idx],
-        ...merged.item,
-        id,
-        createdAt: data.items[idx].createdAt || new Date().toISOString(),
-      };
+      const contentFields = ['type', 'title', 'name', 'description', 'desc', 'image', 'badge', 'validUntil', 'order', 'ctaType', 'ctaLabel', 'ctaUrl'];
+      if (contentFields.some((k) => body[k] !== undefined)) {
+        const merged = normalizeItem({ ...data.items[idx], ...body });
+        if (merged.error) return sendJson(res, 400, { error: merged.error });
+        data.items[idx] = {
+          ...data.items[idx],
+          ...merged.item,
+          id,
+          createdAt: data.items[idx].createdAt || new Date().toISOString(),
+        };
+      } else {
+        // Atualizações rápidas (ativar/pausar/arquivar) não revalidam o conteúdo.
+        if (body.active !== undefined) data.items[idx].active = toBool(body.active);
+        if (body.archived !== undefined) data.items[idx].archived = toBool(body.archived);
+        data.items[idx].updatedAt = new Date().toISOString();
+      }
       await writeData(data);
       return sendJson(res, 200, { ok: true, item: data.items[idx] });
     }

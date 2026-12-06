@@ -50,10 +50,11 @@
       .replace(/"/g, "&quot;")
       .replace(/'/g, "&#39;");
 
-  /* Gera srcset responsivo para as fotos WebP (480/960/1440). */
+  /* Gera srcset responsivo apenas para as fotos WebP locais (480/960/1440). */
   function imgSet(image) {
-    if (!image) return "";
-    const base = String(image).replace(/\.webp$/i, "");
+    const raw = String(image || "").trim();
+    if (!/^(\/?)assets\/.+\.webp$/i.test(raw)) return "";
+    const base = raw.replace(/\.webp$/i, "");
     return (
       base + "-480.webp 480w, " +
       base + "-960.webp 960w, " +
@@ -1036,7 +1037,7 @@
           '<optgroup label="' +
           esc(cat.name) +
           '">' +
-          SERVICES.filter((s) => s.category === cat.id)
+          SERVICES.filter((s) => s.category === cat.id && isAvailable(s))
             .map((s) => '<option value="' + esc(s.id) + '">' + esc(s.name) + "</option>")
             .join("") +
           "</optgroup>"
@@ -1519,7 +1520,8 @@
       if (!res.ok) return;
       const data = await res.json();
       const overrides = Array.isArray(data.items) ? data.items : [];
-      if (!overrides.length) return;
+      const disabled = Array.isArray(data.disabled) ? data.disabled : [];
+      if (!overrides.length && !disabled.length) return;
       const map = new Map(SERVICES.map((s) => [s.id, s]));
       overrides.forEach((o) => {
         const cat = CATEGORIES.find((c) => c.id === o.category);
@@ -1530,6 +1532,11 @@
         };
         if (map.has(o.id)) map.set(o.id, { ...map.get(o.id), ...entry, base: true });
         else map.set(o.id, { ...entry, base: false });
+      });
+      // Itens da base estática que o admin pausou/ocultou/arquivou continuam
+      // existindo em window.SERVICES; aqui eles recebem o status real do Redis.
+      disabled.forEach((id) => {
+        if (map.has(id)) map.set(id, { ...map.get(id), active: false });
       });
       const merged = Array.from(map.values());
       SERVICES.length = 0;

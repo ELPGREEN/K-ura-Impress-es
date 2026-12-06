@@ -109,8 +109,9 @@
     return String(item.image || "").trim() || fallback;
   }
 
-  function imageTag(src, alt, cls) {
-    return '<img class="' + cls + '" src="' + esc(src) + '" alt="' + esc(alt) + '" width="800" height="500" loading="lazy" decoding="async" />';
+  function imageTag(src, alt, cls, fallback) {
+    const fb = esc(fallback || "assets/img/hero-woman.webp");
+    return '<img class="' + cls + '" src="' + esc(src) + '" alt="' + esc(alt) + '" width="800" height="500" loading="lazy" decoding="async" data-fb="' + fb + '" onerror="if(this.dataset.fb){this.onerror=null;this.src=this.dataset.fb;}" />';
   }
 
   function renderBanner(banner) {
@@ -153,7 +154,7 @@
     return (
       '<article class="news-card news-card--' + esc(item.type || "news") + '">' +
         '<div class="news-card__media">' +
-          imageTag(src, item.title || "", "news-card__img") +
+          imageTag(src, item.title || "", "news-card__img", t.fallback) +
           '<span class="news-badge news-badge--' + esc(item.type || "news") + '">' + esc(badge || t.label) + "</span>" +
         "</div>" +
         '<div class="news-card__body">' +
@@ -205,7 +206,8 @@
       if (!res.ok) return;
       const data = await res.json();
       renderBanner(data.banner || FALLBACK.banner);
-      renderItems(Array.isArray(data.items) && data.items.length ? data.items : FALLBACK.items);
+      // A página passa a refletir exatamente o que o admin publicou (inclusive zero itens).
+      renderItems(Array.isArray(data.items) ? data.items : []);
     } catch (err) {
       // mantém o fallback estático
       console.warn("novidades: usando conteúdo padrão", err);

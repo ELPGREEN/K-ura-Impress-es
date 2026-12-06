@@ -1565,17 +1565,78 @@
     return Array.from(map.values());
   }
 
+  const CATALOG_ICONS = [
+    'star', 'printer', 'monitor', 'smartphone', 'landmark', 'fileBadge', 'briefcase',
+    'calculator', 'book', 'resume', 'contract', 'idcard', 'passport', 'scan', 'seal',
+    'shieldstar', 'shieldcheck', 'barcode', 'bolt', 'car', 'fish', 'accessory',
+    'layers', 'a3', 'lock', 'search', 'spark', 'clock', 'mail', 'call', 'pin',
+  ];
+
+  /* Um único estado por item: ativo, oculto ou arquivado. */
+  function catalogStatus(item) {
+    if (item && item.archived === true) return 'archived';
+    if (item && (item.active === false || item.hidden === true)) return 'hidden';
+    return 'active';
+  }
+
+  function catalogStatusLabel(status) {
+    return status === 'archived' ? 'Arquivado' : status === 'hidden' ? 'Oculto' : 'Ativo';
+  }
+
+  function parseDecimal(value) {
+    const raw = String(value == null ? '' : value).trim();
+    if (!raw) return null;
+    let s = raw.replace(/[^\d,.-]/g, '');
+    if (!s) return NaN;
+    if (s.includes(',') && s.includes('.')) s = s.replace(/\./g, '').replace(',', '.');
+    else if (s.includes(',')) s = s.replace(',', '.');
+    const n = Number(s);
+    return Number.isFinite(n) ? n : NaN;
+  }
+
+  /* Monta o payload completo — necessário para personalizar itens da base. */
+  function catalogPayload(item) {
+    const status = catalogStatus(item);
+    const featured = item.featured === true;
+    return {
+      id: item.id,
+      name: item.name || '',
+      category: item.category || '',
+      price: item.price == null || item.price === '' ? null : item.price,
+      unit: item.unit || '',
+      icon: item.icon || 'star',
+      short: item.short || '',
+      desc: item.desc || '',
+      details: Array.isArray(item.details) ? item.details : [],
+      image: item.image || '',
+      badge: item.badge || '',
+      featured,
+      featuredOrder: featured && item.featuredOrder != null ? item.featuredOrder : null,
+      active: status === 'active',
+      hidden: status === 'hidden',
+      archived: status === 'archived',
+      base: item.base === true,
+    };
+  }
+
+  async function saveCatalogItem(item, message) {
+    await api('/api/catalog', { method: 'POST', body: JSON.stringify(catalogPayload(item)) });
+    if (message) showAlert(message, 'success');
+    await loadCatalogAdmin();
+  }
+
   function renderCatalogAdmin() {
     const wrap = document.getElementById('catalogList');
     if (!wrap) return;
     const allItems = mergedCatalog();
-    setNavBadge('navBadgeCatalog', allItems.filter((s) => s.active !== false && s.archived !== true).length);
+    setNavBadge('navBadgeCatalog', allItems.filter((s) => catalogStatus(s) === 'active').length);
     const items = allItems.filter((s) => {
-      if (catalogFilter === 'archived') return s.archived === true;
-      if (s.archived === true) return false;
+      const status = catalogStatus(s);
+      if (catalogFilter === 'archived') return status === 'archived';
+      if (status === 'archived') return false;
       if (catalogFilter === 'featured') return s.featured === true;
-      if (catalogFilter === 'active') return s.active !== false;
-      if (catalogFilter === 'paused') return s.active === false;
+      if (catalogFilter === 'active') return status === 'active';
+      if (catalogFilter === 'hidden') return status === 'hidden';
       return true;
     });
     if (!items.length) {
@@ -1588,25 +1649,30 @@
     };
     wrap.innerHTML = items.map((s) => {
       const hasOverride = catalogOverrides.some((o) => o.id === s.id);
-      const archived = s.archived === true;
-      const paused = !archived && s.active === false;
-      const badge = archived ? 'Arquivado' : paused ? 'Pausado' : 'Ativo';
-      const badgeClass = archived ? 'is-archived' : paused ? 'is-off' : 'is-on';
+      const status = catalogStatus(s);
+      const hidden = status === 'hidden';
+      const archived = status === 'archived';
+      const badge = catalogStatusLabel(status);
+      const badgeClass = archived ? 'is-archived' : hidden ? 'is-off' : 'is-on';
+      const statusHint = archived ? 'fora da loja' : hidden ? 'fora da vitrine' : 'na loja';
       return `
-      <article class="catalog-row ${archived ? 'is-archived' : paused ? 'is-paused' : ''}">
+      <article class="catalog-row ${archived ? 'is-archived' : hidden ? 'is-paused' : ''}">
         <div class="catalog-row__id">
           <strong>${escapeHtml(s.name)}</strong>
-          <span>${escapeHtml(catLabel(s.category))} · ${s.price == null ? 'Sob consulta' : fmtMoney(s.price)}</span>
+          <span>${escapeHtml(catLabel(s.category))} · ${s.price == null ? 'Sob consulta' : fmtMoney(s.price)} · ${statusHint}</span>
         </div>
         <span class="catalog-badge ${badgeClass}">${badge}</span>
         <span class="catalog-origin">${s.base ? 'Base' : 'Novo'}${s.featured ? ' · ★ Destaque' : ''}</span>
         <div class="catalog-row__actions">
           <button type="button" class="btn btn--ghost btn--xs js-catalog-edit" data-id="${escapeHtml(s.id)}">Editar</button>
-          <button type="button" class="btn btn--ghost btn--xs js-catalog-feature" data-id="${escapeHtml(s.id)}" data-featured="${s.featured ? '1' : '0'}">${s.featured ? 'Remover destaque' : 'Destacar'}</button>
-          <button type="button" class="btn btn--ghost btn--xs js-catalog-toggle" data-id="${escapeHtml(s.id)}" data-active="${s.active === false ? '0' : '1'}">${s.active === false ? 'Ativar' : 'Pausar'}</button>
-          <button type="button" class="btn btn--ghost btn--xs js-catalog-archive" data-id="${escapeHtml(s.id)}" data-archived="${archived ? '1' : '0'}">${archived ? 'Desarquivar' : 'Arquivar'}</button>
-          ${s.base ? `<button type="button" class="btn btn--ghost btn--xs js-catalog-remove" data-id="${escapeHtml(s.id)}" data-base="1">Desativar</button>` : `<button type="button" class="btn btn--ghost btn--xs js-catalog-remove" data-id="${escapeHtml(s.id)}" data-base="0">Apagar</button>`}
-          ${s.base && hasOverride ? `<button type="button" class="btn btn--ghost btn--xs js-catalog-reset" data-id="${escapeHtml(s.id)}">Restaurar</button>` : ''}
+          ${archived ? '' : `<button type="button" class="btn btn--ghost btn--xs js-catalog-feature" data-id="${escapeHtml(s.id)}" data-featured="${s.featured ? '1' : '0'}">${s.featured ? 'Remover destaque' : 'Destacar'}</button>`}
+          ${archived ? '' : `<button type="button" class="btn btn--ghost btn--xs js-catalog-toggle" data-id="${escapeHtml(s.id)}" data-status="${status}">${hidden ? 'Exibir' : 'Ocultar'}</button>`}
+          ${archived
+            ? `<button type="button" class="btn btn--ghost btn--xs js-catalog-archive" data-id="${escapeHtml(s.id)}" data-archived="1">Desarquivar</button>`
+            : `<button type="button" class="btn btn--ghost btn--xs js-catalog-archive" data-id="${escapeHtml(s.id)}" data-archived="0">Arquivar</button>`}
+          ${s.base
+            ? (hasOverride ? `<button type="button" class="btn btn--ghost btn--xs js-catalog-reset" data-id="${escapeHtml(s.id)}">Restaurar</button>` : '')
+            : `<button type="button" class="btn btn--ghost btn--xs js-catalog-remove" data-id="${escapeHtml(s.id)}" data-base="0">Apagar</button>`}
         </div>
       </article>`;
     }).join('');
@@ -1631,6 +1697,10 @@
       ...(window.SERVICES || []).map((s) => s.image),
       ...(window.CATEGORIES || []).map((c) => c.image),
     ].filter(Boolean))).map((u) => `<option value="${escapeHtml(u)}"></option>`).join('');
+    const status = item ? catalogStatus(item) : 'active';
+    const currentIcon = item && item.icon ? item.icon : 'star';
+    const iconNames = CATALOG_ICONS.includes(currentIcon) ? CATALOG_ICONS : [currentIcon, ...CATALOG_ICONS];
+    const iconOptions = iconNames.map((name) => `<option value="${escapeHtml(name)}" ${name === currentIcon ? 'selected' : ''}>${escapeHtml(name)}</option>`).join('');
     content.innerHTML = `
       <div class="admin-profile">
         <div class="admin-profile__head">
@@ -1642,20 +1712,23 @@
           <button type="button" class="js-close-catalog" aria-label="Fechar">×</button>
         </div>
         <form id="catalogForm" class="account-form">
-          <label class="field"><span>Nome</span><input type="text" name="name" required value="${item ? escapeHtml(item.name) : ''}" /></label>
+          <label class="field"><span>Nome</span><input type="text" name="name" required maxlength="120" value="${item ? escapeHtml(item.name) : ''}" /></label>
           <div class="docgen__row">
             <label class="field"><span>Categoria</span><select name="category">${cats}</select></label>
-            <label class="field"><span>Preço (R$; vazio = sob consulta)</span><input type="number" name="price" min="0" step="0.01" value="${item && item.price != null ? item.price : ''}" /></label>
+            <label class="field"><span>Preço (R$)</span><input type="text" name="price" inputmode="decimal" value="${item && item.price != null ? escapeHtml(String(item.price).replace('.', ',')) : ''}" placeholder="17,50 — vazio = sob consulta" /></label>
           </div>
           <div class="docgen__row">
-            <label class="field"><span>Unidade</span><input type="text" name="unit" value="${item ? escapeHtml(item.unit || '') : ''}" placeholder="unidade, página…" /></label>
-            <label class="field"><span>Ícone</span><input type="text" name="icon" value="${item ? escapeHtml(item.icon || 'star') : 'star'}" /></label>
+            <label class="field"><span>Unidade</span><input type="text" name="unit" maxlength="60" value="${item ? escapeHtml(item.unit || '') : ''}" placeholder="unidade, página…" /></label>
+            <label class="field"><span>Ícone</span>
+              <select name="icon">${iconOptions}</select>
+              <small id="catalogIconPreview" aria-hidden="true"></small>
+            </label>
           </div>
-          <label class="field"><span>Resumo curto</span><input type="text" name="short" value="${item ? escapeHtml(item.short || '') : ''}" /></label>
-          <label class="field"><span>Descrição</span><textarea name="desc" rows="3">${item ? escapeHtml(item.desc || '') : ''}</textarea></label>
+          <label class="field"><span>Resumo curto</span><input type="text" name="short" maxlength="160" value="${item ? escapeHtml(item.short || '') : ''}" placeholder="Aparece no card da loja." /></label>
+          <label class="field"><span>Descrição</span><textarea name="desc" rows="3" maxlength="600">${item ? escapeHtml(item.desc || '') : ''}</textarea></label>
           <label class="field"><span>Itens necessários (um por linha)</span><textarea name="details" rows="3">${escapeHtml(details)}</textarea></label>
-          <label class="field"><span>Imagem (escolha uma existente ou informe o caminho)</span>
-            <input type="text" name="image" list="catalogImages" value="${item ? escapeHtml(item.image || '') : ''}" placeholder="assets/img/services/…" />
+          <label class="field"><span>Imagem</span>
+            <input type="text" name="image" list="catalogImages" value="${item ? escapeHtml(item.image || '') : ''}" placeholder="assets/img/services/… ou https://…" />
             <datalist id="catalogImages">${imageOptions}</datalist>
             <img id="catalogImagePreview" class="catalog-image-preview" alt="" ${item && item.image ? `src="${escapeHtml(item.image)}"` : 'hidden'} />
           </label>
@@ -1663,9 +1736,14 @@
             <label class="field"><span>Ordem em destaque (menor aparece antes)</span><input type="number" name="featuredOrder" min="0" max="999" step="1" value="${item && item.featuredOrder != null ? item.featuredOrder : ''}" placeholder="0" /></label>
             <label class="field"><span>Selo curto (ex.: Carro-Chefe, Mais Pedido)</span><input type="text" name="badge" maxlength="40" value="${item ? escapeHtml(item.badge || '') : ''}" placeholder="Carro-Chefe" /></label>
           </div>
-          <label class="checkout-check"><input type="checkbox" name="featured" ${item && item.featured ? 'checked' : ''} /> Exibir em Serviços em Destaque na loja</label>
-          <label class="checkout-check"><input type="checkbox" name="active" ${!item || item.active !== false ? 'checked' : ''} /> Ativo na loja</label>
-          <label class="checkout-check"><input type="checkbox" name="archived" ${item && item.archived ? 'checked' : ''} /> Arquivado (fora da vitrine e da fila)</label>
+          <label class="checkout-check"><input type="checkbox" name="featured" ${item && item.featured ? 'checked' : ''} /> Exibir em Serviços em Destaque na loja (a ordem só vale com o destaque ligado)</label>
+          <label class="field"><span>Status na loja</span>
+            <select name="status">
+              <option value="active" ${status === 'active' ? 'selected' : ''}>Ativo — aparece na loja</option>
+              <option value="hidden" ${status === 'hidden' ? 'selected' : ''}>Oculto — sai da vitrine, cadastro mantido</option>
+              <option value="archived" ${status === 'archived' ? 'selected' : ''}>Arquivado — fora da loja e dos destaques</option>
+            </select>
+          </label>
           <div class="account-form__actions">
             <button type="submit" class="btn btn--primary btn--sm">Salvar</button>
             <button type="button" class="btn btn--ghost btn--sm js-close-catalog">Cancelar</button>
@@ -1683,23 +1761,46 @@
       preview.onerror = () => { preview.hidden = true; };
     };
     imageInput.addEventListener('input', syncPreview);
+
+    const iconPreview = document.getElementById('catalogIconPreview');
+    const syncIcon = () => {
+      if (!iconPreview) return;
+      const name = form.icon.value || 'star';
+      iconPreview.innerHTML = (typeof window.icon === 'function' ? window.icon(name) : '') + ' ' + escapeHtml(name);
+    };
+    form.icon.addEventListener('change', syncIcon);
+    syncIcon();
+
+    const syncFeaturedOrder = () => { form.featuredOrder.disabled = !form.featured.checked; };
+    form.featured.addEventListener('change', syncFeaturedOrder);
+    syncFeaturedOrder();
+
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
+      const price = parseDecimal(form.price.value);
+      if (price !== null && (!Number.isFinite(price) || price < 0)) {
+        showAlert('Preço inválido. Use um número como 17,50 ou deixe vazio para “sob consulta”.', 'error');
+        return;
+      }
+      const status = form.status.value;
+      const featured = form.featured.checked;
       const payload = {
+        id: item ? item.id : undefined,
         name: form.name.value.trim(),
         category: form.category.value,
-        price: form.price.value === '' ? null : Number(form.price.value),
+        price,
         unit: form.unit.value.trim(),
-        icon: form.icon.value.trim() || 'star',
+        icon: form.icon.value || 'star',
         short: form.short.value.trim(),
         desc: form.desc.value.trim(),
         details: form.details.value.split('\n').map((x) => x.trim()).filter(Boolean),
         image: form.image.value.trim(),
-        featured: form.featured.checked,
-        featuredOrder: form.featuredOrder.value === '' ? null : Number(form.featuredOrder.value),
+        featured,
+        featuredOrder: featured && form.featuredOrder.value !== '' ? Number(form.featuredOrder.value) : null,
         badge: form.badge.value.trim(),
-        active: form.active.checked,
-        archived: form.archived.checked,
+        active: status === 'active',
+        hidden: status === 'hidden',
+        archived: status === 'archived',
         base: item ? Boolean(item.base) : false,
       };
       if (item) payload.id = item.id;
@@ -1749,13 +1850,13 @@
     f.ctaLabel.value = b.ctaLabel || '';
     f.ctaUrl.value = b.ctaUrl || '';
     f.active.checked = b.active !== false;
+    syncNewsCta(form, document.getElementById('newsBannerCtaHint'), document.getElementById('newsBannerCtaLabel'));
   }
 
   function renderNewsAdmin() {
     const wrap = document.getElementById('newsList');
     if (!wrap) return;
     populateNewsImages();
-    renderNewsBanner();
     setNavBadge('navBadgeNews', (newsData.items || []).filter((i) => i.active !== false && i.archived !== true).length);
     const items = (newsData.items || []).filter((i) => {
       if (newsFilter === 'archived') return i.archived === true;
@@ -1777,9 +1878,9 @@
     wrap.innerHTML = sorted.map((i) => {
       const archived = i.archived === true;
       const paused = !archived && i.active === false;
-      const badge = archived ? 'Arquivado' : paused ? 'Pausado' : 'Ativo';
+      const badge = archived ? 'Arquivado' : paused ? 'Oculto' : 'Publicado';
       const badgeClass = archived ? 'is-archived' : paused ? 'is-off' : 'is-on';
-      const valid = i.validUntil ? ' · até ' + i.validUntil.split('-').reverse().join('/') : '';
+      const valid = i.validUntil ? ' · válido até ' + i.validUntil.split('-').reverse().join('/') : '';
       return `
       <article class="catalog-row news-row ${archived ? 'is-archived' : paused ? 'is-paused' : ''}">
         <div class="catalog-row__id">
@@ -1790,7 +1891,7 @@
         <span class="catalog-origin">${i.ctaType === 'whatsapp' ? 'WhatsApp' : i.ctaType === 'link' ? 'Link' : 'Sem CTA'}</span>
         <div class="catalog-row__actions">
           <button type="button" class="btn btn--ghost btn--xs js-news-edit" data-id="${escapeHtml(i.id)}">Editar</button>
-          <button type="button" class="btn btn--ghost btn--xs js-news-toggle" data-id="${escapeHtml(i.id)}" data-active="${i.active === false ? '0' : '1'}">${i.active === false ? 'Ativar' : 'Pausar'}</button>
+          ${archived ? '' : `<button type="button" class="btn btn--ghost btn--xs js-news-toggle" data-id="${escapeHtml(i.id)}" data-active="${i.active === false ? '0' : '1'}">${i.active === false ? 'Publicar' : 'Ocultar'}</button>`}
           <button type="button" class="btn btn--ghost btn--xs js-news-archive" data-id="${escapeHtml(i.id)}" data-archived="${archived ? '1' : '0'}">${archived ? 'Desarquivar' : 'Arquivar'}</button>
           <button type="button" class="btn btn--ghost btn--xs js-news-delete" data-id="${escapeHtml(i.id)}">Apagar</button>
         </div>
@@ -1798,7 +1899,7 @@
     }).join('');
   }
 
-  async function loadNewsAdmin() {
+  async function loadNewsAdmin(includeBanner = true) {
     const wrap = document.getElementById('newsList');
     if (wrap) wrap.innerHTML = '<p class="account-muted">Carregando novidades…</p>';
     try {
@@ -1809,6 +1910,29 @@
       showAlert(err.message, 'error');
     }
     renderNewsAdmin();
+    if (includeBanner) renderNewsBanner();
+  }
+
+  function syncNewsCta(form, hint, label) {
+    if (!form) return;
+    const type = form.ctaType.value;
+    const urlInput = form.ctaUrl;
+    if (urlInput) {
+      urlInput.placeholder = type === 'link'
+        ? 'https://… ou /servicos'
+        : type === 'whatsapp'
+          ? 'Olá! Quero saber mais sobre a novidade.'
+          : 'Sem botão — este campo é ignorado';
+      urlInput.disabled = type === 'none';
+    }
+    if (label) label.textContent = type === 'link' ? 'URL do link' : type === 'whatsapp' ? 'Mensagem do WhatsApp' : 'Mensagem / link';
+    if (hint) {
+      hint.textContent = type === 'link'
+        ? 'Use https://… (externo) ou um caminho interno como /servicos. O link abre na mesma aba para páginas do site.'
+        : type === 'whatsapp'
+          ? 'Escreva a mensagem que já vem pronta na conversa do WhatsApp. O botão abre o wa.me em nova aba.'
+          : 'Escolha “WhatsApp” ou “Link” para exibir um botão no card.';
+    }
   }
 
   function openNewsDialog(id) {
@@ -1846,10 +1970,16 @@
           </div>
           <div class="docgen__row">
             <label class="field"><span>Texto do botão</span><input type="text" name="ctaLabel" maxlength="60" value="${item ? escapeHtml(item.ctaLabel || '') : ''}" placeholder="Falar no WhatsApp" /></label>
-            <label class="field"><span>Mensagem (WhatsApp) ou link</span><input type="text" name="ctaUrl" maxlength="500" value="${item ? escapeHtml(item.ctaUrl || '') : ''}" placeholder="Olá! Quero aproveitar a promoção." /></label>
+            <label class="field"><span id="newsItemCtaLabel">Mensagem do WhatsApp</span><input type="text" name="ctaUrl" maxlength="500" value="${item ? escapeHtml(item.ctaUrl || '') : ''}" placeholder="Olá! Quero aproveitar a promoção." /></label>
           </div>
-          <label class="checkout-check"><input type="checkbox" name="active" ${!item || item.active !== false ? 'checked' : ''} /> Ativo em /novidades</label>
-          <label class="checkout-check"><input type="checkbox" name="archived" ${item && item.archived ? 'checked' : ''} /> Arquivado</label>
+          <p class="account-muted field__hint" id="newsItemCtaHint"></p>
+          <label class="field"><span>Status em /novidades</span>
+            <select name="status">
+              <option value="active" ${!item || (item.active !== false && !item.archived) ? 'selected' : ''}>Publicado — aparece na página</option>
+              <option value="hidden" ${item && item.active === false && !item.archived ? 'selected' : ''}>Oculto — não aparece, cadastro mantido</option>
+              <option value="archived" ${item && item.archived ? 'selected' : ''}>Arquivado — fora da página e das listas</option>
+            </select>
+          </label>
           <div class="account-form__actions">
             <button type="submit" class="btn btn--primary btn--sm">Salvar</button>
             <button type="button" class="btn btn--ghost btn--sm js-close-news">Cancelar</button>
@@ -1857,9 +1987,15 @@
         </form>
       </div>`;
     const form = document.getElementById('newsForm');
+    const ctaHint = document.getElementById('newsItemCtaHint');
+    const ctaLabel = document.getElementById('newsItemCtaLabel');
+    const syncCta = () => syncNewsCta(form, ctaHint, ctaLabel);
+    form.ctaType.addEventListener('change', syncCta);
+    syncCta();
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       const f = form.elements;
+      const status = f.status.value;
       const payload = {
         type: f.type.value,
         order: f.order.value === '' ? 0 : Number(f.order.value),
@@ -1871,8 +2007,8 @@
         ctaType: f.ctaType.value,
         ctaLabel: f.ctaLabel.value.trim(),
         ctaUrl: f.ctaUrl.value.trim(),
-        active: f.active.checked,
-        archived: f.archived.checked,
+        active: status === 'active' || status === 'archived',
+        archived: status === 'archived',
       };
       if (item) payload.id = item.id;
       try {
@@ -1982,7 +2118,7 @@
     const newNews = document.getElementById('newNewsItem');
     if (newNews) newNews.addEventListener('click', () => openNewsDialog(null));
     const refreshNews = document.getElementById('refreshNewsBtn');
-    if (refreshNews) refreshNews.addEventListener('click', loadNewsAdmin);
+    if (refreshNews) refreshNews.addEventListener('click', () => loadNewsAdmin());
     const clearNewsBanner = document.getElementById('clearNewsBanner');
     if (clearNewsBanner) clearNewsBanner.addEventListener('click', () => {
       if (!window.confirm('Remover o banner principal de /novidades?')) return;
@@ -2000,6 +2136,11 @@
     });
 
     const newsBannerForm = document.getElementById('newsBannerForm');
+    if (newsBannerForm) {
+      const syncBanner = () => syncNewsCta(newsBannerForm, document.getElementById('newsBannerCtaHint'), document.getElementById('newsBannerCtaLabel'));
+      newsBannerForm.ctaType.addEventListener('change', syncBanner);
+      syncBanner();
+    }
     if (newsBannerForm) newsBannerForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       const f = newsBannerForm.elements;
@@ -2162,7 +2303,7 @@
         const id = newsToggle.getAttribute('data-id');
         const active = newsToggle.getAttribute('data-active') === '1';
         api('/api/news', { method: 'PATCH', body: JSON.stringify({ id, active: !active }) })
-          .then(() => { showAlert(!active ? 'Publicação ativada.' : 'Publicação pausada.', 'success'); loadNewsAdmin(); })
+          .then(() => { showAlert(!active ? 'Publicação exibida.' : 'Publicação oculta.', 'success'); loadNewsAdmin(false); })
           .catch((err) => showAlert(err.message, 'error'));
         return;
       }
@@ -2171,7 +2312,7 @@
         const id = newsArchive.getAttribute('data-id');
         const archived = newsArchive.getAttribute('data-archived') === '1';
         api('/api/news', { method: 'PATCH', body: JSON.stringify({ id, archived: !archived }) })
-          .then(() => { showAlert(!archived ? 'Publicação arquivada.' : 'Publicação desarquivada.', 'success'); loadNewsAdmin(); })
+          .then(() => { showAlert(!archived ? 'Publicação arquivada.' : 'Publicação desarquivada.', 'success'); loadNewsAdmin(false); })
           .catch((err) => showAlert(err.message, 'error'));
         return;
       }
@@ -2180,7 +2321,7 @@
         const id = newsDelete.getAttribute('data-id');
         if (!window.confirm('Apagar esta publicação? Esta ação não pode ser desfeita.')) return;
         api('/api/news?id=' + encodeURIComponent(id), { method: 'DELETE' })
-          .then(() => { showAlert('Publicação apagada.', 'success'); loadNewsAdmin(); })
+          .then(() => { showAlert('Publicação apagada.', 'success'); loadNewsAdmin(false); })
           .catch((err) => showAlert(err.message, 'error'));
         return;
       }
@@ -2189,9 +2330,12 @@
       if (catFeature) {
         const id = catFeature.getAttribute('data-id');
         const featured = catFeature.getAttribute('data-featured') === '1';
-        api('/api/catalog', { method: 'PATCH', body: JSON.stringify({ id, featured: !featured }) })
-          .then(() => { showAlert(!featured ? 'Item marcado como destaque.' : 'Item removido dos destaques.', 'success'); loadCatalogAdmin(); })
-          .catch((err) => showAlert(err.message, 'error'));
+        const current = mergedCatalog().find((s) => s.id === id);
+        if (!current) return;
+        catFeature.disabled = true;
+        saveCatalogItem({ ...current, featured: !featured }, !featured ? 'Item marcado como destaque.' : 'Item removido dos destaques.')
+          .catch((err) => showAlert(err.message, 'error'))
+          .finally(() => { catFeature.disabled = false; });
         return;
       }
       if (catEdit) { openCatalogDialog(catEdit.getAttribute('data-id')); return; }
@@ -2204,18 +2348,27 @@
       if (catArchive) {
         const id = catArchive.getAttribute('data-id');
         const archived = catArchive.getAttribute('data-archived') === '1';
-        api('/api/catalog', { method: 'PATCH', body: JSON.stringify({ id, archived: !archived }) })
-          .then(() => { showAlert(!archived ? 'Item arquivado.' : 'Item desarquivado.', 'success'); loadCatalogAdmin(); })
-          .catch((err) => showAlert(err.message, 'error'));
+        const current = mergedCatalog().find((s) => s.id === id);
+        if (!current) return;
+        catArchive.disabled = true;
+        saveCatalogItem({ ...current, archived: !archived }, !archived ? 'Item arquivado.' : 'Item desarquivado.')
+          .catch((err) => showAlert(err.message, 'error'))
+          .finally(() => { catArchive.disabled = false; });
         return;
       }
       const catToggle = e.target.closest('.js-catalog-toggle');
       if (catToggle) {
         const id = catToggle.getAttribute('data-id');
-        const active = catToggle.getAttribute('data-active') !== '1';
-        api('/api/catalog', { method: 'PATCH', body: JSON.stringify({ id, active }) })
-          .then(() => { showAlert(active ? 'Item ativado.' : 'Item pausado.', 'success'); loadCatalogAdmin(); })
-          .catch((err) => showAlert(err.message, 'error'));
+        const status = catToggle.getAttribute('data-status') || 'active';
+        const current = mergedCatalog().find((s) => s.id === id);
+        if (!current) return;
+        catToggle.disabled = true;
+        const show = status !== 'active';
+        saveCatalogItem(
+          { ...current, active: show, hidden: !show, archived: false },
+          show ? 'Item exibido na loja.' : 'Item oculto na loja.'
+        ).catch((err) => showAlert(err.message, 'error'))
+          .finally(() => { catToggle.disabled = false; });
         return;
       }
       const catReset = e.target.closest('.js-catalog-reset');
@@ -2230,17 +2383,12 @@
       const catRemove = e.target.closest('.js-catalog-remove');
       if (catRemove) {
         const id = catRemove.getAttribute('data-id');
-        const isBase = catRemove.getAttribute('data-base') === '1';
-        if (!window.confirm(isBase ? 'Desativar este item na loja?' : 'Remover este item do catálogo?')) return;
-        if (isBase) {
-          api('/api/catalog', { method: 'PATCH', body: JSON.stringify({ id, active: false }) })
-            .then(() => { showAlert('Item desativado.', 'success'); loadCatalogAdmin(); })
-            .catch((err) => showAlert(err.message, 'error'));
-        } else {
-          api('/api/catalog?id=' + encodeURIComponent(id), { method: 'DELETE' })
-            .then(() => { showAlert('Item removido.', 'success'); loadCatalogAdmin(); })
-            .catch((err) => showAlert(err.message, 'error'));
-        }
+        if (!window.confirm('Remover este item do catálogo? Esta ação não pode ser desfeita.')) return;
+        catRemove.disabled = true;
+        api('/api/catalog?id=' + encodeURIComponent(id), { method: 'DELETE' })
+          .then(() => { showAlert('Item removido.', 'success'); loadCatalogAdmin(); })
+          .catch((err) => showAlert(err.message, 'error'))
+          .finally(() => { catRemove.disabled = false; });
         return;
       }
 
@@ -2352,6 +2500,7 @@
   let accent = '#0b1b33';
   let photoData = '';
   let currentDocProtocol = '';
+  let activeTemplate = 'classic';
 
   const el = {
     template: $('#docTemplate'),
@@ -2398,8 +2547,18 @@
   function splitList(text) {
     return String(text || '').split(',').map((s) => s.trim()).filter(Boolean);
   }
+  function parseNumber(value) {
+    if (value == null || value === '') return null;
+    let s = String(value).trim().replace(/[^\d,.-]/g, '');
+    if (!s) return null;
+    if (s.includes(',') && s.includes('.')) s = s.replace(/\./g, '').replace(',', '.');
+    else if (s.includes(',')) s = s.replace(',', '.');
+    const n = Number(s);
+    return Number.isFinite(n) ? n : NaN;
+  }
   function money(v) {
-    return Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    const n = parseNumber(v);
+    return Number(n || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
   }
   function todayISO() {
     const d = new Date();
@@ -2489,7 +2648,7 @@
     row.innerHTML = `
       <input type="number" class="js-item-qty" min="1" max="99" value="${it && it.qty ? it.qty : 1}" aria-label="Quantidade" />
       <input type="text" class="js-item-desc" value="${esc(it && it.desc ? it.desc : '')}" placeholder="Item / serviço" aria-label="Descrição do item" />
-      <input type="number" class="js-item-unit" min="0" step="0.01" value="${it && it.unit != null ? it.unit : ''}" placeholder="R$ unit." aria-label="Valor unitário" />
+      <input type="text" class="js-item-unit" inputmode="decimal" value="${it && it.unit != null ? esc(String(it.unit).replace('.', ',')) : ''}" placeholder="R$ unit." aria-label="Valor unitário" />
       <button type="button" class="js-item-remove" aria-label="Remover item">×</button>`;
     wrap.appendChild(row);
     row.querySelector('.js-item-remove').addEventListener('click', () => { row.remove(); updateItemsTotal(); saveDraft(); render(); });
@@ -2506,8 +2665,7 @@
     return $$('#docItemsRows .docgen__item-row').map((row) => {
       const qty = Math.max(1, Math.min(99, Number(row.querySelector('.js-item-qty').value) || 1));
       const desc = row.querySelector('.js-item-desc').value.trim();
-      const unitRaw = row.querySelector('.js-item-unit').value;
-      const unit = unitRaw === '' ? null : Number(unitRaw);
+      const unit = parseNumber(row.querySelector('.js-item-unit').value);
       return { qty, desc, unit: Number.isFinite(unit) ? unit : null };
     }).filter((it) => it.desc);
   }
@@ -2621,29 +2779,38 @@
   function writeDrafts(d) {
     try { localStorage.setItem(DRAFT_KEY, JSON.stringify(d)); } catch { /* ignore */ }
   }
-  function collect() {
+  function collect(template) {
+    const tpl = template || currentTemplate();
     const common = {};
     COMMON.forEach((k) => { common[k] = val(k); });
     common.accent = accent;
     common.photo = photoData;
     const fields = {};
-    (TEMPLATE_FIELDS[currentTemplate()] || []).forEach((k) => { fields[k] = val(k); });
+    (TEMPLATE_FIELDS[tpl] || []).forEach((k) => { fields[k] = val(k); });
     return { common, fields };
   }
-  function saveDraft(manual) {
+  function saveDraft(manual, template) {
+    const tpl = template || currentTemplate();
     const d = readDrafts();
-    const { common, fields } = collect();
+    const { common, fields } = collect(tpl);
     d.common = common;
-    if (currentTemplate() === 'receipt') fields.items = readItems();
-    if (currentTemplate() === 'twenty') {
+    if (tpl === 'receipt') fields.items = readItems();
+    if (tpl === 'twenty') {
       ['edu', 'cert', 'award', 'exp', 'skill', 'side'].forEach((k) => { fields[k] = readRows(k); });
     }
-    d[currentTemplate()] = fields;
+    d[tpl] = fields;
     writeDrafts(d);
     if (manual) setStatus('Rascunho salvo no navegador.');
   }
   function loadDraft(silent) {
+    const tpl = currentTemplate();
     const d = readDrafts();
+    // Nunca deixa campos do modelo anterior presos no formulário.
+    (TEMPLATE_FIELDS[tpl] || []).forEach((k) => setVal(k, ''));
+    if (tpl === 'receipt') setItems([]);
+    if (tpl === 'twenty') {
+      ['edu', 'cert', 'award', 'exp', 'skill', 'side'].forEach((k) => setRows(k, []));
+    }
     if (d.common) COMMON.forEach((k) => setVal(k, d.common[k]));
     if (d.common && d.common.accent) {
       accent = d.common.accent;
@@ -2651,24 +2818,67 @@
       if (custom) custom.value = accent;
       $$('#docSwatches [data-accent]').forEach((b) => {
         const active = String(b.getAttribute('data-accent')).toLowerCase() === accent.toLowerCase();
-      b.classList.toggle('is-active', active);
-      b.setAttribute('aria-pressed', active ? 'true' : 'false');
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-pressed', active ? 'true' : 'false');
       });
     }
-    if (d.common && typeof d.common.photo === 'string') {
-      photoData = d.common.photo;
-      updatePhotoUI();
-    }
-    const fields = d[currentTemplate()];
-    if (fields) (TEMPLATE_FIELDS[currentTemplate()] || []).forEach((k) => setVal(k, fields[k]));
-    if (currentTemplate() === 'receipt' && Array.isArray(fields && fields.items)) {
+    photoData = d.common && typeof d.common.photo === 'string' ? d.common.photo : '';
+    updatePhotoUI();
+    const fields = d[tpl];
+    if (fields) (TEMPLATE_FIELDS[tpl] || []).forEach((k) => setVal(k, fields[k]));
+    if (tpl === 'receipt' && Array.isArray(fields && fields.items)) {
       setItems(fields.items);
     }
-    if (currentTemplate() === 'twenty' && fields) {
+    if (tpl === 'twenty' && fields) {
       ['edu', 'cert', 'award', 'exp', 'skill', 'side'].forEach((k) => setRows(k, fields[k]));
     }
-    if (!silent) setStatus('Rascunho restaurado.');
+    if (el.declDate && !el.declDate.value) el.declDate.value = todayISO();
+    if (el.recDate && !el.recDate.value) el.recDate.value = todayISO();
+    if (el.cvDate && !el.cvDate.value) el.cvDate.value = todayISO();
+    if (el.ctDate && !el.ctDate.value) el.ctDate.value = todayISO();
+    if (!silent) setStatus(fields ? 'Rascunho restaurado.' : 'Nenhum rascunho salvo para este modelo.');
     render();
+  }
+
+  function clearTemplateFields() {
+    const seen = new Set();
+    Object.values(TEMPLATE_FIELDS).forEach((list) => list.forEach((k) => {
+      if (!seen.has(k)) { seen.add(k); setVal(k, ''); }
+    }));
+    setItems([]);
+    ['edu', 'cert', 'award', 'exp', 'skill', 'side'].forEach((k) => setRows(k, []));
+    if (el.declDate) el.declDate.value = todayISO();
+    if (el.recDate) el.recDate.value = todayISO();
+    if (el.cvDate) el.cvDate.value = todayISO();
+    if (el.ctDate) el.ctDate.value = todayISO();
+  }
+
+  function clearAllDocFields() {
+    COMMON.forEach((k) => setVal(k, ''));
+    clearTemplateFields();
+    setPhoto('');
+    setAccent('#0b1b33');
+  }
+
+  /* Valida valores numéricos digitados com vírgula/ponto antes de gerar. */
+  function validateDoc() {
+    const tpl = currentTemplate();
+    const valueFields = tpl === 'receipt' ? [['amount', 'Valor do recibo']] : tpl === 'contract' ? [['ctValor', 'Valor do contrato']] : [];
+    for (const [key, label] of valueFields) {
+      const n = parseNumber(val(key));
+      if (n !== null && (!Number.isFinite(n) || n < 0)) {
+        setStatus(label + ' inválido. Use um número como 150,00.');
+        return false;
+      }
+    }
+    if (tpl === 'receipt') {
+      const bad = readItems().find((it) => it.unit != null && (!Number.isFinite(it.unit) || it.unit < 0));
+      if (bad) {
+        setStatus('Valor unitário inválido em “' + (bad.desc || 'item') + '”. Use um número como 17,50.');
+        return false;
+      }
+    }
+    return true;
   }
 
   /* ---------- modelo ---------- */
@@ -2899,7 +3109,8 @@
     const pay = val('pay');
     const city = val('recCity') || 'São Paulo/SP';
     const date = shortDate(val('recDate'));
-    const total = amount !== '' ? Number(amount) : itemsTotal();
+    const amountNumber = parseNumber(amount);
+    const total = amount !== '' && Number.isFinite(amountNumber) ? amountNumber : itemsTotal();
 
     const itemRows = items.map((it) => {
       const line = it.unit != null ? money(it.unit * it.qty) : '—';
@@ -2989,6 +3200,8 @@
     const doc = val('ctDoc');
     const objeto = val('ctObjeto');
     const valor = val('ctValor');
+    const valorNumber = parseNumber(valor);
+    const valorText = valor !== '' && Number.isFinite(valorNumber) ? money(valorNumber) : 'R$ —';
     const prazo = val('ctPrazo');
     const city = val('ctCity') || 'São Paulo/SP';
     const date = shortDate(val('ctDate'));
@@ -3005,7 +3218,7 @@
         <p>${objeto ? esc(objeto) : 'Prestação de serviços administrativos, documentos e impressão.'}</p>
 
         <h2>3. DO VALOR</h2>
-        <p>Pelo serviço descrito, a CONTRATANTE pagará à CONTRATADA o valor de <strong>${valor !== '' ? money(valor) : 'R$ —'}</strong>.</p>
+        <p>Pelo serviço descrito, a CONTRATANTE pagará à CONTRATADA o valor de <strong>${valorText}</strong>.</p>
 
         <h2>4. DO PRAZO</h2>
         <p>O prazo de execução é de ${prazo ? esc(prazo) : '—'}, contado do recebimento dos documentos necessários.</p>
@@ -3156,6 +3369,7 @@ body { font-family: Inter, "Segoe UI", Arial, sans-serif; font-size: 11pt; line-
 `;
 
   function downloadHtml() {
+    if (!validateDoc()) return;
     render();
     const safeName = (val('name') || 'documento').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase();
     const html = '<!DOCTYPE html>\n<html lang="pt-BR">\n<head>\n<meta charset="utf-8" />\n<meta name="viewport" content="width=device-width, initial-scale=1" />\n<title>' +
@@ -3177,6 +3391,7 @@ body { font-family: Inter, "Segoe UI", Arial, sans-serif; font-size: 11pt; line-
   function printDoc() {
     const root = document.getElementById('printRoot');
     if (!root) return;
+    if (!validateDoc()) return;
     render();
     root.innerHTML = preview.innerHTML;
     window.print();
@@ -3229,7 +3444,11 @@ body { font-family: Inter, "Segoe UI", Arial, sans-serif; font-size: 11pt; line-
   /* ---------- preencher a partir de um pedido ---------- */
   function prefillFromOrder(order) {
     if (!order) return;
+    saveDraft(false, activeTemplate);
     el.template.value = 'receipt';
+    activeTemplate = 'receipt';
+    try { localStorage.setItem('koura-doc-template', 'receipt'); } catch { /* ignore */ }
+    clearTemplateFields();
     setVal('name', order.customerName || '');
     setVal('phone', order.whatsapp || '');
     setVal('email', order.email || '');
@@ -3238,9 +3457,11 @@ body { font-family: Inter, "Segoe UI", Arial, sans-serif; font-size: 11pt; line-
     setItems((order.items || []).map((i) => ({ qty: i.qty || 1, desc: i.name, unit: i.unitPrice != null ? i.unitPrice : null })));
     setVal('serviceDesc', '');
     const value = order.finalPrice != null ? order.finalPrice : (order.total || '');
-    setVal('amount', value);
+    setVal('amount', value === '' || value == null ? '' : String(value).replace('.', ','));
     setVal('recDate', todayISO());
-    if (!val('recCity')) setVal('recCity', 'São Paulo/SP');
+    ['recCity', 'declCity', 'ctCity', 'cvCity'].forEach((key) => {
+      if (!val(key)) setVal(key, 'São Paulo/SP');
+    });
     applyVisibility();
     render();
     saveDraft();
@@ -3269,8 +3490,11 @@ body { font-family: Inter, "Segoe UI", Arial, sans-serif; font-size: 11pt; line-
     setVal('t21Address', prof.city || '');
     setVal('t21About', prof.summary || '');
     setVal('t21Job', prof.objective || '');
-    if (!val('cvCity')) setVal('cvCity', prof.city || '');
-    if (!val('ctCity')) setVal('ctCity', prof.city || '');
+    if (prof.city) {
+      ['cvCity', 'ctCity', 'declCity', 'recCity'].forEach((key) => {
+        if (!val(key)) setVal(key, prof.city);
+      });
+    }
   }
 
   function fillFromClient(client) {
@@ -3384,16 +3608,19 @@ body { font-family: Inter, "Segoe UI", Arial, sans-serif; font-size: 11pt; line-
   /* ---------- eventos ---------- */
   function bind() {
     el.template.addEventListener('change', () => {
-      saveDraft();
-      try { localStorage.setItem('koura-doc-template', currentTemplate()); } catch { /* ignore */ }
-      const d = readDrafts();
-      const fields = d[currentTemplate()];
-      if (fields) (TEMPLATE_FIELDS[currentTemplate()] || []).forEach((k) => setVal(k, fields[k]));
-      if (currentTemplate() === 'twenty') {
+      // Salva o modelo que estava ativo antes de trocar (o value já mudou aqui).
+      saveDraft(false, activeTemplate);
+      const next = currentTemplate();
+      activeTemplate = next;
+      try { localStorage.setItem('koura-doc-template', next); } catch { /* ignore */ }
+      loadDraft(true);
+      if (next === 'twenty') {
         if (!readRows('edu').length) addRepeatRow('edu');
         if (!readRows('exp').length) addRepeatRow('exp');
       }
       render();
+      saveDraft();
+      setStatus('Modelo alterado. Os campos do modelo anterior foram salvos no rascunho.');
     });
 
     // salva ao sair do campo (garante rascunho mesmo sem esperar o debounce)
@@ -3472,6 +3699,7 @@ body { font-family: Inter, "Segoe UI", Arial, sans-serif; font-size: 11pt; line-
     const attachBtn = $('#docAttachBtn');
     if (attachBtn) attachBtn.addEventListener('click', async () => {
       if (!currentDocProtocol) { setStatus('Abra o gerador pelo botão “Gerar documento” de um pedido.'); return; }
+      if (!validateDoc()) return;
       render();
       const model = currentTemplate();
       const typeMap = { classic: 'curriculo', modern: 'curriculo', firstjob: 'curriculo', twenty: 'curriculo', cover: 'outro', declaration: 'declaracao', receipt: 'recibo', contract: 'contrato' };
@@ -3481,10 +3709,6 @@ body { font-family: Inter, "Segoe UI", Arial, sans-serif; font-size: 11pt; line-
         '</title><style>' + DOC_CSS + '</style></head><body>' + preview.innerHTML + '</body></html>';
       attachBtn.disabled = true;
       try {
-        const saveProfile = document.getElementById('docSaveProfile');
-        if (saveProfile && saveProfile.checked) {
-          await saveClientProfile(true);
-        }
         const res = await fetch('/api/orders', {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
@@ -3513,16 +3737,15 @@ body { font-family: Inter, "Segoe UI", Arial, sans-serif; font-size: 11pt; line-
     $('#docSaveDraftBtn').addEventListener('click', () => saveDraft(true));
     $('#docLoadDraftBtn').addEventListener('click', () => loadDraft(false));
     $('#docClearBtn').addEventListener('click', () => {
-      COMMON.forEach((k) => setVal(k, ''));
-      (TEMPLATE_FIELDS[currentTemplate()] || []).forEach((k) => setVal(k, ''));
-      if (currentTemplate() === 'receipt') setItems([]);
-      setVal('declDate', todayISO());
-      setVal('recDate', todayISO());
-      const d = readDrafts();
-      delete d[currentTemplate()];
-      writeDrafts(d);
+      if (!window.confirm('Limpar todos os campos, foto, cor e rascunhos salvos deste gerador?')) return;
+      clearAllDocFields();
+      try { localStorage.removeItem(DRAFT_KEY); } catch { /* ignore */ }
+      currentDocProtocol = '';
+      const attachBtn = $('#docAttachBtn');
+      if (attachBtn) attachBtn.hidden = true;
       render();
-      setStatus('Formulário limpo.');
+      saveDraft();
+      setStatus('Formulário, foto, cor e rascunhos limpos.');
     });
 
     // linhas repetíveis (formação, cursos, prêmios, experiências, habilidades, seções)
@@ -3553,8 +3776,13 @@ body { font-family: Inter, "Segoe UI", Arial, sans-serif; font-size: 11pt; line-
     if (el.recDate && !el.recDate.value) el.recDate.value = todayISO();
     if (el.cvDate && !el.cvDate.value) el.cvDate.value = todayISO();
     if (el.ctDate && !el.ctDate.value) el.ctDate.value = todayISO();
+    activeTemplate = el.template ? el.template.value : 'classic';
     bind();
     loadDraft(true);
+    if (currentTemplate() === 'twenty') {
+      if (!readRows('edu').length) addRepeatRow('edu');
+      if (!readRows('exp').length) addRepeatRow('exp');
+    }
     render();
   }
 

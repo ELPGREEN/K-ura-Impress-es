@@ -3082,6 +3082,11 @@ body.is-expanding { overflow: hidden; }
 .docgen__preview-head { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; margin-bottom: 8px; flex-wrap: wrap; }
 .docgen__preview-head > span:first-child { font-size: 0.8rem; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; color: #516b67; }
 .docgen__hint { font-size: 0.76rem; color: #6a7a76; }
+.field__hint { display: block; margin: -4px 0 10px; font-size: 0.8rem; line-height: 1.5; color: #5e6e6a; }
+.field small { display: block; margin-top: 4px; font-size: 0.78rem; color: #5e6e6a; line-height: 1.45; }
+.news-list-head { margin: 6px 0 0; }
+.news-list-head h2 { margin: 0 0 4px; color: #0a3d35; font-size: 1.15rem; }
+.news-list-head .account-muted { margin: 0; }
 .docgen__paper {
   background: #e7eeec;
   border: 1px solid rgba(14,75,69,0.1);

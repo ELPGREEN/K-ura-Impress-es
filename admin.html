@@ -296,7 +296,7 @@
             <button type="button" class="admin-scope is-active" data-catalog-filter="all">Todos</button>
             <button type="button" class="admin-scope" data-catalog-filter="active">Ativos</button>
             <button type="button" class="admin-scope" data-catalog-filter="featured">Em destaque</button>
-            <button type="button" class="admin-scope" data-catalog-filter="paused">Pausados</button>
+            <button type="button" class="admin-scope" data-catalog-filter="hidden">Ocultos</button>
             <button type="button" class="admin-scope" data-catalog-filter="archived">Arquivados</button>
           </div>
           <div id="catalogList" class="admin-catalog" aria-live="polite"></div>
@@ -338,8 +338,9 @@
               </div>
               <div class="docgen__row">
                 <label class="field"><span>Texto do botão</span><input type="text" name="ctaLabel" maxlength="60" placeholder="Falar no WhatsApp" /></label>
-                <label class="field"><span>Mensagem (WhatsApp) ou link</span><input type="text" name="ctaUrl" maxlength="500" placeholder="Olá! Quero saber mais sobre a novidade." /></label>
+                <label class="field"><span id="newsBannerCtaLabel">Mensagem do WhatsApp</span><input type="text" name="ctaUrl" maxlength="500" placeholder="Olá! Quero saber mais sobre a novidade." /></label>
               </div>
+              <p class="account-muted field__hint" id="newsBannerCtaHint">No WhatsApp, escreva a mensagem que já vem pronta na conversa. Em “Link”, informe https://… ou um caminho como /servicos.</p>
               <label class="checkout-check"><input type="checkbox" name="active" checked /> Banner ativo em /novidades</label>
               <div class="account-form__actions">
                 <button type="submit" class="btn btn--primary btn--sm">Salvar banner</button>
@@ -348,10 +349,14 @@
             </form>
           </section>
 
+          <div class="docgen__head news-list-head">
+            <h2>Publicações</h2>
+            <p class="account-muted">Cards exibidos abaixo do banner, agrupados por tipo. A validade esconde o card automaticamente na data indicada.</p>
+          </div>
           <div class="admin-scopes" id="newsFilters" role="group" aria-label="Filtrar novidades">
             <button type="button" class="admin-scope is-active" data-news-filter="all">Todos</button>
-            <button type="button" class="admin-scope" data-news-filter="active">Ativos</button>
-            <button type="button" class="admin-scope" data-news-filter="paused">Pausados</button>
+            <button type="button" class="admin-scope" data-news-filter="active">Publicados</button>
+            <button type="button" class="admin-scope" data-news-filter="paused">Ocultos</button>
             <button type="button" class="admin-scope" data-news-filter="archived">Arquivados</button>
           </div>
           <div id="newsList" class="admin-catalog" aria-live="polite"></div>
@@ -377,9 +382,9 @@
                     <button type="button" class="btn btn--ghost btn--sm" id="docClientRefresh">Atualizar lista</button>
                   </div>
                 </div>
-                <label class="checkout-check"><input type="checkbox" id="docSaveProfile" /> Atualizar cadastro do cliente com estes dados</label>
                 <div class="account-form__actions">
-                  <button type="button" class="btn btn--ghost btn--sm" id="docSaveProfileBtn">Salvar no cadastro</button>
+                  <button type="button" class="btn btn--ghost btn--sm" id="docSaveProfileBtn">Salvar dados no cadastro</button>
+                  <small class="account-muted">Grava nome, WhatsApp, cidade e o perfil profissional no cadastro do cliente (pelo e-mail).</small>
                 </div>
               </fieldset>
 
@@ -495,7 +500,7 @@
                 </div>
                 <label class="field"><span>Observações (opcional)</span><textarea id="docServiceDesc" rows="2" placeholder="Ex.: entrega em PDF pelo WhatsApp."></textarea></label>
                 <div class="docgen__row">
-                  <label class="field"><span>Valor (R$)</span><input type="number" id="docAmount" min="0" step="0.01" inputmode="decimal" /></label>
+                  <label class="field"><span>Valor (R$)</span><input type="text" id="docAmount" inputmode="decimal" placeholder="0,00" autocomplete="off" /></label>
                   <label class="field"><span>Pagamento</span>
                     <select id="docPay">
                       <option>Pix</option>
@@ -572,7 +577,7 @@
                 </div>
                 <label class="field"><span>Objeto do contrato</span><textarea id="docCtObjeto" rows="3" placeholder="Prestação de serviços de elaboração de currículo e impressões."></textarea></label>
                 <div class="docgen__row">
-                  <label class="field"><span>Valor (R$)</span><input type="number" id="docCtValor" min="0" step="0.01" inputmode="decimal" /></label>
+                  <label class="field"><span>Valor (R$)</span><input type="text" id="docCtValor" inputmode="decimal" placeholder="0,00" autocomplete="off" /></label>
                   <label class="field"><span>Prazo de execução</span><input type="text" id="docCtPrazo" placeholder="5 dias úteis" autocomplete="off" /></label>
                 </div>
                 <div class="docgen__row">
@@ -581,6 +586,7 @@
                 </div>
               </fieldset>
 
+              <p class="account-muted field__hint">“Anexar ao pedido” aparece quando o gerador é aberto pelo botão <strong>Gerar documento</strong> de um pedido. Rascunhos ficam salvos neste navegador.</p>
               <div class="docgen__actions">
                 <button type="button" class="btn btn--primary" id="docPrintBtn">Imprimir / Salvar PDF</button>
                 <button type="button" class="btn btn--ghost btn--sm" id="docDownloadBtn">Baixar HTML</button>
