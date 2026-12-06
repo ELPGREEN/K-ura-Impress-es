@@ -23,6 +23,13 @@
 - [x] Sessão do cliente com `sessionVersion`: trocar senha/“sair de todos” invalida cookies antigos. Admin segue HMAC stateless (rotacionar `AUTH_SECRET` revoga todas).
 - [x] Edição de pedido no CRM (nome, WhatsApp, e-mail e itens) com recálculo do estimado.
 
+## Arquitetura de navegação
+- [x] Menu com os 8 itens e rotas próprias (Início, Categorias, Serviços, Como funciona, Sobre, Contato, Novidades, Minha conta).
+- [x] Topbar/ticker e banners duplicados removidos da home.
+- [x] Home enxuta: hero único, categorias, destaques, 3 passos e confiança/CTA.
+- [x] Catálogo completo com busca, ordenação e filtros em `/servicos`; busca via `?q`.
+- [x] Rewrites, canonical e sitemap para as novas rotas; responsivo 320–1920+.
+
 ## Gerador — dados do cliente
 - [x] Lista de clientes (`SCAN`) e pedidos no seletor do gerador.
 - [x] Perfil profissional salvo no cadastro (`city`, `objective`, `summary`, `experience`, `education`, `skills`).

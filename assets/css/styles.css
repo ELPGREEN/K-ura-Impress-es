@@ -4023,3 +4023,20 @@ body.is-expanding { overflow: hidden; }
 }
 .footer__links--inline a { color: var(--ink-2); font-size: .86rem; }
 .footer__links--inline a:hover { color: var(--emerald-700); }
+
+/* Header: CTA de WhatsApp visível sem espremer os 8 links */
+@media (min-width: 621px) {
+  .header__actions .btn--whatsapp { display: inline-flex; align-items: center; gap: 6px; }
+}
+@media (max-width: 1440px) {
+  .nav a { padding: 9px 7px; font-size: 0.82rem; }
+  .header__inner { gap: 12px; }
+}
+@media (max-width: 1280px) {
+  .header__actions .btn--whatsapp .btn-label { display: none; }
+  .header__actions .btn--whatsapp { padding: 10px 12px; }
+  .cart-label { display: none; }
+}
+@media (max-width: 620px) {
+  .header__actions .btn--whatsapp { display: none; }
+}

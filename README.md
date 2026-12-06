@@ -22,7 +22,15 @@ e cada categoria tem uma **página própria** com todos os seus serviços.
 
 ```
 nexoserv/
-├── index.html                        home com catálogo completo
+├── index.html                        home enxuta (hero, categorias, destaques e 3 passos)
+├── categorias.html                   /categorias
+├── servicos.html                     /servicos (catálogo completo)
+├── como-funciona.html                /como-funciona
+├── sobre.html                        /sobre
+├── contato.html                      /contato
+├── novidades.html                    /novidades
+├── conta.html                        /conta (noindex)
+├── admin.html                        /admin (noindex)
 ├── servicos-governamentais.html
 ├── documentacao-e-certidoes.html
 ├── servicos-empresariais.html
@@ -33,7 +41,9 @@ nexoserv/
 ├── apple-touch-icon.png
 ├── README.md
 ├── tools/
-│   └── build_categories.py           gera as 6 páginas de categoria
+│   ├── build_site_pages.py           gera as 5 páginas dedicadas a partir do shell
+│   ├── build_categories.py           gera as 6 páginas de categoria
+│   └── build_novidades.py            gera novidades.html
 └── assets/
     ├── css/styles.css
     ├── fonts/                        Urbanist, Poppins e Inter
@@ -45,8 +55,10 @@ nexoserv/
         └── app.js                    lógica do site
 ```
 
-> As páginas de categoria são **geradas** por `tools/build_categories.py`.
-> Edite o `index.html` (cabeçalho, rodapé, carrinho, modal) e rode o script novamente.
+> As páginas de categoria são **geradas** por `tools/build_categories.py`; as páginas
+> `/categorias`, `/servicos`, `/como-funciona`, `/sobre` e `/contato` por
+> `tools/build_site_pages.py`; e `/novidades` por `tools/build_novidades.py`.
+> Edite o `index.html` (cabeçalho, rodapé, carrinho, modal) e rode os scripts novamente.
 > Não edite as páginas geradas diretamente, ou as mudanças serão sobrescritas.
 
 ## Rodar localmente
@@ -250,12 +262,22 @@ Requer **Upstash Redis** + variáveis na Vercel: `KV_REST_API_URL`/`KV_REST_API_
 - **Histórico do cliente em 1 clique** (contagem por telefone; filtra os atendimentos anteriores).
 - Monitor do banco (Upstash Redis) com indicador de conexão; login por senha com rate limit e logout.
 
-## Banners e letreiro da topbar
+## Navegação e páginas dedicadas
 
-- A pasta `banners/` tem os 4 banners (`koura-banners.html`/`.css` + `koura_banners.tsx` para React).
-- Já integrados: Banner 1 e Banner 4 no `index.html` (Banner 1 abaixo do hero, com `<h2>` no lugar do `<h1>`); Banner 2 em `servicos-empresariais.html`; Banner 3 em `servicos-governamentais.html`, `documentacao-e-certidoes.html` e `servicos-digitais.html` — sempre entre o `cat-hero` e o catálogo.
-- A **topbar** de todas as páginas é um letreiro digital rolante com os avisos dos banners (transição, serviços, horário `09:00 às 13:00`, WhatsApp). CSS no fim de `assets/css/styles.css`.
-- Detalhes em [`banners/README.md`](banners/README.md).
+- Menu principal com exatamente 8 itens e rotas limpas: `/`, `/categorias`, `/servicos`,
+  `/como-funciona`, `/sobre`, `/contato`, `/novidades` e `/conta`.
+- A **topbar/ticker** foi removida de todas as páginas para reduzir repetição e poluição.
+- A home não despeja o catálogo completo: mostra hero único, resumo de categorias,
+  serviços em destaque, 3 passos e o bloco de confiança/novidades/contato.
+- O catálogo completo, com busca, ordenação e filtros, fica em `/servicos`.
+- Rewrites em `vercel.json`, canonical por página e sitemap atualizado. Áreas privadas
+  (`/admin`, `/conta`) permanecem `noindex`.
+
+## Banners de categoria
+
+- A pasta `banners/` mantém os banners das páginas de categoria.
+- Eles são inseridos por `tools/build_categories.py` entre o `cat-hero` e o catálogo.
+- A home e as páginas dedicadas não usam mais os banners de topo nem o letreiro rolante.
 
 ## Gerar as páginas de categoria
 
