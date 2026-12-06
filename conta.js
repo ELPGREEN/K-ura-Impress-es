@@ -1,0 +1,308 @@
+/* conta.js - área do cliente (login, perfil, pedidos, refazer pedido) */
+(function () {
+  const CART_KEY = 'koura-cart-v1';
+
+  const $ = (s, ctx = document) => ctx.querySelector(s);
+  const $$ = (s, ctx = document) => Array.from(ctx.querySelectorAll(s));
+
+  const alertBox = $('#accountAlert');
+  const authPanel = $('#authPanel');
+  const dashPanel = $('#dashboardPanel');
+  const ordersList = $('#ordersList');
+
+  function showAlert(msg, type = 'info') {
+    if (!alertBox) return;
+    alertBox.textContent = msg;
+    alertBox.className = `account-alert is-${type}`;
+    alertBox.hidden = !msg;
+    if (msg) alertBox.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+
+  function clearAlert() { showAlert(''); }
+
+  function fmtMoney(v) {
+    return Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  }
+
+  function fmtDate(iso) {
+    if (!iso) return '—';
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return iso;
+    return d.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+  }
+
+  function statusLabel(s) {
+    const map = {
+      recebido: 'Recebido',
+      em_andamento: 'Em andamento',
+      aguardando_documentos: 'Aguardando documentos',
+      concluido: 'Concluído',
+      cancelado: 'Cancelado',
+    };
+    return map[s] || s || '—';
+  }
+
+  async function api(url, options = {}) {
+    const res = await fetch(url, {
+      headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
+      credentials: 'same-origin',
+      ...options,
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      const err = new Error(data.error || 'Erro na solicitação.');
+      err.status = res.status;
+      err.data = data;
+      throw err;
+    }
+    return data;
+  }
+
+  function bindPasswordToggles() {
+    $$('[data-toggle-password]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const input = btn.parentElement.querySelector('input');
+        if (!input) return;
+        const show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        btn.textContent = show ? 'Ocultar' : 'Mostrar';
+        btn.setAttribute('aria-label', show ? 'Ocultar senha' : 'Mostrar senha');
+      });
+    });
+  }
+
+  function bindMenu() {
+    const toggle = $('#menuToggle');
+    const nav = $('#nav');
+    if (!toggle || !nav) return;
+    toggle.addEventListener('click', () => {
+      const open = nav.classList.toggle('is-open');
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  }
+
+  function showAuth() {
+    authPanel.hidden = false;
+    dashPanel.hidden = true;
+  }
+
+  function showDash(customer) {
+    authPanel.hidden = true;
+    dashPanel.hidden = false;
+    $('#customerNameLabel').textContent = customer.name || 'cliente';
+    $('#customerEmailLabel').textContent = customer.email || '';
+    const form = $('#profileForm');
+    form.name.value = customer.name || '';
+    form.whatsapp.value = customer.whatsapp || '';
+    form.notes.value = customer.notes || '';
+    form.currentPassword.value = '';
+    form.newPassword.value = '';
+  }
+
+  async function loadSession() {
+    try {
+      const data = await api('/api/customer-auth', { method: 'GET' });
+      if (data.authenticated && data.customer) {
+        showDash(data.customer);
+        await loadOrders();
+      } else {
+        showAuth();
+      }
+    } catch (err) {
+      showAuth();
+      // Em ambiente local sem API, não assusta o usuário
+      if (err.status === 404) return;
+      showAlert(err.message, 'error');
+    }
+  }
+
+  async function loadOrders() {
+    ordersList.innerHTML = '<p class="account-muted">Carregando pedidos…</p>';
+    try {
+      const data = await api('/api/orders', { method: 'GET' });
+      const orders = data.orders || [];
+      if (!orders.length) {
+        ordersList.innerHTML = '<p class="account-muted">Você ainda não tem pedidos. <a href="index.html#servicos">Ver serviços</a></p>';
+        return;
+      }
+      ordersList.innerHTML = orders.map(renderOrder).join('');
+      $$('.js-reorder', ordersList).forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const raw = btn.getAttribute('data-items');
+          try {
+            const items = JSON.parse(raw);
+            refazerPedido(items);
+          } catch {
+            showAlert('Não foi possível refazer este pedido.', 'error');
+          }
+        });
+      });
+    } catch (err) {
+      ordersList.innerHTML = `<p class="account-muted">Erro ao carregar pedidos: ${escapeHtml(err.message)}</p>`;
+    }
+  }
+
+  function escapeHtml(s) {
+    return String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  function renderOrder(order) {
+    const items = (order.items || []).map((it) => {
+      const total = it.unitPrice != null ? fmtMoney(it.unitPrice * it.qty) : 'Consultar';
+      return `<li><span>${it.qty}x ${escapeHtml(it.name)}</span><span>${total}</span></li>`;
+    }).join('');
+    const itemsAttr = escapeHtml(JSON.stringify((order.items || []).map((it) => ({ id: it.id, qty: it.qty }))));
+    return `
+      <article class="order-card">
+        <div class="order-card__head">
+          <div>
+            <strong class="order-card__protocol">${escapeHtml(order.protocol)}</strong>
+            <span class="order-card__date">${fmtDate(order.createdAt)}</span>
+          </div>
+          <span class="order-status order-status--${escapeHtml(order.status || 'recebido')}">${escapeHtml(statusLabel(order.status))}</span>
+        </div>
+        <ul class="order-card__items">${items || '<li><span>—</span></li>'}</ul>
+        <div class="order-card__foot">
+          <span class="order-card__total">Total estimado: <strong>${fmtMoney(order.total)}</strong></span>
+          <button type="button" class="btn btn--ghost btn--sm js-reorder" data-items="${itemsAttr}">Refazer pedido</button>
+        </div>
+      </article>`;
+  }
+
+  function refazerPedido(items) {
+    const valid = (Array.isArray(items) ? items : [])
+      .map((it) => ({ id: String(it.id || ''), qty: Math.max(1, Math.min(99, Number(it.qty) || 1)) }))
+      .filter((it) => it.id);
+    if (!valid.length) {
+      showAlert('Este pedido não tem itens para refazer.', 'error');
+      return;
+    }
+    // Mescla com carrinho atual (soma quantidades)
+    let cart = [];
+    try { cart = JSON.parse(localStorage.getItem(CART_KEY) || '[]'); } catch { cart = []; }
+    if (!Array.isArray(cart)) cart = [];
+    valid.forEach((it) => {
+      const found = cart.find((c) => c.id === it.id);
+      if (found) found.qty = Math.min(99, found.qty + it.qty);
+      else cart.push({ id: it.id, qty: it.qty });
+    });
+    localStorage.setItem(CART_KEY, JSON.stringify(cart));
+    // Redireciona para o catálogo; a vitrine abre o carrinho ao detectar ?refazer=1
+    window.location.href = 'index.html?refazer=1#servicos';
+  }
+
+  function bindForms() {
+    $('#loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearAlert();
+      const form = e.currentTarget;
+      const email = form.email.value.trim();
+      const password = form.password.value;
+      if (!email || !password) return showAlert('Informe e-mail e senha.', 'error');
+      const btn = form.querySelector('button[type="submit"]');
+      btn.disabled = true;
+      try {
+        const data = await api('/api/customer-auth', {
+          method: 'POST',
+          body: JSON.stringify({ action: 'login', email, password }),
+        });
+        showDash(data.customer);
+        showAlert('Login realizado com sucesso.', 'success');
+        await loadOrders();
+      } catch (err) {
+        showAlert(err.message, 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    $('#registerForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearAlert();
+      const form = e.currentTarget;
+      const name = form.name.value.trim();
+      const email = form.email.value.trim();
+      const whatsapp = form.whatsapp.value.trim();
+      const password = form.password.value;
+      if (!name || !email || !password) return showAlert('Preencha nome, e-mail e senha.', 'error');
+      if (password.length < 8) return showAlert('A senha deve ter pelo menos 8 caracteres.', 'error');
+      const btn = form.querySelector('button[type="submit"]');
+      btn.disabled = true;
+      try {
+        const data = await api('/api/customer-auth', {
+          method: 'POST',
+          body: JSON.stringify({ action: 'register', name, email, whatsapp, password }),
+        });
+        showDash(data.customer);
+        showAlert('Conta criada com sucesso.', 'success');
+        await loadOrders();
+      } catch (err) {
+        showAlert(err.message, 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    $('#profileForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearAlert();
+      const form = e.currentTarget;
+      const payload = {
+        action: 'update',
+        name: form.name.value.trim(),
+        whatsapp: form.whatsapp.value.trim(),
+        notes: form.notes.value.trim(),
+      };
+      const currentPassword = form.currentPassword.value;
+      const newPassword = form.newPassword.value;
+      if (newPassword || currentPassword) {
+        payload.currentPassword = currentPassword;
+        payload.newPassword = newPassword;
+      }
+      const btn = form.querySelector('button[type="submit"]');
+      btn.disabled = true;
+      try {
+        const data = await api('/api/customer-auth', { method: 'POST', body: JSON.stringify(payload) });
+        showDash(data.customer);
+        showAlert('Dados salvos.', 'success');
+      } catch (err) {
+        showAlert(err.message, 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    $('#logoutBtn').addEventListener('click', async () => {
+      try {
+        await api('/api/customer-auth', { method: 'POST', body: JSON.stringify({ action: 'logout' }) });
+      } catch { /* ignore */ }
+      showAuth();
+      showAlert('Você saiu da conta.', 'info');
+    });
+
+    $('#refreshOrdersBtn').addEventListener('click', loadOrders);
+  }
+
+  function renderIcons(root) {
+    $$('[data-icon]', root || document).forEach((el) => {
+      const name = el.getAttribute('data-icon');
+      if (window.icon) {
+        el.outerHTML = window.icon(name);
+      }
+    });
+  }
+
+  function init() {
+    renderIcons();
+    bindPasswordToggles();
+    bindMenu();
+    bindForms();
+    loadSession();
+
+    const y = $('#year');
+    if (y) y.textContent = String(new Date().getFullYear());
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();

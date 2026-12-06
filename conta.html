@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Minha conta | Kōura Impressões</title>
+  <meta name="description" content="Acesse sua conta Kōura Impressões para acompanhar pedidos, atualizar seus dados e refazer pedidos." />
+  <meta name="theme-color" content="#0e4b45" />
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" href="favicon.png" type="image/png" sizes="64x64" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="stylesheet" href="assets/css/styles.css" />
+  <link rel="stylesheet" href="banners/koura-banners.css" />
+</head>
+<body>
+  <a class="skip-link" href="#conta-main">Ir para o conteúdo principal</a>
+
+  <div class="topbar">
+    <div class="container topbar__inner">
+      <div class="topbar__ticker" role="marquee" aria-label="Avisos e destaques da Kōura Impressões">
+        <div class="topbar__ticker-track">
+          <div class="topbar__ticker-group">
+            <span class="topbar__item"><span data-icon="spark"></span> A antiga R&amp;B Copiadora agora é Kōura Impressões</span>
+            <span class="topbar__item"><span data-icon="resume"></span> Currículo Objetivo em destaque · solicite pelo WhatsApp</span>
+            <span class="topbar__item"><span data-icon="shieldcheck"></span> Gov.br, passaporte, MEI e certidões</span>
+            <span class="topbar__item"><span data-icon="printer"></span> 2ª via de contas, boletos e impressões</span>
+            <span class="topbar__item"><span data-icon="clock"></span> 09:00 às 13:00 · atendimento exclusivo via WhatsApp</span>
+            <span class="topbar__item"><span data-icon="whatsapp"></span> +55 11 99542-5863</span>
+          </div>
+          <div class="topbar__ticker-group" aria-hidden="true">
+            <span class="topbar__item"><span data-icon="spark"></span> A antiga R&amp;B Copiadora agora é Kōura Impressões</span>
+            <span class="topbar__item"><span data-icon="resume"></span> Currículo Objetivo em destaque · solicite pelo WhatsApp</span>
+            <span class="topbar__item"><span data-icon="shieldcheck"></span> Gov.br, passaporte, MEI e certidões</span>
+            <span class="topbar__item"><span data-icon="printer"></span> 2ª via de contas, boletos e impressões</span>
+            <span class="topbar__item"><span data-icon="clock"></span> 09:00 às 13:00 · atendimento exclusivo via WhatsApp</span>
+            <span class="topbar__item"><span data-icon="whatsapp"></span> +55 11 99542-5863</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <header class="site-header" id="topo" role="banner">
+    <div class="container header__inner">
+      <a class="logo" href="index.html">
+        <span class="sr-only">Página inicial: </span>
+        <img class="logo__mark logo__mark--img" src="assets/img/koura-logo.webp" alt="" width="42" height="42" />
+        <span>
+          <span class="logo__name">Kōura Impressões</span>
+          <span class="logo__tag">Serviços administrativos, documentos e impressão</span>
+        </span>
+      </a>
+      <nav class="nav" id="nav" aria-label="Navegação principal">
+        <ul>
+          <li><a href="index.html#inicio">Início</a></li>
+          <li><a href="index.html#categorias">Categorias</a></li>
+          <li><a href="index.html#servicos">Serviços</a></li>
+          <li><a href="index.html#contato">Contato</a></li>
+          <li><a href="conta.html" aria-current="page">Minha conta</a></li>
+        </ul>
+      </nav>
+      <div class="header__actions">
+        <a class="btn btn--ghost btn--sm" href="index.html#servicos">Catálogo</a>
+        <button class="menu-toggle" id="menuToggle" type="button" aria-label="Abrir menu" aria-controls="nav" aria-expanded="false">
+          <span data-icon="menu"></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="conta-main" class="account-page" tabindex="-1">
+    <section class="section section--soft">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-head__text">
+            <span class="eyebrow"><span data-icon="user"></span> Área do cliente</span>
+            <h1>Minha conta</h1>
+            <p>Acompanhe seus pedidos, atualize seus dados e refaça um pedido com 1 clique.</p>
+          </div>
+        </div>
+
+        <div id="accountAlert" class="account-alert" role="status" aria-live="polite" hidden></div>
+
+        <!-- AUTH (login/cadastro) -->
+        <div id="authPanel" class="account-grid">
+          <div class="account-card">
+            <h2>Entrar</h2>
+            <p class="account-muted">Já tem conta? Acesse com seu e-mail e senha.</p>
+            <form id="loginForm" class="account-form" novalidate>
+              <label class="field">
+                <span>E-mail</span>
+                <input type="email" name="email" autocomplete="email" required placeholder="seu@email.com" />
+              </label>
+              <label class="field">
+                <span>Senha</span>
+                <div class="field__password">
+                  <input type="password" name="password" autocomplete="current-password" required placeholder="Sua senha" />
+                  <button type="button" class="field__toggle" data-toggle-password aria-label="Mostrar senha">Mostrar</button>
+                </div>
+              </label>
+              <button type="submit" class="btn btn--primary">Entrar</button>
+            </form>
+          </div>
+
+          <div class="account-card">
+            <h2>Criar conta</h2>
+            <p class="account-muted">Cadastre-se para acompanhar pedidos e salvar seus dados.</p>
+            <form id="registerForm" class="account-form" novalidate>
+              <label class="field">
+                <span>Nome completo</span>
+                <input type="text" name="name" autocomplete="name" required placeholder="Seu nome" />
+              </label>
+              <label class="field">
+                <span>E-mail</span>
+                <input type="email" name="email" autocomplete="email" required placeholder="seu@email.com" />
+              </label>
+              <label class="field">
+                <span>WhatsApp (com DDD)</span>
+                <input type="tel" name="whatsapp" autocomplete="tel" inputmode="tel" placeholder="(11) 99999-9999" />
+              </label>
+              <label class="field">
+                <span>Senha (mín. 8 caracteres)</span>
+                <div class="field__password">
+                  <input type="password" name="password" autocomplete="new-password" required minlength="8" placeholder="Crie uma senha" />
+                  <button type="button" class="field__toggle" data-toggle-password aria-label="Mostrar senha">Mostrar</button>
+                </div>
+              </label>
+              <button type="submit" class="btn btn--primary">Criar conta</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- DASHBOARD (logado) -->
+        <div id="dashboardPanel" class="account-dashboard" hidden>
+          <div class="account-card account-card--wide">
+            <div class="account-card__head">
+              <div>
+                <h2>Olá, <span id="customerNameLabel">cliente</span></h2>
+                <p class="account-muted" id="customerEmailLabel"></p>
+              </div>
+              <button type="button" class="btn btn--ghost btn--sm" id="logoutBtn">Sair</button>
+            </div>
+          </div>
+
+          <div class="account-grid">
+            <div class="account-card">
+              <h2>Meus dados</h2>
+              <p class="account-muted">Dados usados para agilizar seu atendimento.</p>
+              <form id="profileForm" class="account-form" novalidate>
+                <label class="field">
+                  <span>Nome completo</span>
+                  <input type="text" name="name" autocomplete="name" required />
+                </label>
+                <label class="field">
+                  <span>WhatsApp (com DDD)</span>
+                  <input type="tel" name="whatsapp" autocomplete="tel" inputmode="tel" />
+                </label>
+                <label class="field">
+                  <span>Observações padrão (opcional)</span>
+                  <textarea name="notes" rows="3" placeholder="Ex.: prefiro receber pelo WhatsApp pela manhã."></textarea>
+                </label>
+                <details class="account-details">
+                  <summary>Trocar senha</summary>
+                  <label class="field">
+                    <span>Senha atual</span>
+                    <input type="password" name="currentPassword" autocomplete="current-password" />
+                  </label>
+                  <label class="field">
+                    <span>Nova senha</span>
+                    <input type="password" name="newPassword" autocomplete="new-password" minlength="8" />
+                  </label>
+                </details>
+                <button type="submit" class="btn btn--primary">Salvar dados</button>
+              </form>
+            </div>
+
+            <div class="account-card">
+              <div class="account-card__head">
+                <div>
+                  <h2>Meus pedidos</h2>
+                  <p class="account-muted">Acompanhe o status e refaça um pedido.</p>
+                </div>
+                <button type="button" class="btn btn--ghost btn--sm" id="refreshOrdersBtn">Atualizar</button>
+              </div>
+              <div id="ordersList" class="orders-list" aria-live="polite">
+                <p class="account-muted">Carregando pedidos…</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" role="contentinfo">
+    <div class="container footer__bottom">
+      <span>© <span id="year"></span> <span data-bind="brand">Kōura Impressões</span>. Todos os direitos reservados.</span>
+      <span><a href="index.html">Voltar ao site</a> · <a href="admin.html">Admin</a></span>
+    </div>
+  </footer>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="conta.js"></script>
+</body>
+</html>

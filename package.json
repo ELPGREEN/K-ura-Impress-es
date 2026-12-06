@@ -1,0 +1,9 @@
+{
+  "name": "koura-impressoes",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Site Kōura Impressões + API serverless (pedidos, conta do cliente, admin)",
+  "engines": {
+    "node": ">=20"
+  }
+}

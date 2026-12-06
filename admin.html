@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Admin | Kōura Impressões</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#0e4b45" />
+  <link rel="icon" href="favicon.png" type="image/png" sizes="64x64" />
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body class="admin-body">
+  <header class="admin-header">
+    <div class="container admin-header__inner">
+      <a class="logo" href="index.html">
+        <img class="logo__mark logo__mark--img" src="assets/img/koura-logo.webp" alt="" width="42" height="42" />
+        <span>
+          <span class="logo__name">Kōura Impressões</span>
+          <span class="logo__tag">Painel administrativo</span>
+        </span>
+      </a>
+      <div class="admin-header__actions">
+        <a class="btn btn--ghost btn--sm" href="index.html" target="_blank" rel="noopener">Ver site</a>
+        <button type="button" class="btn btn--ghost btn--sm" id="adminLogoutBtn" hidden>Sair</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="admin-main">
+    <div class="container">
+      <div id="adminAlert" class="account-alert" role="status" aria-live="polite" hidden></div>
+
+      <!-- LOGIN -->
+      <section id="adminLoginPanel" class="admin-login">
+        <div class="account-card admin-login__card">
+          <span class="eyebrow"><span data-icon="shieldcheck"></span> Acesso restrito</span>
+          <h1>Entrar no painel</h1>
+          <p class="account-muted">Área exclusiva da Kōura Impressões.</p>
+          <form id="adminLoginForm" class="account-form" novalidate>
+            <label class="field">
+              <span>Senha do administrador</span>
+              <div class="field__password">
+                <input type="password" name="password" autocomplete="current-password" required placeholder="Digite a senha" />
+                <button type="button" class="field__toggle" data-toggle-password aria-label="Mostrar senha">Mostrar</button>
+              </div>
+            </label>
+            <button type="submit" class="btn btn--primary">Entrar</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- CRM -->
+      <section id="adminCrmPanel" class="admin-crm" hidden>
+        <div class="admin-crm__head">
+          <div>
+            <span class="eyebrow"><span data-icon="layers"></span> CRM</span>
+            <h1>Pedidos</h1>
+            <p class="account-muted">Acompanhe, atualize status e gerencie os pedidos da Kōura.</p>
+          </div>
+          <button type="button" class="btn btn--ghost btn--sm" id="refreshAdminOrdersBtn">Atualizar</button>
+        </div>
+
+        <div class="admin-stats" id="adminStats">
+          <div class="admin-stat"><strong id="statTotal">0</strong><span>Total</span></div>
+          <div class="admin-stat"><strong id="statRecebido">0</strong><span>Recebidos</span></div>
+          <div class="admin-stat"><strong id="statAndamento">0</strong><span>Em andamento</span></div>
+          <div class="admin-stat"><strong id="statConcluido">0</strong><span>Concluídos</span></div>
+        </div>
+
+        <div class="admin-toolbar">
+          <label class="search admin-search">
+            <span class="sr-only">Buscar pedido</span>
+            <span data-icon="search"></span>
+            <input type="search" id="adminSearch" placeholder="Buscar por protocolo, nome, e-mail ou WhatsApp…" autocomplete="off" />
+          </label>
+          <div class="sort">
+            <label for="adminStatusFilter">Status</label>
+            <select id="adminStatusFilter">
+              <option value="">Todos</option>
+              <option value="recebido">Recebido</option>
+              <option value="em_andamento">Em andamento</option>
+              <option value="aguardando_documentos">Aguardando documentos</option>
+              <option value="concluido">Concluído</option>
+              <option value="cancelado">Cancelado</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="adminOrdersList" class="admin-orders" aria-live="polite">
+          <p class="account-muted">Carregando pedidos…</p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>

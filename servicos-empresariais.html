@@ -156,6 +156,7 @@
           <li><a href="index.html#como-funciona">Como funciona</a></li>
           <li><a href="index.html#sobre">Sobre</a></li>
           <li><a href="index.html#contato">Contato</a></li>
+          <li><a href="conta.html" class="nav__account">Minha conta</a></li>
         </ul>
       </nav>
 
@@ -475,6 +476,22 @@
         <strong id="cartTotal">R$ 0,00</strong>
       </div>
       <p class="cart-note" id="cartNote">O pagamento é combinado no atendimento. O botão abre o WhatsApp com o resumo do pedido.</p>
+      <div class="cart-identify" id="cartIdentify">
+        <p class="cart-identify__title">Seus dados para o pedido</p>
+        <label class="field field--compact">
+          <span>Nome</span>
+          <input type="text" id="checkoutName" autocomplete="name" placeholder="Seu nome" />
+        </label>
+        <label class="field field--compact">
+          <span>WhatsApp (com DDD)</span>
+          <input type="tel" id="checkoutWhatsApp" autocomplete="tel" inputmode="tel" placeholder="(11) 99999-9999" />
+        </label>
+        <label class="field field--compact">
+          <span>E-mail (opcional, para acompanhar pedido)</span>
+          <input type="email" id="checkoutEmail" autocomplete="email" placeholder="seu@email.com" />
+        </label>
+        <p class="cart-identify__hint" id="cartAccountHint"><a href="conta.html">Entrar ou criar conta</a> para salvar seus dados e acompanhar pedidos.</p>
+      </div>
       <button class="btn btn--whatsapp btn--block" id="checkoutBtn" type="button" disabled><span data-icon="whatsapp"></span> Finalizar pelo WhatsApp</button>
       <button class="cart-clear" id="clearCart" type="button">Limpar carrinho</button>
     </div>

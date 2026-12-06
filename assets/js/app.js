@@ -643,23 +643,122 @@
     if (btn) btn.focus({ preventScroll: true });
   }
 
-  function checkout() {
+  function getCheckoutIdentity() {
+    return {
+      name: String(($("#checkoutName") && $("#checkoutName").value) || "").trim(),
+      whatsapp: String(($("#checkoutWhatsApp") && $("#checkoutWhatsApp").value) || "").trim(),
+      email: String(($("#checkoutEmail") && $("#checkoutEmail").value) || "").trim(),
+    };
+  }
+
+  function setCheckoutIdentity(data) {
+    if (!data) return;
+    const name = $("#checkoutName");
+    const wa = $("#checkoutWhatsApp");
+    const email = $("#checkoutEmail");
+    if (name && data.name && !name.value) name.value = data.name;
+    if (wa && data.whatsapp && !wa.value) wa.value = data.whatsapp;
+    if (email && data.email && !email.value) email.value = data.email;
+  }
+
+  async function loadCustomerSession() {
+    try {
+      const res = await fetch("/api/customer-auth", { credentials: "same-origin" });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.authenticated && data.customer) {
+        setCheckoutIdentity(data.customer);
+        const hint = $("#cartAccountHint");
+        if (hint) hint.innerHTML = 'Logado como <strong>' + esc(data.customer.name || data.customer.email) + '</strong>. <a href="conta.html">Ver minha conta</a>';
+        return data.customer;
+      }
+    } catch (e) { /* sem sessão / offline */ }
+    return null;
+  }
+
+  async function createOrder(payload) {
+    const res = await fetch("/api/orders", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "same-origin",
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || "Não foi possível registrar o pedido.");
+    return data;
+  }
+
+  async function checkout() {
     if (!state.cart.length) return;
+    const identity = getCheckoutIdentity();
+    if (!identity.name || identity.name.length < 2) {
+      toast("Informe seu nome para finalizar o pedido.");
+      const el = $("#checkoutName"); if (el) el.focus();
+      return;
+    }
+    const digits = identity.whatsapp.replace(/\D/g, "");
+    if (digits.length < 10) {
+      toast("Informe um WhatsApp válido (com DDD).");
+      const el = $("#checkoutWhatsApp"); if (el) el.focus();
+      return;
+    }
+
+    const items = state.cart.map((item) => {
+      const s = byId(item.id);
+      return {
+        id: s.id,
+        name: s.name,
+        qty: item.qty,
+        unitPrice: s.price != null ? Number(s.price) : null,
+        unit: s.unit || "",
+      };
+    });
+
+    const btn = $("#checkoutBtn");
+    if (btn) { btn.disabled = true; btn.setAttribute("aria-busy", "true"); }
+
+    let protocol = "";
+    try {
+      const result = await createOrder({
+        name: identity.name,
+        whatsapp: identity.whatsapp,
+        email: identity.email,
+        items,
+        source: "site",
+      });
+      protocol = (result.order && result.order.protocol) || "";
+    } catch (err) {
+      // fallback: segue para WhatsApp mesmo sem registro (não perde o pedido)
+      console.warn("Falha ao registrar pedido:", err);
+      toast("Não foi possível registrar o pedido no sistema, mas vou abrir o WhatsApp.");
+    }
+
     const lines = state.cart.map((item) => {
       const s = byId(item.id);
       const total = s.price != null ? " — " + money(Number(s.price) * item.qty) : "";
       return "• " + item.qty + "x " + s.name + total;
     });
 
-    const msg =
-      "Olá! Gostaria de solicitar os serviços abaixo:\n\n" +
-      lines.join("\n") +
-      "\n\nTotal estimado: " +
-      money(cartTotal()) +
-      "\n\nAguardo a confirmação de prazo e pagamento. Obrigado!";
+    const msgLines = [
+      "Olá! Gostaria de solicitar os serviços abaixo:",
+      "",
+      ...(protocol ? ["*Protocolo:* " + protocol, ""] : []),
+      "*Nome:* " + identity.name,
+      "*WhatsApp:* " + identity.whatsapp,
+      ...(identity.email ? ["*E-mail:* " + identity.email] : []),
+      "",
+      "*Itens:*",
+      ...lines,
+      "",
+      "Total estimado: " + money(cartTotal()),
+      "",
+      "Aguardo a confirmação de prazo e pagamento. Obrigado!",
+    ];
 
-    window.open(waLink(msg), "_blank", "noopener");
-    toast("Pedido aberto no WhatsApp. Confirme com nossa equipe.");
+    window.open(waLink(msgLines.join("\n")), "_blank", "noopener");
+    toast(protocol ? "Pedido " + protocol + " registrado. WhatsApp aberto." : "Pedido aberto no WhatsApp. Confirme com nossa equipe.");
+
+    if (btn) { btn.disabled = false; btn.removeAttribute("aria-busy"); }
+    renderCart();
   }
 
   /* ---------------- Modal de serviço ---------------- */
@@ -1246,6 +1345,19 @@
     });
   }
 
+  function handleRefazerParam() {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("refazer") === "1") {
+        openCart();
+        toast("Itens do pedido anterior foram adicionados ao carrinho.");
+        params.delete("refazer");
+        const url = window.location.pathname + (params.toString() ? "?" + params.toString() : "") + window.location.hash;
+        window.history.replaceState({}, "", url);
+      }
+    } catch (e) { /* ignore */ }
+  }
+
   function init() {
     applyConfig();
     hydrateIcons();
@@ -1261,6 +1373,8 @@
     setupScrollProgress();
     setupParallax();
     setupCardExpand();
+    loadCustomerSession();
+    handleRefazerParam();
   }
 
 

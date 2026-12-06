@@ -1,0 +1,179 @@
+// api/customer-auth.js - Cadastro/login/perfil do cliente
+const {
+  getCustomerSession,
+  setCustomerCookie,
+  clearCustomerCookie,
+  hashPassword,
+  verifyPassword,
+  normalizeEmail,
+  isValidEmail,
+  readJsonBody,
+  sendJson,
+} = require('./_lib/auth');
+const { redisGet, redisSet, rateLimit, getClientIp, hasRedis } = require('./_lib/redis');
+
+function customerKey(email) {
+  return `koura:customer:${normalizeEmail(email)}`;
+}
+
+function publicProfile(customer) {
+  if (!customer) return null;
+  return {
+    email: customer.email,
+    name: customer.name || '',
+    whatsapp: customer.whatsapp || '',
+    notes: customer.notes || '',
+    createdAt: customer.createdAt || null,
+    updatedAt: customer.updatedAt || null,
+  };
+}
+
+function cleanPhone(v) {
+  return String(v || '').replace(/\D/g, '').slice(0, 20);
+}
+
+function cleanName(v) {
+  return String(v || '').trim().slice(0, 120);
+}
+
+function cleanNotes(v) {
+  return String(v || '').trim().slice(0, 1000);
+}
+
+async function readCustomer(email) {
+  const raw = await redisGet(customerKey(email));
+  if (!raw) return null;
+  try {
+    return typeof raw === 'string' ? JSON.parse(raw) : raw;
+  } catch {
+    return null;
+  }
+}
+
+async function writeCustomer(customer) {
+  await redisSet(customerKey(customer.email), JSON.stringify(customer));
+}
+
+module.exports = async function handler(req, res) {
+  try {
+    if (!hasRedis()) {
+      return sendJson(res, 503, { error: 'Armazenamento (Upstash Redis) não configurado.' });
+    }
+
+    if (req.method === 'GET') {
+      const session = getCustomerSession(req);
+      if (!session || !session.email) return sendJson(res, 200, { authenticated: false });
+      const customer = await readCustomer(session.email);
+      if (!customer) {
+        clearCustomerCookie(res);
+        return sendJson(res, 200, { authenticated: false });
+      }
+      return sendJson(res, 200, { authenticated: true, customer: publicProfile(customer) });
+    }
+
+    if (req.method === 'POST') {
+      const body = await readJsonBody(req);
+      const action = String(body.action || 'login');
+
+      if (action === 'logout') {
+        clearCustomerCookie(res);
+        return sendJson(res, 200, { ok: true });
+      }
+
+      const ip = getClientIp(req);
+
+      if (action === 'register') {
+        const rl = await rateLimit(`customer-register:${ip}`, 10, 60 * 60);
+        if (!rl.ok) return sendJson(res, 429, { error: 'Muitas tentativas. Aguarde um pouco.' });
+
+        const email = normalizeEmail(body.email);
+        const password = String(body.password || '');
+        const name = cleanName(body.name);
+        const whatsapp = cleanPhone(body.whatsapp);
+
+        if (!name || name.length < 2) return sendJson(res, 400, { error: 'Informe seu nome completo.' });
+        if (!isValidEmail(email)) return sendJson(res, 400, { error: 'E-mail inválido.' });
+        if (password.length < 8) return sendJson(res, 400, { error: 'A senha deve ter pelo menos 8 caracteres.' });
+        if (whatsapp && whatsapp.length < 10) return sendJson(res, 400, { error: 'WhatsApp inválido (inclua DDD).' });
+
+        const existing = await readCustomer(email);
+        if (existing) return sendJson(res, 409, { error: 'Já existe uma conta com este e-mail.' });
+
+        const now = new Date().toISOString();
+        const customer = {
+          email,
+          name,
+          whatsapp,
+          notes: '',
+          passwordHash: hashPassword(password),
+          createdAt: now,
+          updatedAt: now,
+        };
+        await writeCustomer(customer);
+        setCustomerCookie(res, { email, name });
+        return sendJson(res, 201, { ok: true, customer: publicProfile(customer) });
+      }
+
+      if (action === 'login') {
+        const rl = await rateLimit(`customer-login:${ip}`, 15, 60 * 15);
+        if (!rl.ok) return sendJson(res, 429, { error: 'Muitas tentativas. Aguarde alguns minutos.' });
+
+        const email = normalizeEmail(body.email);
+        const password = String(body.password || '');
+        if (!isValidEmail(email) || !password) {
+          return sendJson(res, 400, { error: 'Informe e-mail e senha.' });
+        }
+
+        const customer = await readCustomer(email);
+        if (!customer || !verifyPassword(password, customer.passwordHash)) {
+          return sendJson(res, 401, { error: 'E-mail ou senha incorretos.' });
+        }
+
+        setCustomerCookie(res, { email: customer.email, name: customer.name || '' });
+        return sendJson(res, 200, { ok: true, customer: publicProfile(customer) });
+      }
+
+      if (action === 'update') {
+        const session = getCustomerSession(req);
+        if (!session || !session.email) return sendJson(res, 401, { error: 'Faça login para continuar.' });
+
+        const customer = await readCustomer(session.email);
+        if (!customer) return sendJson(res, 404, { error: 'Conta não encontrada.' });
+
+        const name = body.name !== undefined ? cleanName(body.name) : customer.name;
+        const whatsapp = body.whatsapp !== undefined ? cleanPhone(body.whatsapp) : customer.whatsapp;
+        const notes = body.notes !== undefined ? cleanNotes(body.notes) : customer.notes;
+
+        if (!name || name.length < 2) return sendJson(res, 400, { error: 'Nome inválido.' });
+        if (whatsapp && whatsapp.length < 10) return sendJson(res, 400, { error: 'WhatsApp inválido (inclua DDD).' });
+
+        // Troca de senha opcional
+        if (body.newPassword) {
+          const newPassword = String(body.newPassword || '');
+          const currentPassword = String(body.currentPassword || '');
+          if (newPassword.length < 8) return sendJson(res, 400, { error: 'A nova senha deve ter pelo menos 8 caracteres.' });
+          if (!verifyPassword(currentPassword, customer.passwordHash)) {
+            return sendJson(res, 401, { error: 'Senha atual incorreta.' });
+          }
+          customer.passwordHash = hashPassword(newPassword);
+        }
+
+        customer.name = name;
+        customer.whatsapp = whatsapp;
+        customer.notes = notes;
+        customer.updatedAt = new Date().toISOString();
+        await writeCustomer(customer);
+        setCustomerCookie(res, { email: customer.email, name: customer.name });
+        return sendJson(res, 200, { ok: true, customer: publicProfile(customer) });
+      }
+
+      return sendJson(res, 400, { error: 'Ação inválida.' });
+    }
+
+    res.setHeader('Allow', 'GET, POST');
+    return sendJson(res, 405, { error: 'Método não permitido.' });
+  } catch (err) {
+    console.error('api/customer-auth error', err);
+    return sendJson(res, 500, { error: 'Erro interno.' });
+  }
+};
