@@ -352,7 +352,8 @@
           esc(s.image) +
           '" srcset="' +
           esc(imgSet(s.image)) +
-          '" sizes="(max-width: 680px) calc(100vw - 36px), (max-width: 1040px) 46vw, 380px" alt="" width="800" height="500" loading="lazy" decoding="async" onerror="this.onerror=null;this.style.display=\'none\'" />'
+          '" sizes="(max-width: 680px) calc(100vw - 36px), (max-width: 1040px) 46vw, 380px" alt="" width="800" height="500" loading="lazy" decoding="async"' + (cat && cat.image && cat.image !== s.image ? ' data-fb="' + esc(cat.image) + '"' : '') +
+          ' onerror="if(this.dataset.fb){this.removeAttribute(\'srcset\');this.src=this.dataset.fb;this.removeAttribute(\'data-fb\');}else{this.style.display=\'none\';}" />'
         : "") +
       '<span class="service-card__shade" aria-hidden="true"></span>' +
       '<span class="service-card__cat">' +
