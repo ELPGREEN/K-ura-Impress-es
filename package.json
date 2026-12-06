@@ -5,5 +5,8 @@
   "description": "Site Kōura Impressões + API serverless (pedidos, conta do cliente, admin)",
   "engines": {
     "node": ">=20"
+  },
+  "dependencies": {
+    "@upstash/redis": "^1.41.1"
   }
 }

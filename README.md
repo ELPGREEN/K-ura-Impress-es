@@ -92,6 +92,13 @@ As páginas públicas rodam em qualquer servidor estático, mas `/conta`, `/admi
 
 > Sem `vercel dev`, `python3 -m http.server` serve apenas o site estático — as chamadas `/api/*` darão 404 (esperado).
 
+## Upstash Redis — banco "Koura"
+
+- O projeto está conectado ao banco **Koura** (`lucky-fowl-122170.upstash.io`).
+- Variáveis oficiais: `UPSTASH_REDIS_REST_URL` e `UPSTASH_REDIS_REST_TOKEN` (também aceita `KV_REST_API_*` como fallback).
+- O cliente em produção é `api/_lib/redis.js` (REST nativo, usado pelas funções serverless).
+- `lib/redis.ts` (`Redis.fromEnv()`) fica disponível para futuros módulos TypeScript; a stack atual de `/api` é JavaScript serverless e não importa esse arquivo.
+
 ## Armazenamento de pedidos (v3)
 
 - Cada pedido fica em `koura:order:<protocolo>`; o índice `koura:orders:index` é um ZSET (data).
