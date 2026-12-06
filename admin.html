@@ -229,6 +229,24 @@
                 <p class="account-muted">Preencha, salve rascunho e imprima ou salve em PDF (A4). Nada aqui aparece na loja pública.</p>
               </div>
 
+              <fieldset class="docgen__group">
+                <legend>Cliente / pedido</legend>
+                <div class="docgen__row">
+                  <label class="field">
+                    <span>Buscar cliente cadastrado ou pedido</span>
+                    <select id="docClientSelect"><option value="">Carregando…</option></select>
+                  </label>
+                  <div class="field">
+                    <span>&nbsp;</span>
+                    <button type="button" class="btn btn--ghost btn--sm" id="docClientRefresh">Atualizar lista</button>
+                  </div>
+                </div>
+                <label class="checkout-check"><input type="checkbox" id="docSaveProfile" /> Atualizar cadastro do cliente com estes dados</label>
+                <div class="account-form__actions">
+                  <button type="button" class="btn btn--ghost btn--sm" id="docSaveProfileBtn">Salvar no cadastro</button>
+                </div>
+              </fieldset>
+
               <label class="field">
                 <span>Modelo</span>
                 <select id="docTemplate">
@@ -508,9 +526,9 @@
   <!-- Área de impressão: só o documento sai no PDF -->
   <div id="printRoot" aria-hidden="true"></div>
 
-  <script src="assets/js/config.js?v=20261209"></script>
-  <script src="assets/js/icons.js?v=20261209"></script>
-  <script src="assets/js/services.js?v=20261209"></script>
-  <script src="admin.js?v=20261209"></script>
+  <script src="assets/js/config.js?v=20261210"></script>
+  <script src="assets/js/icons.js?v=20261210"></script>
+  <script src="assets/js/services.js?v=20261210"></script>
+  <script src="admin.js?v=20261210"></script>
 </body>
 </html>

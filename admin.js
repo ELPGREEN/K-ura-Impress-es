@@ -190,6 +190,7 @@
     logoutBtn.hidden = false;
     checkHealth();
     loadExpenses(financeMonth);
+    if (window.__kouraLoadClients) window.__kouraLoadClients();
     updateHoursWarning();
     if (!healthTimer) healthTimer = setInterval(checkHealth, 30000);
     if (!hoursTimer) hoursTimer = setInterval(updateHoursWarning, 60000);
@@ -309,6 +310,7 @@
     if (panelCatalog) panelCatalog.hidden = !isCatalog;
     if (isContacts) renderContacts();
     if (isCatalog) loadCatalogAdmin();
+    if (isDocs && window.__kouraLoadClients) window.__kouraLoadClients();
   }
 
   async function loadOrders() {
@@ -2540,6 +2542,113 @@ body { font-family: Inter, "Segoe UI", Arial, sans-serif; font-size: 11pt; line-
     if (form) form.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
+  /* ---------- cliente cadastrado -> formulário ---------- */
+
+  let clientsCache = [];
+  let lastClientEmail = '';
+
+  function fillProfileFields(client) {
+    const prof = (client && client.profile) || {};
+    setVal('city', prof.city || '');
+    setVal('objetivo', prof.objective || '');
+    setVal('resumo', prof.summary || '');
+    setVal('experiencia', prof.experience || '');
+    setVal('formacao', prof.education || '');
+    setVal('competencias', prof.skills || '');
+    setVal('t21Address', prof.city || '');
+    setVal('t21About', prof.summary || '');
+    setVal('t21Job', prof.objective || '');
+    if (!val('cvCity')) setVal('cvCity', prof.city || '');
+    if (!val('ctCity')) setVal('ctCity', prof.city || '');
+  }
+
+  function fillFromClient(client) {
+    if (!client) return;
+    lastClientEmail = client.email || '';
+    setVal('name', client.name || '');
+    setVal('phone', client.whatsapp || '');
+    setVal('email', client.email || '');
+    setVal('t21Phone', client.whatsapp || '');
+    fillProfileFields(client);
+    applyVisibility();
+    render();
+    setStatus('Dados de ' + (client.name || client.email) + ' carregados do cadastro.');
+  }
+
+  function findClient(email, phone) {
+    const e = String(email || '').toLowerCase();
+    const p = String(phone || '').replace(/\D/g, '').replace(/^55/, '');
+    return clientsCache.find((c) => {
+      if (e && String(c.email || '').toLowerCase() === e) return true;
+      const cp = String(c.whatsapp || '').replace(/\D/g, '').replace(/^55/, '');
+      return Boolean(p && cp && cp === p);
+    }) || null;
+  }
+
+  async function loadClientsOptions() {
+    const select = document.getElementById('docClientSelect');
+    if (!select) return;
+    const current = select.value;
+    try {
+      const res = await fetch('/api/customers', { credentials: 'same-origin' });
+      const data = await res.json().catch(() => ({}));
+      clientsCache = res.ok ? (data.customers || []) : [];
+    } catch {
+      clientsCache = [];
+    }
+    const orders = (window.__kouraOrders || []).slice(0, 50);
+    const clientOpts = clientsCache.map((c) => `<option value="c:${encodeURIComponent(c.email)}">${esc(c.name || c.email)} — ${esc(c.whatsapp || 'sem WhatsApp')}</option>`).join('');
+    const orderOpts = orders.map((o) => `<option value="o:${encodeURIComponent(o.protocol)}">${esc(o.protocol)} — ${esc(o.customerName || '')}</option>`).join('');
+    select.innerHTML = '<option value="">— selecione —</option>' +
+      (clientOpts ? '<optgroup label="Clientes cadastrados">' + clientOpts + '</optgroup>' : '') +
+      (orderOpts ? '<optgroup label="Pedidos recentes">' + orderOpts + '</optgroup>' : '');
+    if (current) select.value = current;
+  }
+
+  async function saveClientProfile(silent) {
+    const email = (val('email') || lastClientEmail || '').trim().toLowerCase();
+    if (!email) {
+      if (!silent) setStatus('Informe o e-mail para salvar no cadastro.');
+      return false;
+    }
+    const payload = {
+      email,
+      name: val('name'),
+      whatsapp: val('phone'),
+      profile: {
+        city: val('city') || val('t21Address'),
+        objective: val('objetivo') || val('t21Job'),
+        summary: val('resumo') || val('t21About'),
+        experience: val('experiencia'),
+        education: val('formacao'),
+        skills: val('competencias'),
+      },
+    };
+    try {
+      const res = await fetch('/api/customers', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Falha ao salvar.');
+      lastClientEmail = email;
+      if (data.customer) {
+        const idx = clientsCache.findIndex((c) => String(c.email).toLowerCase() === email);
+        if (idx !== -1) clientsCache[idx] = data.customer;
+        else clientsCache.push(data.customer);
+      }
+      if (!silent) setStatus('Cadastro do cliente atualizado.');
+      return true;
+    } catch (err) {
+      if (!silent) setStatus('Falha ao salvar cadastro: ' + err.message);
+      return false;
+    }
+  }
+
+  window.__kouraLoadClients = loadClientsOptions;
+
   /* ---------- eventos ---------- */
   function bind() {
     el.template.addEventListener('change', () => {
@@ -2602,6 +2711,32 @@ body { font-family: Inter, "Segoe UI", Arial, sans-serif; font-size: 11pt; line-
     const downloadBtn = $('#docDownloadBtn');
     if (downloadBtn) downloadBtn.addEventListener('click', downloadHtml);
 
+    const clientSelect = $('#docClientSelect');
+    if (clientSelect) {
+      clientSelect.addEventListener('change', () => {
+        const v = clientSelect.value;
+        if (!v) return;
+        const sep = v.indexOf(':');
+        const kind = v.slice(0, sep);
+        const key = decodeURIComponent(v.slice(sep + 1));
+        if (kind === 'c') {
+          const client = clientsCache.find((c) => c.email === key);
+          if (client) fillFromClient(client);
+        } else if (kind === 'o') {
+          const order = (window.__kouraOrders || []).find((o) => o.protocol === key);
+          if (order) {
+            prefillFromOrder(order);
+            const client = findClient(order.email, order.whatsapp);
+            if (client) { lastClientEmail = client.email; fillProfileFields(client); render(); }
+          }
+        }
+      });
+    }
+    const clientRefresh = $('#docClientRefresh');
+    if (clientRefresh) clientRefresh.addEventListener('click', loadClientsOptions);
+    const saveProfileBtn = $('#docSaveProfileBtn');
+    if (saveProfileBtn) saveProfileBtn.addEventListener('click', () => saveClientProfile(false));
+
     const attachBtn = $('#docAttachBtn');
     if (attachBtn) attachBtn.addEventListener('click', async () => {
       if (!currentDocProtocol) { setStatus('Abra o gerador pelo botão “Gerar documento” de um pedido.'); return; }
@@ -2614,6 +2749,10 @@ body { font-family: Inter, "Segoe UI", Arial, sans-serif; font-size: 11pt; line-
         '</title><style>' + DOC_CSS + '</style></head><body>' + preview.innerHTML + '</body></html>';
       attachBtn.disabled = true;
       try {
+        const saveProfile = document.getElementById('docSaveProfile');
+        if (saveProfile && saveProfile.checked) {
+          await saveClientProfile(true);
+        }
         const res = await fetch('/api/orders', {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },

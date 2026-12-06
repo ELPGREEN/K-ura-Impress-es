@@ -26,6 +26,7 @@ function publicProfile(customer) {
     name: customer.name || '',
     whatsapp: customer.whatsapp || '',
     notes: customer.notes || '',
+    profile: customer.profile || {},
     createdAt: customer.createdAt || null,
     updatedAt: customer.updatedAt || null,
   };
