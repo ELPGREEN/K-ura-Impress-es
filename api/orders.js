@@ -15,6 +15,25 @@ const PAYMENT_STATUSES = ['pendente', 'sinal_50', 'pago_pix', 'pago_dinheiro', '
 const PAID_STATUSES = ['pago_pix', 'pago_dinheiro', 'pago_cartao'];
 const PAYMENT_ALIASES = { unpaid: 'pendente', partial: 'sinal_50', paid: 'pago_pix' };
 
+const STAGE_TO_STATUS = {
+  new: 'recebido',
+  waiting_info: 'aguardando_documentos',
+  in_progress: 'em_andamento',
+  ready: 'pronto',
+  completed: 'concluido',
+  canceled: 'cancelado',
+};
+const STATUS_TO_STAGE = Object.fromEntries(Object.entries(STAGE_TO_STATUS).map(([k, v]) => [v, k]));
+STATUS_TO_STAGE.aguardando_pagamento = 'ready';
+
+function paymentMethodOf(status) {
+  if (status === 'pago_pix') return 'pix';
+  if (status === 'pago_dinheiro') return 'dinheiro';
+  if (status === 'pago_cartao') return 'cartao';
+  if (status === 'isento') return 'isento';
+  return '';
+}
+
 function normalizePaymentStatus(value) {
   const v = String(value || '');
   if (PAYMENT_ALIASES[v]) return PAYMENT_ALIASES[v];
@@ -84,8 +103,31 @@ function calcTotal(items) {
 }
 
 function publicOrder(order, { includeContact = true } = {}) {
+  const status = order.status || 'recebido';
+  const ps = order.paymentStatus || 'pendente';
+  const group = paymentGroup(ps);
+  const lastNotif = Array.isArray(order.notifications) && order.notifications.length
+    ? order.notifications[order.notifications.length - 1]
+    : null;
+  const total = order.finalPrice != null
+    ? Number(order.finalPrice) || 0
+    : (Number(order.serviceValue) || 0) + (Number(order.officialFee) || 0);
   return {
     protocol: order.protocol,
+    id: order.protocol,
+    customerPhone: order.whatsapp || '',
+    customerEmail: order.email || '',
+    amount: total,
+    stage: STATUS_TO_STAGE[status] || 'new',
+    serviceSummary: (order.items || []).map((i) => `${i.qty}x ${i.name}`).join(', '),
+    internalNote: includeContact ? (order.adminNote || '') : undefined,
+    paymentStatusSimple: group,
+    paymentMethod: paymentMethodOf(ps),
+    lastWhatsAppAction: lastNotif ? {
+      type: lastNotif.type,
+      label: ({ data: 'Notificação / Dados', charge: 'Cobrança (Pagamento)', delivery: 'Entrega / Conclusão', notification: 'Notificação' })[lastNotif.type] || lastNotif.type,
+      at: lastNotif.at,
+    } : null,
     createdAt: order.createdAt,
     updatedAt: order.updatedAt,
     status: order.status,
@@ -247,7 +289,7 @@ module.exports = async function handler(req, res) {
     if (req.method === 'PATCH') {
       if (!admin) return sendJson(res, 401, { error: 'Acesso restrito ao administrador.' });
       const body = await readJsonBody(req);
-      const protocol = cleanStr(body.protocol, 40);
+      const protocol = cleanStr(body.protocol || body.id || (req.query && req.query.id), 40);
       if (!protocol) return sendJson(res, 400, { error: 'Protocolo obrigatório.' });
 
       const orders = await readOrders();
@@ -258,6 +300,28 @@ module.exports = async function handler(req, res) {
         const status = cleanStr(body.status, 40);
         if (!ORDER_STATUSES.includes(status)) return sendJson(res, 400, { error: 'Status inválido.' });
         orders[idx].status = status;
+      }
+      if (body.stage) {
+        const stage = cleanStr(body.stage, 40);
+        if (!STAGE_TO_STATUS[stage]) return sendJson(res, 400, { error: 'Etapa inválida.' });
+        orders[idx].status = STAGE_TO_STATUS[stage];
+      }
+      if (body.amount !== undefined && body.serviceValue === undefined) {
+        const v = parseMoney(body.amount);
+        if (Number.isNaN(v)) return sendJson(res, 400, { error: 'Valor inválido.' });
+        orders[idx].serviceValue = v;
+        const of = orders[idx].officialFee;
+        orders[idx].finalPrice = (v != null || of != null) ? round2((v || 0) + (of || 0)) : null;
+      }
+      if (body.internalNote !== undefined && body.adminNote === undefined) {
+        orders[idx].adminNote = cleanStr(body.internalNote, 1000);
+      }
+      if (body.lastWhatsAppAction && typeof body.lastWhatsAppAction === 'object') {
+        const type = cleanStr(body.lastWhatsAppAction.type, 20) || 'notification';
+        const at = cleanStr(body.lastWhatsAppAction.at, 40) || nowIso();
+        if (!Array.isArray(orders[idx].notifications)) orders[idx].notifications = [];
+        orders[idx].notifications.push({ type, at });
+        if (orders[idx].notifications.length > 20) orders[idx].notifications = orders[idx].notifications.slice(-20);
       }
       const round2 = (n) => Math.round(n * 100) / 100;
       const parseMoney = (v) => {

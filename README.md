@@ -143,6 +143,12 @@ Requer **Upstash Redis** + variáveis na Vercel: `UPSTASH_REDIS_REST_URL`, `UPST
 - Atalho de WhatsApp por pedido já citando o protocolo (envio de PDF/foto/Pix).
 - Perfil salvo (nome, WhatsApp, observações padrão) usado para preencher o checkout.
 
+### Compatibilidade de API (para o CRM alternativo)
+- `PATCH /api/orders/:id` (rewrite para `?id=`) e `PATCH /api/orders` aceitam `id`/`protocol`.
+- Campos aceitos: `paymentStatus` (`unpaid`/`partial`/`paid` ou os granulares), `stage` (`new`/`waiting_info`/`in_progress`/`ready`/`completed`/`canceled`), `amount`, `internalNote`, `lastWhatsAppAction`, `archived`, `paidAmount`.
+- Resposta inclui aliases: `id`, `customerPhone`, `customerEmail`, `amount`, `stage`, `serviceSummary`, `internalNote`, `lastWhatsAppAction`, `paymentStatusSimple` (unpaid/partial/paid) e `paymentMethod`.
+- `DELETE /api/auth` encerra a sessão do administrador (além do `POST {action:"logout"}`).
+
 ### `/admin` — Financeiro e clientes
 - **Três dimensões por pedido**: pagamento (`unpaid/partial/paid`), funil (Novo → Aguardando Dados → Em Andamento → **Pronto** → Concluído/Cancelado) e **arquivamento** (com confirmação se houver saldo).
 - **Abas de fila**: Fila · Pagos · Não pagos · Arquivados.

@@ -17,6 +17,11 @@ module.exports = async function handler(req, res) {
       return sendJson(res, 200, { authenticated: true, role: 'admin' });
     }
 
+    if (req.method === 'DELETE') {
+      clearAdminCookie(res);
+      return sendJson(res, 200, { ok: true });
+    }
+
     if (req.method === 'POST') {
       const body = await readJsonBody(req);
       const action = body.action || 'login';
@@ -48,7 +53,7 @@ module.exports = async function handler(req, res) {
       return sendJson(res, 200, { ok: true, role: 'admin' });
     }
 
-    res.setHeader('Allow', 'GET, POST');
+    res.setHeader('Allow', 'GET, POST, DELETE');
     return sendJson(res, 405, { error: 'Método não permitido.' });
   } catch (err) {
     console.error('api/auth error', err);
