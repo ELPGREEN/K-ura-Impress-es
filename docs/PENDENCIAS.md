@@ -3,7 +3,8 @@
 ## P0 — antes de abrir ao público
 - [ ] Configurar na Vercel: `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`, `ADMIN_PASSWORD`, `AUTH_SECRET` + Redeploy.
 - [ ] Cadastrar `pixKey` em `assets/js/config.js` (usada na cobrança).
-- [ ] Testar com Redis real: pedido, parcial, pago, arquivar, despesas, rate limit/`Retry-After`.
+- [x] Testado com Redis real: health, cadastro, sessão, pedido v3, conta e limpeza (E2E 10/10).
+- [ ] Testar admin no ar (senha da Vercel é criptografada; requer login manual) — parcial/pago, arquivar, despesas, rate limit.
 - [x] **Integridade de escrita (pedidos)**: modelo v3 com `koura:order:<protocolo>` + índice `koura:orders:index` (ZSET) e escrita atômica por Lua.
       Migração automática na primeira leitura (`koura:orders:migrated:v3`), sem apagar o `koura:orders:v2`.
       Script manual: `python3 tools/migrate_orders_v3.py` (idempotente; `--dry-run` disponível).

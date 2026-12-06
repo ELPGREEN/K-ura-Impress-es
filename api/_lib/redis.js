@@ -14,6 +14,12 @@ function hasRedis() {
   return Boolean(url && token);
 }
 
+function getRedisSource() {
+  if (String(process.env.KV_REST_API_URL || '').trim() && String(process.env.KV_REST_API_TOKEN || '').trim()) return 'kv';
+  if (String(process.env.UPSTASH_REDIS_REST_URL || '').trim() && String(process.env.UPSTASH_REDIS_REST_TOKEN || '').trim()) return 'upstash';
+  return null;
+}
+
 async function redisCommand(command) {
   const { url, token } = getRedisConfig();
   if (!url || !token) {
@@ -84,6 +90,7 @@ function getClientIp(req) {
 
 module.exports = {
   hasRedis,
+  getRedisSource,
   redisCommand,
   redisGet,
   redisSet,
