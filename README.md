@@ -79,6 +79,19 @@ As páginas públicas rodam em qualquer servidor estático, mas `/conta`, `/admi
 
 > Sem `vercel dev`, `python3 -m http.server` serve apenas o site estático — as chamadas `/api/*` darão 404 (esperado).
 
+## Armazenamento de pedidos (v3)
+
+- Cada pedido fica em `koura:order:<protocolo>`; o índice `koura:orders:index` é um ZSET (data).
+- Escrita usa Lua (`SET NX` + `ZADD`) — sem perda por concorrência entre pedidos.
+- O array antigo `koura:orders:v2` **não é apagado**: a migração roda sozinha na primeira leitura e fica marcada em `koura:orders:migrated:v3`.
+- Migração manual/backup:
+  ```bash
+  UPSTASH_REDIS_REST_URL=... UPSTASH_REDIS_REST_TOKEN=... python3 tools/migrate_orders_v3.py --dry-run
+  UPSTASH_REDIS_REST_URL=... UPSTASH_REDIS_REST_TOKEN=... python3 tools/migrate_orders_v3.py
+  UPSTASH_REDIS_REST_URL=... UPSTASH_REDIS_REST_TOKEN=... python3 tools/backup_orders.py
+  ```
+- Despesas continuam em `koura:expenses:<AAAA-MM>` (JSON por mês).
+
 ## Publicar na Vercel (passo a passo)
 
 1. Envie o código para o GitHub (branch `main`). A Vercel faz o deploy automático.

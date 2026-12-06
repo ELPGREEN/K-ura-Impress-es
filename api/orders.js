@@ -8,10 +8,9 @@ const {
   sendJson,
   rejectCrossOrigin,
 } = require('./_lib/auth');
-const { redisGet, redisSet, rateLimit, getClientIp, hasRedis } = require('./_lib/redis');
+const { redisGet, rateLimit, getClientIp, hasRedis } = require('./_lib/redis');
+const { listOrders, getOrder, createOrder, saveOrder } = require('./_lib/orders-store');
 
-const ORDERS_KEY = 'koura:orders:v2';
-const MAX_ORDERS = 2000;
 const PAYMENT_METHODS = ['pix', 'dinheiro', 'cartao', 'isento', ''];
 const LEGACY_PAYMENT = {
   pendente: { status: 'unpaid', method: '' },
@@ -63,22 +62,6 @@ function makeProtocol() {
   const day = String(d.getDate()).padStart(2, '0');
   const rand = Math.random().toString(36).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4).padEnd(4, '0');
   return `KOU-${y}${m}${day}-${rand}`;
-}
-
-async function readOrders() {
-  const raw = await redisGet(ORDERS_KEY);
-  if (!raw) return [];
-  try {
-    const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
-}
-
-async function writeOrders(orders) {
-  const trimmed = orders.slice(-MAX_ORDERS);
-  await redisSet(ORDERS_KEY, JSON.stringify(trimmed));
 }
 
 function normalizeItems(items) {
@@ -169,10 +152,10 @@ module.exports = async function handler(req, res) {
         return sendJson(res, 401, { error: 'Acesso restrito ao administrador.' });
       }
       if (wantsAdmin || (admin && !(customer && customer.email))) {
-        const orders = await readOrders();
+        const orders = await listOrders();
         const status = cleanStr(req.query && req.query.status, 40);
         const q = cleanStr(req.query && req.query.q, 120).toLowerCase();
-        let list = orders.slice().reverse();
+        let list = orders.slice();
         if (status) list = list.filter((o) => o.status === status);
         if (q) {
           list = list.filter((o) => {
@@ -184,7 +167,7 @@ module.exports = async function handler(req, res) {
       }
 
       if (customer && customer.email) {
-        const orders = await readOrders();
+        const orders = await listOrders();
         const email = normalizeEmail(customer.email);
         // telefone do perfil para também casar pedidos feitos sem login
         let profilePhone = '';
@@ -203,7 +186,6 @@ module.exports = async function handler(req, res) {
             return Boolean(profilePhone && oPhone && oPhone === profilePhone);
           })
           .slice()
-          .reverse()
           .map((o) => publicOrder(o));
         return sendJson(res, 200, { ok: true, orders: mine });
       }
@@ -258,15 +240,7 @@ module.exports = async function handler(req, res) {
       // Se logado, força vínculo com o e-mail da sessão
       const ownerEmail = (customer && customer.email) ? normalizeEmail(customer.email) : email;
 
-      const orders = await readOrders();
       let protocol = makeProtocol();
-      // evita colisão improvável
-      const existingProtocols = new Set(orders.map((o) => o.protocol));
-      let guard = 0;
-      while (existingProtocols.has(protocol) && guard < 5) {
-        protocol = makeProtocol();
-        guard += 1;
-      }
 
       const reqStatus = ORDER_STATUSES.includes(body.status) ? body.status : 'recebido';
       const orderCreatedAt = createdAtIn;
@@ -307,8 +281,17 @@ module.exports = async function handler(req, res) {
         source: body.source ? cleanStr(body.source, 40) : 'site',
       };
 
-      orders.push(order);
-      await writeOrders(orders);
+      let created = false;
+      for (let attempt = 0; attempt < 8 && !created; attempt += 1) {
+        order.protocol = makeProtocol();
+        try {
+          created = await createOrder(order);
+        } catch (err) {
+          console.error('orders create error', err);
+          created = false;
+        }
+      }
+      if (!created) return sendJson(res, 500, { error: 'Não foi possível registrar o pedido. Tente novamente.' });
       return sendJson(res, 201, { ok: true, order: publicOrder(order) });
     }
 
@@ -319,36 +302,35 @@ module.exports = async function handler(req, res) {
       const protocol = cleanStr(body.protocol || body.id || (req.query && req.query.id), 40);
       if (!protocol) return sendJson(res, 400, { error: 'Protocolo obrigatório.' });
 
-      const orders = await readOrders();
-      const idx = orders.findIndex((o) => o.protocol === protocol);
-      if (idx === -1) return sendJson(res, 404, { error: 'Pedido não encontrado.' });
+      const order = await getOrder(protocol);
+      if (!order) return sendJson(res, 404, { error: 'Pedido não encontrado.' });
 
       if (body.status) {
         const status = cleanStr(body.status, 40);
         if (!ORDER_STATUSES.includes(status)) return sendJson(res, 400, { error: 'Status inválido.' });
-        orders[idx].status = status;
+        order.status = status;
       }
       if (body.stage) {
         const stage = cleanStr(body.stage, 40);
         if (!STAGE_TO_STATUS[stage]) return sendJson(res, 400, { error: 'Etapa inválida.' });
-        orders[idx].status = STAGE_TO_STATUS[stage];
+        order.status = STAGE_TO_STATUS[stage];
       }
       if (body.amount !== undefined && body.serviceValue === undefined) {
         const v = parseMoney(body.amount);
         if (Number.isNaN(v)) return sendJson(res, 400, { error: 'Valor inválido.' });
-        orders[idx].serviceValue = v;
-        const of = orders[idx].officialFee;
-        orders[idx].finalPrice = (v != null || of != null) ? round2((v || 0) + (of || 0)) : null;
+        order.serviceValue = v;
+        const of = order.officialFee;
+        order.finalPrice = (v != null || of != null) ? round2((v || 0) + (of || 0)) : null;
       }
       if (body.internalNote !== undefined && body.adminNote === undefined) {
-        orders[idx].adminNote = cleanStr(body.internalNote, 1000);
+        order.adminNote = cleanStr(body.internalNote, 1000);
       }
       if (body.lastWhatsAppAction && typeof body.lastWhatsAppAction === 'object') {
         const type = cleanStr(body.lastWhatsAppAction.type, 20) || 'notification';
         const at = cleanStr(body.lastWhatsAppAction.at, 40) || nowIso();
-        if (!Array.isArray(orders[idx].notifications)) orders[idx].notifications = [];
-        orders[idx].notifications.push({ type, at });
-        if (orders[idx].notifications.length > 20) orders[idx].notifications = orders[idx].notifications.slice(-20);
+        if (!Array.isArray(order.notifications)) order.notifications = [];
+        order.notifications.push({ type, at });
+        if (order.notifications.length > 20) order.notifications = order.notifications.slice(-20);
       }
       const round2 = (n) => Math.round(n * 100) / 100;
       const parseMoney = (v) => {
@@ -360,90 +342,90 @@ module.exports = async function handler(req, res) {
       if (body.serviceValue !== undefined) {
         const v = parseMoney(body.serviceValue);
         if (Number.isNaN(v)) return sendJson(res, 400, { error: 'Valor do serviço inválido.' });
-        orders[idx].serviceValue = v;
+        order.serviceValue = v;
       }
       if (body.officialFee !== undefined) {
         const v = parseMoney(body.officialFee);
         if (Number.isNaN(v)) return sendJson(res, 400, { error: 'Repasse/taxa inválido.' });
-        orders[idx].officialFee = v;
+        order.officialFee = v;
       }
       if (body.paymentStatus !== undefined) {
         const raw = cleanStr(body.paymentStatus, 40).toLowerCase();
         if (!LEGACY_PAYMENT[raw]) return sendJson(res, 400, { error: 'Status financeiro inválido.' });
         const pay = normalizePayment(raw);
-        orders[idx].paymentStatus = pay.status;
-        if (body.paymentMethod === undefined && pay.method) orders[idx].paymentMethod = pay.method;
+        order.paymentStatus = pay.status;
+        if (body.paymentMethod === undefined && pay.method) order.paymentMethod = pay.method;
 
         if (pay.status === 'paid' || pay.status === 'partial') {
-          const totalPaid = round2((Number(orders[idx].serviceValue) || 0) + (Number(orders[idx].officialFee) || 0));
+          const totalPaid = round2((Number(order.serviceValue) || 0) + (Number(order.officialFee) || 0));
           const amount = pay.status === 'paid'
             ? totalPaid
-            : Number(body.paidAmount != null && body.paidAmount !== '' ? body.paidAmount : (orders[idx].paidAmount || 0));
-          orders[idx].payments = Array.isArray(orders[idx].payments) ? orders[idx].payments : [];
-          orders[idx].payments.push({
+            : Number(body.paidAmount != null && body.paidAmount !== '' ? body.paidAmount : (order.paidAmount || 0));
+          order.payments = Array.isArray(order.payments) ? order.payments : [];
+          order.payments.push({
             at: nowIso(),
             amount: Number.isFinite(amount) ? round2(amount) : 0,
-            method: orders[idx].paymentMethod || '',
+            method: order.paymentMethod || '',
             status: pay.status,
           });
-          if (orders[idx].payments.length > 50) orders[idx].payments = orders[idx].payments.slice(-50);
-          orders[idx].paidAt = nowIso();
+          if (order.payments.length > 50) order.payments = order.payments.slice(-50);
+          order.paidAt = nowIso();
         } else {
-          orders[idx].paidAt = null;
+          order.paidAt = null;
         }
       }
       if (body.paymentMethod !== undefined) {
         const pm = cleanStr(body.paymentMethod, 20);
         if (!PAYMENT_METHODS.includes(pm)) return sendJson(res, 400, { error: 'Forma de pagamento inválida.' });
-        orders[idx].paymentMethod = pm;
+        order.paymentMethod = pm;
       }
       if (body.paidAmount !== undefined) {
         const v = parseMoney(body.paidAmount);
         if (Number.isNaN(v)) return sendJson(res, 400, { error: 'Valor pago inválido.' });
-        orders[idx].paidAmount = v;
-        if (body.paymentStatus === undefined && (orders[idx].paymentStatus === 'partial' || orders[idx].paymentStatus === 'paid')) {
-          orders[idx].payments = Array.isArray(orders[idx].payments) ? orders[idx].payments : [];
-          orders[idx].payments.push({
+        order.paidAmount = v;
+        if (body.paymentStatus === undefined && (order.paymentStatus === 'partial' || order.paymentStatus === 'paid')) {
+          order.payments = Array.isArray(order.payments) ? order.payments : [];
+          order.payments.push({
             at: nowIso(),
             amount: Number(v || 0),
-            method: orders[idx].paymentMethod || '',
-            status: orders[idx].paymentStatus,
+            method: order.paymentMethod || '',
+            status: order.paymentStatus,
           });
-          if (orders[idx].payments.length > 50) orders[idx].payments = orders[idx].payments.slice(-50);
-          orders[idx].paidAt = nowIso();
+          if (order.payments.length > 50) order.payments = order.payments.slice(-50);
+          order.paidAt = nowIso();
         }
       }
       if (body.archived !== undefined) {
-        orders[idx].archived = Boolean(body.archived);
+        order.archived = Boolean(body.archived);
       }
       if (body.notification !== undefined) {
         const type = cleanStr(body.notification, 20);
         const allowedNotify = ['data', 'charge', 'delivery'];
         if (!allowedNotify.includes(type)) return sendJson(res, 400, { error: 'Tipo de notificação inválido.' });
-        if (!Array.isArray(orders[idx].notifications)) orders[idx].notifications = [];
-        orders[idx].notifications.push({ type, at: nowIso() });
-        if (orders[idx].notifications.length > 20) {
-          orders[idx].notifications = orders[idx].notifications.slice(-20);
+        if (!Array.isArray(order.notifications)) order.notifications = [];
+        order.notifications.push({ type, at: nowIso() });
+        if (order.notifications.length > 20) {
+          order.notifications = order.notifications.slice(-20);
         }
       }
       if (body.finalPrice !== undefined) {
         const fp = parseMoney(body.finalPrice);
         if (Number.isNaN(fp)) return sendJson(res, 400, { error: 'Valor fechado inválido.' });
-        orders[idx].finalPrice = fp;
+        order.finalPrice = fp;
       }
 
       // total cobrado = serviço + repasse (quando informados)
       if (body.serviceValue !== undefined || body.officialFee !== undefined) {
-        const sv = orders[idx].serviceValue;
-        const of = orders[idx].officialFee;
-        orders[idx].finalPrice = (sv != null || of != null) ? round2((sv || 0) + (of || 0)) : null;
+        const sv = order.serviceValue;
+        const of = order.officialFee;
+        order.finalPrice = (sv != null || of != null) ? round2((sv || 0) + (of || 0)) : null;
       }
       if (body.adminNote !== undefined) {
-        orders[idx].adminNote = cleanStr(body.adminNote, 1000);
+        order.adminNote = cleanStr(body.adminNote, 1000);
       }
-      orders[idx].updatedAt = nowIso();
-      await writeOrders(orders);
-      return sendJson(res, 200, { ok: true, order: publicOrder(orders[idx]) });
+      order.updatedAt = nowIso();
+      await saveOrder(order);
+      return sendJson(res, 200, { ok: true, order: publicOrder(order) });
     }
 
     res.setHeader('Allow', 'GET, POST, PATCH');

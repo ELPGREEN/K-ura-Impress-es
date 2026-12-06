@@ -4,12 +4,12 @@
 - [ ] Configurar na Vercel: `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`, `ADMIN_PASSWORD`, `AUTH_SECRET` + Redeploy.
 - [ ] Cadastrar `pixKey` em `assets/js/config.js` (usada na cobrança).
 - [ ] Testar com Redis real: pedido, parcial, pago, arquivar, despesas, rate limit/`Retry-After`.
-- [ ] **Integridade de escrita**: `koura:orders:v2` é um único JSON (read-modify-write). Duas gravações simultâneas podem perder pedido.
-      Plano: chave por pedido (`koura:order:<protocolo>`) + índice `SET koura:orders:index` (ou `ZADD` por data), com leitura paginada.
-      Alternativa rápida: lock distribuído (`SET NX PX` + `EVAL` compare-and-del) em volta de create/patch.
-      O mesmo vale para `koura:expenses:<mês>`.
-- [ ] **Backup**: exportação mensal/total já existe no admin; agendar backup do Redis (Upstash) e guardar cópia.
-- [ ] Limite `MAX_ORDERS = 2000` descarta os mais antigos: arquivar em storage frio antes do limite.
+- [x] **Integridade de escrita (pedidos)**: modelo v3 com `koura:order:<protocolo>` + índice `koura:orders:index` (ZSET) e escrita atômica por Lua.
+      Migração automática na primeira leitura (`koura:orders:migrated:v3`), sem apagar o `koura:orders:v2`.
+      Script manual: `python3 tools/migrate_orders_v3.py` (idempotente; `--dry-run` disponível).
+- [x] **Backup**: `tools/backup_orders.py` gera JSON completo; exportação CSV total no admin. Agendar execução (cron) e guardar fora do Redis.
+- [x] Limite `MAX_ORDERS = 2000` removido (v3 não descarta pedidos).
+- [ ] **Despesas** ainda usam um JSON por mês (`koura:expenses:<AAAA-MM>`); risco menor, mas vale migrar para um item por chave se o volume crescer.
 
 ## P1 — regras de negócio
 - [x] Histórico de pagamentos (`payments[]`) e `paidAt` atualizado no último pagamento.
