@@ -3592,3 +3592,15 @@ body.is-expanding { overflow: hidden; }
 .cart-suggest__title { margin: 0 0 2px; font-size: 0.78rem; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; color: #516b67; }
 .cart-suggest__item { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.86rem; color: #1a3d38; }
 .cart-suggest__item small { display: block; color: #5e6e6a; font-size: 0.78rem; }
+
+/* Catálogo — arquivados e imagem */
+.catalog-row.is-archived { opacity: 0.62; background: #f7f7f8; }
+.catalog-badge.is-archived { background: #e5e7eb; color: #374151; }
+.catalog-image-preview {
+  width: 96px;
+  height: 60px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid rgba(14,75,69,0.18);
+  margin-top: 6px;
+}

@@ -16,6 +16,7 @@
   let hoursTimer = null;
   let orderScope = 'active';
   let catalogOverrides = [];
+  let catalogFilter = 'all';
 
   const STATUS = [
     { value: 'recebido', label: 'Novo' },
@@ -1259,9 +1260,16 @@
   function renderCatalogAdmin() {
     const wrap = document.getElementById('catalogList');
     if (!wrap) return;
-    const items = mergedCatalog();
+    const allItems = mergedCatalog();
+    const items = allItems.filter((s) => {
+      if (catalogFilter === 'archived') return s.archived === true;
+      if (s.archived === true) return false;
+      if (catalogFilter === 'active') return s.active !== false;
+      if (catalogFilter === 'paused') return s.active === false;
+      return true;
+    });
     if (!items.length) {
-      wrap.innerHTML = '<p class="account-muted">Nenhum item no catálogo.</p>';
+      wrap.innerHTML = '<p class="account-muted">Nenhum item neste filtro.</p>';
       return;
     }
     const catLabel = (id) => {
@@ -1270,18 +1278,23 @@
     };
     wrap.innerHTML = items.map((s) => {
       const hasOverride = catalogOverrides.some((o) => o.id === s.id);
+      const archived = s.archived === true;
+      const paused = !archived && s.active === false;
+      const badge = archived ? 'Arquivado' : paused ? 'Pausado' : 'Ativo';
+      const badgeClass = archived ? 'is-archived' : paused ? 'is-off' : 'is-on';
       return `
-      <article class="catalog-row ${s.active === false ? 'is-paused' : ''}">
+      <article class="catalog-row ${archived ? 'is-archived' : paused ? 'is-paused' : ''}">
         <div class="catalog-row__id">
           <strong>${escapeHtml(s.name)}</strong>
           <span>${escapeHtml(catLabel(s.category))} · ${s.price == null ? 'Sob consulta' : fmtMoney(s.price)}</span>
         </div>
-        <span class="catalog-badge ${s.active === false ? 'is-off' : 'is-on'}">${s.active === false ? 'Pausado' : 'Ativo'}</span>
+        <span class="catalog-badge ${badgeClass}">${badge}</span>
         <span class="catalog-origin">${s.base ? 'Base' : 'Novo'}</span>
         <div class="catalog-row__actions">
           <button type="button" class="btn btn--ghost btn--xs js-catalog-edit" data-id="${escapeHtml(s.id)}">Editar</button>
           <button type="button" class="btn btn--ghost btn--xs js-catalog-toggle" data-id="${escapeHtml(s.id)}" data-active="${s.active === false ? '0' : '1'}">${s.active === false ? 'Ativar' : 'Pausar'}</button>
-          ${s.base ? `<button type="button" class="btn btn--ghost btn--xs js-catalog-remove" data-id="${escapeHtml(s.id)}" data-base="1">Desativar</button>` : `<button type="button" class="btn btn--ghost btn--xs js-catalog-remove" data-id="${escapeHtml(s.id)}" data-base="0">Remover</button>`}
+          <button type="button" class="btn btn--ghost btn--xs js-catalog-archive" data-id="${escapeHtml(s.id)}" data-archived="${archived ? '1' : '0'}">${archived ? 'Desarquivar' : 'Arquivar'}</button>
+          ${s.base ? `<button type="button" class="btn btn--ghost btn--xs js-catalog-remove" data-id="${escapeHtml(s.id)}" data-base="1">Desativar</button>` : `<button type="button" class="btn btn--ghost btn--xs js-catalog-remove" data-id="${escapeHtml(s.id)}" data-base="0">Apagar</button>`}
           ${s.base && hasOverride ? `<button type="button" class="btn btn--ghost btn--xs js-catalog-reset" data-id="${escapeHtml(s.id)}">Restaurar</button>` : ''}
         </div>
       </article>`;
@@ -1303,6 +1316,10 @@
     if (!dialog || !content) return;
     const cats = (window.CATEGORIES || []).map((c) => `<option value="${c.id}" ${item && item.category === c.id ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('');
     const details = item && Array.isArray(item.details) ? item.details.join('\n') : '';
+    const imageOptions = Array.from(new Set([
+      ...(window.SERVICES || []).map((s) => s.image),
+      ...(window.CATEGORIES || []).map((c) => c.image),
+    ].filter(Boolean))).map((u) => `<option value="${escapeHtml(u)}"></option>`).join('');
     content.innerHTML = `
       <div class="admin-profile">
         <div class="admin-profile__head">
@@ -1326,8 +1343,13 @@
           <label class="field"><span>Resumo curto</span><input type="text" name="short" value="${item ? escapeHtml(item.short || '') : ''}" /></label>
           <label class="field"><span>Descrição</span><textarea name="desc" rows="3">${item ? escapeHtml(item.desc || '') : ''}</textarea></label>
           <label class="field"><span>Itens necessários (um por linha)</span><textarea name="details" rows="3">${escapeHtml(details)}</textarea></label>
-          <label class="field"><span>Imagem (URL opcional)</span><input type="text" name="image" value="${item ? escapeHtml(item.image || '') : ''}" placeholder="assets/img/services/…" /></label>
+          <label class="field"><span>Imagem (escolha uma existente ou informe o caminho)</span>
+            <input type="text" name="image" list="catalogImages" value="${item ? escapeHtml(item.image || '') : ''}" placeholder="assets/img/services/…" />
+            <datalist id="catalogImages">${imageOptions}</datalist>
+            <img id="catalogImagePreview" class="catalog-image-preview" alt="" ${item && item.image ? `src="${escapeHtml(item.image)}"` : 'hidden'} />
+          </label>
           <label class="checkout-check"><input type="checkbox" name="active" ${!item || item.active !== false ? 'checked' : ''} /> Ativo na loja</label>
+          <label class="checkout-check"><input type="checkbox" name="archived" ${item && item.archived ? 'checked' : ''} /> Arquivado (fora da vitrine e da fila)</label>
           <div class="account-form__actions">
             <button type="submit" class="btn btn--primary btn--sm">Salvar</button>
             <button type="button" class="btn btn--ghost btn--sm js-close-catalog">Cancelar</button>
@@ -1335,6 +1357,16 @@
         </form>
       </div>`;
     const form = document.getElementById('catalogForm');
+    const imageInput = form.image;
+    const preview = document.getElementById('catalogImagePreview');
+    const syncPreview = () => {
+      const src = imageInput.value.trim();
+      if (!src) { preview.hidden = true; preview.removeAttribute('src'); return; }
+      preview.hidden = false;
+      preview.src = src;
+      preview.onerror = () => { preview.hidden = true; };
+    };
+    imageInput.addEventListener('input', syncPreview);
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       const payload = {
@@ -1348,6 +1380,7 @@
         details: form.details.value.split('\n').map((x) => x.trim()).filter(Boolean),
         image: form.image.value.trim(),
         active: form.active.checked,
+        archived: form.archived.checked,
         base: item ? Boolean(item.base) : false,
       };
       if (item) payload.id = item.id;
@@ -1409,6 +1442,14 @@
     if (btnDocs) btnDocs.addEventListener('click', () => showTab('docs'));
     if (btnContacts) btnContacts.addEventListener('click', () => showTab('contacts'));
     if (btnCatalog) btnCatalog.addEventListener('click', () => showTab('catalog'));
+
+    $$('#catalogFilters [data-catalog-filter]').forEach((b) => {
+      b.addEventListener('click', () => {
+        catalogFilter = b.getAttribute('data-catalog-filter') || 'all';
+        $$('#catalogFilters [data-catalog-filter]').forEach((x) => x.classList.toggle('is-active', x === b));
+        renderCatalogAdmin();
+      });
+    });
 
     const newCatalog = document.getElementById('newCatalogItem');
     if (newCatalog) newCatalog.addEventListener('click', () => openCatalogDialog(null));
@@ -1521,6 +1562,15 @@
       if (e.target.closest('.js-close-catalog')) {
         const dlg = document.getElementById('catalogDialog');
         if (dlg) { if (typeof dlg.close === 'function' && dlg.open) dlg.close(); else dlg.removeAttribute('open'); }
+        return;
+      }
+      const catArchive = e.target.closest('.js-catalog-archive');
+      if (catArchive) {
+        const id = catArchive.getAttribute('data-id');
+        const archived = catArchive.getAttribute('data-archived') === '1';
+        api('/api/catalog', { method: 'PATCH', body: JSON.stringify({ id, archived: !archived }) })
+          .then(() => { showAlert(!archived ? 'Item arquivado.' : 'Item desarquivado.', 'success'); loadCatalogAdmin(); })
+          .catch((err) => showAlert(err.message, 'error'));
         return;
       }
       const catToggle = e.target.closest('.js-catalog-toggle');

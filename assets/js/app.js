@@ -25,6 +25,7 @@
   const $ = (sel, root) => (root || document).querySelector(sel);
   const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
   const byId = (id) => SERVICES.find((s) => s.id === id) || null;
+  const isAvailable = (s) => Boolean(s && s.active !== false && s.hidden !== true && s.archived !== true);
   const catById = (id) => CATEGORIES.find((c) => c.id === id) || null;
 
   const brl = new Intl.NumberFormat("pt-BR", {
@@ -142,7 +143,7 @@
   /* ---------------- Categorias ---------------- */
 
   function countInCategory(id) {
-    return SERVICES.filter((s) => s.category === id && s.active !== false).length;
+    return SERVICES.filter((s) => s.category === id && isAvailable(s)).length;
   }
 
   function renderCategories() {
@@ -160,7 +161,7 @@
               esc(cat.image) +
               '" srcset="' +
               esc(imgSet(cat.image)) +
-              '" sizes="(max-width: 680px) calc(100vw - 36px), (max-width: 1040px) 46vw, 380px" alt="" width="800" height="500" loading="lazy" decoding="async" />'
+              '" sizes="(max-width: 680px) calc(100vw - 36px), (max-width: 1040px) 46vw, 380px" alt="" width="800" height="500" loading="lazy" decoding="async" onerror="this.onerror=null;this.style.display=\'none\'" />'
             : "") +
           '<span class="cat-card__shade" aria-hidden="true"></span>' +
           '<span class="cat-card__icon">' +
@@ -269,7 +270,7 @@
 
   function getFiltered() {
     const q = normalize(state.q).trim();
-    let list = SERVICES.filter((s) => s.active !== false);
+    let list = SERVICES.filter(isAvailable);
 
     if (state.cat !== "all") {
       list = list.filter((s) => s.category === state.cat);
@@ -351,7 +352,7 @@
           esc(s.image) +
           '" srcset="' +
           esc(imgSet(s.image)) +
-          '" sizes="(max-width: 680px) calc(100vw - 36px), (max-width: 1040px) 46vw, 380px" alt="" width="800" height="500" loading="lazy" decoding="async" />'
+          '" sizes="(max-width: 680px) calc(100vw - 36px), (max-width: 1040px) 46vw, 380px" alt="" width="800" height="500" loading="lazy" decoding="async" onerror="this.onerror=null;this.style.display=\'none\'" />'
         : "") +
       '<span class="service-card__shade" aria-hidden="true"></span>' +
       '<span class="service-card__cat">' +
@@ -411,8 +412,8 @@
     const grid = $("#featuredServicesGrid");
     if (!grid) return;
 
-    let featured = SERVICES.filter((s) => s.popular && s.active !== false);
-    if (!featured.length) featured = SERVICES.slice(0, 3);
+    let featured = SERVICES.filter((s) => s.popular && isAvailable(s));
+    if (!featured.length) featured = SERVICES.filter(isAvailable).slice(0, 3);
     featured = featured.slice(0, 6);
 
     grid.innerHTML = featured.map(serviceCardHtml).join("");
@@ -427,7 +428,7 @@
       if (!Array.isArray(parsed)) return [];
       return parsed
         .map((item) => ({ id: String(item.id || ""), qty: Math.max(1, Math.min(99, Number(item.qty) || 1)) }))
-        .filter((item) => { const s = byId(item.id); return Boolean(s && s.active !== false); });
+        .filter((item) => isAvailable(byId(item.id)));
     } catch (e) {
       return [];
     }
@@ -455,7 +456,7 @@
   function addToCart(id, qty) {
     const service = byId(id);
     if (!service || service.price == null) return;
-    if (service.active === false) {
+    if (!isAvailable(service)) {
       toast("Este item está indisponível no momento.");
       return;
     }
@@ -532,7 +533,7 @@
         suggestions.innerHTML = "";
       } else {
         const inCart = new Set(state.cart.map((i) => i.id));
-        const picks = SERVICES.filter((s) => s.active !== false && s.price != null && !inCart.has(s.id))
+        const picks = SERVICES.filter((s) => isAvailable(s) && s.price != null && !inCart.has(s.id))
           .sort((a, b) => (Number(Boolean(b.popular)) - Number(Boolean(a.popular))) || (Number(a.price) - Number(b.price)))
           .slice(0, 2);
         suggestions.hidden = picks.length === 0;
@@ -747,15 +748,9 @@
 
   async function checkout() {
     if (!state.cart.length) return;
-    const unavailable = state.cart.filter((item) => {
-      const s = byId(item.id);
-      return !s || s.active === false;
-    });
+    const unavailable = state.cart.filter((item) => !isAvailable(byId(item.id)));
     if (unavailable.length) {
-      state.cart = state.cart.filter((item) => {
-        const s = byId(item.id);
-        return Boolean(s && s.active !== false);
-      });
+      state.cart = state.cart.filter((item) => isAvailable(byId(item.id)));
       saveCart();
       renderCart();
       toast("Um item saiu do catálogo e foi removido do carrinho. Revise o pedido.");

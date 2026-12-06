@@ -28,7 +28,9 @@ async function priceItems(items) {
   for (const item of items) {
     const entry = catalog.get(item.id);
     if (!entry) return { error: 'Item não encontrado no catálogo: ' + item.id };
-    if (entry.active === false) return { error: 'Item indisponível no momento: ' + entry.name };
+    if (entry.active === false || entry.hidden === true || entry.archived === true) {
+      return { error: 'Item indisponível no momento: ' + entry.name };
+    }
     priced.push({
       id: entry.id,
       name: entry.name,

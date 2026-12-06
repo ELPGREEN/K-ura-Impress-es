@@ -44,6 +44,11 @@ function normalizeItem(body) {
     price = Math.round(n * 100) / 100;
   }
 
+  const image = cleanStr(body.image, 300);
+  if (image && !/^(https?:\/\/|\/?assets\/)/i.test(image)) {
+    return { error: 'Imagem inválida: use um caminho assets/… ou URL https.' };
+  }
+
   return {
     item: {
       name,
@@ -53,9 +58,11 @@ function normalizeItem(body) {
       short: cleanStr(body.short, 160),
       desc: cleanStr(body.desc, 600),
       details: Array.isArray(body.details) ? body.details.map((d) => cleanStr(d, 160)).filter(Boolean).slice(0, 12) : [],
-      image: cleanStr(body.image, 300),
+      image,
       icon: cleanStr(body.icon, 40) || 'star',
       active: body.active !== false,
+      hidden: body.hidden === true,
+      archived: body.archived === true,
       base: Boolean(body.base),
       updatedAt: new Date().toISOString(),
     },
@@ -109,7 +116,9 @@ module.exports = async function handler(req, res) {
       if (idx === -1) return sendJson(res, 404, { error: 'Item não encontrado.' });
 
       if (body.active !== undefined) items[idx].active = Boolean(body.active);
-      if (body.name !== undefined || body.category !== undefined || body.price !== undefined || body.desc !== undefined || body.short !== undefined || body.details !== undefined || body.image !== undefined || body.unit !== undefined || body.icon !== undefined) {
+      if (body.hidden !== undefined) items[idx].hidden = Boolean(body.hidden);
+      if (body.archived !== undefined) items[idx].archived = Boolean(body.archived);
+      if (body.name !== undefined || body.category !== undefined || body.price !== undefined || body.desc !== undefined || body.short !== undefined || body.details !== undefined || body.image !== undefined || body.unit !== undefined || body.icon !== undefined || body.hidden !== undefined || body.archived !== undefined) {
         const merged = normalizeItem({ ...items[idx], ...body });
         if (merged.error) return sendJson(res, 400, { error: merged.error });
         items[idx] = { ...items[idx], ...merged.item, id };
