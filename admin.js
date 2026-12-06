@@ -1643,7 +1643,7 @@
     const clearNewsBanner = document.getElementById('clearNewsBanner');
     if (clearNewsBanner) clearNewsBanner.addEventListener('click', () => {
       if (!window.confirm('Remover o banner principal de /novidades?')) return;
-      api('/api/news?id=banner', { method: 'DELETE' })
+      api('/api/news?banner=1', { method: 'DELETE' })
         .then(() => { showAlert('Banner removido.', 'success'); loadNewsAdmin(); })
         .catch((err) => showAlert(err.message, 'error'));
     });

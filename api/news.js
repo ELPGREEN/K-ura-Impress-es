@@ -30,7 +30,7 @@ function normalizeCta(body) {
   const ctaLabel = cleanStr(body.ctaLabel, 60);
   const ctaUrl = cleanStr(body.ctaUrl, 500);
   if (ctaType === 'link' && ctaUrl) {
-    const ok = /^https?:\/\//i.test(ctaUrl) || /^(\/|#|\.\/)/.test(ctaUrl) || /^[\w./-]+\.html(#.*)?$/i.test(ctaUrl);
+    const ok = /^https?:\/\//i.test(ctaUrl) || /^(\/(?!\/)|#|\.\/)/.test(ctaUrl) || /^[\w./-]+\.html(#.*)?$/i.test(ctaUrl);
     if (!ok) return { error: 'Link do botão inválido: use https://, /caminho ou página.html.' };
   }
   return {
@@ -224,13 +224,13 @@ module.exports = async function handler(req, res) {
     }
 
     if (req.method === 'DELETE') {
-      const id = cleanStr(req.query && req.query.id, 60);
-      if (!id) return sendJson(res, 400, { error: 'ID obrigatório.' });
-      if (id === 'banner') {
+      if (cleanStr(req.query && req.query.banner, 10) === '1') {
         data.banner = null;
         await writeData(data);
         return sendJson(res, 200, { ok: true, banner: null });
       }
+      const id = cleanStr(req.query && req.query.id, 60);
+      if (!id) return sendJson(res, 400, { error: 'ID obrigatório.' });
       const before = data.items.length;
       data.items = data.items.filter((i) => i.id !== id);
       if (data.items.length === before) return sendJson(res, 404, { error: 'Publicação não encontrada.' });
