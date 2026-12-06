@@ -1490,7 +1490,7 @@ dialog.service-dialog::backdrop {
 
 @media (max-width: 900px) {
 .hero { padding: 44px 0 56px; }
-.hero__grid { grid-template-columns: 1fr; }
+.hero__grid { grid-template-columns: minmax(0, 1fr); }
 .hero__media { order: 2; }
 .hero__panel { min-height: 390px; }
 .hero__photo { width: min(360px, 78%); }
@@ -3296,3 +3296,59 @@ body.is-expanding { overflow: hidden; }
 .doc-21__block h2 { color: var(--cv-accent); }
 .doc-21__bar i { background: var(--cv-accent); }
 .doc-21__org { color: var(--cv-accent); }
+
+
+/* Ajustes finos para telas muito estreitas (320–380 px) */
+@media (max-width: 900px) {
+  .hero__text,
+  .hero__media { min-width: 0; }
+}
+
+@media (max-width: 480px) {
+  .site-header .header__actions .btn { display: none; }
+}
+
+@media (max-width: 380px) {
+  .header__inner { gap: 8px; }
+  .logo { flex: 1 1 auto; min-width: 0; }
+  .logo > span:last-child { min-width: 0; }
+  .logo__name {
+    display: block;
+    max-width: 112px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .header__actions { gap: 6px; flex: none; }
+  .cart-button { padding: 9px 10px; }
+  .menu-toggle { padding: 9px; }
+  .hero h1 { font-size: 2rem; }
+  .hero__actions { gap: 8px; }
+  .topbar__item { white-space: nowrap; }
+  .container { padding-inline: 14px; }
+}
+
+@media (max-width: 760px) {
+  .admin-header__inner { gap: 10px; }
+  .admin-header__actions { gap: 6px; justify-content: flex-end; }
+  .admin-health { font-size: 0.7rem; padding: 5px 8px; }
+  .admin-header .logo { min-width: 0; flex: 1 1 auto; }
+  .admin-header .logo__name { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+
+@media (max-width: 560px) {
+  .admin-header__actions .btn[href="index.html"] { display: none; }
+  #adminHealthLabel { display: none; }
+  .admin-header .logo__tag { display: none; }
+  .admin-header .logo__name { font-size: 1.1rem; }
+}
+
+/* Título do hero: permite quebra do trecho destacado em telas pequenas */
+@media (max-width: 680px) {
+  .hero h1 { overflow-wrap: break-word; }
+  .hero h1 em {
+    white-space: normal;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+}
