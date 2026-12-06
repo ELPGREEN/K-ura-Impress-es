@@ -2,161 +2,511 @@
   {
     "id": "boletos",
     "name": "Boletos e segunda via de contas",
+    "short": "Segunda via de contas de água, luz, telefone e outros boletos.",
+    "desc": "Emitimos, conferimos e imprimimos a segunda via de contas e boletos. Ideal para quem precisa pagar ou comprovar um pagamento com rapidez.",
     "category": "digital",
     "price": 2.5,
     "unit": "por boleto",
-    "active": true
+    "icon": "barcode",
+    "image": "assets/img/services/boletos.webp",
+    "details": [
+      "Conta em seu nome ou com autorização",
+      "CPF ou CNPJ do titular",
+      "Envie a fatura por foto ou PDF"
+    ]
   },
   {
     "id": "senha-gov",
     "name": "Recuperação de senha Gov.br",
+    "short": "Recupere o acesso à sua conta Gov.br com segurança.",
+    "desc": "Auxiliamos na recuperação de senha e no desbloqueio da conta Gov.br, com orientação em todas as etapas do processo.",
     "category": "gov",
     "price": 17,
     "unit": "por atendimento",
-    "active": true
+    "icon": "lock",
+    "image": "assets/img/services/senha-gov.webp",
+    "popular": true,
+    "details": [
+      "CPF",
+      "Documento com foto",
+      "Acesso ao e-mail ou celular cadastrado"
+    ]
   },
   {
     "id": "passaporte",
     "name": "Solicitação e agendamento de passaporte",
+    "short": "Cuidamos da solicitação, taxa e agendamento na Polícia Federal.",
+    "desc": "Fazemos a solicitação do passaporte, o pagamento da taxa e o agendamento no posto da Polícia Federal mais próximo, com orientação sobre os documentos.",
     "category": "gov",
     "price": 99,
     "unit": "por solicitação",
-    "active": true
+    "icon": "passport",
+    "image": "assets/img/services/passaporte.webp",
+    "popular": true,
+    "details": [
+      "CPF",
+      "Documento de identidade",
+      "Comprovante de residência",
+      "Título de eleitor (quando aplicável)"
+    ]
   },
   {
     "id": "carteirinha-visitante",
     "name": "Carteirinha de visitante",
+    "short": "Emissão da carteirinha conforme as regras do local.",
+    "desc": "Emitimos a carteirinha de visitante de acordo com as exigências do condomínio, empresa ou instituição, com conferência dos dados.",
     "category": "docs",
     "price": 25,
     "unit": "por carteirinha",
-    "active": true
+    "icon": "idcard",
+    "image": "assets/img/services/carteirinha-visitante.webp",
+    "details": [
+      "Documento com foto",
+      "Comprovante de vínculo ou indicação",
+      "Foto 3x4 (quando exigida)"
+    ]
   },
   {
     "id": "curriculo",
     "name": "Elaboração de currículo",
+    "short": "Currículo profissional, objetivo e pronto para envio.",
+    "desc": "Montamos ou atualizamos seu currículo com layout moderno, palavras-chave para recrutadores e versão final em PDF.",
     "category": "emp",
     "price": 17,
     "unit": "por currículo",
-    "active": true
+    "icon": "resume",
+    "image": "assets/img/services/curriculo.webp",
+    "popular": true,
+    "featured": true,
+    "featuredOrder": 1,
+    "badge": "Carro-Chefe",
+    "details": [
+      "Dados pessoais e de contato",
+      "Experiências e formação",
+      "Cargo ou área desejada"
+    ]
   },
   {
     "id": "carteirinha-pesca",
     "name": "Carteirinha de pesca",
+    "short": "Solicitação da licença de pesca amadora.",
+    "desc": "Solicitamos a licença de pescador amador (carteirinha de pesca) e orientamos sobre validade, categoria e documentos necessários.",
     "category": "docs",
     "price": 17,
     "unit": "por solicitação",
-    "active": true
+    "icon": "fish",
+    "image": "assets/img/services/carteirinha-pesca.webp",
+    "details": [
+      "CPF",
+      "Documento com foto",
+      "Comprovante de residência"
+    ]
   },
   {
     "id": "cpfl",
     "name": "Troca de nome na conta CPFL",
+    "short": "Atualização do titular da conta de energia.",
+    "desc": "Realizamos a troca de titularidade da conta de energia (CPFL) e acompanhamos a confirmação da atualização.",
     "category": "digital",
     "price": 17,
     "unit": "por troca",
-    "active": true
+    "icon": "bolt",
+    "image": "assets/img/services/cpfl.webp",
+    "details": [
+      "Conta de luz atual",
+      "Documento do novo titular",
+      "Comprovante de residência"
+    ]
   },
   {
     "id": "contratos",
     "name": "Contratos de locação, compra e venda",
+    "short": "Contratos personalizados, revisados e prontos para assinar.",
+    "desc": "Elaboramos contratos de locação, compra e venda e outros documentos particulares, com cláusulas ajustadas ao seu caso.",
     "category": "emp",
     "price": null,
     "unit": "orçamento personalizado",
-    "active": true
+    "icon": "contract",
+    "image": "assets/img/services/contratos.webp",
+    "details": [
+      "Dados completos das partes",
+      "Objeto do contrato",
+      "Condições, prazos e valores"
+    ]
   },
   {
     "id": "lanhouse",
     "name": "Serviços de Lan House",
+    "short": "Computadores, internet, digitação e apoio digital.",
+    "desc": "Uso de computadores e internet, digitação, pesquisas, envio de documentos e serviços digitais do dia a dia.",
     "category": "digital",
     "price": null,
     "unit": "consulte o tempo de uso",
-    "active": true
+    "icon": "monitor",
+    "image": "assets/img/services/lanhouse.webp",
+    "details": [
+      "Atendimento combinado pelo WhatsApp",
+      "Impressão e digitalização opcionais",
+      "Apoio para tarefas online"
+    ]
   },
   {
     "id": "apostilas",
     "name": "Impressão de apostilas",
+    "short": "Impressão frente e verso com acabamento.",
+    "desc": "Imprimimos apostilas e materiais de estudo com opção frente e verso, encadernação e capa.",
     "category": "impressao",
     "price": null,
     "unit": "a partir do número de páginas",
-    "active": true
+    "icon": "printer",
+    "image": "assets/img/services/apostilas.webp",
+    "details": [
+      "Arquivo em PDF",
+      "Quantidade de páginas",
+      "Opção frente e verso"
+    ]
   },
   {
     "id": "plastificacao",
     "name": "Plastificação até A3",
+    "short": "Proteção e acabamento para documentos e materiais.",
+    "desc": "Plastificamos documentos, certificados, cardápios e materiais até o tamanho A3, com acabamento profissional.",
     "category": "impressao",
     "price": null,
     "unit": "por documento",
-    "active": true
+    "icon": "layers",
+    "image": "assets/img/services/plastificacao.webp",
+    "details": [
+      "Documento até A3",
+      "Escolha de acabamento",
+      "Consulte o valor pelo tamanho"
+    ]
   },
   {
     "id": "encadernacao",
     "name": "Encadernação de apostilas",
+    "short": "Encadernação com capa e acabamento profissional.",
+    "desc": "Encadernamos apostilas, trabalhos e materiais impressos com capa e acabamento, deixando tudo organizado e durável.",
     "category": "impressao",
     "price": null,
     "unit": "por volume",
-    "active": true
+    "icon": "book",
+    "image": "assets/img/services/encadernacao.webp",
+    "details": [
+      "Material impresso",
+      "Quantidade de volumes",
+      "Capa opcional"
+    ]
   },
   {
     "id": "mei",
     "name": "Abertura e fechamento de MEI",
+    "short": "Formalize ou encerre seu MEI sem complicação.",
+    "desc": "Fazemos a abertura, alteração e encerramento do MEI, com orientação sobre obrigações, emissão de guias e regularização.",
     "category": "gov",
     "price": 80,
     "unit": "por serviço",
-    "active": true
+    "icon": "briefcase",
+    "image": "assets/img/services/mei.webp",
+    "popular": true,
+    "details": [
+      "CPF e data de nascimento",
+      "Dados do negócio",
+      "Conta Gov.br ativa"
+    ]
   },
   {
     "id": "gov-prata",
     "name": "Alteração da conta Gov.br para nível Prata",
+    "short": "Eleve o nível da sua conta e libere mais serviços.",
+    "desc": "Ajudamos a elevar o nível da conta Gov.br para Prata, ampliando o acesso a serviços digitais do governo.",
     "category": "gov",
     "price": 20,
     "unit": "por conta",
-    "active": true
+    "icon": "shieldstar",
+    "image": "assets/img/services/gov-prata.webp",
+    "details": [
+      "Conta Gov.br ativa",
+      "Documento com foto",
+      "Reconhecimento facial ou validação bancária"
+    ]
   },
   {
     "id": "scanner",
     "name": "Scanner e digitalização de documentos",
+    "short": "Digitalização em alta resolução e envio em PDF.",
+    "desc": "Digitalizamos documentos, livros e fotos em alta resolução, com entrega em PDF ou imagem por e-mail ou WhatsApp.",
     "category": "impressao",
     "price": 5,
     "unit": "por documento",
-    "active": true
+    "icon": "scan",
+    "image": "assets/img/services/scanner.webp",
+    "details": [
+      "Documentos originais",
+      "Formato desejado (PDF ou JPG)",
+      "Envio por e-mail ou WhatsApp"
+    ]
   },
   {
     "id": "laser-a3",
     "name": "Impressão a laser tamanho A3",
+    "short": "Impressão A3 em preto e branco ou colorida.",
+    "desc": "Impressão a laser em tamanho A3 para cartazes, plantas, mapas e materiais especiais, em preto e branco ou colorido.",
     "category": "impressao",
     "price": 8,
     "unit": "por página",
-    "active": true
+    "icon": "a3",
+    "image": "assets/img/services/laser-a3.webp",
+    "details": [
+      "Arquivo pronto",
+      "Quantidade de cópias",
+      "Cor ou preto e branco"
+    ]
   },
   {
     "id": "imposto-renda",
     "name": "Declaração de Imposto de Renda",
+    "short": "Declaração completa com conferência e transmissão.",
+    "desc": "Preparamos e transmitimos sua declaração de Imposto de Renda, com conferência de documentos e orientação sobre restituição.",
     "category": "gov",
     "price": 150,
     "unit": "por declaração",
-    "active": true
+    "icon": "calculator",
+    "image": "assets/img/services/imposto-renda.webp",
+    "popular": true,
+    "details": [
+      "Informes de rendimento",
+      "Documentos de bens e dívidas",
+      "Recibos e comprovantes",
+      "Acesso Gov.br"
+    ]
   },
   {
     "id": "certidoes",
     "name": "Antecedentes criminais e certidões",
+    "short": "Emissão e impressão de certidões negativas.",
+    "desc": "Emitimos antecedentes criminais e certidões negativas de diversos órgãos, com conferência e impressão.",
     "category": "docs",
     "price": 7,
     "unit": "por certidão",
-    "active": true
+    "icon": "seal",
+    "image": "assets/img/services/certidoes.webp",
+    "details": [
+      "CPF",
+      "Documento com foto",
+      "Tipo de certidão desejada"
+    ]
   },
   {
     "id": "acessorios",
     "name": "Acessórios para celular",
+    "short": "Carregadores, fones, pen drives e mais.",
+    "desc": "Consulte a disponibilidade de carregadores, fones, pen drives, cabos e outros acessórios para o seu celular.",
     "category": "produtos",
     "price": null,
     "unit": "consulte modelos e valores",
-    "active": true
+    "icon": "accessory",
+    "image": "assets/img/services/acessorios.webp",
+    "details": [
+      "Modelo do aparelho",
+      "Cores e modelos disponíveis",
+      "Valores informados pelo WhatsApp"
+    ]
   },
   {
     "id": "licenciamento",
     "name": "Licenciamento veicular",
+    "short": "Emissão do licenciamento e orientação sobre taxas.",
+    "desc": "Emitimos o licenciamento do veículo e orientamos sobre taxas, débitos e prazos para regularização.",
     "category": "docs",
     "price": 25,
     "unit": "por veículo",
-    "active": true
+    "icon": "car",
+    "image": "assets/img/services/licenciamento.webp",
+    "details": [
+      "Placa e Renavam",
+      "CPF do proprietário",
+      "Quitação de débitos"
+    ]
+  },
+  {
+    "id": "site-institucional",
+    "name": "Criação de site institucional",
+    "short": "Site profissional responsivo para empresas, com páginas essenciais e botão de WhatsApp.",
+    "desc": "Criamos site institucional responsivo para empresas e prestadores de serviço, com páginas Início, Serviços, Sobre e Contato, botão de WhatsApp, domínio e publicação. Ideal para presença digital, portfólio e captação de clientes. Serviço de web design e criação de site para negócios locais.",
+    "category": "digital",
+    "price": null,
+    "unit": "por projeto",
+    "icon": "monitor",
+    "image": "assets/img/services/site-institucional.webp",
+    "details": [
+      "Páginas Início, Serviços, Sobre e Contato",
+      "Layout responsivo para celular e desktop",
+      "Botão de WhatsApp e formulário de contato",
+      "Texto, fotos e identidade visual do negócio",
+      "Orientação sobre domínio e publicação do site"
+    ]
+  },
+  {
+    "id": "loja-virtual",
+    "name": "Criação de loja virtual e catálogo online",
+    "short": "Loja virtual ou catálogo online com carrinho e pedidos pelo WhatsApp.",
+    "desc": "Desenvolvemos loja virtual e catálogo online com produtos, fotos, preços, carrinho e finalização de pedido pelo WhatsApp ou checkout online. Indicado para e-commerce, artesanato, moda, alimentos e pequenos negócios que querem vender pela internet.",
+    "category": "digital",
+    "price": null,
+    "unit": "por projeto",
+    "icon": "cart",
+    "image": "assets/img/services/loja-virtual.webp",
+    "details": [
+      "Cadastro de produtos, fotos e preços",
+      "Carrinho e pedido pelo WhatsApp ou online",
+      "Categorias, busca e página de produto",
+      "Painel simples para atualizar o catálogo",
+      "Integração com e-commerce (ecommerce) e redes sociais"
+    ]
+  },
+  {
+    "id": "landing-page",
+    "name": "Criação de landing page de alta conversão",
+    "short": "Página única e rápida para divulgar produto, serviço ou campanha.",
+    "desc": "Criamos landing page de alta conversão para campanhas, lançamentos e serviços, com texto persuasivo, formulário e botão de WhatsApp para transformar visitas em contatos. Página leve, responsiva e pronta para receber anúncios e campanhas de tráfego.",
+    "category": "digital",
+    "price": null,
+    "unit": "por página",
+    "icon": "spark",
+    "image": "assets/img/services/landing-page.webp",
+    "details": [
+      "Uma página focada em conversão",
+      "Botão de WhatsApp e formulário",
+      "Texto e chamadas para ação",
+      "Publicação e orientação para anúncios",
+      "Layout responsivo e carregamento rápido"
+    ]
+  },
+  {
+    "id": "cartao-digital",
+    "name": "Cartão de visita digital interativo",
+    "short": "Cartão em PDF com links clicáveis para WhatsApp, Instagram, mapa e Pix.",
+    "desc": "Criamos cartão de visita digital interativo em PDF com seus dados, foto e links clicáveis para WhatsApp, Instagram, localização e Pix. Compartilhe por WhatsApp, e-mail ou redes sociais e substitua o cartão de papel com praticidade.",
+    "category": "digital",
+    "price": 25,
+    "unit": "por cartão",
+    "icon": "smartphone",
+    "image": "assets/img/services/cartao-digital.webp",
+    "details": [
+      "PDF interativo com links clicáveis",
+      "WhatsApp, Instagram, mapa e Pix",
+      "Layout personalizado com sua marca",
+      "Arquivo pronto para enviar ou imprimir",
+      "Cartão digital para profissionais e empresas"
+    ]
+  },
+  {
+    "id": "cartao-visita-impresso",
+    "name": "Cartão de visita impresso",
+    "short": "Arte e impressão de cartões de visita em papel couchê, frente ou frente e verso.",
+    "desc": "Criamos a arte e imprimimos cartões de visita em papel couchê, com opção frente ou frente e verso, acabamento fosco ou brilhante e tiragens de cento ou milheiro. Ideal para profissionais, lojas e prestadores de serviço que precisam de cartão de visita gráfico com qualidade.",
+    "category": "impressao",
+    "price": null,
+    "unit": "cento / milheiro",
+    "icon": "idcard",
+    "image": "assets/img/services/cartao-visita-impresso.webp",
+    "details": [
+      "Criação de arte ou envio do seu arquivo",
+      "Papel couchê 250g ou 300g",
+      "Frente ou frente e verso",
+      "Cento, milheiro ou quantidade personalizada",
+      "Impressão gráfica com acabamento fosco, brilhante ou verniz"
+    ]
+  },
+  {
+    "id": "panfletos-flyers",
+    "name": "Panfletos e flyers promocionais",
+    "short": "Arte e impressão de panfletos e flyers 10x15 cm ou 15x21 cm.",
+    "desc": "Produzimos panfletos e flyers promocionais para divulgação comercial e eventos, em tamanhos 10x15 cm ou 15x21 cm, com criação de arte, impressão colorida e opção de frente e verso. Ideal para promoções, inaugurações, campanhas e panfletagem.",
+    "category": "impressao",
+    "price": null,
+    "unit": "cento / milheiro",
+    "icon": "layers",
+    "image": "assets/img/services/panfletos-flyers.webp",
+    "details": [
+      "Criação de arte ou arquivo pronto",
+      "Tamanhos 10x15 cm e 15x21 cm",
+      "Impressão colorida frente ou frente e verso",
+      "Tiragem a partir de cento",
+      "Gráfica de panfletos e flyers para campanhas e eventos"
+    ]
+  },
+  {
+    "id": "convites-festas",
+    "name": "Convites e cartas de festas",
+    "short": "Convites personalizados impressos ou digitais para festas e eventos.",
+    "desc": "Criamos convites e cartas de festas personalizados para aniversários, casamentos, chá de bebê e eventos corporativos. Escolha papel couchê, fotográfico ou especial, versão impressa ou digital para enviar pelo WhatsApp. Convite de festa com arte exclusiva e acabamento profissional.",
+    "category": "impressao",
+    "price": null,
+    "unit": "por lote / unidade",
+    "icon": "mail",
+    "image": "assets/img/services/convites-festas.webp",
+    "details": [
+      "Aniversário, casamento, chá de bebê e eventos",
+      "Papel couchê, fotográfico ou especial",
+      "Versão impressa ou digital",
+      "Arte personalizada com tema da festa",
+      "Gráfica de convites e cartas de festa por lote ou unidade"
+    ]
+  },
+  {
+    "id": "folders-cardapios",
+    "name": "Folders, cardápios e catálogos impressos",
+    "short": "Folders com dobras, cardápios e catálogos comerciais com acabamento.",
+    "desc": "Imprimimos folders, cardápios e catálogos comerciais com dobras e acabamento profissional. Ideal para restaurantes, lanchonetes, lojas e empresas que precisam apresentar produtos e serviços com qualidade. Folders e catálogos impressos para divulgação e venda.",
+    "category": "impressao",
+    "price": null,
+    "unit": "por tiragem",
+    "icon": "book",
+    "image": "assets/img/services/folders-cardapios.webp",
+    "details": [
+      "Folders com 2, 3 ou 4 dobras",
+      "Cardápios e catálogos personalizados",
+      "Papéis e acabamentos variados",
+      "Arte ou arquivo pronto para impressão",
+      "Impressão gráfica para restaurantes e lojas"
+    ]
+  },
+  {
+    "id": "adesivos-rotulos",
+    "name": "Adesivos, rótulos e etiquetas personalizadas",
+    "short": "Etiquetas e adesivos para embalagens, lembrancinhas e identificação de produtos.",
+    "desc": "Produzimos adesivos, rótulos e etiquetas personalizadas para embalagens, lembrancinhas, identificação de produtos e eventos. Escolha formato, material e acabamento para valorizar sua marca. Adesivos e rótulos gráficos com corte especial ou formato padrão.",
+    "category": "impressao",
+    "price": null,
+    "unit": "por cartela / lote",
+    "icon": "seal",
+    "image": "assets/img/services/adesivos-rotulos.webp",
+    "details": [
+      "Adesivos em vinil, papel ou transparente",
+      "Rótulos para embalagens e produtos",
+      "Etiquetas para lembrancinhas e eventos",
+      "Corte especial ou formato padrão",
+      "Gráfica de adesivos personalizados por cartela ou lote"
+    ]
+  },
+  {
+    "id": "banners-faixas",
+    "name": "Banners, faixas e cartazes",
+    "short": "Arte e impressão de banners, faixas e cartazes para lojas e eventos.",
+    "desc": "Criamos e imprimimos banners, faixas e cartazes promocionais para lojas, eventos, feiras e campanhas. Materiais resistentes, impressão colorida e acabamento para uso interno ou externo. Banner, faixa e cartaz com arte gráfica profissional.",
+    "category": "impressao",
+    "price": null,
+    "unit": "por peça",
+    "icon": "a3",
+    "image": "assets/img/services/banners-faixas.webp",
+    "details": [
+      "Banners em lona ou tecido",
+      "Faixas e cartazes promocionais",
+      "Impressão colorida de alta qualidade",
+      "Acabamento com bastão, ilhós ou corda",
+      "Banners e faixas para lojas, eventos e campanhas"
+    ]
   }
 ]

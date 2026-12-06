@@ -1516,7 +1516,11 @@
 
   async function loadCatalogOverrides() {
     try {
-      const res = await fetch("/api/catalog", { headers: { Accept: "application/json" } });
+      const res = await fetch("/api/catalog", {
+        headers: { Accept: "application/json" },
+        cache: "no-store",
+        credentials: "same-origin",
+      });
       if (!res.ok) return;
       const data = await res.json();
       const overrides = Array.isArray(data.items) ? data.items : [];

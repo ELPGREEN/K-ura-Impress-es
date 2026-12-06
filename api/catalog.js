@@ -1,11 +1,25 @@
 // api/catalog.js - Catálogo gerenciável (base estática + overrides no Redis)
 const { getAdminSession, readJsonBody, sendJson, rejectCrossOrigin } = require('./_lib/auth');
 const { redisGet, redisSet, hasRedis } = require('./_lib/redis');
+const BASE_SERVICES = require('./_lib/catalog-base.json');
 
 const KEY = 'koura:catalog:items';
 const CATEGORIES = ['gov', 'docs', 'emp', 'impressao', 'digital', 'produtos'];
 const MAX_ITEMS = 500;
 const ICON_RE = /^[a-z0-9-]{1,40}$/i;
+
+const BASE_BY_ID = new Map(
+  BASE_SERVICES.map((item) => [
+    item.id,
+    {
+      ...item,
+      base: true,
+      active: item.active !== false,
+      hidden: item.hidden === true,
+      archived: item.archived === true,
+    },
+  ])
+);
 
 function cleanStr(v, max) {
   return String(v == null ? '' : v).trim().slice(0, max);
@@ -105,8 +119,52 @@ function normalizeItem(body) {
   };
 }
 
+function baseFor(id) {
+  return BASE_BY_ID.get(id) || null;
+}
+
+/* Base estática + override salvo. O override sempre começa dos dados completos
+   da base, então salvar apenas `featured`/`active` não apaga descrição/imagem. */
+function mergedSource(id, existing, body) {
+  const base = baseFor(id) || {};
+  return { ...base, ...(existing || {}), ...(body || {}), id, base: Boolean(baseFor(id)) };
+}
+
+function normalizeFor(id, existing, body) {
+  const normalized = normalizeItem(mergedSource(id, existing, body));
+  if (normalized.error) return normalized;
+  return {
+    item: {
+      ...normalized.item,
+      id,
+      base: Boolean(baseFor(id)) || normalized.item.base === true,
+    },
+  };
+}
+
+function mergedCatalog(overrides) {
+  const map = new Map(Array.from(BASE_BY_ID.entries()));
+  overrides.forEach((override) => {
+    if (!override || !override.id) return;
+    const base = map.get(override.id) || {};
+    map.set(override.id, {
+      ...base,
+      ...override,
+      base: Boolean(baseFor(override.id)) || override.base === true,
+      active: override.active !== false,
+      hidden: override.hidden === true,
+      archived: override.archived === true,
+    });
+  });
+  return Array.from(map.values());
+}
+
 function isPubliclyVisible(item) {
   return Boolean(item && item.active !== false && item.hidden !== true && item.archived !== true);
+}
+
+function isWritableMethod(method) {
+  return method === 'POST' || method === 'PATCH' || method === 'PUT' || method === 'DELETE';
 }
 
 module.exports = async function handler(req, res) {
@@ -114,13 +172,33 @@ module.exports = async function handler(req, res) {
     if (!hasRedis()) return sendJson(res, 503, { error: 'Armazenamento (Upstash Redis) não configurado.' });
 
     if (req.method === 'GET') {
-      const items = await readItems();
-      // Admin vê tudo (inclusive pausados/arquivados/ocultos).
-      if (getAdminSession(req)) return sendJson(res, 200, { ok: true, items, scope: 'admin' });
-      const visible = items.filter(isPubliclyVisible);
-      // A loja precisa saber quais itens da base estática estão desligados.
-      const disabled = items.filter((i) => i && !isPubliclyVisible(i)).map((i) => i.id).filter(Boolean);
-      return sendJson(res, 200, { ok: true, items: visible, disabled });
+      const overrides = await readItems();
+      const catalog = mergedCatalog(overrides);
+      // Admin vê tudo (inclusive pausados/arquivados/ocultos) e recebe o catálogo
+      // unificado, sem precisar repetir a base estática no cliente.
+      if (getAdminSession(req)) {
+        return sendJson(res, 200, {
+          ok: true,
+          items: overrides,
+          overrides,
+          catalog,
+          scope: 'admin',
+        });
+      }
+      const visible = catalog.filter(isPubliclyVisible);
+      const disabled = catalog.filter((i) => !isPubliclyVisible(i)).map((i) => i.id).filter(Boolean);
+      return sendJson(res, 200, {
+        ok: true,
+        items: overrides.filter(isPubliclyVisible),
+        overrides: overrides.filter(isPubliclyVisible),
+        disabled,
+        catalog: visible,
+      });
+    }
+
+    if (!isWritableMethod(req.method)) {
+      res.setHeader('Allow', 'GET, POST, PATCH, PUT, DELETE');
+      return sendJson(res, 405, { error: 'Método não permitido.' });
     }
 
     if (rejectCrossOrigin(req, res)) return;
@@ -133,74 +211,78 @@ module.exports = async function handler(req, res) {
 
       let id = cleanStr(body.id, 60);
       if (id && !/^[a-z0-9-]{2,60}$/.test(id)) return sendJson(res, 400, { error: 'ID inválido.' });
-      const existing = id ? items.find((i) => i.id === id) || null : null;
-
-      // Em edições parciais o registro salvo completa os campos ausentes.
-      const normalized = normalizeItem({ ...(existing || {}), ...body });
-      if (normalized.error) return sendJson(res, 400, { error: normalized.error });
 
       if (!id) {
-        const base = slugify(normalized.item.name) || 'item';
+        // Gera o ID antes de salvar, mas nunca colide com um ID da base estática.
+        const provisional = normalizeItem({ ...body, base: false });
+        if (provisional.error) return sendJson(res, 400, { error: provisional.error });
+        const root = slugify(provisional.item.name) || 'item';
         let n = 1;
-        id = base;
-        const used = new Set(items.map((i) => i.id));
-        while (used.has(id)) { n += 1; id = base + '-' + n; }
+        id = root;
+        const used = new Set([...items.map((i) => i.id), ...BASE_BY_ID.keys()]);
+        while (used.has(id)) {
+          n += 1;
+          id = `${root}-${n}`;
+        }
       }
 
-      const item = { id, ...normalized.item };
+      const existing = items.find((i) => i.id === id) || null;
+      const normalized = normalizeFor(id, existing, body);
+      if (normalized.error) return sendJson(res, 400, { error: normalized.error });
+
+      const item = normalized.item;
       const idx = items.findIndex((i) => i.id === id);
       if (idx !== -1) items[idx] = { ...items[idx], ...item, id };
       else items.push(item);
       await writeItems(items);
-      return sendJson(res, 200, { ok: true, item });
+      return sendJson(res, idx !== -1 ? 200 : 201, { ok: true, item });
     }
 
-    if (req.method === 'PATCH') {
+    if (req.method === 'PATCH' || req.method === 'PUT') {
       const body = await readJsonBody(req);
-      const id = cleanStr(body.id, 60);
+      const id = cleanStr(body.id || (req.query && req.query.id), 60);
       if (!id) return sendJson(res, 400, { error: 'ID obrigatório.' });
+      if (!/^[a-z0-9-]{2,60}$/.test(id)) return sendJson(res, 400, { error: 'ID inválido.' });
+
       const items = await readItems();
       const idx = items.findIndex((i) => i.id === id);
-      if (idx === -1) {
-        // Itens da base estática ainda não têm override. Se o cliente enviou o
-        // registro completo, criamos a personalização em vez de falhar com 404.
-        if (!body.name || !body.category) {
-          return sendJson(res, 404, { error: 'Item ainda não personalizado. Salve o item antes de alterar o status.' });
-        }
-        const created = normalizeItem(body);
-        if (created.error) return sendJson(res, 400, { error: created.error });
-        const item = { id, ...created.item };
-        items.push(item);
-        await writeItems(items);
-        return sendJson(res, 200, { ok: true, item });
+      const existing = idx === -1 ? null : items[idx];
+      const base = baseFor(id);
+
+      // Item base ainda sem override: personaliza agora, mesclando a base.
+      if (!existing && !base) {
+        return sendJson(res, 404, { error: 'Item não encontrado.' });
       }
 
-      if (body.active !== undefined) items[idx].active = toBool(body.active);
-      if (body.hidden !== undefined) items[idx].hidden = toBool(body.hidden);
-      if (body.archived !== undefined) items[idx].archived = toBool(body.archived);
+      const normalized = normalizeFor(id, existing, body);
+      if (normalized.error) return sendJson(res, 400, { error: normalized.error });
 
-      const contentFields = ['name', 'category', 'price', 'desc', 'short', 'details', 'image', 'unit', 'icon', 'badge', 'featured', 'featuredOrder', 'base'];
-      if (contentFields.some((k) => body[k] !== undefined)) {
-        const merged = normalizeItem({ ...items[idx], ...body });
-        if (merged.error) return sendJson(res, 400, { error: merged.error });
-        items[idx] = { ...items[idx], ...merged.item, id };
-      }
-      items[idx].updatedAt = new Date().toISOString();
+      const item = normalized.item;
+      if (idx === -1) items.push(item);
+      else items[idx] = { ...items[idx], ...item, id };
       await writeItems(items);
-      return sendJson(res, 200, { ok: true, item: items[idx] });
+      return sendJson(res, 200, { ok: true, item });
     }
 
     if (req.method === 'DELETE') {
       const id = cleanStr(req.query && req.query.id, 60);
       if (!id) return sendJson(res, 400, { error: 'ID obrigatório.' });
+
       const items = await readItems();
       const next = items.filter((i) => i.id !== id);
-      if (next.length === items.length) return sendJson(res, 404, { error: 'Item não encontrado.' });
+      const base = baseFor(id);
+
+      if (next.length === items.length) {
+        // Restaurar um item base sem override é uma operação idempotente.
+        if (base) return sendJson(res, 200, { ok: true, restored: true, base: true });
+        return sendJson(res, 404, { error: 'Item não encontrado.' });
+      }
+
       await writeItems(next);
-      return sendJson(res, 200, { ok: true });
+      return sendJson(res, 200, { ok: true, restored: Boolean(base) });
     }
 
-    res.setHeader('Allow', 'GET, POST, PATCH, DELETE');
+    res.setHeader('Allow', 'GET, POST, PATCH, PUT, DELETE');
     return sendJson(res, 405, { error: 'Método não permitido.' });
   } catch (err) {
     console.error('api/catalog error', err);

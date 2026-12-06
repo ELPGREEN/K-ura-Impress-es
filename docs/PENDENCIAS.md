@@ -44,6 +44,10 @@
 - [x] Rotas de clientes exigem admin (401 sem sessão).
 
 ## Catálogo — produtos e serviços
+- [x] `api/_lib/catalog-base.json` gerado de `services.js` por `tools/build_catalog_base.py` (30 serviços) e conferido no QA.
+- [x] POST/PATCH/PUT em item base sem override faz upsert automático mesclando base + alteração; nunca retorna 404 para item existente.
+- [x] `GET /api/catalog` admin devolve catálogo unificado (`catalog`) + overrides; loja usa `cache: "no-store"`.
+- [x] Restaurar item base remove o override e volta ao padrão original.
 - [x] Criar/editar/pausar/ativar/arquivar/desarquivar/apagar itens (base e customizados).
 - [x] 10 novos serviços (sites, loja virtual, landing page, cartão digital e gráfica/festas) com imagens locais WebP.
 - [x] Imagem validada (`assets/…` ou URL https), biblioteca selecionável no admin, datalist e preview.

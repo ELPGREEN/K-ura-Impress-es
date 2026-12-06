@@ -21,6 +21,7 @@
   let hoursTimer = null;
   let orderScope = 'active';
   let catalogOverrides = [];
+  let catalogSnapshot = [];
   let catalogFilter = 'all';
   let newsData = { banner: null, items: [] };
   let registeredCustomers = [];
@@ -1800,9 +1801,11 @@
   async function loadCatalogAdmin() {
     try {
       const data = await api('/api/catalog');
-      catalogOverrides = data.items || [];
+      catalogOverrides = data.overrides || data.items || [];
+      catalogSnapshot = Array.isArray(data.catalog) ? data.catalog : [];
     } catch (err) {
       catalogOverrides = [];
+      catalogSnapshot = [];
       showAlert(err.message, 'error');
     }
     renderCatalogAdmin();
@@ -1810,6 +1813,16 @@
   }
 
   function mergedCatalog() {
+    // O GET /api/catalog do admin já devolve base + overrides normalizados.
+    if (catalogSnapshot.length) {
+      return catalogSnapshot.map((s) => ({
+        ...s,
+        base: s.base !== false,
+        active: s.active !== false,
+        hidden: s.hidden === true,
+        archived: s.archived === true,
+      }));
+    }
     const base = (window.SERVICES || []).map((s) => ({ ...s, base: true, active: s.active !== false }));
     const map = new Map(base.map((s) => [s.id, s]));
     catalogOverrides.forEach((o) => {
@@ -1878,7 +1891,17 @@
   }
 
   async function saveCatalogItem(item, message) {
-    await api('/api/catalog', { method: 'POST', body: JSON.stringify(catalogPayload(item)) });
+    const data = await api('/api/catalog', { method: 'POST', body: JSON.stringify(catalogPayload(item)) });
+    if (data && data.item) {
+      const saved = { ...item, ...data.item, base: data.item.base === true };
+      const idx = catalogOverrides.findIndex((o) => o.id === saved.id);
+      if (idx === -1) catalogOverrides.push(saved);
+      else catalogOverrides[idx] = { ...catalogOverrides[idx], ...saved };
+      const snapIdx = catalogSnapshot.findIndex((o) => o.id === saved.id);
+      if (snapIdx === -1) catalogSnapshot.push(saved);
+      else catalogSnapshot[snapIdx] = { ...catalogSnapshot[snapIdx], ...saved };
+      renderCatalogAdmin();
+    }
     if (message) showAlert(message, 'success');
     await loadCatalogAdmin();
   }
@@ -1937,8 +1960,8 @@
   }
 
   function catalogItemById(id, { includeBase = true } = {}) {
-    const override = catalogOverrides.find((o) => o.id === id);
-    if (override) return { ...override, base: override.base || Boolean((window.SERVICES || []).find((s) => s.id === id)) };
+    const current = mergedCatalog().find((s) => s.id === id);
+    if (current) return current;
     if (!includeBase) return null;
     const base = (window.SERVICES || []).find((s) => s.id === id);
     return base ? { ...base, base: true, active: true } : null;
