@@ -1693,10 +1693,21 @@
     if (!dialog || !content) return;
     const cats = (window.CATEGORIES || []).map((c) => `<option value="${c.id}" ${item && item.category === c.id ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('');
     const details = item && Array.isArray(item.details) ? item.details.join('\n') : '';
-    const imageOptions = Array.from(new Set([
-      ...(window.SERVICES || []).map((s) => s.image),
-      ...(window.CATEGORIES || []).map((c) => c.image),
-    ].filter(Boolean))).map((u) => `<option value="${escapeHtml(u)}"></option>`).join('');
+    // Biblioteca de imagens locais: serviços e categorias, sem repetir caminhos.
+    const imageLibrary = [];
+    const seenImages = new Set();
+    const addImage = (src, label) => {
+      const value = String(src || '').trim();
+      if (!value || seenImages.has(value)) return;
+      seenImages.add(value);
+      imageLibrary.push({ src: value, label: String(label || value) });
+    };
+    (window.SERVICES || []).forEach((s) => addImage(s.image, s.name));
+    (window.CATEGORIES || []).forEach((c) => addImage(c.image, c.name));
+    const imageOptions = imageLibrary.map(({ src }) => `<option value="${escapeHtml(src)}"></option>`).join('');
+    const imagePickOptions = imageLibrary.map(({ src, label }) =>
+      `<option value="${escapeHtml(src)}" ${item && item.image === src ? 'selected' : ''}>${escapeHtml(label)} — ${escapeHtml(src.split('/').pop())}</option>`
+    ).join('');
     const status = item ? catalogStatus(item) : 'active';
     const currentIcon = item && item.icon ? item.icon : 'star';
     const iconNames = CATALOG_ICONS.includes(currentIcon) ? CATALOG_ICONS : [currentIcon, ...CATALOG_ICONS];
@@ -1727,9 +1738,14 @@
           <label class="field"><span>Resumo curto</span><input type="text" name="short" maxlength="160" value="${item ? escapeHtml(item.short || '') : ''}" placeholder="Aparece no card da loja." /></label>
           <label class="field"><span>Descrição</span><textarea name="desc" rows="3" maxlength="600">${item ? escapeHtml(item.desc || '') : ''}</textarea></label>
           <label class="field"><span>Itens necessários (um por linha)</span><textarea name="details" rows="3">${escapeHtml(details)}</textarea></label>
-          <label class="field"><span>Imagem</span>
+          <label class="field"><span>Imagem do serviço</span>
+            <select id="catalogImagePick">
+              <option value="">Escolher imagem do catálogo…</option>
+              ${imagePickOptions}
+            </select>
             <input type="text" name="image" list="catalogImages" value="${item ? escapeHtml(item.image || '') : ''}" placeholder="assets/img/services/… ou https://…" />
             <datalist id="catalogImages">${imageOptions}</datalist>
+            <small>Escolha uma foto da biblioteca ou informe um caminho local/URL https. As imagens novas já estão disponíveis na lista.</small>
             <img id="catalogImagePreview" class="catalog-image-preview" alt="" ${item && item.image ? `src="${escapeHtml(item.image)}"` : 'hidden'} />
           </label>
           <div class="docgen__row">
@@ -1752,6 +1768,7 @@
       </div>`;
     const form = document.getElementById('catalogForm');
     const imageInput = form.image;
+    const imagePick = document.getElementById('catalogImagePick');
     const preview = document.getElementById('catalogImagePreview');
     const syncPreview = () => {
       const src = imageInput.value.trim();
@@ -1760,7 +1777,24 @@
       preview.src = src;
       preview.onerror = () => { preview.hidden = true; };
     };
-    imageInput.addEventListener('input', syncPreview);
+    const syncImagePick = () => {
+      if (!imagePick) return;
+      const src = imageInput.value.trim();
+      imagePick.value = seenImages.has(src) ? src : '';
+    };
+    if (imagePick) {
+      imagePick.addEventListener('change', () => {
+        if (!imagePick.value) return;
+        imageInput.value = imagePick.value;
+        syncPreview();
+      });
+    }
+    imageInput.addEventListener('input', () => {
+      syncImagePick();
+      syncPreview();
+    });
+    syncImagePick();
+    syncPreview();
 
     const iconPreview = document.getElementById('catalogIconPreview');
     const syncIcon = () => {

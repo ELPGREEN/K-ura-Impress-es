@@ -1,6 +1,6 @@
 /* =========================================================
    CATÁLOGO — edite nomes, descrições, preços e categorias.
-   price: número em reais (ex.: 17) ou null para "Consultar".
+   price: número em reais (ex.: 17) ou null para "Sob consulta".
    ========================================================= */
 window.CATEGORIES = [
   {
@@ -307,5 +307,125 @@ window.SERVICES = [
     icon: "car",
     image: "assets/img/services/licenciamento.webp",
     details: ["Placa e Renavam", "CPF do proprietário", "Quitação de débitos"]
+  },
+  {
+    id: "site-institucional",
+    name: "Criação de site institucional",
+    short: "Site profissional responsivo para empresas, com páginas essenciais e botão de WhatsApp.",
+    desc: "Criamos site institucional responsivo para empresas e prestadores de serviço, com páginas Início, Serviços, Sobre e Contato, botão de WhatsApp, domínio e publicação. Ideal para presença digital, portfólio e captação de clientes. Serviço de web design e criação de site para negócios locais.",
+    category: "digital",
+    price: null,
+    unit: "por projeto",
+    icon: "monitor",
+    image: "assets/img/services/site-institucional.webp",
+    details: ["Páginas Início, Serviços, Sobre e Contato", "Layout responsivo para celular e desktop", "Botão de WhatsApp e formulário de contato", "Texto, fotos e identidade visual do negócio", "Orientação sobre domínio e publicação do site"]
+  },
+  {
+    id: "loja-virtual",
+    name: "Criação de loja virtual e catálogo online",
+    short: "Loja virtual ou catálogo online com carrinho e pedidos pelo WhatsApp.",
+    desc: "Desenvolvemos loja virtual e catálogo online com produtos, fotos, preços, carrinho e finalização de pedido pelo WhatsApp ou checkout online. Indicado para e-commerce, artesanato, moda, alimentos e pequenos negócios que querem vender pela internet.",
+    category: "digital",
+    price: null,
+    unit: "por projeto",
+    icon: "cart",
+    image: "assets/img/services/loja-virtual.webp",
+    details: ["Cadastro de produtos, fotos e preços", "Carrinho e pedido pelo WhatsApp ou online", "Categorias, busca e página de produto", "Painel simples para atualizar o catálogo", "Integração com e-commerce (ecommerce) e redes sociais"]
+  },
+  {
+    id: "landing-page",
+    name: "Criação de landing page de alta conversão",
+    short: "Página única e rápida para divulgar produto, serviço ou campanha.",
+    desc: "Criamos landing page de alta conversão para campanhas, lançamentos e serviços, com texto persuasivo, formulário e botão de WhatsApp para transformar visitas em contatos. Página leve, responsiva e pronta para receber anúncios e campanhas de tráfego.",
+    category: "digital",
+    price: null,
+    unit: "por página",
+    icon: "spark",
+    image: "assets/img/services/landing-page.webp",
+    details: ["Uma página focada em conversão", "Botão de WhatsApp e formulário", "Texto e chamadas para ação", "Publicação e orientação para anúncios", "Layout responsivo e carregamento rápido"]
+  },
+  {
+    id: "cartao-digital",
+    name: "Cartão de visita digital interativo",
+    short: "Cartão em PDF com links clicáveis para WhatsApp, Instagram, mapa e Pix.",
+    desc: "Criamos cartão de visita digital interativo em PDF com seus dados, foto e links clicáveis para WhatsApp, Instagram, localização e Pix. Compartilhe por WhatsApp, e-mail ou redes sociais e substitua o cartão de papel com praticidade.",
+    category: "digital",
+    price: 25,
+    unit: "por cartão",
+    icon: "smartphone",
+    image: "assets/img/services/cartao-digital.webp",
+    details: ["PDF interativo com links clicáveis", "WhatsApp, Instagram, mapa e Pix", "Layout personalizado com sua marca", "Arquivo pronto para enviar ou imprimir", "Cartão digital para profissionais e empresas"]
+  },
+  {
+    id: "cartao-visita-impresso",
+    name: "Cartão de visita impresso",
+    short: "Arte e impressão de cartões de visita em papel couchê, frente ou frente e verso.",
+    desc: "Criamos a arte e imprimimos cartões de visita em papel couchê, com opção frente ou frente e verso, acabamento fosco ou brilhante e tiragens de cento ou milheiro. Ideal para profissionais, lojas e prestadores de serviço que precisam de cartão de visita gráfico com qualidade.",
+    category: "impressao",
+    price: null,
+    unit: "cento / milheiro",
+    icon: "idcard",
+    image: "assets/img/services/cartao-visita-impresso.webp",
+    details: ["Criação de arte ou envio do seu arquivo", "Papel couchê 250g ou 300g", "Frente ou frente e verso", "Cento, milheiro ou quantidade personalizada", "Impressão gráfica com acabamento fosco, brilhante ou verniz"]
+  },
+  {
+    id: "panfletos-flyers",
+    name: "Panfletos e flyers promocionais",
+    short: "Arte e impressão de panfletos e flyers 10x15 cm ou 15x21 cm.",
+    desc: "Produzimos panfletos e flyers promocionais para divulgação comercial e eventos, em tamanhos 10x15 cm ou 15x21 cm, com criação de arte, impressão colorida e opção de frente e verso. Ideal para promoções, inaugurações, campanhas e panfletagem.",
+    category: "impressao",
+    price: null,
+    unit: "cento / milheiro",
+    icon: "layers",
+    image: "assets/img/services/panfletos-flyers.webp",
+    details: ["Criação de arte ou arquivo pronto", "Tamanhos 10x15 cm e 15x21 cm", "Impressão colorida frente ou frente e verso", "Tiragem a partir de cento", "Gráfica de panfletos e flyers para campanhas e eventos"]
+  },
+  {
+    id: "convites-festas",
+    name: "Convites e cartas de festas",
+    short: "Convites personalizados impressos ou digitais para festas e eventos.",
+    desc: "Criamos convites e cartas de festas personalizados para aniversários, casamentos, chá de bebê e eventos corporativos. Escolha papel couchê, fotográfico ou especial, versão impressa ou digital para enviar pelo WhatsApp. Convite de festa com arte exclusiva e acabamento profissional.",
+    category: "impressao",
+    price: null,
+    unit: "por lote / unidade",
+    icon: "mail",
+    image: "assets/img/services/convites-festas.webp",
+    details: ["Aniversário, casamento, chá de bebê e eventos", "Papel couchê, fotográfico ou especial", "Versão impressa ou digital", "Arte personalizada com tema da festa", "Gráfica de convites e cartas de festa por lote ou unidade"]
+  },
+  {
+    id: "folders-cardapios",
+    name: "Folders, cardápios e catálogos impressos",
+    short: "Folders com dobras, cardápios e catálogos comerciais com acabamento.",
+    desc: "Imprimimos folders, cardápios e catálogos comerciais com dobras e acabamento profissional. Ideal para restaurantes, lanchonetes, lojas e empresas que precisam apresentar produtos e serviços com qualidade. Folders e catálogos impressos para divulgação e venda.",
+    category: "impressao",
+    price: null,
+    unit: "por tiragem",
+    icon: "book",
+    image: "assets/img/services/folders-cardapios.webp",
+    details: ["Folders com 2, 3 ou 4 dobras", "Cardápios e catálogos personalizados", "Papéis e acabamentos variados", "Arte ou arquivo pronto para impressão", "Impressão gráfica para restaurantes e lojas"]
+  },
+  {
+    id: "adesivos-rotulos",
+    name: "Adesivos, rótulos e etiquetas personalizadas",
+    short: "Etiquetas e adesivos para embalagens, lembrancinhas e identificação de produtos.",
+    desc: "Produzimos adesivos, rótulos e etiquetas personalizadas para embalagens, lembrancinhas, identificação de produtos e eventos. Escolha formato, material e acabamento para valorizar sua marca. Adesivos e rótulos gráficos com corte especial ou formato padrão.",
+    category: "impressao",
+    price: null,
+    unit: "por cartela / lote",
+    icon: "seal",
+    image: "assets/img/services/adesivos-rotulos.webp",
+    details: ["Adesivos em vinil, papel ou transparente", "Rótulos para embalagens e produtos", "Etiquetas para lembrancinhas e eventos", "Corte especial ou formato padrão", "Gráfica de adesivos personalizados por cartela ou lote"]
+  },
+  {
+    id: "banners-faixas",
+    name: "Banners, faixas e cartazes",
+    short: "Arte e impressão de banners, faixas e cartazes para lojas e eventos.",
+    desc: "Criamos e imprimimos banners, faixas e cartazes promocionais para lojas, eventos, feiras e campanhas. Materiais resistentes, impressão colorida e acabamento para uso interno ou externo. Banner, faixa e cartaz com arte gráfica profissional.",
+    category: "impressao",
+    price: null,
+    unit: "por peça",
+    icon: "a3",
+    image: "assets/img/services/banners-faixas.webp",
+    details: ["Banners em lona ou tecido", "Faixas e cartazes promocionais", "Impressão colorida de alta qualidade", "Acabamento com bastão, ilhós ou corda", "Banners e faixas para lojas, eventos e campanhas"]
   }
 ];

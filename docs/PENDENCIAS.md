@@ -44,7 +44,8 @@
 
 ## Catálogo — produtos e serviços
 - [x] Criar/editar/pausar/ativar/arquivar/desarquivar/apagar itens (base e customizados).
-- [x] Imagem validada (`assets/…` ou URL https), datalist com imagens existentes e preview no admin.
+- [x] 10 novos serviços (sites, loja virtual, landing page, cartão digital e gráfica/festas) com imagens locais WebP.
+- [x] Imagem validada (`assets/…` ou URL https), biblioteca selecionável no admin, datalist e preview.
 - [x] Loja e `GET /api/catalog` público ocultam pausados/arquivados; admin vê tudo.
 - [x] Fallback de imagem quebrada para a imagem da categoria.
 - [x] Carrinho limpa itens removidos ao recarregar e avisa o cliente; checkout bloqueia e orienta.

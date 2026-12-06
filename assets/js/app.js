@@ -328,7 +328,7 @@
       return (
         '<div class="price price--consult"><small>' +
         (big ? "Valor" : "Preço") +
-        "</small><strong>Consultar</strong></div>"
+        "</small><strong>Sob consulta</strong></div>"
       );
     }
     return (
@@ -960,7 +960,7 @@
       "</ul>" +
       '<div class="dialog__foot">' +
       '<div class="dialog__price"><strong>' +
-      (priced ? money(service.price) : "Consultar") +
+      (priced ? money(service.price) : "Sob consulta") +
       "</strong><small>" +
       esc(service.unit || "") +
       "</small></div>" +
