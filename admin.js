@@ -70,7 +70,10 @@
   }
   function orderTotal(o) {
     if (o.finalPrice != null) return Number(o.finalPrice) || 0;
-    return (Number(o.serviceValue) || 0) + (Number(o.officialFee) || 0);
+    if (o.serviceValue != null || o.officialFee != null) {
+      return (Number(o.serviceValue) || 0) + (Number(o.officialFee) || 0);
+    }
+    return Number(o.total) || 0;
   }
   function paymentGroupOf(o) {
     return simplePaymentStatus(o);
@@ -84,6 +87,7 @@
   function orderServiceValue(o) {
     if (o.serviceValue != null) return Number(o.serviceValue) || 0;
     if (o.finalPrice != null && o.officialFee == null) return Number(o.finalPrice) || 0;
+    if (o.officialFee == null) return Number(o.total) || 0;
     return 0;
   }
   function monthOf(iso) {

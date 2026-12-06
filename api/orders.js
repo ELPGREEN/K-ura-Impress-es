@@ -104,7 +104,9 @@ function publicOrder(order, { includeContact = true } = {}) {
     : null;
   const total = order.finalPrice != null
     ? Number(order.finalPrice) || 0
-    : (Number(order.serviceValue) || 0) + (Number(order.officialFee) || 0);
+    : (order.serviceValue != null || order.officialFee != null)
+      ? (Number(order.serviceValue) || 0) + (Number(order.officialFee) || 0)
+      : (Number(order.total) || 0);
   return {
     protocol: order.protocol,
     id: order.protocol,
