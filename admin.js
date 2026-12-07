@@ -3746,7 +3746,9 @@
     let first = null;
     [...sel.options].forEach((opt) => {
       const text = opt.textContent.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-      const match = !norm || text.includes(norm);
+      const match = !norm || (norm.length <= 3
+        ? text.split(/[^a-z0-9]+/).filter(Boolean).some((t) => t.startsWith(norm))
+        : text.includes(norm));
       opt.hidden = !match;
       if (match && !first) first = opt;
     });

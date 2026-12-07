@@ -56,8 +56,9 @@
 
 ## Catálogo — produtos e serviços
 - [x] Novos serviços empresariais: NDA, carta de intenção (LOI), notificação extrajudicial, ofício/carta convite e contrato de representação comercial (sob consulta).
-- [x] Calculadora paramétrica de impressão em `/calculadora` (papel, cor, frente/verso, páginas, cópias e acabamento), com CTA para o WhatsApp e valores editáveis em `assets/js/calculadora.js`.
-- [x] 10 novos templates A4 no gerador: procuração, declaração de vínculo, carta de demissão, contrato de locação, requerimento, NDA, LOI, notificação extrajudicial, ofício e contrato de representação.
+- [x] Calculadora paramétrica de impressão em `/calculadora` e no pedido manual do `/admin`, com CTA para o WhatsApp e valores editáveis em `assets/js/calculadora.js`.
+- [x] Pacotes de planilhas digitais no catálogo (fluxo de caixa, MEI Essencial, Loja/Estoque).
+- [x] 11 novos templates A4 no gerador (inclui compra e venda), com categorias e busca: procuração, declaração de vínculo, carta de demissão, contrato de locação, requerimento, NDA, LOI, notificação extrajudicial, ofício e contrato de representação.
 - [ ] Revisão jurídica dos modelos de NDA, LOI, notificação, locação e representação antes de uso comercial em escala.
 - [x] Cliente pode cancelar o próprio pedido em `/conta` enquanto estiver `recebido`/`aguardando_documentos` e sem pagamento; pagos ou em produção são direcionados ao WhatsApp.
 - [x] Cancelamento registra motivo opcional (até 300 caracteres), data e autor (`customer`/`admin`), exibidos no `/admin`.

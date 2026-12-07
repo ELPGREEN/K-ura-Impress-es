@@ -238,6 +238,7 @@ Requer **Upstash Redis** + variáveis na Vercel: `KV_REST_API_URL`/`KV_REST_API_
 
 ### Calculadora de impressão (`/calculadora`)
 - Estima papel, cor, frente/verso, páginas, cópias e acabamento; mostra total, valor por página/cópia e leva o resumo para o WhatsApp.
+- A mesma memória de cálculo aparece no **pedido manual do `/admin`** (“Calculadora rápida de impressão”), preenchendo itens e valor do pedido.
 - Tabela de preços editável em `assets/js/calculadora.js` (`PRINT_PRICES`); o valor final é confirmado no atendimento.
 - Página com canonical, Open Graph próprio e link no menu/rodapé.
 
@@ -246,12 +247,18 @@ Requer **Upstash Redis** + variáveis na Vercel: `KV_REST_API_URL`/`KV_REST_API_
 - **Referência local:** `referencia-hd/` guarda a seleção legível do HD externo (documentos-base, planilhas internas/MEI e lógica de cálculo) e está **ignorada pelo Git**. O inventário completo fica em `referencia-hd/INVENTARIO.md`.
 - Nada de `referencia-hd/` é servido pela Vercel; itens aprovados devem ser reescritos no código/templates reais antes do deploy.
 
+### Gerador de documentos — modelos A4
+- 11 modelos: currículos, carta de apresentação, declaração, recibo/orçamento, contrato de prestação, procuração, vínculo, requerimento, demissão, locação, compra e venda, NDA, LOI, notificação, ofício e representação.
+- Seletor com categorias (**Pessoal & Geral**, **Financeiro & Recibos**, **Empresarial & Contratos**) e busca rápida por nome.
+- Autopreenchimento de nome, contato, protocolo, valor e data a partir do cliente/pedido; rascunho e publicação em `/conta`.
+
 ### Documentos empresariais (novos serviços)
 - **NDA / Acordo de confidencialidade** — proteção de informações em negociações e parcerias.
 - **Carta de intenção (LOI)** — formalização de interesse e condições preliminares.
 - **Notificação extrajudicial** — cobrança, descumprimento ou solicitação formal.
 - **Ofício e carta convite** — comunicação formal com empresas, órgãos e eventos.
 - **Contrato de representação comercial** — poderes, zona, comissões e prazo.
+- **Planilhas digitais**: fluxo de caixa personalizado, Pacote MEI Essencial e Pacote Loja/Estoque (XLSX sem macros, com uma rodada de ajustes).
 - Todos com preço **sob consulta** no catálogo; a entrega é combinada pelo WhatsApp. Modelos de referência ficam em `referencia-hd/documentos-base/` e os templates do gerador serão implementados na próxima etapa.
 
 ### `/admin` — Financeiro e clientes

@@ -311,6 +311,9 @@
         const haystack = normalize(
           [s.name, s.short, s.desc, s.unit, (s.details || []).join(" ")].join(" ")
         );
+        if (q.length <= 3) {
+          return haystack.split(/[^a-z0-9]+/).filter(Boolean).some((token) => token.startsWith(q));
+        }
         return haystack.includes(q);
       });
     }
