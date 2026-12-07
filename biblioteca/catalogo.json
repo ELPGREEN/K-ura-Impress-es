@@ -768,8 +768,8 @@
     "sku": "LIV-031",
     "localizacao": "",
     "capa": "biblioteca/capas/livro-o-livro-de-ouro-de-saint-germain.jpg",
-    "capaUrl": "",
-    "capaFonte": "",
+    "capaUrl": "https://covers.openlibrary.org/b/id/13994279-L.jpg",
+    "capaFonte": "Open Library",
     "descricao": "Exemplar físico de “O Livro de Ouro de Saint Germain”. Consulte condição, disponibilidade e valor pelo WhatsApp.",
     "ativo": true,
     "destaque": false

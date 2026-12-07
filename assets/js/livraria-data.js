@@ -1035,7 +1035,7 @@ window.LIVRARIA_BOOKS = [
     "price": null,
     "unit": "por exemplar",
     "icon": "book",
-    "image": "biblioteca/capas/livro-o-livro-de-ouro-de-saint-germain.jpg",
+    "image": "https://covers.openlibrary.org/b/id/13994279-L.jpg",
     "imageFallback": "biblioteca/capas/livro-o-livro-de-ouro-de-saint-germain.jpg",
     "details": [
       "Autor: Conde de Saint Germain",

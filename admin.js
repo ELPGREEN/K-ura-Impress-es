@@ -2493,14 +2493,14 @@
           <label class="field"><span>Resumo curto</span><input type="text" name="short" maxlength="160" value="${item ? escapeHtml(item.short || '') : ''}" placeholder="Aparece no card da loja." /></label>
           <label class="field"><span>Descrição</span><textarea name="desc" rows="3" maxlength="600">${item ? escapeHtml(item.desc || '') : ''}</textarea></label>
           <label class="field"><span>Itens necessários (um por linha)</span><textarea name="details" rows="3">${escapeHtml(details)}</textarea></label>
-          <label class="field"><span>Imagem do serviço</span>
+          <label class="field"><span>${isBook ? 'Capa do livro (URL oficial ou foto)' : 'Imagem do serviço'}</span>
             <select id="catalogImagePick">
               <option value="">Escolher imagem do catálogo…</option>
               ${imagePickOptions}
             </select>
             <input type="text" name="image" list="catalogImages" value="${item ? escapeHtml(item.image || '') : ''}" placeholder="assets/img/services/… ou https://…" />
             <datalist id="catalogImages">${imageOptions}</datalist>
-            <small>Escolha uma foto da biblioteca, informe um caminho/URL ou envie do computador.</small>
+            <small>${isBook ? 'Cole a URL da capa oficial do distribuidor ou envie uma foto do exemplar físico.' : 'Escolha uma foto da biblioteca, informe um caminho/URL ou envie do computador.'}</small>
             <img id="catalogImagePreview" class="catalog-image-preview" alt="" ${item && item.image ? `src="${escapeHtml(item.image)}"` : 'hidden'} />
             <div class="upload-row">
               <input type="file" id="catalogImageFile" accept="image/jpeg,image/png,image/webp" />
