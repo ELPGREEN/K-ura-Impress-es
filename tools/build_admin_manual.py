@@ -69,6 +69,7 @@ CAPTIONS = {
     "05-catalogo.png": "Produtos e serviços",
     "06-financeiro.png": "Gastos e lucro",
     "07-documentos.png": "Prévia A4 com controles de zoom",
+    "08-precos.png": "Calculadora & Preços",
 }
 
 def picture(name, max_h=125 * mm):
@@ -162,7 +163,7 @@ def main():
         numbered_items=True,
     )
     story.append(Paragraph(
-        "Preços da calculadora: abra <b>Editar tabela de preços</b>, ajuste os valores e use <b>Aplicar no orçamento</b>, <b>Salvar tabela</b> ou <b>Restaurar padrão</b>. A loja pública usa a tabela salva e, sem configuração, volta ao padrão.",
+        "Preços da calculadora: abra a aba <b>Calculadora &amp; Preços</b>, ajuste os valores e use <b>Aplicar no cálculo</b>, <b>Salvar tabela</b> ou <b>Restaurar padrão</b>. A loja pública usa a tabela salva e, sem configuração, volta ao padrão.",
         body,
     ))
     story.append(Paragraph(
@@ -173,6 +174,8 @@ def main():
         "Pix local: configure <i>pixKey</i> em assets/js/config.js. No /conta, o cliente vê <b>Pagar com Pix</b> com QR e código copia-e-cola; a confirmação é manual no admin, marcando o pedido como Pago.",
         body,
     ))
+    story.append(Spacer(1, 5 * mm))
+    story.append(picture("08-precos.png"))
     story.append(PageBreak())
 
     story += section(
