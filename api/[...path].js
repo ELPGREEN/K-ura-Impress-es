@@ -35,9 +35,12 @@ function segmentsFromRequest(req) {
     .filter(Boolean);
 }
 
+const ALIASES = { livraria: 'livraria-page' };
+
 module.exports = async function handler(req, res) {
   const segments = segmentsFromRequest(req);
-  const name = String(segments[0] || '').toLowerCase();
+  const requested = String(segments[0] || '').toLowerCase();
+  const name = ALIASES[requested] || requested;
 
   const mod = ROUTES[name];
   if (!mod) return sendJson(res, 404, { error: 'Rota de API não encontrada.' });
