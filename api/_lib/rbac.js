@@ -21,6 +21,13 @@ const FINANCE_FIELDS = [
   'paymentMethod', 'finalPrice', 'amount', 'payments', 'financeAudit',
 ];
 
+const OPERATION_FIELDS = [
+  'status', 'stage', 'items', 'customerName', 'whatsapp', 'email',
+  'expectedAt', 'trackingCode', 'trackingUrl', 'deliverable', 'archived',
+  'notification', 'adminNote', 'internalNote', 'lastWhatsAppAction',
+  'deliveryMethod', 'deliveryNotes', 'paymentPreference', 'reason',
+];
+
 function normalizeRole(role) {
   const r = String(role || '').toLowerCase();
   return ROLES.includes(r) ? r : 'support';
@@ -43,6 +50,11 @@ function touchesFinance(body) {
   return FINANCE_FIELDS.some((field) => body[field] !== undefined);
 }
 
+function touchesOperations(body) {
+  if (!body || typeof body !== 'object') return false;
+  return OPERATION_FIELDS.some((field) => body[field] !== undefined);
+}
+
 async function authorize(req, res, cap) {
   const { getStaffSession, sendJson } = require('./auth');
   const staff = await getStaffSession(req);
@@ -62,9 +74,11 @@ module.exports = {
   ROLE_LABELS,
   ROLE_CAPS,
   FINANCE_FIELDS,
+  OPERATION_FIELDS,
   normalizeRole,
   capsFor,
   hasCap,
   touchesFinance,
+  touchesOperations,
   authorize,
 };

@@ -12,7 +12,7 @@ const { redisGet, redisCommand, rateLimit, getClientIp, hasRedis } = require('./
 const { listOrders, getOrder, createOrder, saveOrder } = require('./_lib/orders-store');
 const { priceItems } = require('./_lib/order-pricing');
 const { recordAudit } = require('./_lib/audit');
-const { hasCap, touchesFinance } = require('./_lib/rbac');
+const { hasCap, touchesFinance, touchesOperations } = require('./_lib/rbac');
 
 const PAYMENT_METHODS = ['pix', 'dinheiro', 'cartao', 'isento', ''];
 const PAYMENT_PREFERENCES = ['a_combinar', 'pix', 'dinheiro', 'cartao'];
@@ -515,11 +515,14 @@ module.exports = async function handler(req, res) {
         return sendJson(res, 200, { ok: true, order: publicOrder(order) });
       }
 
-      if (!hasCap(admin, 'orders:write')) {
-        return sendJson(res, 403, { error: 'Seu perfil não pode alterar pedidos.' });
-      }
       if (touchesFinance(body) && !hasCap(admin, 'finance:write')) {
         return sendJson(res, 403, { error: 'Seu perfil não pode alterar valores ou pagamentos.' });
+      }
+      if (touchesOperations(body) && !hasCap(admin, 'orders:write')) {
+        return sendJson(res, 403, { error: 'Seu perfil não pode alterar pedidos.' });
+      }
+      if (!hasCap(admin, 'orders:write') && !hasCap(admin, 'finance:write')) {
+        return sendJson(res, 403, { error: 'Seu perfil não pode alterar pedidos.' });
       }
 
       const beforeFinance = {
