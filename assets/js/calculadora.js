@@ -1,0 +1,108 @@
+/* Calculadora de impressão — Kōura Impressões
+   Valores de referência; edite a tabela PRINT_PRICES conforme a realidade da loja. */
+(function () {
+  const PRINT_PRICES = {
+    paper: {
+      "a4-75": { label: "A4 sulfite 75g", bw: 0.50, color: 1.50 },
+      "a4-90": { label: "A4 sulfite 90g", bw: 0.70, color: 1.90 },
+      "a4-couche": { label: "A4 couché 170g", bw: 1.20, color: 2.80 },
+      "a3-75": { label: "A3 sulfite 75g", bw: 1.00, color: 3.00 },
+      "a3-couche": { label: "A3 couché 170g", bw: 2.00, color: 5.00 }
+    },
+    sides: {
+      single: { label: "Somente frente", factor: 1 },
+      double: { label: "Frente e verso", factor: 1.7 }
+    },
+    finish: {
+      none: { label: "Sem acabamento", mode: "copy", price: 0 },
+      grampo: { label: "Grampo", mode: "copy", price: 3.00 },
+      espiral: { label: "Espiral", mode: "copy", price: 8.00 },
+      capa: { label: "Capa + espiral", mode: "copy", price: 12.00 },
+      plastificar: { label: "Plastificação", mode: "page", price: 4.50 }
+    },
+    quantity: [
+      { min: 500, factor: 0.80 },
+      { min: 250, factor: 0.85 },
+      { min: 100, factor: 0.90 },
+      { min: 50, factor: 0.95 },
+      { min: 1, factor: 1 }
+    ],
+    minimum: 5.00
+  };
+
+  const $ = (s, ctx = document) => ctx.querySelector(s);
+  const form = $("#printCalc");
+  if (!form) return;
+
+  const result = $("#printResult");
+  const waBtn = $("#printWhatsApp");
+  const resetBtn = $("#printReset");
+
+  function money(value) {
+    return Number(value || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+  }
+
+  function quantityFactor(pages) {
+    const tier = PRINT_PRICES.quantity.find((t) => pages >= t.min);
+    return tier ? tier.factor : 1;
+  }
+
+  function calculate() {
+    const paper = PRINT_PRICES.paper[form.paper.value] || PRINT_PRICES.paper["a4-75"];
+    const color = form.color.value === "color";
+    const sides = PRINT_PRICES.sides[form.sides.value] || PRINT_PRICES.sides.single;
+    const finish = PRINT_PRICES.finish[form.finish.value] || PRINT_PRICES.finish.none;
+    const pages = Math.max(1, Math.min(999, Number(form.pages.value) || 1));
+    const copies = Math.max(1, Math.min(999, Number(form.copies.value) || 1));
+    const printed = pages * copies;
+    const unit = color ? paper.color : paper.bw;
+    const printing = printed * unit * sides.factor;
+    const factor = quantityFactor(printed);
+    const discount = printing * (1 - factor);
+    const finishCost = finish.mode === "page" ? printed * finish.price : copies * finish.price;
+    const total = Math.max(PRINT_PRICES.minimum, printing * factor + finishCost);
+    return { paper, color, sides, finish, pages, copies, printed, unit, printing, factor, discount, finishCost, total };
+  }
+
+  function render() {
+    const c = calculate();
+    const perPage = c.total / c.printed;
+    const perCopy = c.total / c.copies;
+    const discountLine = c.discount > 0.005
+      ? `<li><span>Desconto por volume</span><strong>- ${money(c.discount)}</strong></li>`
+      : "";
+    result.innerHTML = `
+      <p class="calc-result__label">Estimativa</p>
+      <p class="calc-result__total" aria-live="polite">${money(c.total)}</p>
+      <p class="calc-result__unit">${money(perPage)} por página · ${money(perCopy)} por cópia</p>
+      <ul class="calc-breakdown">
+        <li><span>${c.printed} página(s) · ${c.copies} cópia(s)</span><strong>${c.sides.label}</strong></li>
+        <li><span>${c.paper.label} · ${c.color ? "colorido" : "preto e branco"}</span><strong>${money(c.printing)}</strong></li>
+        ${discountLine}
+        <li><span>${c.finish.label}</span><strong>${money(c.finishCost)}</strong></li>
+      </ul>
+      <p class="calc-result__note">Estimativa automática. O valor final é confirmado após conferir o arquivo (sangria, cor, quantidade e acabamento).</p>`;
+    if (waBtn) {
+      const text = `Olá! Usei a calculadora do site e quero confirmar um orçamento de impressão:
+• Papel: ${c.paper.label}
+• Cor: ${c.color ? "colorido" : "preto e branco"}
+• Impressão: ${c.sides.label}
+• Páginas: ${c.pages} · Cópias: ${c.copies} (${c.printed} páginas)
+• Acabamento: ${c.finish.label}
+• Estimativa: ${money(c.total)}
+
+Vou enviar o arquivo por aqui.`;
+      waBtn.href = `https://wa.me/${(window.SITE_CONFIG && window.SITE_CONFIG.whatsapp) || "5511995425863"}?text=${encodeURIComponent(text)}`;
+    }
+  }
+
+  form.addEventListener("input", render);
+  form.addEventListener("change", render);
+  if (resetBtn) resetBtn.addEventListener("click", () => {
+    form.reset();
+    form.pages.value = "1";
+    form.copies.value = "1";
+    render();
+  });
+  render();
+})();

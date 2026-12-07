@@ -3298,9 +3298,29 @@
     t21About: $('#doc21About'), t21Other: $('#doc21Other'),
     protocol: $('#docProtocol'), serviceDesc: $('#docServiceDesc'), amount: $('#docAmount'),
     pay: $('#docPay'), recCity: $('#docRecCity'), recDate: $('#docRecDate'),
+    procOutorganteDoc: $('#docProcOutorganteDoc'), procOutorgado: $('#docProcOutorgado'), procOutorgadoDoc: $('#docProcOutorgadoDoc'),
+    procPoderes: $('#docProcPoderes'), procFinalidade: $('#docProcFinalidade'), procCity: $('#docProcCity'), procDate: $('#docProcDate'),
+    vincEmpresa: $('#docVincEmpresa'), vincCnpj: $('#docVincCnpj'), vincCpf: $('#docVincCpf'), vincCargo: $('#docVincCargo'),
+    vincAdmissao: $('#docVincAdmissao'), vincJornada: $('#docVincJornada'), vincSalario: $('#docVincSalario'), vincCity: $('#docVincCity'), vincDate: $('#docVincDate'),
+    demEmpresa: $('#docDemEmpresa'), demCargo: $('#docDemCargo'), demAdmissao: $('#docDemAdmissao'), demUltimoDia: $('#docDemUltimoDia'),
+    demAviso: $('#docDemAviso'), demMotivo: $('#docDemMotivo'), demCity: $('#docDemCity'), demDate: $('#docDemDate'),
+    locLocador: $('#docLocLocador'), locLocadorDoc: $('#docLocLocadorDoc'), locLocatario: $('#docLocLocatario'), locLocatarioDoc: $('#docLocLocatarioDoc'),
+    locImovel: $('#docLocImovel'), locPrazo: $('#docLocPrazo'), locAluguel: $('#docLocAluguel'), locGarantia: $('#docLocGarantia'), locCity: $('#docLocCity'), locDate: $('#docLocDate'),
+    reqOrgao: $('#docReqOrgao'), reqDoc: $('#docReqDoc'), reqAssunto: $('#docReqAssunto'), reqTexto: $('#docReqTexto'), reqAnexos: $('#docReqAnexos'), reqCity: $('#docReqCity'), reqDate: $('#docReqDate'),
+    ndaParte1: $('#docNdaParte1'), ndaParte1Doc: $('#docNdaParte1Doc'), ndaParte2: $('#docNdaParte2'), ndaParte2Doc: $('#docNdaParte2Doc'),
+    ndaObjeto: $('#docNdaObjeto'), ndaPrazo: $('#docNdaPrazo'), ndaCity: $('#docNdaCity'), ndaDate: $('#docNdaDate'),
+    loiDestinatario: $('#docLoiDestinatario'), loiDestinatarioDoc: $('#docLoiDestinatarioDoc'), loiObjeto: $('#docLoiObjeto'),
+    loiCondicoes: $('#docLoiCondicoes'), loiPrazo: $('#docLoiPrazo'), loiCity: $('#docLoiCity'), loiDate: $('#docLoiDate'),
+    notDestinatario: $('#docNotDestinatario'), notDestinatarioDoc: $('#docNotDestinatarioDoc'), notContrato: $('#docNotContrato'),
+    notFatos: $('#docNotFatos'), notPedido: $('#docNotPedido'), notPrazo: $('#docNotPrazo'), notCity: $('#docNotCity'), notDate: $('#docNotDate'),
+    ofDestinatario: $('#docOfDestinatario'), ofOrgao: $('#docOfOrgao'), ofAssunto: $('#docOfAssunto'), ofTexto: $('#docOfTexto'), ofAnexos: $('#docOfAnexos'), ofCity: $('#docOfCity'), ofDate: $('#docOfDate'),
+    repRepresentada: $('#docRepRepresentada'), repRepresentadaDoc: $('#docRepRepresentadaDoc'), repRepresentante: $('#docRepRepresentante'), repRepresentanteDoc: $('#docRepRepresentanteDoc'),
+    repZona: $('#docRepZona'), repPoderes: $('#docRepPoderes'), repComissao: $('#docRepComissao'), repPrazo: $('#docRepPrazo'), repCity: $('#docRepCity'), repDate: $('#docRepDate'),
   };
 
   const COMMON = ['name', 'city', 'phone', 'email', 'linkedin'];
+  const NEW_DATE_IDS = ['procDate', 'vincDate', 'demDate', 'locDate', 'reqDate', 'ndaDate', 'loiDate', 'notDate', 'ofDate', 'repDate'];
+
   const TEMPLATE_FIELDS = {
     classic: ['objetivo', 'resumo', 'experiencia', 'formacao', 'competencias'],
     modern: ['objetivo', 'resumo', 'experiencia', 'formacao', 'competencias'],
@@ -3310,6 +3330,16 @@
     contract: ['ctContratante', 'ctDoc', 'ctObjeto', 'ctValor', 'ctPrazo', 'ctCity', 'ctDate'],
     twenty: ['t21Job', 't21Birth', 't21Address', 't21Site', 't21Linkedin', 't21Github', 't21Skype', 't21Stack', 't21Phone', 't21About', 't21Other'],
     receipt: ['protocol', 'serviceDesc', 'amount', 'pay', 'recCity', 'recDate'],
+    procuracao: ['procOutorganteDoc', 'procOutorgado', 'procOutorgadoDoc', 'procPoderes', 'procFinalidade', 'procCity', 'procDate'],
+    vinculo: ['vincEmpresa', 'vincCnpj', 'vincCpf', 'vincCargo', 'vincAdmissao', 'vincJornada', 'vincSalario', 'vincCity', 'vincDate'],
+    demissao: ['demEmpresa', 'demCargo', 'demAdmissao', 'demUltimoDia', 'demAviso', 'demMotivo', 'demCity', 'demDate'],
+    locacao: ['locLocador', 'locLocadorDoc', 'locLocatario', 'locLocatarioDoc', 'locImovel', 'locPrazo', 'locAluguel', 'locGarantia', 'locCity', 'locDate'],
+    requerimento: ['reqOrgao', 'reqDoc', 'reqAssunto', 'reqTexto', 'reqAnexos', 'reqCity', 'reqDate'],
+    nda: ['ndaParte1', 'ndaParte1Doc', 'ndaParte2', 'ndaParte2Doc', 'ndaObjeto', 'ndaPrazo', 'ndaCity', 'ndaDate'],
+    loi: ['loiDestinatario', 'loiDestinatarioDoc', 'loiObjeto', 'loiCondicoes', 'loiPrazo', 'loiCity', 'loiDate'],
+    notificacao: ['notDestinatario', 'notDestinatarioDoc', 'notContrato', 'notFatos', 'notPedido', 'notPrazo', 'notCity', 'notDate'],
+    oficio: ['ofDestinatario', 'ofOrgao', 'ofAssunto', 'ofTexto', 'ofAnexos', 'ofCity', 'ofDate'],
+    representacao: ['repRepresentada', 'repRepresentadaDoc', 'repRepresentante', 'repRepresentanteDoc', 'repZona', 'repPoderes', 'repComissao', 'repPrazo', 'repCity', 'repDate'],
   };
 
   /* ---------- utilidades ---------- */
@@ -3613,6 +3643,7 @@
     if (el.recDate && !el.recDate.value) el.recDate.value = todayISO();
     if (el.cvDate && !el.cvDate.value) el.cvDate.value = todayISO();
     if (el.ctDate && !el.ctDate.value) el.ctDate.value = todayISO();
+    NEW_DATE_IDS.forEach((k) => { if (el[k] && !el[k].value) el[k].value = todayISO(); });
     if (!silent) setStatus(fields ? 'Rascunho restaurado.' : 'Nenhum rascunho salvo para este modelo.');
     render();
   }
@@ -3628,6 +3659,7 @@
     if (el.recDate) el.recDate.value = todayISO();
     if (el.cvDate) el.cvDate.value = todayISO();
     if (el.ctDate) el.ctDate.value = todayISO();
+    NEW_DATE_IDS.forEach((k) => { if (el[k]) el[k].value = todayISO(); });
   }
 
   function clearAllDocFields() {
@@ -3682,6 +3714,16 @@
       : t === 'cover' ? renderCover()
       : t === 'declaration' ? renderDeclaration()
       : t === 'contract' ? renderContract()
+      : t === 'procuracao' ? renderProcuracao()
+      : t === 'vinculo' ? renderVinculo()
+      : t === 'demissao' ? renderDemissao()
+      : t === 'locacao' ? renderLocacao()
+      : t === 'requerimento' ? renderRequerimento()
+      : t === 'nda' ? renderNda()
+      : t === 'loi' ? renderLoi()
+      : t === 'notificacao' ? renderNotificacao()
+      : t === 'oficio' ? renderOficio()
+      : t === 'representacao' ? renderRepresentacao()
       : renderReceipt();
     updateItemsTotal();
     preview.innerHTML = html;
@@ -4018,6 +4060,211 @@
           </div>
         </div>
       </article>`;
+  }
+
+
+  function legalTitle(text) {
+    return `<h1 class="doc-decl__title">${esc(text)}</h1>`;
+  }
+
+  function legalParagraph(text, cls = 'doc-decl__body') {
+    return `<p class="${cls}">${esc(text)}</p>`;
+  }
+
+  function legalEnding(city, date) {
+    return `<p class="doc-decl__city">${esc(city || 'São Paulo/SP')}, ${esc(date || shortDate(todayISO()))}.</p>`;
+  }
+
+  function legalSign(name, doc, role) {
+    return `<div class="doc-decl__sign">
+      <span class="doc-decl__line"></span>
+      <strong>${esc(name || '—')}</strong>
+      ${doc ? `<span>${esc(doc)}</span>` : ''}
+      ${role ? `<span>${esc(role)}</span>` : ''}
+    </div>`;
+  }
+
+  function docMoney(value) {
+    const n = parseNumber(value);
+    return value !== '' && Number.isFinite(n) ? money(n) : '—';
+  }
+
+  function renderProcuracao() {
+    const outorgante = val('name') || 'Outorgante';
+    const outorganteDoc = val('procOutorganteDoc');
+    const outorgado = val('procOutorgado') || 'Outorgado';
+    const outorgadoDoc = val('procOutorgadoDoc');
+    return `<article class="doc-sheet doc-decl doc-legal">
+      ${legalTitle('PROCURAÇÃO')}
+      <p class="doc-decl__body"><strong>OUTORGANTE:</strong> ${esc(outorgante)}${outorganteDoc ? ', documento ' + esc(outorganteDoc) : ''}.</p>
+      <p class="doc-decl__body"><strong>OUTORGADO:</strong> ${esc(outorgado)}${outorgadoDoc ? ', documento ' + esc(outorgadoDoc) : ''}.</p>
+      <p class="doc-decl__body">Pelo presente instrumento particular de procuração, o outorgante nomeia e constitui o outorgado como seu bastante procurador, com poderes para ${esc(val('procPoderes') || 'representar, requerer, assinar documentos, receber e dar quitação')}.</p>
+      ${val('procFinalidade') ? `<p class="doc-decl__body">Finalidade: ${esc(val('procFinalidade'))}.</p>` : ''}
+      ${legalEnding(val('procCity'), shortDate(val('procDate')))}
+      ${legalSign(outorgante, outorganteDoc, 'OUTORGANTE')}
+    </article>`;
+  }
+
+  function renderVinculo() {
+    const empresa = val('vincEmpresa') || 'Empresa';
+    const cnpj = val('vincCnpj');
+    const empregado = val('name') || 'Empregado';
+    const cpf = val('vincCpf');
+    return `<article class="doc-sheet doc-decl doc-legal">
+      ${legalTitle('DECLARAÇÃO DE VÍNCULO EMPREGATÍCIO')}
+      <p class="doc-decl__body">Declaramos, para os devidos fins, que <strong>${esc(empregado)}</strong>${cpf ? ', CPF ' + esc(cpf) : ''}, é empregado(a) da empresa <strong>${esc(empresa)}</strong>${cnpj ? ', CNPJ ' + esc(cnpj) : ''}, desde ${esc(shortDate(val('vincAdmissao')) || '—')}, exercendo a função de <strong>${esc(val('vincCargo') || '—')}</strong>.</p>
+      <p class="doc-decl__body">A jornada de trabalho é de ${esc(val('vincJornada') || '—')}, com remuneração mensal de <strong>${docMoney(val('vincSalario'))}</strong>.</p>
+      ${legalEnding(val('vincCity'), shortDate(val('vincDate')))}
+      ${legalSign(empresa, cnpj, 'EMPREGADOR')}
+    </article>`;
+  }
+
+  function renderDemissao() {
+    const empresa = val('demEmpresa') || 'Empresa';
+    const empregado = val('name') || 'Empregado';
+    return `<article class="doc-sheet doc-decl doc-legal">
+      <p class="doc-decl__city">${esc(val('demCity') || 'São Paulo/SP')}, ${esc(shortDate(val('demDate')) || shortDate(todayISO()))}.</p>
+      <p class="doc-decl__body"><strong>Ao(À)</strong><br/>${esc(empresa)}</p>
+      ${legalTitle('CARTA DE DEMISSÃO')}
+      <p class="doc-decl__body">Prezados,</p>
+      <p class="doc-decl__body">Venho, por meio desta, comunicar meu pedido de demissão do cargo de <strong>${esc(val('demCargo') || '—')}</strong>, para o qual fui admitido(a) em ${esc(shortDate(val('demAdmissao')) || '—')}, tendo como último dia de trabalho ${esc(shortDate(val('demUltimoDia')) || '—')}.</p>
+      <p class="doc-decl__body">Opto por ${esc(String(val('demAviso') || 'cumprir aviso prévio').toLowerCase())}.</p>
+      ${val('demMotivo') ? `<p class="doc-decl__body">Observação: ${esc(val('demMotivo'))}</p>` : ''}
+      <p class="doc-decl__body">Agradeço pela oportunidade e pelos anos de convivência profissional.</p>
+      ${legalSign(empregado, '', 'EMPREGADO(A)')}
+    </article>`;
+  }
+
+  function renderLocacao() {
+    const locador = val('locLocador') || 'Locador';
+    const locatario = val('locLocatario') || val('name') || 'Locatário';
+    return `<article class="doc-sheet doc-contract doc-legal">
+      <h1 class="doc-contract__title">CONTRATO DE LOCAÇÃO DE IMÓVEL</h1>
+      <h2>1. DAS PARTES</h2>
+      <p><strong>LOCADOR:</strong> ${esc(locador)}${val('locLocadorDoc') ? ', CPF/CNPJ ' + esc(val('locLocadorDoc')) : ''}.</p>
+      <p><strong>LOCATÁRIO:</strong> ${esc(locatario)}${val('locLocatarioDoc') ? ', CPF/CNPJ ' + esc(val('locLocatarioDoc')) : ''}.</p>
+      <h2>2. DO IMÓVEL</h2>
+      <p>${esc(val('locImovel') || 'Imóvel a ser descrito pelas partes.')}</p>
+      <h2>3. DO PRAZO</h2>
+      <p>O presente contrato tem prazo de ${esc(val('locPrazo') || '—')}, contado da assinatura, podendo ser prorrogado por acordo escrito entre as partes.</p>
+      <h2>4. DO ALUGUEL</h2>
+      <p>O aluguel mensal é de <strong>${docMoney(val('locAluguel'))}</strong>, a ser pago até o dia combinado entre as partes.</p>
+      <h2>5. DA GARANTIA</h2>
+      <p>${esc(val('locGarantia') || 'Sem garantia')}.</p>
+      <h2>6. DAS DISPOSIÇÕES GERAIS</h2>
+      <p>O locatário obriga-se a conservar o imóvel e a cumprir a legislação aplicável. Fica eleito o foro da comarca de ${esc(val('locCity') || 'São Paulo/SP')} para dirimir eventuais dúvidas.</p>
+      ${legalEnding(val('locCity'), shortDate(val('locDate')))}
+      <div class="doc-contract__sign">
+        <div><span class="doc-decl__line"></span><strong>${esc(locador)}</strong><span>LOCADOR</span></div>
+        <div><span class="doc-decl__line"></span><strong>${esc(locatario)}</strong><span>LOCATÁRIO</span></div>
+      </div>
+    </article>`;
+  }
+
+  function renderRequerimento() {
+    const nome = val('name') || 'Requerente';
+    return `<article class="doc-sheet doc-decl doc-legal">
+      <p class="doc-decl__body"><strong>À</strong><br/>${esc(val('reqOrgao') || 'Autoridade competente')}</p>
+      ${legalTitle('REQUERIMENTO')}
+      <p class="doc-decl__body"><strong>Requerente:</strong> ${esc(nome)}${val('reqDoc') ? ', documento ' + esc(val('reqDoc')) : ''}.</p>
+      <p class="doc-decl__body"><strong>Assunto:</strong> ${esc(val('reqAssunto') || '—')}</p>
+      ${val('reqTexto') ? lines(val('reqTexto')).map((t) => `<p class="doc-decl__body">${esc(t)}</p>`).join('') : '<p class="doc-decl__body">Descreva o pedido no formulário.</p>'}
+      ${val('reqAnexos') ? `<p class="doc-decl__body"><strong>Anexos:</strong> ${esc(val('reqAnexos'))}</p>` : ''}
+      <p class="doc-decl__body">Nestes termos, pede deferimento.</p>
+      ${legalEnding(val('reqCity'), shortDate(val('reqDate')))}
+      ${legalSign(nome, val('reqDoc'), 'REQUERENTE')}
+    </article>`;
+  }
+
+  function renderNda() {
+    const p1 = val('ndaParte1') || val('name') || 'Parte 1';
+    const p2 = val('ndaParte2') || 'Parte 2';
+    return `<article class="doc-sheet doc-contract doc-legal">
+      <h1 class="doc-contract__title">ACORDO DE CONFIDENCIALIDADE E NÃO DIVULGAÇÃO</h1>
+      <h2>1. DAS PARTES</h2>
+      <p><strong>PARTE DIVULGADORA:</strong> ${esc(p1)}${val('ndaParte1Doc') ? ', CPF/CNPJ ' + esc(val('ndaParte1Doc')) : ''}.</p>
+      <p><strong>PARTE RECEBEDORA:</strong> ${esc(p2)}${val('ndaParte2Doc') ? ', CPF/CNPJ ' + esc(val('ndaParte2Doc')) : ''}.</p>
+      <h2>2. DO OBJETO</h2>
+      <p>${esc(val('ndaObjeto') || 'Avaliação de proposta, parceria ou projeto entre as partes.')}</p>
+      <h2>3. DAS OBRIGAÇÕES</h2>
+      <p>A parte recebedora obriga-se a manter sigilo das informações confidenciais, usá-las apenas para a finalidade deste acordo e não divulgá-las a terceiros sem autorização escrita.</p>
+      <h2>4. DO PRAZO</h2>
+      <p>O dever de confidencialidade vigora por ${esc(val('ndaPrazo') || '5 anos')}, contados da assinatura.</p>
+      <h2>5. DO FORO</h2>
+      <p>Fica eleito o foro da comarca de ${esc(val('ndaCity') || 'São Paulo/SP')} para dirimir eventuais dúvidas.</p>
+      ${legalEnding(val('ndaCity'), shortDate(val('ndaDate')))}
+      <div class="doc-contract__sign">
+        <div><span class="doc-decl__line"></span><strong>${esc(p1)}</strong><span>PARTE DIVULGADORA</span></div>
+        <div><span class="doc-decl__line"></span><strong>${esc(p2)}</strong><span>PARTE RECEBEDORA</span></div>
+      </div>
+    </article>`;
+  }
+
+  function renderLoi() {
+    const remetente = val('name') || 'Remetente';
+    return `<article class="doc-sheet doc-decl doc-legal">
+      <p class="doc-decl__city">${esc(val('loiCity') || 'São Paulo/SP')}, ${esc(shortDate(val('loiDate')) || shortDate(todayISO()))}.</p>
+      <p class="doc-decl__body"><strong>Ao(À)</strong><br/>${esc(val('loiDestinatario') || 'Destinatário')}${val('loiDestinatarioDoc') ? '<br/>CPF/CNPJ ' + esc(val('loiDestinatarioDoc')) : ''}</p>
+      ${legalTitle('CARTA DE INTENÇÃO')}
+      <p class="doc-decl__body">Prezados,</p>
+      <p class="doc-decl__body">Manifestamos nosso interesse em ${esc(val('loiObjeto') || 'estabelecer uma parceria comercial')}.</p>
+      ${val('loiCondicoes') ? lines(val('loiCondicoes')).map((t) => `<p class="doc-decl__body">${esc(t)}</p>`).join('') : ''}
+      <p class="doc-decl__body">Esta carta é uma manifestação preliminar de intenção e não constitui obrigação definitiva entre as partes. Validade: ${esc(val('loiPrazo') || '30 dias')}.</p>
+      ${legalSign(remetente, '', 'REMETENTE')}
+    </article>`;
+  }
+
+  function renderNotificacao() {
+    const notificante = val('name') || 'Notificante';
+    return `<article class="doc-sheet doc-decl doc-legal">
+      <p class="doc-decl__city">${esc(val('notCity') || 'São Paulo/SP')}, ${esc(shortDate(val('notDate')) || shortDate(todayISO()))}.</p>
+      <p class="doc-decl__body"><strong>NOTIFICADO(A):</strong> ${esc(val('notDestinatario') || '—')}${val('notDestinatarioDoc') ? ', CPF/CNPJ ' + esc(val('notDestinatarioDoc')) : ''}</p>
+      ${legalTitle('NOTIFICAÇÃO EXTRAJUDICIAL')}
+      <p class="doc-decl__body">O(A) notificante <strong>${esc(notificante)}</strong> vem, por meio desta, notificar o(a) destinatário(a) em razão de ${esc(val('notContrato') || 'descumprimento de obrigação contratual')}.</p>
+      ${val('notFatos') ? lines(val('notFatos')).map((t) => `<p class="doc-decl__body">${esc(t)}</p>`).join('') : ''}
+      <p class="doc-decl__body">Solicita-se que ${esc(val('notPedido') || 'a situação seja regularizada')} no prazo de ${esc(val('notPrazo') || '5 dias úteis')}, contados do recebimento desta.</p>
+      <p class="doc-decl__body">O não atendimento poderá ensejar as medidas cabíveis, inclusive judiciais.</p>
+      ${legalSign(notificante, '', 'NOTIFICANTE')}
+    </article>`;
+  }
+
+  function renderOficio() {
+    const remetente = val('name') || 'Remetente';
+    return `<article class="doc-sheet doc-decl doc-legal">
+      <p class="doc-decl__body"><strong>OFÍCIO</strong></p>
+      <p class="doc-decl__city">${esc(val('ofCity') || 'São Paulo/SP')}, ${esc(shortDate(val('ofDate')) || shortDate(todayISO()))}.</p>
+      <p class="doc-decl__body"><strong>Ao(À):</strong> ${esc(val('ofDestinatario') || '—')}<br/><strong>Órgão/empresa:</strong> ${esc(val('ofOrgao') || '—')}</p>
+      <p class="doc-decl__body"><strong>Assunto:</strong> ${esc(val('ofAssunto') || '—')}</p>
+      <p class="doc-decl__body">Senhor(a),</p>
+      ${val('ofTexto') ? lines(val('ofTexto')).map((t) => `<p class="doc-decl__body">${esc(t)}</p>`).join('') : '<p class="doc-decl__body">Escreva o texto do ofício no formulário.</p>'}
+      ${val('ofAnexos') ? `<p class="doc-decl__body"><strong>Anexos:</strong> ${esc(val('ofAnexos'))}</p>` : ''}
+      <p class="doc-decl__body">Respeitosamente,</p>
+      ${legalSign(remetente, '', 'REMETENTE')}
+    </article>`;
+  }
+
+  function renderRepresentacao() {
+    const repda = val('repRepresentada') || 'Representada';
+    const rep = val('repRepresentante') || val('name') || 'Representante';
+    return `<article class="doc-sheet doc-contract doc-legal">
+      <h1 class="doc-contract__title">CONTRATO DE REPRESENTAÇÃO COMERCIAL</h1>
+      <h2>1. DAS PARTES</h2>
+      <p><strong>REPRESENTADA:</strong> ${esc(repda)}${val('repRepresentadaDoc') ? ', CNPJ ' + esc(val('repRepresentadaDoc')) : ''}.</p>
+      <p><strong>REPRESENTANTE:</strong> ${esc(rep)}${val('repRepresentanteDoc') ? ', CPF/CNPJ ' + esc(val('repRepresentanteDoc')) : ''}.</p>
+      <h2>2. DA ZONA E DOS PODERES</h2>
+      <p>O representante atuará na zona de ${esc(val('repZona') || '—')}, com poderes para ${esc(val('repPoderes') || 'agenciar propostas e representar a representada')}.</p>
+      <h2>3. DA COMISSÃO</h2>
+      <p>A remuneração do representante será de ${esc(val('repComissao') || '—')}, conforme os negócios efetivamente concluídos.</p>
+      <h2>4. DO PRAZO E RESCISÃO</h2>
+      <p>O contrato vigora por ${esc(val('repPrazo') || '12 meses')}, podendo ser rescindido por acordo ou pelas hipóteses previstas em lei.</p>
+      <h2>5. DO FORO</h2>
+      <p>Fica eleito o foro da comarca de ${esc(val('repCity') || 'São Paulo/SP')} para dirimir eventuais dúvidas.</p>
+      ${legalEnding(val('repCity'), shortDate(val('repDate')))}
+      <div class="doc-contract__sign">
+        <div><span class="doc-decl__line"></span><strong>${esc(repda)}</strong><span>REPRESENTADA</span></div>
+        <div><span class="doc-decl__line"></span><strong>${esc(rep)}</strong><span>REPRESENTANTE</span></div>
+      </div>
+    </article>`;
   }
 
   const DOC_CSS = `
@@ -4441,8 +4688,8 @@ body { font-family: Inter, "Segoe UI", Arial, sans-serif; font-size: 11pt; line-
       if (!validateDoc()) return;
       render();
       const model = currentTemplate();
-      const typeMap = { classic: 'curriculo', modern: 'curriculo', firstjob: 'curriculo', twenty: 'curriculo', cover: 'outro', declaration: 'declaracao', receipt: 'recibo', contract: 'contrato' };
-      const labelMap = { classic: 'Currículo Objetivo', modern: 'Currículo Moderno', firstjob: 'Currículo Primeiro Emprego', twenty: 'Currículo Twenty One Seconds', cover: 'Carta de Apresentação', declaration: 'Declaração', receipt: 'Recibo', contract: 'Contrato' };
+      const typeMap = { classic: 'curriculo', modern: 'curriculo', firstjob: 'curriculo', twenty: 'curriculo', cover: 'outro', declaration: 'declaracao', receipt: 'recibo', contract: 'contrato', procuracao: 'outro', vinculo: 'declaracao', demissao: 'outro', locacao: 'contrato', requerimento: 'outro', nda: 'contrato', loi: 'outro', notificacao: 'outro', oficio: 'outro', representacao: 'contrato' };
+      const labelMap = { classic: 'Currículo Objetivo', modern: 'Currículo Moderno', firstjob: 'Currículo Primeiro Emprego', twenty: 'Currículo Twenty One Seconds', cover: 'Carta de Apresentação', declaration: 'Declaração', receipt: 'Recibo', contract: 'Contrato', procuracao: 'Procuração', vinculo: 'Declaração de Vínculo', demissao: 'Carta de Demissão', locacao: 'Contrato de Locação', requerimento: 'Requerimento', nda: 'Acordo de Confidencialidade', loi: 'Carta de Intenção', notificacao: 'Notificação Extrajudicial', oficio: 'Ofício', representacao: 'Contrato de Representação' };
       const full = '<!DOCTYPE html>\n<html lang="pt-BR"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>' +
         esc((labelMap[model] || 'Documento') + ' — ' + (val('name') || currentDocProtocol)) +
         '</title><style>' + DOC_CSS + '</style></head><body>' + preview.innerHTML + '</body></html>';

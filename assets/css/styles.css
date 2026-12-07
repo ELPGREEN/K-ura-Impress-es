@@ -4734,3 +4734,30 @@ body.is-auth-screen .portal-actions { margin-left: auto; }
   .team-row { grid-template-columns: minmax(0, 1fr) auto; }
   .team-row__actions { grid-column: 1 / -1; justify-content: flex-start; }
 }
+
+/* ---------- Calculadora de impressão ---------- */
+.calc-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr); gap: 22px; align-items: start; }
+.calc-card { padding: 22px; }
+.calc-card__head h2 { margin: 4px 0 6px; }
+.calc-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 18px; }
+.calc-fields .field { display: grid; gap: 6px; }
+.calc-fields select, .calc-fields input { width: 100%; }
+.calc-result { background: linear-gradient(160deg, #0b1b33 0%, #0e4b45 100%); color: #fff; border-radius: 20px; padding: 26px; position: sticky; top: 18px; }
+.calc-result__label { margin: 0; font-size: .78rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #e9a726; }
+.calc-result__total { margin: 8px 0 2px; font-size: clamp(2rem, 4vw, 2.9rem); font-weight: 800; line-height: 1; }
+.calc-result__unit { margin: 0 0 18px; color: #cfe3dd; font-size: .9rem; }
+.calc-breakdown { list-style: none; margin: 0; padding: 16px 0 0; border-top: 1px solid rgba(255,255,255,.18); display: grid; gap: 10px; font-size: .88rem; }
+.calc-breakdown li { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+.calc-breakdown span { color: #cfe3dd; }
+.calc-breakdown strong { color: #fff; white-space: nowrap; }
+.calc-result__note { margin: 16px 0 0; color: #cfe3dd; font-size: .8rem; line-height: 1.5; }
+.calc-disclaimer { margin: 12px 0 0; font-size: .82rem; }
+.calc-notes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 26px; }
+@media (max-width: 900px) {
+  .calc-grid { grid-template-columns: 1fr; }
+  .calc-result { position: static; }
+  .calc-notes { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .calc-fields { grid-template-columns: 1fr; }
+}

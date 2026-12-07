@@ -37,6 +37,10 @@
     {
       "source": "/contato",
       "destination": "/contato.html"
+    },
+    {
+      "source": "/calculadora",
+      "destination": "/calculadora.html"
     }
   ],
   "headers": [

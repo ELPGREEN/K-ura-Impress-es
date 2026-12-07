@@ -504,8 +504,19 @@
                   <option value="declaration">Declaração (residência / comparecimento)</option>
                   <option value="receipt">Recibo / Orçamento Kōura (com itens)</option>
                   <option value="contract">Contrato de Prestação de Serviço</option>
+                  <option value="procuracao">Procuração</option>
+                  <option value="vinculo">Declaração de vínculo empregatício</option>
+                  <option value="demissao">Carta de demissão</option>
+                  <option value="locacao">Contrato de locação de imóvel</option>
+                  <option value="requerimento">Requerimento</option>
+                  <option value="nda">Acordo de confidencialidade (NDA)</option>
+                  <option value="loi">Carta de intenção (LOI)</option>
+                  <option value="notificacao">Notificação extrajudicial</option>
+                  <option value="oficio">Ofício / carta convite</option>
+                  <option value="representacao">Contrato de representação comercial</option>
                 </select>
               </label>
+              <p class="account-muted field__hint">Modelos editáveis da Kōura. Documentos jurídicos devem ser revisados por um advogado antes da assinatura.</p>
 
               <fieldset class="docgen__group">
                 <legend>Dados do cliente</legend>
@@ -691,6 +702,199 @@
                 </div>
               </fieldset>
 
+
+              <fieldset class="docgen__group" data-doc-group="procuracao" hidden>
+                <legend>Procuração</legend>
+                <div class="docgen__row">
+                  <label class="field"><span>Documento do outorgante (CPF/RG)</span><input type="text" id="docProcOutorganteDoc" autocomplete="off" /></label>
+                  <label class="field"><span>Nome do outorgado</span><input type="text" id="docProcOutorgado" autocomplete="off" /></label>
+                </div>
+                <div class="docgen__row">
+                  <label class="field"><span>Documento do outorgado</span><input type="text" id="docProcOutorgadoDoc" autocomplete="off" /></label>
+                  <label class="field"><span>Finalidade</span><input type="text" id="docProcFinalidade" placeholder="Representação junto ao banco…" autocomplete="off" /></label>
+                </div>
+                <label class="field"><span>Poderes conferidos</span><textarea id="docProcPoderes" rows="4" placeholder="Representar, assinar, requerer, receber e dar quitação…"></textarea></label>
+                <div class="docgen__row">
+                  <label class="field"><span>Cidade</span><input type="text" id="docProcCity" placeholder="São Paulo/SP" autocomplete="off" /></label>
+                  <label class="field"><span>Data</span><input type="date" id="docProcDate" /></label>
+                </div>
+              </fieldset>
+
+              <fieldset class="docgen__group" data-doc-group="vinculo" hidden>
+                <legend>Declaração de vínculo empregatício</legend>
+                <div class="docgen__row">
+                  <label class="field"><span>Empresa empregadora</span><input type="text" id="docVincEmpresa" autocomplete="off" /></label>
+                  <label class="field"><span>CNPJ da empresa</span><input type="text" id="docVincCnpj" autocomplete="off" /></label>
+                </div>
+                <div class="docgen__row">
+                  <label class="field"><span>CPF do empregado</span><input type="text" id="docVincCpf" autocomplete="off" /></label>
+                  <label class="field"><span>Cargo / função</span><input type="text" id="docVincCargo" autocomplete="off" /></label>
+                </div>
+                <div class="docgen__row">
+                  <label class="field"><span>Data de admissão</span><input type="date" id="docVincAdmissao" /></label>
+                  <label class="field"><span>Jornada / horário</span><input type="text" id="docVincJornada" placeholder="44h semanais" autocomplete="off" /></label>
+                </div>
+                <label class="field"><span>Remuneração (R$)</span><input type="text" id="docVincSalario" inputmode="decimal" placeholder="2.500,00" autocomplete="off" /></label>
+                <div class="docgen__row">
+                  <label class="field"><span>Cidade</span><input type="text" id="docVincCity" placeholder="São Paulo/SP" autocomplete="off" /></label>
+                  <label class="field"><span>Data</span><input type="date" id="docVincDate" /></label>
+                </div>
+              </fieldset>
+
+              <fieldset class="docgen__group" data-doc-group="demissao" hidden>
+                <legend>Carta de demissão</legend>
+                <div class="docgen__row">
+                  <label class="field"><span>Empresa</span><input type="text" id="docDemEmpresa" autocomplete="off" /></label>
+                  <label class="field"><span>Cargo</span><input type="text" id="docDemCargo" autocomplete="off" /></label>
+                </div>
+                <div class="docgen__row">
+                  <label class="field"><span>Data de admissão</span><input type="date" id="docDemAdmissao" /></label>
+                  <label class="field"><span>Último dia de trabalho</span><input type="date" id="docDemUltimoDia" /></label>
+                </div>
+                <label class="field"><span>Aviso prévio</span>
+                  <select id="docDemAviso">
+                    <option>Cumprir aviso prévio</option>
+                    <option>Dispensa do aviso prévio</option>
+                    <option>A combinar</option>
+                  </select>
+                </label>
+                <label class="field"><span>Motivo / observação (opcional)</span><textarea id="docDemMotivo" rows="3"></textarea></label>
+                <div class="docgen__row">
+                  <label class="field"><span>Cidade</span><input type="text" id="docDemCity" placeholder="São Paulo/SP" autocomplete="off" /></label>
+                  <label class="field"><span>Data</span><input type="date" id="docDemDate" /></label>
+                </div>
+              </fieldset>
+
+              <fieldset class="docgen__group" data-doc-group="locacao" hidden>
+                <legend>Contrato de locação</legend>
+                <div class="docgen__row">
+                  <label class="field"><span>Locador</span><input type="text" id="docLocLocador" autocomplete="off" /></label>
+                  <label class="field"><span>CPF/CNPJ do locador</span><input type="text" id="docLocLocadorDoc" autocomplete="off" /></label>
+                </div>
+                <div class="docgen__row">
+                  <label class="field"><span>Locatário</span><input type="text" id="docLocLocatario" autocomplete="off" /></label>
+                  <label class="field"><span>CPF/CNPJ do locatário</span><input type="text" id="docLocLocatarioDoc" autocomplete="off" /></label>
+                </div>
+                <label class="field"><span>Endereço do imóvel</span><textarea id="docLocImovel" rows="2"></textarea></label>
+                <div class="docgen__row">
+                  <label class="field"><span>Prazo</span><input type="text" id="docLocPrazo" placeholder="12 meses" autocomplete="off" /></label>
+                  <label class="field"><span>Aluguel (R$)</span><input type="text" id="docLocAluguel" inputmode="decimal" placeholder="1.500,00" autocomplete="off" /></label>
+                </div>
+                <label class="field"><span>Garantia</span>
+                  <select id="docLocGarantia">
+                    <option>Sem garantia</option>
+                    <option>Caução</option>
+                    <option>Fiador</option>
+                    <option>Seguro-fiança</option>
+                  </select>
+                </label>
+                <div class="docgen__row">
+                  <label class="field"><span>Cidade</span><input type="text" id="docLocCity" placeholder="São Paulo/SP" autocomplete="off" /></label>
+                  <label class="field"><span>Data</span><input type="date" id="docLocDate" /></label>
+                </div>
+              </fieldset>
+
+              <fieldset class="docgen__group" data-doc-group="requerimento" hidden>
+                <legend>Requerimento</legend>
+                <div class="docgen__row">
+                  <label class="field"><span>Órgão / destinatário</span><input type="text" id="docReqOrgao" autocomplete="off" /></label>
+                  <label class="field"><span>Documento do requerente</span><input type="text" id="docReqDoc" autocomplete="off" /></label>
+                </div>
+                <label class="field"><span>Assunto</span><input type="text" id="docReqAssunto" autocomplete="off" /></label>
+                <label class="field"><span>Texto do pedido</span><textarea id="docReqTexto" rows="5"></textarea></label>
+                <label class="field"><span>Anexos (opcional)</span><input type="text" id="docReqAnexos" placeholder="Cópia do RG, comprovante…" autocomplete="off" /></label>
+                <div class="docgen__row">
+                  <label class="field"><span>Cidade</span><input type="text" id="docReqCity" placeholder="São Paulo/SP" autocomplete="off" /></label>
+                  <label class="field"><span>Data</span><input type="date" id="docReqDate" /></label>
+                </div>
+              </fieldset>
+
+              <fieldset class="docgen__group" data-doc-group="nda" hidden>
+                <legend>Acordo de confidencialidade (NDA)</legend>
+                <div class="docgen__row">
+                  <label class="field"><span>Parte 1 (divulgadora)</span><input type="text" id="docNdaParte1" autocomplete="off" /></label>
+                  <label class="field"><span>CPF/CNPJ da parte 1</span><input type="text" id="docNdaParte1Doc" autocomplete="off" /></label>
+                </div>
+                <div class="docgen__row">
+                  <label class="field"><span>Parte 2 (recebedora)</span><input type="text" id="docNdaParte2" autocomplete="off" /></label>
+                  <label class="field"><span>CPF/CNPJ da parte 2</span><input type="text" id="docNdaParte2Doc" autocomplete="off" /></label>
+                </div>
+                <label class="field"><span>Objeto / contexto</span><textarea id="docNdaObjeto" rows="3" placeholder="Avaliação de proposta, parceria, projeto…"></textarea></label>
+                <div class="docgen__row">
+                  <label class="field"><span>Prazo de confidencialidade</span><input type="text" id="docNdaPrazo" placeholder="5 anos" autocomplete="off" /></label>
+                  <label class="field"><span>Data</span><input type="date" id="docNdaDate" /></label>
+                </div>
+                <label class="field"><span>Cidade</span><input type="text" id="docNdaCity" placeholder="São Paulo/SP" autocomplete="off" /></label>
+              </fieldset>
+
+              <fieldset class="docgen__group" data-doc-group="loi" hidden>
+                <legend>Carta de intenção (LOI)</legend>
+                <div class="docgen__row">
+                  <label class="field"><span>Destinatário</span><input type="text" id="docLoiDestinatario" autocomplete="off" /></label>
+                  <label class="field"><span>CNPJ/documento</span><input type="text" id="docLoiDestinatarioDoc" autocomplete="off" /></label>
+                </div>
+                <label class="field"><span>Objeto da intenção</span><textarea id="docLoiObjeto" rows="3"></textarea></label>
+                <label class="field"><span>Condições preliminares</span><textarea id="docLoiCondicoes" rows="4"></textarea></label>
+                <div class="docgen__row">
+                  <label class="field"><span>Prazo / validade</span><input type="text" id="docLoiPrazo" placeholder="30 dias" autocomplete="off" /></label>
+                  <label class="field"><span>Data</span><input type="date" id="docLoiDate" /></label>
+                </div>
+                <label class="field"><span>Cidade</span><input type="text" id="docLoiCity" placeholder="São Paulo/SP" autocomplete="off" /></label>
+              </fieldset>
+
+              <fieldset class="docgen__group" data-doc-group="notificacao" hidden>
+                <legend>Notificação extrajudicial</legend>
+                <div class="docgen__row">
+                  <label class="field"><span>Destinatário</span><input type="text" id="docNotDestinatario" autocomplete="off" /></label>
+                  <label class="field"><span>CPF/CNPJ</span><input type="text" id="docNotDestinatarioDoc" autocomplete="off" /></label>
+                </div>
+                <label class="field"><span>Contrato / obrigação de referência</span><input type="text" id="docNotContrato" autocomplete="off" /></label>
+                <label class="field"><span>Fatos</span><textarea id="docNotFatos" rows="4"></textarea></label>
+                <label class="field"><span>Providência solicitada</span><textarea id="docNotPedido" rows="3"></textarea></label>
+                <div class="docgen__row">
+                  <label class="field"><span>Prazo para resposta</span><input type="text" id="docNotPrazo" placeholder="5 dias úteis" autocomplete="off" /></label>
+                  <label class="field"><span>Data</span><input type="date" id="docNotDate" /></label>
+                </div>
+                <label class="field"><span>Cidade</span><input type="text" id="docNotCity" placeholder="São Paulo/SP" autocomplete="off" /></label>
+              </fieldset>
+
+              <fieldset class="docgen__group" data-doc-group="oficio" hidden>
+                <legend>Ofício / carta convite</legend>
+                <div class="docgen__row">
+                  <label class="field"><span>Destinatário</span><input type="text" id="docOfDestinatario" autocomplete="off" /></label>
+                  <label class="field"><span>Órgão / empresa</span><input type="text" id="docOfOrgao" autocomplete="off" /></label>
+                </div>
+                <label class="field"><span>Assunto</span><input type="text" id="docOfAssunto" autocomplete="off" /></label>
+                <label class="field"><span>Texto</span><textarea id="docOfTexto" rows="5"></textarea></label>
+                <label class="field"><span>Anexos (opcional)</span><input type="text" id="docOfAnexos" autocomplete="off" /></label>
+                <div class="docgen__row">
+                  <label class="field"><span>Cidade</span><input type="text" id="docOfCity" placeholder="São Paulo/SP" autocomplete="off" /></label>
+                  <label class="field"><span>Data</span><input type="date" id="docOfDate" /></label>
+                </div>
+              </fieldset>
+
+              <fieldset class="docgen__group" data-doc-group="representacao" hidden>
+                <legend>Contrato de representação comercial</legend>
+                <div class="docgen__row">
+                  <label class="field"><span>Representada</span><input type="text" id="docRepRepresentada" autocomplete="off" /></label>
+                  <label class="field"><span>CNPJ da representada</span><input type="text" id="docRepRepresentadaDoc" autocomplete="off" /></label>
+                </div>
+                <div class="docgen__row">
+                  <label class="field"><span>Representante</span><input type="text" id="docRepRepresentante" autocomplete="off" /></label>
+                  <label class="field"><span>CPF/CNPJ do representante</span><input type="text" id="docRepRepresentanteDoc" autocomplete="off" /></label>
+                </div>
+                <label class="field"><span>Zona / território</span><input type="text" id="docRepZona" autocomplete="off" /></label>
+                <label class="field"><span>Poderes</span><textarea id="docRepPoderes" rows="3"></textarea></label>
+                <div class="docgen__row">
+                  <label class="field"><span>Comissão</span><input type="text" id="docRepComissao" placeholder="8% sobre o valor" autocomplete="off" /></label>
+                  <label class="field"><span>Prazo</span><input type="text" id="docRepPrazo" placeholder="12 meses" autocomplete="off" /></label>
+                </div>
+                <div class="docgen__row">
+                  <label class="field"><span>Cidade</span><input type="text" id="docRepCity" placeholder="São Paulo/SP" autocomplete="off" /></label>
+                  <label class="field"><span>Data</span><input type="date" id="docRepDate" /></label>
+                </div>
+              </fieldset>
+
               <p class="account-muted field__hint">“Anexar ao pedido” aparece quando o gerador é aberto pelo botão <strong>Gerar documento</strong> de um pedido. Rascunhos ficam salvos neste navegador.</p>
               <div class="docgen__actions">
                 <button type="button" class="btn btn--primary" id="docPrintBtn">Imprimir / Salvar PDF</button>
@@ -868,9 +1072,9 @@
   <!-- Área de impressão: só o documento sai no PDF -->
   <div id="printRoot" aria-hidden="true"></div>
 
-  <script src="assets/js/config.js?v=20261233"></script>
-  <script src="assets/js/icons.js?v=20261233"></script>
-  <script src="assets/js/services.js?v=20261233"></script>
-  <script src="admin.js?v=20261233"></script>
+  <script src="assets/js/config.js?v=20261234"></script>
+  <script src="assets/js/icons.js?v=20261234"></script>
+  <script src="assets/js/services.js?v=20261234"></script>
+  <script src="admin.js?v=20261234"></script>
 </body>
 </html>

@@ -407,12 +407,107 @@ CONTATO = r'''<main id="inicio" tabindex="-1">
     </section>
   </main>'''
 
+CALCULADORA = r'''<main id="inicio" tabindex="-1">
+    <section class="page-hero">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Você está aqui">
+          <a href="/">Início</a><span aria-hidden="true">/</span><span aria-current="page">Calculadora</span>
+        </nav>
+        <span class="eyebrow"><span data-icon="calculator"></span> Orçamento de impressão</span>
+        <h1>Calculadora de impressão</h1>
+        <p class="page-hero__desc">Escolha o papel, a cor, o número de páginas e o acabamento. A estimativa aparece na hora; o valor final é confirmado pelo WhatsApp após conferirmos o arquivo.</p>
+        <div class="page-hero__actions">
+          <a class="btn btn--ghost-light" href="/servicos">Ver catálogo <span data-icon="arrow"></span></a>
+          <a class="btn btn--ghost-light js-wa" href="#" target="_blank" rel="noopener"><span data-icon="whatsapp"></span> Falar no WhatsApp</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--soft">
+      <div class="container">
+        <div class="calc-grid">
+          <form class="account-card calc-card" id="printCalc" aria-label="Dados para calcular a impressão">
+            <div class="calc-card__head">
+              <span class="eyebrow"><span data-icon="printer"></span> Seu material</span>
+              <h2>Monte a estimativa</h2>
+              <p class="account-muted">Os valores são uma referência. Arquivos com muitas imagens, cores especiais ou sangria podem exigir ajuste.</p>
+            </div>
+            <div class="calc-fields">
+              <label class="field">
+                <span>Papel</span>
+                <select name="paper">
+                  <option value="a4-75">A4 sulfite 75g</option>
+                  <option value="a4-90">A4 sulfite 90g</option>
+                  <option value="a4-couche">A4 couché 170g</option>
+                  <option value="a3-75">A3 sulfite 75g</option>
+                  <option value="a3-couche">A3 couché 170g</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Cor</span>
+                <select name="color">
+                  <option value="bw">Preto e branco</option>
+                  <option value="color">Colorido</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Impressão</span>
+                <select name="sides">
+                  <option value="single">Somente frente</option>
+                  <option value="double">Frente e verso</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Acabamento</span>
+                <select name="finish">
+                  <option value="none">Sem acabamento</option>
+                  <option value="grampo">Grampo</option>
+                  <option value="espiral">Espiral</option>
+                  <option value="capa">Capa + espiral</option>
+                  <option value="plastificar">Plastificação</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Páginas do arquivo</span>
+                <input type="number" name="pages" min="1" max="999" step="1" value="1" inputmode="numeric" />
+              </label>
+              <label class="field">
+                <span>Cópias</span>
+                <input type="number" name="copies" min="1" max="999" step="1" value="1" inputmode="numeric" />
+              </label>
+            </div>
+            <div class="account-form__actions">
+              <a class="btn btn--whatsapp" id="printWhatsApp" href="#" target="_blank" rel="noopener"><span data-icon="whatsapp"></span> Confirmar no WhatsApp</a>
+              <button type="button" class="btn btn--ghost btn--sm" id="printReset">Limpar</button>
+            </div>
+            <p class="account-muted calc-disclaimer">Atendimento exclusivo pelo WhatsApp · 09:00 às 13:00 · +55 11 99542-5863.</p>
+          </form>
+
+          <aside class="calc-result" aria-live="polite">
+            <div id="printResult">
+              <p class="calc-result__label">Estimativa</p>
+              <p class="calc-result__total">R$ 0,00</p>
+              <p class="calc-result__unit">Preencha os dados ao lado.</p>
+            </div>
+          </aside>
+        </div>
+
+        <div class="calc-notes">
+          <article class="page-card"><span data-icon="doc"></span><h3>Envie o arquivo</h3><p>PDF é o formato mais seguro. Também aceitamos Word, JPG e PNG legíveis.</p></article>
+          <article class="page-card"><span data-icon="shieldcheck"></span><h3>Conferência antes</h3><p>Checamos páginas, orientação, margens e se a impressão é frente e verso.</p></article>
+          <article class="page-card"><span data-icon="clock"></span><h3>Prazo combinado</h3><p>Materiais grandes ou com acabamento especial têm prazo confirmado no atendimento.</p></article>
+        </div>
+      </div>
+    </section>
+  </main>'''
+
 PAGES = [
     ("categorias.html", "/categorias", "Categorias | Kōura Impressões", "Categorias de serviços da Kōura Impressões: Gov.br, documentos, empresa, impressão, digital e acessórios.", "og-categorias.jpg", CATEGORIAS),
     ("servicos.html", "/servicos", "Serviços e preços | Kōura Impressões", "Catálogo completo da Kōura Impressões: currículo, Gov.br, passaporte, MEI, certidões, contratos e impressão.", "og-servicos.jpg", SERVICOS),
     ("como-funciona.html", "/como-funciona", "Como funciona | Kōura Impressões", "Veja como funciona o atendimento da Kōura Impressões em 3 passos, documentos, prazos e pagamento.", "og-como-funciona.jpg", COMO_FUNCIONA),
     ("sobre.html", "/sobre", "Sobre | Kōura Impressões", "Conheça a Kōura Impressões, a nova fase da R&B Copiadora: atendimento humano, documentos e impressão.", "og-sobre.jpg", SOBRE),
     ("contato.html", "/contato", "Contato | Kōura Impressões", "Fale com a Kōura Impressões pelo WhatsApp +55 11 99542-5863, das 09:00 às 13:00.", "og-contato.jpg", CONTATO),
+    ("calculadora.html", "/calculadora", "Calculadora de impressão | Kōura Impressões", "Calcule uma estimativa de impressão por papel, cor, páginas, cópias e acabamento. Confirme o valor final pelo WhatsApp.", "og-calculadora.jpg", CALCULADORA),
 ]
 
 

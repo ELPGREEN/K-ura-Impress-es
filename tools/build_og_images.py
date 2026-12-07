@@ -98,6 +98,12 @@ PAGES = {
         "title": "Produtos e acessórios",
         "sub": "Carregadores, fones, pen drives e itens para o dia a dia.",
     },
+    "calculadora": {
+        "bg": "assets/img/services/lanhouse-1440.webp",
+        "eyebrow": "ORÇAMENTO",
+        "title": "Calculadora de impressão",
+        "sub": "Papel, cor, páginas, cópias e acabamento com estimativa na hora.",
+    },
     "privacidade": {
         "bg": "assets/img/services/scanner-1440.webp",
         "eyebrow": "PRIVACIDADE",
