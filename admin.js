@@ -3178,23 +3178,83 @@
         if (el) { el.addEventListener('input', updatePcQuote); el.addEventListener('change', updatePcQuote); }
       });
 
+      const pcPriceState = document.getElementById('pcPriceState');
+      const setPriceState = (custom) => {
+        if (!pcPriceState) return;
+        pcPriceState.textContent = custom ? 'Tabela personalizada' : 'Tabela padrão';
+        pcPriceState.classList.toggle('is-custom', Boolean(custom));
+      };
       const renderPcPriceEditor = () => {
         const prices = window.KouraPrintQuote.PRICES;
         const html = [];
+
+        html.push(`<section class="price-group">
+          <h3>1. Papel e impressão</h3>
+          <p>Valor por página impressa, em reais.</p>
+          <div class="price-table">
+            <div class="price-table__head"><span>Papel</span><span>P&amp;B</span><span>Colorido</span></div>`);
         Object.keys(prices.paper).forEach((key) => {
           const paper = prices.paper[key];
-          html.push(`<label class="field"><span>${paper.label} · P&amp;B</span><input type="number" min="0" step="0.01" id="pp-paper-${key}-bw" value="${paper.bw.toFixed(2)}" /></label>`);
-          html.push(`<label class="field"><span>${paper.label} · Color</span><input type="number" min="0" step="0.01" id="pp-paper-${key}-color" value="${paper.color.toFixed(2)}" /></label>`);
+          html.push(`<div class="price-row">
+            <strong>${paper.label}</strong>
+            <label class="price-input"><span>R$</span><input type="number" min="0" step="0.01" id="pp-paper-${key}-bw" value="${paper.bw.toFixed(2)}" aria-label="${paper.label} preto e branco" /></label>
+            <label class="price-input"><span>R$</span><input type="number" min="0" step="0.01" id="pp-paper-${key}-color" value="${paper.color.toFixed(2)}" aria-label="${paper.label} colorido" /></label>
+          </div>`);
         });
-        html.push(`<label class="field"><span>Frente e verso (fator)</span><input type="number" min="1" max="3" step="0.01" id="pp-sides" value="${prices.sides.double.factor.toFixed(2)}" /></label>`);
+        html.push('</div></section>');
+
+        html.push(`<section class="price-group">
+          <h3>2. Frente e verso</h3>
+          <p>Multiplicador aplicado ao valor da página. Ex.: <b>1,70</b> = 70% a mais.</p>
+          <div class="price-row price-row--single">
+            <strong>Fator de frente e verso</strong>
+            <label class="price-input"><input type="number" min="1" max="3" step="0.01" id="pp-sides" value="${prices.sides.double.factor.toFixed(2)}" aria-label="Fator de frente e verso" /><span>x</span></label>
+          </div>
+        </section>`);
+
+        html.push(`<section class="price-group">
+          <h3>3. Acabamentos</h3>
+          <p>Valor por cópia, exceto plastificação, que é por página.</p>
+          <div class="price-table price-table--finish">
+            <div class="price-table__head"><span>Acabamento</span><span>Valor</span><span>Cobrança</span></div>`);
         Object.keys(prices.finish).forEach((key) => {
-          html.push(`<label class="field"><span>${prices.finish[key].label}</span><input type="number" min="0" step="0.01" id="pp-finish-${key}" value="${prices.finish[key].price.toFixed(2)}" /></label>`);
+          const finish = prices.finish[key];
+          if (key === 'none') {
+            html.push(`<div class="price-row"><strong>${finish.label}</strong><span class="price-fixed">Incluído</span><span class="price-unit">—</span></div>`);
+            return;
+          }
+          html.push(`<div class="price-row">
+            <strong>${finish.label}</strong>
+            <label class="price-input"><span>R$</span><input type="number" min="0" step="0.01" id="pp-finish-${key}" value="${finish.price.toFixed(2)}" aria-label="${finish.label}" /></label>
+            <span class="price-unit">${key === 'plastificar' ? 'por página' : 'por cópia'}</span>
+          </div>`);
         });
+        html.push('</div></section>');
+
+        html.push(`<section class="price-group">
+          <h3>4. Descontos por volume</h3>
+          <p>Percentual de desconto sobre a impressão a partir da quantidade de páginas.</p>
+          <div class="price-table price-table--discount">
+            <div class="price-table__head"><span>A partir de</span><span>Desconto</span><span></span></div>`);
         prices.quantity.forEach((tier) => {
           if (tier.min === 1) return;
-          html.push(`<label class="field"><span>Desconto ${tier.min}+ páginas (%)</span><input type="number" min="1" max="100" step="1" id="pp-qty-${tier.min}" value="${Math.round(tier.factor * 100)}" /></label>`);
+          html.push(`<div class="price-row">
+            <strong>${tier.min} páginas</strong>
+            <label class="price-input"><input type="number" min="0" max="100" step="1" id="pp-qty-${tier.min}" value="${Math.round(tier.factor * 100)}" aria-label="Desconto a partir de ${tier.min} páginas" /><span>%</span></label>
+            <span class="price-unit">desconto</span>
+          </div>`);
         });
-        html.push(`<label class="field"><span>Pedido mínimo (R$)</span><input type="number" min="0" step="0.01" id="pp-minimum" value="${prices.minimum.toFixed(2)}" /></label>`);
+        html.push('</div></section>');
+
+        html.push(`<section class="price-group">
+          <h3>5. Pedido mínimo</h3>
+          <p>Valor mínimo cobrado por um pedido de impressão.</p>
+          <div class="price-row price-row--single">
+            <strong>Valor mínimo do pedido</strong>
+            <label class="price-input"><span>R$</span><input type="number" min="0" step="0.01" id="pp-minimum" value="${prices.minimum.toFixed(2)}" aria-label="Pedido mínimo" /></label>
+          </div>
+        </section>`);
+
         pcPriceFields.innerHTML = html.join('');
       };
       const readPcPriceEditor = () => {
@@ -3223,13 +3283,6 @@
       const setPcStatus = (text) => { if (pcPriceStatus) pcPriceStatus.textContent = text; };
       renderPcPriceEditor();
 
-      const pcApply = document.getElementById('pcPriceApply');
-      if (pcApply) pcApply.addEventListener('click', () => {
-        window.KouraPrintQuote.applyPrices(readPcPriceEditor());
-        updatePcQuote();
-        window.dispatchEvent(new Event('koura-prices-changed'));
-        setPcStatus('Preços aplicados ao cálculo.');
-      });
       const pcSave = document.getElementById('pcPriceSave');
       if (pcSave) pcSave.addEventListener('click', async () => {
         pcSave.disabled = true;
@@ -3247,6 +3300,7 @@
           updatePcQuote();
           window.dispatchEvent(new Event('koura-prices-changed'));
           setPcStatus('Tabela salva e aplicada na loja.');
+          setPriceState(true);
         } catch (err) {
           setPcStatus('Erro: ' + err.message);
         } finally {
@@ -3266,13 +3320,22 @@
           updatePcQuote();
           window.dispatchEvent(new Event('koura-prices-changed'));
           setPcStatus('Tabela restaurada ao padrão.');
+          setPriceState(false);
         } catch (err) {
           setPcStatus('Erro: ' + err.message);
         } finally {
           pcReset.disabled = false;
         }
       });
-      window.addEventListener('koura-prices-loaded', () => { renderPcPriceEditor(); updatePcQuote(); });
+      window.addEventListener('koura-prices-loaded', (event) => {
+        renderPcPriceEditor();
+        updatePcQuote();
+        if (event && event.detail && typeof event.detail.custom === 'boolean') setPriceState(event.detail.custom);
+      });
+      fetch('/api/print-prices', { cache: 'no-store' })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => { if (data && typeof data.custom === 'boolean') setPriceState(data.custom); })
+        .catch(() => {});
       updatePcQuote();
     }
 

@@ -214,7 +214,7 @@ Vou enviar o arquivo por aqui.`;
     .then((data) => {
       if (!data || !data.prices) return;
       applyPrices(data.prices);
-      window.dispatchEvent(new CustomEvent('koura-prices-loaded'));
+      window.dispatchEvent(new CustomEvent('koura-prices-loaded', { detail: { custom: Boolean(data.custom) } }));
       if (form) renderPublic();
     })
     .catch(() => { /* mantém PRINT_PRICES padrão */ });

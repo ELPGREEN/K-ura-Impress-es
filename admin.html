@@ -6,7 +6,7 @@
   <title>Admin | Kōura Impressões</title>
   <meta name="robots" content="noindex, nofollow" />
   <meta name="theme-color" content="#0e4b45" />
-  <link rel="icon" href="favicon.png?v=20261247" type="image/png" sizes="64x64" />
+  <link rel="icon" href="favicon.png?v=20261248" type="image/png" sizes="64x64" />
   <link rel="stylesheet" href="assets/css/styles.css" />
 </head>
 <body class="admin-body">
@@ -476,17 +476,27 @@
                 <label class="field"><span>Cópias</span><input type="number" id="pcCopies" min="1" max="999" value="1" /></label>
               </div>
               <p class="admin-quote__result">Estimativa: <strong id="pcTotal">R$ 0,00</strong></p>
-              <p class="account-muted">Esta simulação não cria pedido. Para criar, use <strong>Pedidos &amp; CRM → + Novo pedido manual</strong>.</p>
+              <p class="account-muted">A simulação usa a tabela salva. Ela não cria pedido; para criar, use <strong>Pedidos &amp; CRM → + Novo pedido manual</strong>.</p>
             </section>
 
-            <section class="account-card">
-              <h2>Tabela de preços</h2>
-              <p class="account-muted">Papel/gramatura P&amp;B e colorido, frente e verso, acabamentos, descontos por volume e pedido mínimo.</p>
-              <div id="pcPriceFields" class="admin-price-grid"></div>
-              <div class="admin-quote__price-actions">
-                <button type="button" class="btn btn--ghost btn--xs" id="pcPriceApply">Aplicar no cálculo</button>
-                <button type="button" class="btn btn--primary btn--xs" id="pcPriceSave">Salvar tabela</button>
-                <button type="button" class="btn btn--ghost btn--xs" id="pcPriceReset">Restaurar padrão</button>
+            <section class="account-card price-panel">
+              <div class="price-panel__head">
+                <div>
+                  <h2>Tabela de preços</h2>
+                  <p class="account-muted">É esta tabela que a calculadora pública e o pedido manual usam.</p>
+                </div>
+                <span class="price-state" id="pcPriceState">Carregando…</span>
+              </div>
+
+              <div class="price-howto">
+                <strong>Como alterar:</strong> edite os campos abaixo e clique em <b>Salvar tabela</b>. Os valores são em reais (R$), por página ou por cópia, como indicado em cada grupo.
+              </div>
+
+              <div id="pcPriceFields" class="price-editor"></div>
+
+              <div class="price-actions">
+                <button type="button" class="btn btn--primary" id="pcPriceSave">Salvar tabela</button>
+                <button type="button" class="btn btn--ghost" id="pcPriceReset">Restaurar padrão</button>
                 <span class="admin-quote__price-status" id="pcPriceStatus" role="status" aria-live="polite"></span>
               </div>
             </section>
@@ -1323,10 +1333,10 @@
   <!-- Área de impressão: só o documento sai no PDF -->
   <div id="printRoot" aria-hidden="true"></div>
 
-  <script src="assets/js/config.js?v=20261247"></script>
-  <script src="assets/js/icons.js?v=20261247"></script>
-  <script src="assets/js/services.js?v=20261247"></script>
-  <script src="assets/js/calculadora.js?v=20261247"></script>
-  <script src="admin.js?v=20261247"></script>
+  <script src="assets/js/config.js?v=20261248"></script>
+  <script src="assets/js/icons.js?v=20261248"></script>
+  <script src="assets/js/services.js?v=20261248"></script>
+  <script src="assets/js/calculadora.js?v=20261248"></script>
+  <script src="admin.js?v=20261248"></script>
 </body>
 </html>
