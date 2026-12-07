@@ -6,12 +6,12 @@ const {
   readJsonBody,
   sendJson,
   rejectCrossOrigin,
-} = require('./_lib/auth');
-const { rateLimit, getClientIp, hasRedis, redisGet, redisCommand } = require('./_lib/redis');
-const { createOrder } = require('./_lib/orders-store');
-const { getPrices, savePrices, resetPrices, normalize, calculateQuote } = require('./_lib/print-prices');
-const { recordAudit, pick } = require('./_lib/audit');
-const { authorize } = require('./_lib/rbac');
+} = require('../_lib/auth');
+const { rateLimit, getClientIp, hasRedis, redisGet, redisCommand } = require('../_lib/redis');
+const { createOrder } = require('../_lib/orders-store');
+const { getPrices, savePrices, resetPrices, normalize, calculateQuote } = require('../_lib/print-prices');
+const { recordAudit, pick } = require('../_lib/audit');
+const { authorize } = require('../_lib/rbac');
 
 function cleanStr(v, max) {
   return String(v == null ? '' : v).trim().slice(0, max);

@@ -5,10 +5,10 @@ const {
   readJsonBody,
   sendJson,
   rejectCrossOrigin,
-} = require('./_lib/auth');
-const { hasCap } = require('./_lib/rbac');
-const { redisGet, redisSet, redisDel, hasRedis, rateLimit, getClientIp } = require('./_lib/redis');
-const { recordAudit } = require('./_lib/audit');
+} = require('../_lib/auth');
+const { hasCap } = require('../_lib/rbac');
+const { redisGet, redisSet, redisDel, hasRedis, rateLimit, getClientIp } = require('../_lib/redis');
+const { recordAudit } = require('../_lib/audit');
 
 const KEY_PREFIX = 'koura:image:';
 const MAX_BYTES = 700 * 1024;

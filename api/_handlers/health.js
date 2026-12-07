@@ -1,6 +1,6 @@
 // api/health.js - Monitor de banco (Upstash Redis) para o painel admin
-const { hasRedis, getRedisSource, redisCommand } = require('./_lib/redis');
-const { getStaffSession, sendJson } = require('./_lib/auth');
+const { hasRedis, getRedisSource, redisCommand } = require('../_lib/redis');
+const { getStaffSession, sendJson } = require('../_lib/auth');
 
 module.exports = async function handler(req, res) {
   try {

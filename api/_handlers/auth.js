@@ -10,11 +10,11 @@ const {
   hashPassword,
   normalizeEmail,
   rejectCrossOrigin,
-} = require('./_lib/auth');
-const { rateLimit, getClientIp } = require('./_lib/redis');
-const { recordAudit } = require('./_lib/audit');
-const { capsFor, normalizeRole } = require('./_lib/rbac');
-const { getUser, saveUser, ownerEmail } = require('./_lib/users');
+} = require('../_lib/auth');
+const { rateLimit, getClientIp } = require('../_lib/redis');
+const { recordAudit } = require('../_lib/audit');
+const { capsFor, normalizeRole } = require('../_lib/rbac');
+const { getUser, saveUser, ownerEmail } = require('../_lib/users');
 
 // Hash descartável para igualar o custo quando o e-mail não existe.
 const DUMMY_HASH = hashPassword('koura-dummy-password');

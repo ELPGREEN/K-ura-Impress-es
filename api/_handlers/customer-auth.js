@@ -12,8 +12,8 @@ const {
   readJsonBody,
   sendJson,
   rejectCrossOrigin,
-} = require('./_lib/auth');
-const { redisGet, redisSet, rateLimit, getClientIp, hasRedis } = require('./_lib/redis');
+} = require('../_lib/auth');
+const { redisGet, redisSet, rateLimit, getClientIp, hasRedis } = require('../_lib/redis');
 
 function customerKey(email) {
   return `koura:customer:${normalizeEmail(email)}`;

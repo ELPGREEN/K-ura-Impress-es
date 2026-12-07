@@ -1,9 +1,9 @@
 // api/catalog.js - Catálogo gerenciável (base estática + overrides no Redis)
-const { getStaffSession, readJsonBody, sendJson, rejectCrossOrigin } = require('./_lib/auth');
-const { redisGet, redisSet, hasRedis } = require('./_lib/redis');
-const { recordAudit, pick } = require('./_lib/audit');
-const { authorize, hasCap } = require('./_lib/rbac');
-const BASE_SERVICES = require('./_lib/catalog-base.json');
+const { getStaffSession, readJsonBody, sendJson, rejectCrossOrigin } = require('../_lib/auth');
+const { redisGet, redisSet, hasRedis } = require('../_lib/redis');
+const { recordAudit, pick } = require('../_lib/audit');
+const { authorize, hasCap } = require('../_lib/rbac');
+const BASE_SERVICES = require('../_lib/catalog-base.json');
 
 const KEY = 'koura:catalog:items';
 const CATEGORIES = ['gov', 'docs', 'emp', 'impressao', 'digital', 'produtos'];

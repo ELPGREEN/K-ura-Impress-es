@@ -1,9 +1,9 @@
 // api/customers.js - Cadastros + pedidos (visão unificada para o admin)
-const { sendJson, normalizeEmail, isValidEmail, readJsonBody, rejectCrossOrigin } = require('./_lib/auth');
-const { authorize } = require('./_lib/rbac');
-const { redisGet, redisSet, redisUnlink, redisCommand, hasRedis } = require('./_lib/redis');
-const { listOrders, saveOrder } = require('./_lib/orders-store');
-const { recordAudit, pick } = require('./_lib/audit');
+const { sendJson, normalizeEmail, isValidEmail, readJsonBody, rejectCrossOrigin } = require('../_lib/auth');
+const { authorize } = require('../_lib/rbac');
+const { redisGet, redisSet, redisUnlink, redisCommand, hasRedis } = require('../_lib/redis');
+const { listOrders, saveOrder } = require('../_lib/orders-store');
+const { recordAudit, pick } = require('../_lib/audit');
 
 const MAX_CUSTOMERS = 5000;
 const MGET_CHUNK = 100;

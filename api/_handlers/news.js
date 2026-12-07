@@ -1,7 +1,7 @@
 // api/news.js - Novidades, propagandas e promoções (banner + cards no Redis)
-const { getStaffSession, readJsonBody, sendJson, rejectCrossOrigin } = require('./_lib/auth');
-const { authorize, hasCap } = require('./_lib/rbac');
-const { redisGet, redisSet, hasRedis } = require('./_lib/redis');
+const { getStaffSession, readJsonBody, sendJson, rejectCrossOrigin } = require('../_lib/auth');
+const { authorize, hasCap } = require('../_lib/rbac');
+const { redisGet, redisSet, hasRedis } = require('../_lib/redis');
 
 const KEY = 'koura:news:v1';
 const MAX_ITEMS = 200;

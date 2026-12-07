@@ -1,8 +1,8 @@
 // api/audit.js - leitura do trilho de auditoria (somente admin)
-const { sendJson } = require('./_lib/auth');
-const { authorize } = require('./_lib/rbac');
-const { hasRedis } = require('./_lib/redis');
-const { listAudit, toCsv } = require('./_lib/audit');
+const { sendJson } = require('../_lib/auth');
+const { authorize } = require('../_lib/rbac');
+const { hasRedis } = require('../_lib/redis');
+const { listAudit, toCsv } = require('../_lib/audit');
 
 module.exports = async function handler(req, res) {
   try {

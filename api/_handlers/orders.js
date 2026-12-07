@@ -7,12 +7,12 @@ const {
   readJsonBody,
   sendJson,
   rejectCrossOrigin,
-} = require('./_lib/auth');
-const { redisGet, redisCommand, rateLimit, getClientIp, hasRedis } = require('./_lib/redis');
-const { listOrders, getOrder, createOrder, saveOrder } = require('./_lib/orders-store');
-const { priceItems } = require('./_lib/order-pricing');
-const { recordAudit } = require('./_lib/audit');
-const { hasCap, touchesFinance, touchesOperations } = require('./_lib/rbac');
+} = require('../_lib/auth');
+const { redisGet, redisCommand, rateLimit, getClientIp, hasRedis } = require('../_lib/redis');
+const { listOrders, getOrder, createOrder, saveOrder } = require('../_lib/orders-store');
+const { priceItems } = require('../_lib/order-pricing');
+const { recordAudit } = require('../_lib/audit');
+const { hasCap, touchesFinance, touchesOperations } = require('../_lib/rbac');
 
 const PAYMENT_METHODS = ['pix', 'dinheiro', 'cartao', 'isento', ''];
 const PAYMENT_PREFERENCES = ['a_combinar', 'pix', 'dinheiro', 'cartao'];

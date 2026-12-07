@@ -6,9 +6,9 @@ const {
   normalizeEmail,
   isValidEmail,
   hashPassword,
-} = require('./_lib/auth');
-const { hasRedis } = require('./_lib/redis');
-const { authorize, ROLES } = require('./_lib/rbac');
+} = require('../_lib/auth');
+const { hasRedis } = require('../_lib/redis');
+const { authorize, ROLES } = require('../_lib/rbac');
 const {
   listUsers,
   getUser,
@@ -18,8 +18,8 @@ const {
   makeUser,
   validateNewUser,
   ownerEmail,
-} = require('./_lib/users');
-const { recordAudit } = require('./_lib/audit');
+} = require('../_lib/users');
+const { recordAudit } = require('../_lib/audit');
 
 module.exports = async function handler(req, res) {
   try {
@@ -117,7 +117,7 @@ module.exports = async function handler(req, res) {
 
       // Se o próprio usuário mudou papel/senha, reemite o cookie para não cair.
       if ((sessionChanged || passwordChanged) && email === normalizeEmail(staff.email) && patch.active !== false) {
-        const { setAdminCookie } = require('./_lib/auth');
+        const { setAdminCookie } = require('../_lib/auth');
         setAdminCookie(res, {
           sub: patch.email,
           role: patch.role,

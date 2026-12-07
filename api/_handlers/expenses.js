@@ -1,10 +1,10 @@
 // api/expenses.js - Gastos/saídas operacionais (admin)
 // Chave única: koura:expenses:v1. Migra automaticamente as antigas chaves mensais.
 const crypto = require('crypto');
-const { readJsonBody, sendJson, rejectCrossOrigin } = require('./_lib/auth');
-const { authorize } = require('./_lib/rbac');
-const { redisGet, redisSet, redisCommand, hasRedis } = require('./_lib/redis');
-const { recordAudit, pick } = require('./_lib/audit');
+const { readJsonBody, sendJson, rejectCrossOrigin } = require('../_lib/auth');
+const { authorize } = require('../_lib/rbac');
+const { redisGet, redisSet, redisCommand, hasRedis } = require('../_lib/redis');
+const { recordAudit, pick } = require('../_lib/audit');
 
 const KEY = 'koura:expenses:v1';
 const MIGRATION_KEY = 'koura:expenses:migrated:v1';
