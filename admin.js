@@ -2362,7 +2362,7 @@
   function renderCatalogAdmin() {
     const wrap = document.getElementById('catalogList');
     if (!wrap) return;
-    const allItems = mergedCatalog();
+    const allItems = mergedCatalog().filter((s) => s.book !== true);
     setNavBadge('navBadgeCatalog', allItems.filter((s) => catalogStatus(s) === 'active').length);
     const items = allItems.filter((s) => {
       const status = catalogStatus(s);
@@ -2425,7 +2425,11 @@
     const dialog = document.getElementById('catalogDialog');
     const content = document.getElementById('catalogContent');
     if (!dialog || !content) return;
-    const cats = (window.CATEGORIES || []).map((c) => `<option value="${c.id}" ${item && item.category === c.id ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('');
+    const isBook = Boolean(item && item.book === true);
+    const cats = (window.CATEGORIES || [])
+      .filter((c) => c.id !== 'livros' || isBook)
+      .map((c) => `<option value="${c.id}" ${item && item.category === c.id ? 'selected' : ''}>${escapeHtml(c.name)}</option>`)
+      .join('');
     const details = item && Array.isArray(item.details) ? item.details.join('\n') : '';
     // Biblioteca de imagens locais: serviços e categorias, sem repetir caminhos.
     const imageLibrary = [];
@@ -2450,8 +2454,8 @@
       <div class="admin-profile">
         <div class="admin-profile__head">
           <div>
-            <span class="eyebrow">Catálogo</span>
-            <h2 id="catalogTitle">${item ? 'Editar item' : 'Novo item'}</h2>
+            <span class="eyebrow">${isBook ? 'Livraria' : 'Catálogo'}</span>
+            <h2 id="catalogTitle">${item ? (isBook ? 'Editar livro' : 'Editar item') : 'Novo item'}</h2>
             <p class="account-muted">${item ? escapeHtml(item.id) : 'O ID será gerado pelo nome.'}</p>
           </div>
           <button type="button" class="js-close-catalog" aria-label="Fechar">×</button>
@@ -2508,7 +2512,7 @@
             <label class="field"><span>Ordem em destaque (menor aparece antes)</span><input type="number" name="featuredOrder" min="0" max="999" step="1" value="${item && item.featuredOrder != null ? item.featuredOrder : ''}" placeholder="0" /></label>
             <label class="field"><span>Selo curto (ex.: Carro-Chefe, Mais Pedido)</span><input type="text" name="badge" maxlength="40" value="${item ? escapeHtml(item.badge || '') : ''}" placeholder="Carro-Chefe" /></label>
           </div>
-          <label class="checkout-check"><input type="checkbox" name="featured" ${item && item.featured ? 'checked' : ''} /> Exibir em Serviços em Destaque na loja (a ordem só vale com o destaque ligado)</label>
+          <label class="checkout-check"><input type="checkbox" name="featured" ${item && item.featured ? 'checked' : ''} /> ${isBook ? 'Exibir em destaque na Livraria' : 'Exibir em Serviços em Destaque na loja'} (a ordem só vale com o destaque ligado)</label>
           <label class="field"><span>Status na loja</span>
             <select name="status">
               <option value="active" ${status === 'active' ? 'selected' : ''}>Ativo — aparece na loja</option>
@@ -3377,12 +3381,6 @@
     });
     const refreshLibrary = document.getElementById('refreshLibraryBtn');
     if (refreshLibrary) refreshLibrary.addEventListener('click', loadLibraryAdmin);
-    const libraryManage = document.getElementById('libraryManageBtn');
-    if (libraryManage) libraryManage.addEventListener('click', () => {
-      const tab = document.getElementById('tabBtnCatalog');
-      if (tab) tab.click();
-      if (libraryStatus) libraryStatus.textContent = 'Use Produtos & Serviços para editar os livros.';
-    });
     const libraryTab = document.getElementById('tabBtnLibrary');
     if (libraryTab) libraryTab.addEventListener('click', loadLibraryAdmin);
     if (librarySearch) librarySearch.addEventListener('input', renderLibraryBooks);

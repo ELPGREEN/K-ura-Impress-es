@@ -263,7 +263,7 @@ python3 tools/build_biblioteca.py
 python3 tools/build_catalog_base.py
 ```
 
-- O admin edita preço, condição, estoque, SKU, localização, descrição e disponibilidade em **Produtos & Serviços**. O CSV continua sendo a fonte para importação em massa e capas.
+- O admin edita preço, condição, estoque, SKU, localização, descrição e disponibilidade na aba **Livraria**. Os livros não aparecem em **Produtos & Serviços**. O CSV continua sendo a fonte para importação em massa e capas.
 - A ativação da livraria fica em `/admin` → **Livraria** e é salva em `koura:store:settings:v1`.
 
 ### Planilhas internas e referências do HD
