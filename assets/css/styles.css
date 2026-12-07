@@ -1567,6 +1567,9 @@ html { scroll-behavior: auto; }
 [data-reveal] { opacity: 1; transform: none; }
 }
 
+.logo__official { display: block; height: 56px; width: auto; object-fit: contain; }
+.footer .logo__official { height: 72px; background: #fff; padding: 6px 10px; border-radius: 12px; }
+
 /* =========================================================
 Logo em imagem + páginas de categoria
 ========================================================= */
@@ -1580,6 +1583,8 @@ Logo em imagem + páginas de categoria
     box-shadow: 0 7px 18px -10px rgba(6, 45, 42, 0.55);
 }
 .footer .logo__mark--img { border-color: rgba(255, 255, 255, 0.28); }
+.logo__mark--official { object-fit: contain; background: transparent; border: 0; box-shadow: none; }
+.footer .logo__mark--official { background: #fff; padding: 4px; border-radius: 12px; }
 
 .cat-card { color: inherit; cursor: pointer; }
 

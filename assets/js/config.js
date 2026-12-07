@@ -6,7 +6,7 @@ window.SITE_CONFIG = {
   brand: "Kōura Impressões",
   // Domínio canônico usado em links, metadados e compartilhamento.
   siteUrl: "https://kouradigital.com",
-  tagline: "Serviços administrativos, documentos e impressão",
+  tagline: "Serviços de Auxílio Digital à População & Presentes",
   legalName: "Kōura Impressões",
   cnpj: "",
 

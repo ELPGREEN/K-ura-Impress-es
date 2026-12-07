@@ -26,6 +26,12 @@ FONT_BOLD = "/System/Library/Fonts/Supplemental/Arial Bold.ttf"
 FONT_REG = "/System/Library/Fonts/Supplemental/Arial.ttf"
 
 PAGES = {
+    "home": {
+        "bg": "assets/img/hero-woman.webp",
+        "eyebrow": "KŌURA IMPRESSÕES",
+        "title": "Sua burocracia resolvida, do documento ao digital.",
+        "sub": "Gov.br, passaporte, MEI, currículos, certidões, impressão e presentes.",
+    },
     "categorias": {
         "bg": "assets/img/hero-woman.webp",
         "eyebrow": "CATEGORIAS",
@@ -175,14 +181,12 @@ def build(name: str, cfg: dict) -> Path:
     img = Image.alpha_composite(bg.convert("RGBA"), overlay)
     d = ImageDraw.Draw(img)
 
-    # Logo + marca.
-    logo = Image.open(ROOT / "assets/img/koura-logo.png").convert("RGBA")
-    logo.thumbnail((78, 78), Image.LANCZOS)
-    img.alpha_composite(logo, (64, 56))
-    brand = font(FONT_BOLD, 30)
-    d.text((164, 66), "Kōura Impressões", font=brand, fill=WHITE)
-    tag = font(FONT_REG, 13)
-    draw_tracked(d, (166, 108), "SERVIÇOS ADMINISTRATIVOS · DOCUMENTOS · IMPRESSÃO", tag, MUTED, 1)
+    # Logo oficial em cartão creme para contraste no fundo escuro.
+    logo = Image.open(ROOT / "assets/img/koura-logo-compact.png").convert("RGBA")
+    logo.thumbnail((280, 100), Image.LANCZOS)
+    card = (48, 32, 48 + logo.width + 36, 32 + logo.height + 30)
+    d.rounded_rectangle(card, radius=14, fill=(247, 245, 239, 255))
+    img.alpha_composite(logo, (48 + 18, 32 + 15))
 
     # Linha de destaque / sobrancelha.
     d.rounded_rectangle([64, 186, 136, 192], radius=3, fill=GOLD)

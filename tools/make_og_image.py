@@ -100,7 +100,7 @@ def draw_copy(img: Image.Image) -> None:
     d = ImageDraw.Draw(img)
     left = 72
 
-    logo = Image.open(ROOT / "assets" / "img" / "koura-logo.png").convert("RGBA")
+    logo = Image.open(ROOT / "assets" / "img" / "koura-logo-compact.png").convert("RGBA")
     logo = logo.resize((82, 82), Image.LANCZOS)
     img.alpha_composite(logo, (left, 54))
 

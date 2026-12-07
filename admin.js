@@ -4180,7 +4180,7 @@
     return `
       <article class="doc-sheet doc-receipt">
         <header class="doc-receipt__head">
-          <div class="doc-receipt__brand">KŌURA IMPRESSÕES<span>Serviços administrativos, documentos e impressão</span></div>
+          <div class="doc-receipt__brand">KŌURA IMPRESSÕES<span>Serviços de Auxílio Digital à População & Presentes</span></div>
           <div class="doc-receipt__phone">+55 11 99542-5863<br/>Atendimento exclusivo via WhatsApp</div>
         </header>
 
