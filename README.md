@@ -238,7 +238,7 @@ Requer **Upstash Redis** + variáveis na Vercel: `KV_REST_API_URL`/`KV_REST_API_
 
 ### Calculadora de impressão (`/calculadora`)
 - Estima papel, cor, frente/verso, páginas, cópias e acabamento; mostra total, valor por página/cópia e leva o resumo para o WhatsApp.
-- A mesma memória de cálculo aparece no **pedido manual do `/admin`** (“Calculadora rápida de impressão”), preenchendo itens e valor do pedido.
+- A mesma memória de cálculo aparece no **pedido manual do `/admin`** (“Calculadora rápida de impressão”): “Usar no pedido” preenche itens, descrição técnica, valor do serviço, resumo completo em observações e, quando o pagamento é Pago, o sinal pago — mantendo `paidAmount` e `payments[]` coerentes.
 - Tabela de preços editável em `assets/js/calculadora.js` (`PRINT_PRICES`); o valor final é confirmado no atendimento.
 - Página com canonical, Open Graph próprio e link no menu/rodapé.
 
@@ -250,7 +250,7 @@ Requer **Upstash Redis** + variáveis na Vercel: `KV_REST_API_URL`/`KV_REST_API_
 ### Gerador de documentos — modelos A4
 - 11 modelos: currículos, carta de apresentação, declaração, recibo/orçamento, contrato de prestação, procuração, vínculo, requerimento, demissão, locação, compra e venda, NDA, LOI, notificação, ofício e representação.
 - Seletor com categorias (**Pessoal & Geral**, **Financeiro & Recibos**, **Empresarial & Contratos**) e busca rápida por nome.
-- Autopreenchimento de nome, contato, protocolo, valor e data a partir do cliente/pedido; rascunho e publicação em `/conta`.
+- Autopreenchimento de nome, contato, CPF/CNPJ (campo comum), protocolo, valor e data a partir do cliente/pedido; rascunhos antigos de outro cliente são ignorados ao trocar de cliente. Rascunho e publicação em `/conta`.
 
 ### Documentos empresariais (novos serviços)
 - **NDA / Acordo de confidencialidade** — proteção de informações em negociações e parcerias.
