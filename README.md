@@ -239,6 +239,7 @@ Requer **Upstash Redis** + variáveis na Vercel: `KV_REST_API_URL`/`KV_REST_API_
 ### Calculadora de impressão (`/calculadora`)
 - Estima papel, cor, frente/verso, páginas, cópias e acabamento; mostra total, valor por página/cópia e leva o resumo para o WhatsApp.
 - A mesma memória de cálculo aparece no **pedido manual do `/admin`** (“Calculadora rápida de impressão”): “Usar no pedido” preenche itens, descrição técnica, valor do serviço, resumo completo em observações e, quando o pagamento é Pago, o sinal pago — mantendo `paidAmount` e `payments[]` coerentes.
+- **Tabela de preços editável** na própria calculadora do admin (seção recolhível): papel/gramatura P&B e colorido, frente e verso, acabamentos, descontos por volume e pedido mínimo. “Aplicar” recalcula o orçamento; “Salvar” persiste em `koura:print-prices:v1` via `PUT /api/print-prices`; “Restaurar padrão” remove a customização. A loja pública lê os preços salvos e faz fallback para `PRINT_PRICES`.
 - Tabela de preços editável em `assets/js/calculadora.js` (`PRINT_PRICES`); o valor final é confirmado no atendimento.
 - Página com canonical, Open Graph próprio e link no menu/rodapé.
 
@@ -260,6 +261,10 @@ Requer **Upstash Redis** + variáveis na Vercel: `KV_REST_API_URL`/`KV_REST_API_
 - **Contrato de representação comercial** — poderes, zona, comissões e prazo.
 - **Planilhas digitais**: fluxo de caixa personalizado, Pacote MEI Essencial e Pacote Loja/Estoque (XLSX sem macros, com uma rodada de ajustes).
 - Todos com preço **sob consulta** no catálogo; a entrega é combinada pelo WhatsApp. Modelos de referência ficam em `referencia-hd/documentos-base/` e os templates do gerador serão implementados na próxima etapa.
+
+### `/admin` — navegação, documentos e conforto
+- **Menu sanfona**: recolhível no desktop (trilho de ícones com 64 px) e no mobile (mostra/oculta a navegação); preferência salva em `localStorage`, sem overflow horizontal.
+- **Zoom da prévia A4**: Ajustar, 75%, 100%, − e +; aplica `zoom` apenas na tela. `#printRoot` e `@media print` mantêm A4 real.
 
 ### `/admin` — Financeiro e clientes
 - **Três dimensões por pedido**: pagamento (`unpaid/partial/paid`), funil (Novo → Aguardando Dados → Em Andamento → **Pronto** → Concluído/Cancelado) e **arquivamento** (com confirmação se houver saldo).
