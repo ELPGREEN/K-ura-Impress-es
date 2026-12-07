@@ -604,6 +604,7 @@
     const isTeam = which === 'team';
     const isHelp = which === 'help';
     const isPrices = which === 'prices';
+    const isLibrary = which === 'library';
     const btnOverview = $('#tabBtnOverview');
     const btnFinance = $('#tabBtnFinance');
     const btnOrders = $('#tabBtnOrders');
@@ -615,6 +616,7 @@
     const btnTeam = $('#tabBtnTeam');
     const btnHelp = $('#tabBtnHelp');
     const btnPrices = $('#tabBtnPrices');
+    const btnLibrary = $('#tabBtnLibrary');
     const panelOverview = $('#tabOverview');
     const panelFinance = $('#tabFinance');
     const panelOrders = $('#tabOrders');
@@ -626,6 +628,7 @@
     const panelTeam = $('#tabTeam');
     const panelHelp = $('#tabHelp');
     const panelPrices = $('#tabPrices');
+    const panelLibrary = $('#tabLibrary');
     if (!btnOrders || !btnDocs) return;
     if (btnOverview) btnOverview.classList.toggle('is-active', isOverview);
     if (btnFinance) btnFinance.classList.toggle('is-active', isFinance);
@@ -638,6 +641,7 @@
     if (btnTeam) btnTeam.classList.toggle('is-active', isTeam);
     if (btnHelp) btnHelp.classList.toggle('is-active', isHelp);
     if (btnPrices) btnPrices.classList.toggle('is-active', isPrices);
+    if (btnLibrary) btnLibrary.classList.toggle('is-active', isLibrary);
     if (btnOverview) btnOverview.setAttribute('aria-selected', isOverview ? 'true' : 'false');
     if (btnFinance) btnFinance.setAttribute('aria-selected', isFinance ? 'true' : 'false');
     btnOrders.setAttribute('aria-selected', isOrders ? 'true' : 'false');
@@ -649,6 +653,7 @@
     if (btnTeam) btnTeam.setAttribute('aria-selected', isTeam ? 'true' : 'false');
     if (btnHelp) btnHelp.setAttribute('aria-selected', isHelp ? 'true' : 'false');
     if (btnPrices) btnPrices.setAttribute('aria-selected', isPrices ? 'true' : 'false');
+    if (btnLibrary) btnLibrary.setAttribute('aria-selected', isLibrary ? 'true' : 'false');
     if (panelOverview) panelOverview.hidden = !isOverview;
     if (panelFinance) panelFinance.hidden = !isFinance;
     panelOrders.hidden = !isOrders;
@@ -660,13 +665,15 @@
     if (panelTeam) panelTeam.hidden = !isTeam;
     if (panelHelp) panelHelp.hidden = !isHelp;
     if (panelPrices) panelPrices.hidden = !isPrices;
-    [btnOverview, btnFinance, btnOrders, btnDocs, btnContacts, btnCatalog, btnNews, btnAudit, btnTeam, btnHelp, btnPrices].forEach((btn) => {
+    if (panelLibrary) panelLibrary.hidden = !isLibrary;
+    [btnOverview, btnFinance, btnOrders, btnDocs, btnContacts, btnCatalog, btnNews, btnAudit, btnTeam, btnHelp, btnPrices, btnLibrary].forEach((btn) => {
       if (btn) btn.tabIndex = btn.classList.contains('is-active') ? 0 : -1;
     });
     if (isOverview) renderDashboard();
     if (isFinance) { renderFinance(); renderExpenses(); }
     if (isContacts) { if (!clientsLoaded) loadClients(); else { renderContacts(); renderDashboard(); } }
     if (isCatalog) loadCatalogAdmin();
+    if (isLibrary) { loadCatalogAdmin(); }
     if (isNews) loadNewsAdmin();
     if (isAudit && !auditLoaded) loadAudit();
     if (isTeam && !teamLoaded) loadUsers();
@@ -2930,6 +2937,7 @@
     const btnTeam = $('#tabBtnTeam');
     const btnHelp = $('#tabBtnHelp');
     const btnPrices = $('#tabBtnPrices');
+    const btnLibrary = $('#tabBtnLibrary');
     if (btnOverview) btnOverview.addEventListener('click', () => showTab('overview'));
     if (btnFinance) btnFinance.addEventListener('click', () => showTab('finance'));
     if (btnOrders) btnOrders.addEventListener('click', () => showTab('orders'));
@@ -2941,6 +2949,7 @@
     if (btnTeam) btnTeam.addEventListener('click', () => showTab('team'));
     if (btnHelp) btnHelp.addEventListener('click', () => showTab('help'));
     if (btnPrices) btnPrices.addEventListener('click', () => showTab('prices'));
+    if (btnLibrary) btnLibrary.addEventListener('click', () => showTab('library'));
     window.__kouraShowTab = showTab;
 
     const openPricesBtn = document.getElementById('openPricesBtn');
