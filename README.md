@@ -190,6 +190,8 @@ Requer **Upstash Redis** + variáveis na Vercel: `KV_REST_API_URL`/`KV_REST_API_
 - Cadastro/login por e-mail e senha (mostrar/ocultar), sessão `HttpOnly` e logout.
 - Pedidos vinculados ao e-mail **ou** WhatsApp do perfil, com protocolo `KOU-...`, data, itens e etiqueta do funil (Novo, Aguardando Dados, Em Andamento, Aguardando Pagamento, Concluído, Cancelado).
 - **Valor fechado** exibido quando o admin lança; senão, total estimado.
+- **Acompanhamento visual**: barra de progresso (Recebido → Documentos → Em produção → Pronto → Concluído), previsão de entrega, código/link de rastreio e **linha do tempo** com o histórico de status, pagamento, prazo, rastreio e entrega.
+- **Miniaturas dos itens** no resumo do pedido (imagem do catálogo; inicial do serviço como fallback).
 - **Refazer pedido** em 1 clique: repõe os itens no carrinho, preenche nome/WhatsApp e gera novo protocolo no checkout.
 - Atalho de WhatsApp por pedido já citando o protocolo (envio de PDF/foto/Pix).
 - Perfil salvo (nome, WhatsApp, observações padrão) usado para preencher o checkout.

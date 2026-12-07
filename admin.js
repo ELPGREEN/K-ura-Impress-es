@@ -686,19 +686,9 @@
         }
         sel.disabled = true;
         try {
-          await api('/api/orders', { method: 'PATCH', body: JSON.stringify({ protocol, status, reason }) });
-          if (current) {
-            current.status = status;
-            if (status === 'cancelado') {
-              current.canceledAt = new Date().toISOString();
-              current.canceledBy = 'admin';
-              current.cancelReason = reason;
-            } else {
-              current.canceledAt = null;
-              current.canceledBy = '';
-              current.cancelReason = '';
-            }
-          }
+          const data = await api('/api/orders', { method: 'PATCH', body: JSON.stringify({ protocol, status, reason }) });
+          const idx = allOrders.findIndex((x) => x.protocol === protocol);
+          if (idx !== -1 && data.order) allOrders[idx] = data.order;
           renderStats(allOrders);
           renderFinance();
           showAlert(`Pedido ${protocol} atualizado para "${statusLabel(status)}".`, 'success');
@@ -789,6 +779,28 @@
     });
   }
 
+  function orderHistoryHtml(order) {
+    const list = Array.isArray(order.history) ? order.history : [];
+    if (!list.length) return '';
+    const labels = {
+      created: 'Pedido recebido', status: 'Status', payment: 'Pagamento',
+      cancel: 'Cancelamento', due: 'Previsão', tracking: 'Rastreio', deliverable: 'Documento',
+    };
+    const payLabels = { unpaid: 'Não pago', partial: 'Parcial', paid: 'Pago' };
+    const rows = list.slice().reverse().slice(0, 12).map((e) => {
+      let detail = labels[e.type] || 'Atualização';
+      if (e.type === 'due') {
+        detail = `Previsão: ${e.from || '—'} → ${e.to || '—'}`;
+      } else if (e.type === 'payment') {
+        detail += `: ${payLabels[e.from] || e.from || '—'} → ${payLabels[e.to] || e.to || '—'}`;
+      } else if (e.from || e.to) {
+        detail += `: ${statusLabel(e.from) || e.from || '—'} → ${statusLabel(e.to) || e.to || '—'}`;
+      }
+      return `<li><time>${escapeHtml(fmtDate(e.at))}</time> <span>${escapeHtml(detail)}</span>${e.note ? `<span class="muted"> — ${escapeHtml(e.note)}</span>` : ''}</li>`;
+    }).join('');
+    return `<details class="admin-order-history"><summary>Linha do tempo (${list.length})</summary><ol>${rows}</ol></details>`;
+  }
+
   function renderOrder(order) {
     const items = (order.items || []).map((it) => {
       const total = it.unitPrice != null ? fmtMoney(it.unitPrice * it.qty) : 'Consultar';
@@ -849,6 +861,8 @@
           <span><strong>E-mail:</strong> ${escapeHtml(order.email || '—')}</span>
           <span><strong>Pagamento pref.:</strong> ${escapeHtml(PREF_LABELS[order.paymentPreference] || 'A combinar')}</span>
           <span><strong>Entrega:</strong> ${escapeHtml(DELIVERY_LABELS[order.deliveryMethod] || 'WhatsApp')}${order.deliveryNotes ? ' · ' + escapeHtml(order.deliveryNotes) : ''}</span>
+          ${order.expectedAt ? `<span><strong>Previsão:</strong> ${escapeHtml(new Date(order.expectedAt + 'T12:00:00').toLocaleDateString('pt-BR'))}</span>` : ''}
+          ${order.trackingUrl ? `<span><strong>Rastreio:</strong> <a href="${escapeHtml(order.trackingUrl)}" target="_blank" rel="noopener">abrir link</a></span>` : order.trackingCode ? `<span><strong>Rastreio:</strong> ${escapeHtml(order.trackingCode)}</span>` : ''}
           ${order.status === 'cancelado' && order.canceledAt ? `<span><strong>Cancelado:</strong> ${fmtDate(order.canceledAt)}${order.canceledBy ? ' · ' + (order.canceledBy === 'customer' ? 'pelo cliente' : 'pelo admin') : ''}</span>` : ''}
           ${Array.isArray(order.financeAudit) && order.financeAudit.length ? `<span><strong>Auditoria fin.:</strong> ${order.financeAudit.length} alteração(ões)</span>` : ''}
           ${phone ? `<button type="button" class="btn btn--ghost btn--xs js-history" data-phone="${escapeHtml(phone)}">Histórico (${hist})</button>` : ''}
@@ -858,6 +872,7 @@
         ${order.adminNote ? `<p class="admin-order-notes"><strong>Nota interna:</strong> ${escapeHtml(order.adminNote)}</p>` : ''}
         ${order.cancelReason ? `<p class="admin-order-notes"><strong>Motivo do cancelamento:</strong> ${escapeHtml(order.cancelReason)}</p>` : ''}
         ${order.deliverable ? `<p class="admin-order-notes"><strong>Entregável:</strong> ${escapeHtml(order.deliverable.title)} (${order.deliverable.published ? 'publicado' : 'oculto'})</p>` : ''}
+        ${orderHistoryHtml(order)}
 
         <ul class="order-card__items">${items || '<li><span>—</span></li>'}</ul>
 
@@ -1798,6 +1813,10 @@
           <label class="field"><span>Nome</span><input type="text" name="name" value="${escapeHtml(order.customerName || '')}" /></label>
           <label class="field"><span>WhatsApp (com DDD)</span><input type="tel" name="phone" value="${escapeHtml(order.whatsapp || '')}" /></label>
           <label class="field"><span>E-mail</span><input type="email" name="email" value="${escapeHtml(order.email || '')}" /></label>
+          <div class="docgen__row">
+            <label class="field"><span>Previsão de entrega</span><input type="date" name="expectedAt" value="${escapeHtml(order.expectedAt || '')}" /></label>
+            <label class="field"><span>Rastreio (código ou link)</span><input type="text" name="tracking" value="${escapeHtml(order.trackingCode || order.trackingUrl || '')}" placeholder="Código ou https://…" /></label>
+          </div>
           <label class="field"><span>Itens</span><textarea name="items" rows="4">${escapeHtml(itemsText)}</textarea></label>
           <div class="account-form__actions">
             <button type="submit" class="btn btn--primary btn--sm">Salvar pedido</button>
@@ -1817,6 +1836,9 @@
         customerName: form.name.value.trim(),
         whatsapp: form.phone.value.trim(),
         email: form.email.value.trim(),
+        expectedAt: form.expectedAt.value || null,
+        trackingCode: /^https?:\/\//i.test(form.tracking.value.trim()) ? '' : form.tracking.value.trim(),
+        trackingUrl: /^https?:\/\//i.test(form.tracking.value.trim()) ? form.tracking.value.trim() : '',
         items,
       };
       try {

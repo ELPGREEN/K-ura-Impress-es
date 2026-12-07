@@ -86,6 +86,13 @@
 - [x] Admin publica pelo diálogo ou pelo gerador (“Anexar ao pedido”).
 - [x] Cliente abre/baixa em `/conta`; rascunhos não aparecem para o cliente.
 
+## Acompanhamento do pedido
+- [x] Histórico `history[]` gravado no pedido: criação, status, pagamento, previsão, rastreio, cancelamento e documento entregue (teto de 60 eventos).
+- [x] `/conta`: barra de progresso, previsão de entrega, rastreio clicável, linha do tempo e miniaturas dos itens.
+- [x] Admin: edição de previsão (`expectedAt`) e rastreio (código ou link) no diálogo do pedido; linha do tempo no card.
+- [ ] Fatura/recibo para download no cofre do cliente e detalhe de transportadora/balcão de retirada.
+- [ ] Notificação automática ao cliente quando o status muda.
+
 ## P2 — qualidade
 - [ ] Refatorar `admin.js` (≈2.200 linhas; dois módulos com `showTab`) em `finance.js`, `contacts.js`, `generator.js`.
 - [x] Checagem estática `python3 tools/qa_check.py` (sintaxe JS, HTML, links, arquivos críticos) e Lighthouse 100/100/100 (a11y, boas práticas, SEO).

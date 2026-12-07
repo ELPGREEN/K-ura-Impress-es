@@ -21,6 +21,26 @@
   const accountCartBadge = $('#accountCartBadge');
   const accountOrdersBadge = $('#accountOrdersBadge');
 
+  const IMAGE_BY_ID = new Map();
+  let catalogImagesLoaded = false;
+  const TRACK_STEPS = [
+    { key: 'recebido', label: 'Recebido' },
+    { key: 'aguardando_documentos', label: 'Documentos' },
+    { key: 'em_andamento', label: 'Em produção' },
+    { key: 'pronto', label: 'Pronto' },
+    { key: 'concluido', label: 'Concluído' },
+  ];
+  const HISTORY_LABEL = {
+    created: 'Pedido recebido',
+    status: 'Status atualizado',
+    payment: 'Pagamento atualizado',
+    cancel: 'Pedido cancelado',
+    due: 'Previsão atualizada',
+    tracking: 'Rastreio atualizado',
+    deliverable: 'Documento entregue',
+  };
+  const PAY_LABEL = { unpaid: 'Não pago', partial: 'Parcial/Sinal', paid: 'Pago', sinal_50: 'Sinal 50%' };
+
   const ACCOUNT_TABS = [
     { key: 'orders', hash: 'pedidos', btn: 'tabBtnAccountOrders', panel: 'tabAccountOrders' },
     { key: 'cart', hash: 'carrinho', btn: 'tabBtnAccountCart', panel: 'tabAccountCart' },
@@ -303,10 +323,29 @@
     }
   }
 
+  async function loadCatalogImages() {
+    if (catalogImagesLoaded) return;
+    catalogImagesLoaded = true;
+    try {
+      const res = await fetch('/api/catalog', { cache: 'no-store' });
+      if (!res.ok) return;
+      const data = await res.json();
+      const items = data.catalog || data.items || [];
+      items.forEach((item) => {
+        if (item && item.id && item.image) IMAGE_BY_ID.set(item.id, item.image);
+      });
+    } catch {
+      // Miniaturas são um extra; falha não bloqueia a conta.
+    }
+  }
+
   async function loadOrders() {
     ordersList.innerHTML = '<p class="account-muted">Carregando pedidos…</p>';
     try {
-      const data = await api('/api/orders', { method: 'GET' });
+      const [data] = await Promise.all([
+        api('/api/orders', { method: 'GET' }),
+        loadCatalogImages(),
+      ]);
       const orders = data.orders || [];
       if (!orders.length) {
         ordersList.innerHTML = '<p class="account-muted">Você ainda não tem pedidos. <a href="/servicos">Ver serviços</a></p>';
@@ -349,10 +388,102 @@
     return String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   }
 
+  function fmtDateOnly(value) {
+    if (!value) return '—';
+    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(value));
+    if (m) return `${m[3]}/${m[2]}/${m[1]}`;
+    const d = new Date(value);
+    if (Number.isNaN(d.getTime())) return String(value);
+    return d.toLocaleDateString('pt-BR');
+  }
+
+  function stepIndex(status) {
+    if (status === 'aguardando_pagamento') return 3;
+    const idx = TRACK_STEPS.findIndex((s) => s.key === status);
+    return idx === -1 ? 0 : idx;
+  }
+
+  function renderSteps(order) {
+    if (order.status === 'cancelado') {
+      return `<p class="order-track__cancel">Pedido cancelado${order.canceledAt ? ` em ${fmtDate(order.canceledAt)}` : ''}.</p>`;
+    }
+    const current = stepIndex(order.status);
+    const steps = TRACK_STEPS.map((step, i) => {
+      const cls = i < current ? 'is-done' : i === current ? 'is-current' : '';
+      return `<li class="order-step ${cls}"><span class="order-step__dot" aria-hidden="true"></span><span class="order-step__label">${step.label}</span></li>`;
+    }).join('');
+    return `<ol class="order-steps" aria-label="Progresso do pedido">${steps}</ol>`;
+  }
+
+  function renderTracking(order) {
+    const bits = [];
+    if (order.expectedAt && order.status !== 'concluido' && order.status !== 'cancelado') {
+      bits.push(`<span class="order-track__eta"><strong>Previsão:</strong> ${escapeHtml(fmtDateOnly(order.expectedAt))}</span>`);
+    }
+    if (order.status === 'concluido') {
+      bits.push('<span class="order-track__eta"><strong>Concluído</strong></span>');
+    }
+    if (order.trackingUrl) {
+      bits.push(`<a class="order-track__link" href="${escapeHtml(order.trackingUrl)}" target="_blank" rel="noopener">Acompanhar entrega</a>`);
+    } else if (order.trackingCode) {
+      bits.push(`<span class="order-track__code"><strong>Rastreio:</strong> ${escapeHtml(order.trackingCode)}</span>`);
+    }
+    return bits.length ? `<p class="order-track__meta">${bits.join('')}</p>` : '';
+  }
+
+  function historyLabel(entry) {
+    const base = HISTORY_LABEL[entry.type] || 'Atualização';
+    if (entry.type === 'status' || entry.type === 'cancel') {
+      const from = statusLabel(entry.from);
+      const to = statusLabel(entry.to);
+      return `${base}: ${from} → ${to}`;
+    }
+    if (entry.type === 'payment') {
+      const from = PAY_LABEL[entry.from] || entry.from || '—';
+      const to = PAY_LABEL[entry.to] || entry.to || '—';
+      return `${base}: ${from} → ${to}`;
+    }
+    if (entry.type === 'due') {
+      return `${base}: ${fmtDateOnly(entry.from)} → ${fmtDateOnly(entry.to)}`;
+    }
+    if (entry.type === 'deliverable' && entry.note) {
+      return `${base}: ${entry.note}`;
+    }
+    return base;
+  }
+
+  function renderTimeline(order) {
+    const history = Array.isArray(order.history) ? order.history : [];
+    if (!history.length) return '';
+    const items = history.slice().reverse().slice(0, 8).map((entry) => `
+      <li class="order-history__item">
+        <span class="order-history__dot" aria-hidden="true"></span>
+        <div>
+          <p class="order-history__label">${escapeHtml(historyLabel(entry))}</p>
+          ${entry.note && entry.type !== 'deliverable' ? `<p class="order-history__note">${escapeHtml(entry.note)}</p>` : ''}
+          <time class="order-history__when">${escapeHtml(fmtDate(entry.at))}</time>
+        </div>
+      </li>`).join('');
+    return `
+      <details class="order-history">
+        <summary>Histórico do pedido (${history.length})</summary>
+        <ol class="order-history__list">${items}</ol>
+      </details>`;
+  }
+
+  function itemThumb(item) {
+    const image = IMAGE_BY_ID.get(item.id);
+    if (image) {
+      return `<img class="order-item__thumb" src="${escapeHtml(image)}" alt="" width="40" height="40" loading="lazy" />`;
+    }
+    const initial = String(item.name || '?').trim().slice(0, 1).toUpperCase() || '?';
+    return `<span class="order-item__thumb order-item__thumb--fallback" aria-hidden="true">${escapeHtml(initial)}</span>`;
+  }
+
   function renderOrder(order) {
     const items = (order.items || []).map((it) => {
       const total = it.unitPrice != null ? fmtMoney(it.unitPrice * it.qty) : 'Consultar';
-      return `<li><span>${it.qty}x ${escapeHtml(it.name)}</span><span>${total}</span></li>`;
+      return `<li class="order-item"><span class="order-item__thumb-wrap">${itemThumb(it)}</span><span class="order-item__name">${it.qty}x ${escapeHtml(it.name)}</span><span class="order-item__price">${total}</span></li>`;
     }).join('');
     const itemsAttr = escapeHtml(JSON.stringify((order.items || []).map((it) => ({ id: it.id, qty: it.qty }))));
     const hasFinal = order.finalPrice != null;
@@ -371,6 +502,10 @@
             <span class="payment-tag payment-tag--${escapeHtml(order.paymentStatus === 'sinal_50' ? 'partial' : order.paymentStatus || 'unpaid')}">${escapeHtml(payLabel(order))}</span>
           </div>
         </div>
+        <div class="order-track">
+          ${renderSteps(order)}
+          ${renderTracking(order)}
+        </div>
         <ul class="order-card__items">${items || '<li><span>—</span></li>'}</ul>
         <p class="order-card__meta">
           Pagamento: ${escapeHtml(PREF_LABELS[order.paymentPreference] || 'A combinar')}
@@ -387,6 +522,7 @@
             ${order.deliverable.format === 'link' ? 'Abrir link' : 'Abrir documento'}
           </button>
         </div>` : ''}
+        ${renderTimeline(order)}
         <div class="order-card__foot order-card__foot--wrap">
           ${valueLine}
           <div class="order-card__actions">

@@ -72,6 +72,34 @@ function nowIso() {
   return new Date().toISOString();
 }
 
+function pushHistory(order, entry) {
+  if (!order || typeof order !== 'object') return;
+  order.history = Array.isArray(order.history) ? order.history : [];
+  order.history.push({ at: entry.at || nowIso(), ...entry });
+  if (order.history.length > 60) order.history = order.history.slice(-60);
+}
+
+const HISTORY_LABELS = {
+  created: 'Pedido recebido',
+  status: 'Status atualizado',
+  payment: 'Pagamento atualizado',
+  cancel: 'Pedido cancelado',
+  due: 'Prazo atualizado',
+  tracking: 'Rastreio atualizado',
+  deliverable: 'Documento publicado',
+};
+
+function publicHistory(order) {
+  const list = Array.isArray(order.history) ? order.history : [];
+  if (list.length) return list.slice(-40);
+  const fallback = [];
+  if (order.createdAt) fallback.push({ at: order.createdAt, type: 'created', by: 'system' });
+  if (order.updatedAt && order.updatedAt !== order.createdAt) {
+    fallback.push({ at: order.updatedAt, type: 'status', by: 'system', to: order.status || 'recebido' });
+  }
+  return fallback;
+}
+
 function makeProtocol() {
   const d = new Date();
   const y = d.getFullYear();
@@ -114,6 +142,9 @@ function orderAuditSnapshot(order) {
     canceledAt: order.canceledAt || null,
     canceledBy: order.canceledBy || '',
     cancelReason: order.cancelReason || '',
+    expectedAt: order.expectedAt || null,
+    trackingCode: order.trackingCode || '',
+    trackingUrl: order.trackingUrl || '',
     items: (order.items || []).map((it) => ({ id: it.id, name: it.name, qty: it.qty, unitPrice: it.unitPrice })),
     deliverable: order.deliverable
       ? {
@@ -192,6 +223,10 @@ function publicOrder(order, { includeContact = true, admin = false } = {}) {
     paymentPreference: order.paymentPreference || 'a_combinar',
     deliveryMethod: order.deliveryMethod || 'whatsapp',
     deliveryNotes: order.deliveryNotes || '',
+    expectedAt: order.expectedAt || null,
+    trackingCode: order.trackingCode || '',
+    trackingUrl: order.trackingUrl || '',
+    history: publicHistory(order),
     deliverable: order.deliverable && (admin || order.deliverable.published)
       ? { ...order.deliverable }
       : null,
@@ -370,6 +405,7 @@ module.exports = async function handler(req, res) {
         deliveryMethod,
         deliveryNotes,
       };
+      pushHistory(order, { at: order.createdAt, type: 'created', by: customer && customer.email ? 'customer' : 'guest', to: reqStatus });
 
       let created = false;
       for (let attempt = 0; attempt < 8 && !created; attempt += 1) {
@@ -455,6 +491,13 @@ module.exports = async function handler(req, res) {
         order.canceledBy = 'customer';
         order.cancelReason = cleanStr(body.reason, 300);
         order.updatedAt = nowIso();
+        pushHistory(order, {
+          type: 'cancel',
+          by: 'customer',
+          from: beforeAudit.status || 'recebido',
+          to: 'cancelado',
+          note: order.cancelReason || '',
+        });
         await saveOrder(order);
         await recordAudit(req, {
           actor: 'customer',
@@ -476,6 +519,11 @@ module.exports = async function handler(req, res) {
         paymentStatus: order.paymentStatus,
         finalPrice: order.finalPrice,
       };
+      const beforeStatus = order.status;
+      const beforePayStatus = String(order.paymentStatus || '');
+      const beforeExpectedAt = order.expectedAt || null;
+      const beforeTracking = `${order.trackingCode || ''}|${order.trackingUrl || ''}`;
+      const beforeDeliverablePublished = Boolean(order.deliverable && order.deliverable.published);
 
       if (body.paymentPreference !== undefined) {
         const pp = cleanStr(body.paymentPreference, 20);
@@ -489,6 +537,27 @@ module.exports = async function handler(req, res) {
       }
       if (body.deliveryNotes !== undefined) {
         order.deliveryNotes = cleanStr(body.deliveryNotes, 500);
+      }
+      if (body.expectedAt !== undefined) {
+        const raw = cleanStr(body.expectedAt, 10);
+        if (!raw) {
+          order.expectedAt = null;
+        } else {
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(raw) || Number.isNaN(Date.parse(`${raw}T12:00:00`))) {
+            return sendJson(res, 400, { error: 'Previsão de entrega inválida (use AAAA-MM-DD).' });
+          }
+          order.expectedAt = raw;
+        }
+      }
+      if (body.trackingCode !== undefined) {
+        order.trackingCode = cleanStr(body.trackingCode, 120);
+      }
+      if (body.trackingUrl !== undefined) {
+        const url = cleanStr(body.trackingUrl, 500);
+        if (url && !/^https?:\/\//i.test(url)) {
+          return sendJson(res, 400, { error: 'Link de rastreio inválido (use https://).' });
+        }
+        order.trackingUrl = url;
       }
       if (body.deliverable !== undefined) {
         if (body.deliverable === null) {
@@ -688,6 +757,28 @@ module.exports = async function handler(req, res) {
         order.financeAudit = Array.isArray(order.financeAudit) ? order.financeAudit : [];
         finChanged.forEach((c) => order.financeAudit.push({ ...c, at: nowIso(), by: 'admin' }));
         if (order.financeAudit.length > 100) order.financeAudit = order.financeAudit.slice(-100);
+      }
+
+      if (order.status !== beforeStatus) {
+        pushHistory(order, {
+          type: order.status === 'cancelado' ? 'cancel' : 'status',
+          by: 'admin',
+          from: beforeStatus,
+          to: order.status,
+          note: order.status === 'cancelado' ? (order.cancelReason || '') : '',
+        });
+      }
+      if (String(order.paymentStatus || '') !== beforePayStatus) {
+        pushHistory(order, { type: 'payment', by: 'admin', from: beforePayStatus, to: String(order.paymentStatus || '') });
+      }
+      if ((order.expectedAt || null) !== beforeExpectedAt) {
+        pushHistory(order, { type: 'due', by: 'admin', from: beforeExpectedAt, to: order.expectedAt || null });
+      }
+      if (`${order.trackingCode || ''}|${order.trackingUrl || ''}` !== beforeTracking) {
+        pushHistory(order, { type: 'tracking', by: 'admin' });
+      }
+      if (!beforeDeliverablePublished && order.deliverable && order.deliverable.published) {
+        pushHistory(order, { type: 'deliverable', by: 'admin', note: order.deliverable.title || '' });
       }
 
       order.updatedAt = nowIso();
