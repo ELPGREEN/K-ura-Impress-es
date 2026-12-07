@@ -5046,3 +5046,21 @@ body.is-auth-screen .portal-actions { margin-left: auto; }
 .library-closed > .icon { width: 42px; height: 42px; color: var(--emerald-700); }
 .library-closed h2 { margin: 0; }
 .library-closed p { margin: 0; max-width: 46ch; color: var(--muted); line-height: 1.6; }
+
+/* ---------- Admin: lista de livros ---------- */
+.library-admin__toolbar { margin-bottom: 12px; }
+.library-admin__toolbar .search { max-width: 480px; }
+.library-admin__list { display: grid; gap: 8px; }
+.library-admin__row { display: grid; grid-template-columns: 52px minmax(0,1fr) auto auto auto; align-items: center; gap: 10px; padding: 10px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+.library-admin__row img { width: 52px; height: 74px; object-fit: cover; border-radius: 6px; background: var(--soft-2); }
+.library-admin__info { display: grid; gap: 2px; min-width: 0; }
+.library-admin__info strong { font-size: .88rem; color: var(--emerald-900); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.library-admin__info span, .library-admin__info small { font-size: .72rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.library-admin__price { font-size: .8rem; font-weight: 800; color: var(--emerald-700); white-space: nowrap; }
+.library-admin__condition { font-size: .68rem; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; color: #7a5a13; background: #fff4d6; border-radius: 999px; padding: 4px 8px; white-space: nowrap; }
+@media (max-width: 760px) {
+  .library-admin__row { grid-template-columns: 44px minmax(0,1fr) auto; }
+  .library-admin__row img { width: 44px; height: 62px; }
+  .library-admin__price, .library-admin__condition { grid-column: 2 / 3; }
+  .library-admin__row .btn { grid-column: 3 / 4; grid-row: 1 / 3; }
+}

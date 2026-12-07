@@ -6,8 +6,8 @@
   <title>Admin | Kōura Impressões</title>
   <meta name="robots" content="noindex, nofollow" />
   <meta name="theme-color" content="#0e4b45" />
-  <link rel="icon" href="favicon.png?v=20261263" type="image/png" sizes="64x64" />
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261263" />
+  <link rel="icon" href="favicon.png?v=20261264" type="image/png" sizes="64x64" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261264" />
 </head>
 <body class="admin-body">
   <a class="skip-link" href="#admin-main">Ir para o conteúdo principal</a>
@@ -555,6 +555,21 @@
           </section>
 
           <div class="admin-stats" id="libraryStats"></div>
+
+          <section class="account-card">
+            <div class="docgen__head">
+              <h2>Livros cadastrados</h2>
+              <p class="account-muted">Os livros continuam aqui mesmo com a livraria oculta. A ativação muda apenas a exibição pública.</p>
+            </div>
+            <div class="library-admin__toolbar">
+              <label class="search">
+                <span class="sr-only">Buscar livro no painel</span>
+                <span data-icon="search"></span>
+                <input type="search" id="librarySearch" placeholder="Buscar por título, autor ou SKU…" autocomplete="off" />
+              </label>
+            </div>
+            <div id="libraryBookList" class="library-admin__list" aria-live="polite"></div>
+          </section>
 
           <section class="account-card">
             <div class="docgen__head">
@@ -1439,11 +1454,11 @@
   <!-- Área de impressão: só o documento sai no PDF -->
   <div id="printRoot" aria-hidden="true"></div>
 
-  <script src="assets/js/config.js?v=20261263"></script>
-  <script src="assets/js/icons.js?v=20261263"></script>
-  <script src="assets/js/livraria-data.js?v=20261263"></script>
-  <script src="assets/js/services.js?v=20261263"></script>
-  <script src="assets/js/calculadora.js?v=20261263"></script>
-  <script src="admin.js?v=20261263"></script>
+  <script src="assets/js/config.js?v=20261264"></script>
+  <script src="assets/js/icons.js?v=20261264"></script>
+  <script src="assets/js/livraria-data.js?v=20261264"></script>
+  <script src="assets/js/services.js?v=20261264"></script>
+  <script src="assets/js/calculadora.js?v=20261264"></script>
+  <script src="admin.js?v=20261264"></script>
 </body>
 </html>

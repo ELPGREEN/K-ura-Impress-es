@@ -4,10 +4,10 @@ const {
   readJsonBody,
   sendJson,
   rejectCrossOrigin,
-} = require('./_lib/auth');
-const { hasRedis, redisGet, redisSet } = require('./_lib/redis');
-const { recordAudit } = require('./_lib/audit');
-const { hasCap } = require('./_lib/rbac');
+} = require('../_lib/auth');
+const { hasRedis, redisGet, redisSet } = require('../_lib/redis');
+const { recordAudit } = require('../_lib/audit');
+const { hasCap } = require('../_lib/rbac');
 
 const KEY = 'koura:store:settings:v1';
 const DEFAULTS = { livrariaEnabled: false };

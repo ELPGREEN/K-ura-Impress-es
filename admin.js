@@ -2255,6 +2255,7 @@
     }
     renderCatalogAdmin();
     renderDashboard();
+    window.dispatchEvent(new CustomEvent('koura-library-refresh'));
   }
 
   function mergedCatalog() {
@@ -3276,7 +3277,45 @@
     const libraryEnabled = document.getElementById('libraryEnabled');
     const libraryStatus = document.getElementById('libraryStatus');
     const libraryStats = document.getElementById('libraryStats');
+    const libraryBookList = document.getElementById('libraryBookList');
+    const librarySearch = document.getElementById('librarySearch');
     const navBadgeLibrary = document.getElementById('navBadgeLibrary');
+    const libraryCategoryName = (id) => {
+      const found = (window.LIVRARIA_CATEGORIES || []).find((category) => category.id === id);
+      return found ? found.name : (id || 'Livraria');
+    };
+    const renderLibraryBooks = () => {
+      if (!libraryBookList) return;
+      const term = String(librarySearch && librarySearch.value || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+      const books = mergedCatalog()
+        .filter((item) => item.book === true)
+        .filter((book) => {
+          if (!term) return true;
+          const hay = `${book.name} ${book.author || ''} ${book.sku || ''} ${libraryCategoryName(book.bookCategory)}`.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+          return hay.includes(term);
+        })
+        .sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
+      if (!books.length) {
+        libraryBookList.innerHTML = '<p class="account-muted">Nenhum livro encontrado.</p>';
+        return;
+      }
+      libraryBookList.innerHTML = books.map((book) => {
+        const price = book.price == null ? 'Sob consulta' : fmtMoney(book.price);
+        const condition = book.condition === 'novo' ? 'Novo' : book.condition === 'usado' ? 'Usado' : 'A confirmar';
+        return `
+          <article class="library-admin__row">
+            <img src="${escapeHtml(book.image || '')}" alt="" width="52" height="74" loading="lazy" />
+            <div class="library-admin__info">
+              <strong>${escapeHtml(book.name)}</strong>
+              <span>${escapeHtml(book.author || '')} · ${escapeHtml(libraryCategoryName(book.bookCategory))}</span>
+              <small>${escapeHtml(book.sku || '')} ${book.stock ? `· ${book.stock} em estoque` : '· sem estoque'}</small>
+            </div>
+            <span class="library-admin__price">${price}</span>
+            <span class="library-admin__condition">${condition}</span>
+            <button type="button" class="btn btn--ghost btn--xs js-library-edit" data-id="${escapeHtml(book.id)}">Editar</button>
+          </article>`;
+      }).join('');
+    };
     const renderLibraryStats = () => {
       const books = mergedCatalog().filter((item) => item.book === true);
       if (navBadgeLibrary) navBadgeLibrary.textContent = String(books.length);
@@ -3292,6 +3331,7 @@
     };
     const loadLibraryAdmin = async () => {
       renderLibraryStats();
+      renderLibraryBooks();
       try {
         const res = await fetch('/api/settings', { cache: 'no-store', credentials: 'same-origin' });
         if (!res.ok) return;
@@ -3336,6 +3376,18 @@
     });
     const libraryTab = document.getElementById('tabBtnLibrary');
     if (libraryTab) libraryTab.addEventListener('click', loadLibraryAdmin);
+    if (librarySearch) librarySearch.addEventListener('input', renderLibraryBooks);
+    if (libraryBookList) libraryBookList.addEventListener('click', (event) => {
+      const button = event.target.closest('.js-library-edit');
+      if (!button) return;
+      const id = button.getAttribute('data-id');
+      const item = mergedCatalog().find((book) => book.id === id);
+      if (item) openCatalogDialog(item);
+    });
+    window.addEventListener('koura-library-refresh', () => {
+      renderLibraryStats();
+      renderLibraryBooks();
+    });
     loadLibraryAdmin();
 
     $$('.admin-scope').forEach((b) => {
