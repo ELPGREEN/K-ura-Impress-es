@@ -2828,6 +2828,17 @@
     const auditEntityFilter = document.getElementById('auditEntityFilter');
     if (auditEntityFilter) auditEntityFilter.addEventListener('change', () => loadAudit());
 
+    document.addEventListener('click', (e) => {
+      const helpLink = e.target.closest('[data-help-tab]');
+      if (!helpLink) return;
+      e.preventDefault();
+      const tab = helpLink.getAttribute('data-help-tab');
+      if (tab) {
+        showTab(tab);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    });
+
     const adminNav = document.getElementById('adminNav');
     if (adminNav) {
       const syncAdminNavOrientation = () => {
