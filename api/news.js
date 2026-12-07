@@ -42,7 +42,7 @@ function todayISO() {
 }
 
 function isValidImage(image) {
-  return !image || /^(https?:\/\/|\/?assets\/)/i.test(image);
+  return !image || /^(https?:\/\/|\/?assets\/|\/?api\/images)/i.test(image);
 }
 
 function isValidLink(url) {
@@ -71,7 +71,7 @@ function normalizeBanner(body) {
   const image = cleanStr(body.image, 300);
   const badge = cleanStr(body.badge, 40);
   const active = body.active === undefined ? true : toBool(body.active);
-  if (!isValidImage(image)) return { error: 'Imagem do banner inválida: use assets/… ou URL https.' };
+  if (!isValidImage(image)) return { error: 'Imagem do banner inválida: use assets/…, URL https ou uma imagem enviada.' };
   if (active && title.length < 2) return { error: 'Informe o título do banner.' };
   const cta = normalizeCta(body);
   if (cta.error) return { error: cta.error };
@@ -100,7 +100,7 @@ function normalizeItem(body) {
 
   const description = cleanStr(body.description || body.desc, 800);
   const image = cleanStr(body.image, 300);
-  if (!isValidImage(image)) return { error: 'Imagem inválida: use assets/… ou URL https.' };
+  if (!isValidImage(image)) return { error: 'Imagem inválida: use assets/…, URL https ou uma imagem enviada.' };
   const badge = cleanStr(body.badge, 40);
 
   const validUntilRaw = cleanStr(body.validUntil, 10);

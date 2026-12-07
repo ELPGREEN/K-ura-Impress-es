@@ -4991,3 +4991,9 @@ body.is-auth-screen .portal-actions { margin-left: auto; }
 .help-empty { margin: 10px 0 0; color: #6a7a76; font-size: .86rem; }
 @media (max-width: 900px) { .help-modules { grid-template-columns: 1fr; } }
 @media (max-width: 560px) { .help-actions { width: 100%; } .help-actions .btn { flex: 1 1 auto; justify-content: center; } .help-checklist, .help-guide { padding: 14px; } }
+
+/* ---------- Admin: upload de imagem ---------- */
+.upload-row, .upload-box { display: grid; gap: 6px; margin-top: 6px; padding: 10px; border: 1px dashed #c9d8d4; border-radius: 10px; background: #fbfefd; }
+.upload-row input[type="file"], .upload-box input[type="file"] { font: inherit; font-size: .8rem; color: #35514d; max-width: 100%; }
+.upload-status { min-height: 16px; font-size: .76rem; font-weight: 700; color: #0f6b5c; }
+.upload-box { margin: 4px 0 8px; }

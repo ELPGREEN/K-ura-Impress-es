@@ -234,6 +234,57 @@
     return data;
   }
 
+  function loadImageFile(file) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Não foi possível ler a imagem.')); };
+      img.src = url;
+    });
+  }
+
+  async function compressImage(file, maxDim = 1600, maxDataUrl = 850000) {
+    if (!file || !/^image\//.test(file.type)) throw new Error('Escolha um arquivo de imagem.');
+    if (file.size > 12 * 1024 * 1024) throw new Error('A imagem original passa de 12 MB.');
+    const img = await loadImageFile(file);
+    const ratio = Math.min(1, maxDim / Math.max(img.width, img.height));
+    const width = Math.max(1, Math.round(img.width * ratio));
+    const height = Math.max(1, Math.round(img.height * ratio));
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, width, height);
+    ctx.drawImage(img, 0, 0, width, height);
+    const qualities = [0.86, 0.78, 0.68, 0.58, 0.48];
+    let dataUrl = '';
+    for (const quality of qualities) {
+      dataUrl = canvas.toDataURL('image/webp', quality);
+      if (!dataUrl.startsWith('data:image/webp')) dataUrl = canvas.toDataURL('image/jpeg', quality);
+      if (dataUrl.length <= maxDataUrl) return dataUrl;
+    }
+    throw new Error('A imagem ficou grande demais. Tente uma foto menor.');
+  }
+
+  async function uploadImageFile(file, statusEl) {
+    const say = (text) => { if (statusEl) statusEl.textContent = text; };
+    say('Comprimindo imagem…');
+    const dataUrl = await compressImage(file);
+    say('Enviando imagem…');
+    const res = await fetch('/api/images', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ dataUrl, name: file.name }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || 'Falha ao enviar a imagem.');
+    say(`Imagem enviada (${Math.round(data.bytes / 1024)} KB).`);
+    return data.url;
+  }
+
   function renderIcons(root) {
     $$('[data-icon]', root || document).forEach((el) => {
       const name = el.getAttribute('data-icon');
@@ -2420,8 +2471,13 @@
             </select>
             <input type="text" name="image" list="catalogImages" value="${item ? escapeHtml(item.image || '') : ''}" placeholder="assets/img/services/… ou https://…" />
             <datalist id="catalogImages">${imageOptions}</datalist>
-            <small>Escolha uma foto da biblioteca ou informe um caminho local/URL https. As imagens novas já estão disponíveis na lista.</small>
+            <small>Escolha uma foto da biblioteca, informe um caminho/URL ou envie do computador.</small>
             <img id="catalogImagePreview" class="catalog-image-preview" alt="" ${item && item.image ? `src="${escapeHtml(item.image)}"` : 'hidden'} />
+            <div class="upload-row">
+              <input type="file" id="catalogImageFile" accept="image/jpeg,image/png,image/webp" />
+              <span class="upload-status" id="catalogImageStatus" role="status" aria-live="polite"></span>
+            </div>
+            <small>JPG, PNG ou WebP. A imagem é redimensionada para até 1600 px e guardada no banco.</small>
           </label>
           <div class="docgen__row">
             <label class="field"><span>Ordem em destaque (menor aparece antes)</span><input type="number" name="featuredOrder" min="0" max="999" step="1" value="${item && item.featuredOrder != null ? item.featuredOrder : ''}" placeholder="0" /></label>
@@ -2467,6 +2523,25 @@
     imageInput.addEventListener('input', () => {
       syncImagePick();
       syncPreview();
+    });
+    const imageFile = document.getElementById('catalogImageFile');
+    const imageStatus = document.getElementById('catalogImageStatus');
+    if (imageFile) imageFile.addEventListener('change', async () => {
+      const file = imageFile.files && imageFile.files[0];
+      if (!file) return;
+      imageFile.disabled = true;
+      try {
+        const url = await uploadImageFile(file, imageStatus);
+        imageInput.value = url;
+        syncPreview();
+        syncImagePick();
+        showAlert('Imagem enviada. Clique em Salvar para gravar o item.', 'success');
+      } catch (err) {
+        if (imageStatus) imageStatus.textContent = err.message;
+      } finally {
+        imageFile.disabled = false;
+        imageFile.value = '';
+      }
     });
     syncImagePick();
     syncPreview();
@@ -2673,6 +2748,12 @@
             <label class="field"><span>Imagem (assets/… ou URL https)</span><input type="text" name="image" list="newsImages" value="${item ? escapeHtml(item.image || '') : ''}" placeholder="assets/img/services/curriculo.webp" /></label>
             <label class="field"><span>Selo curto (opcional)</span><input type="text" name="badge" maxlength="40" value="${item ? escapeHtml(item.badge || '') : ''}" placeholder="Promoção" /></label>
           </div>
+          <div class="upload-box">
+            <label class="field"><span>Enviar imagem do computador</span><input type="file" id="newsImageFile" accept="image/jpeg,image/png,image/webp" /></label>
+            <img id="newsImagePreview" class="catalog-image-preview" alt="" ${item && item.image ? `src="${escapeHtml(item.image)}"` : 'hidden'} />
+            <span class="upload-status" id="newsImageStatus" role="status" aria-live="polite"></span>
+            <small class="account-muted">JPG, PNG ou WebP. Redimensionamos para até 1600 px e guardamos no banco.</small>
+          </div>
           <div class="docgen__row">
             <label class="field"><span>Validade (opcional)</span><input type="date" name="validUntil" value="${item ? escapeHtml(item.validUntil || '') : ''}" /></label>
             <label class="field"><span>Ação do botão</span><select name="ctaType">${ctaTypes}</select></label>
@@ -2696,6 +2777,35 @@
         </form>
       </div>`;
     const form = document.getElementById('newsForm');
+    const newsImagePreview = document.getElementById('newsImagePreview');
+    const newsImageStatus = document.getElementById('newsImageStatus');
+    const syncNewsImagePreview = () => {
+      if (!newsImagePreview) return;
+      const src = form.image.value.trim();
+      if (!src) { newsImagePreview.hidden = true; newsImagePreview.removeAttribute('src'); return; }
+      newsImagePreview.hidden = false;
+      newsImagePreview.src = src;
+      newsImagePreview.onerror = () => { newsImagePreview.hidden = true; };
+    };
+    form.image.addEventListener('input', syncNewsImagePreview);
+    syncNewsImagePreview();
+    const newsImageFile = document.getElementById('newsImageFile');
+    if (newsImageFile) newsImageFile.addEventListener('change', async () => {
+      const file = newsImageFile.files && newsImageFile.files[0];
+      if (!file) return;
+      newsImageFile.disabled = true;
+      try {
+        const url = await uploadImageFile(file, newsImageStatus);
+        form.image.value = url;
+        syncNewsImagePreview();
+        showAlert('Imagem enviada. Clique em Salvar para publicar.', 'success');
+      } catch (err) {
+        if (newsImageStatus) newsImageStatus.textContent = err.message;
+      } finally {
+        newsImageFile.disabled = false;
+        newsImageFile.value = '';
+      }
+    });
     const ctaHint = document.getElementById('newsItemCtaHint');
     const ctaLabel = document.getElementById('newsItemCtaLabel');
     const syncCta = () => syncNewsCta(form, ctaHint, ctaLabel);
