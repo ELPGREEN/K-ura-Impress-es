@@ -8,3 +8,7 @@ node_modules/
 .env
 .env.*
 !.env.example
+
+# Referências locais do HD externo (não versionar)
+referencia-hd/
+backups/

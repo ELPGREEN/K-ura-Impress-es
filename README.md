@@ -236,6 +236,11 @@ Requer **Upstash Redis** + variáveis na Vercel: `KV_REST_API_URL`/`KV_REST_API_
 - `/admin` e `/conta` continuam `noindex, nofollow`; `robots.txt` e `sitemap.xml` apontam para o domínio canônico.
 - O QA (`tools/qa_check.py`) valida metadados, unicidade da imagem, dimensões e peso, além do noindex das páginas privadas.
 
+### Planilhas internas e referências do HD
+- **Produção:** `planilhas/` contém cinco modelos próprios (estoque, ordens de serviço, contas a receber, fluxo de caixa e DRE), gerados por `python3 tools/build_planilhas.py`.
+- **Referência local:** `referencia-hd/` guarda a seleção legível do HD externo (documentos-base, planilhas internas/MEI e lógica de cálculo) e está **ignorada pelo Git**. O inventário completo fica em `referencia-hd/INVENTARIO.md`.
+- Nada de `referencia-hd/` é servido pela Vercel; itens aprovados devem ser reescritos no código/templates reais antes do deploy.
+
 ### `/admin` — Financeiro e clientes
 - **Três dimensões por pedido**: pagamento (`unpaid/partial/paid`), funil (Novo → Aguardando Dados → Em Andamento → **Pronto** → Concluído/Cancelado) e **arquivamento** (com confirmação se houver saldo).
 - **Abas de fila**: Fila · Pagos · Não pagos · Arquivados.
