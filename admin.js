@@ -1703,7 +1703,7 @@
     else dialog.setAttribute('open', '');
   }
 
-  /* ---------------- Importar legado R&B ---------------- */
+  /* ---------------- Importar contatos ---------------- */
 
   function parseCsvLine(line, delim) {
     const out = [];
@@ -1747,7 +1747,7 @@
             name,
             whatsapp,
             email: email || '',
-            notes: 'Importado do legado R&B',
+            notes: 'Importado do histórico de contatos',
             items: [{ id: 'legacy-' + (service || 'servico').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 24), name: service || 'Serviço legado', qty: 1, unitPrice: Number.isFinite(value) ? value : null, unit: '' }],
             serviceValue: Number.isFinite(value) ? value : null,
             paymentStatus: pay,
@@ -1817,7 +1817,7 @@
           <div><strong>${mine.length}</strong><span>atendimentos</span></div>
           <div><strong>${mine.filter((o) => o.status === 'concluido').length}</strong><span>concluídos</span></div>
           <div><strong>${fmtMoney(ticket)}</strong><span>ticket médio</span></div>
-          <div><strong>${legacy}</strong><span>legado R&amp;B</span></div>
+          <div><strong>${legacy}</strong><span>importados</span></div>
         </div>
         <h3>Serviços mais pedidos</h3>
         ${top.length ? `<ul class="admin-profile__list">${top.map(([n, q]) => `<li><span>${escapeHtml(n)}</span><strong>${q}x</strong></li>`).join('')}</ul>` : '<p class="account-muted">Sem itens registrados.</p>'}
@@ -2017,7 +2017,7 @@
       return;
     }
     wrap.innerHTML = list.map((c) => {
-      const origin = c.legacy ? 'Legado R&B' : c.registered ? 'Cadastro' : 'Só pedido';
+      const origin = c.legacy ? 'Importado' : c.registered ? 'Cadastro' : 'Só pedido';
       const lastLabel = c.total
         ? 'Último: ' + fmtDate(c.lastAt)
         : c.lastAt ? 'Cadastro: ' + fmtDate(c.lastAt) : 'Sem pedidos';
@@ -4660,7 +4660,7 @@
 
         <h2>1. DAS PARTES</h2>
         <p><strong>CONTRATANTE:</strong> ${esc(contratante)}${doc ? ', inscrito(a) no CPF/CNPJ sob nº ' + esc(doc) : ''}.</p>
-        <p><strong>CONTRATADA:</strong> Kōura Impressões (antiga R&amp;B Copiadora), atendimento exclusivo via WhatsApp — +55 11 99542-5863.</p>
+        <p><strong>CONTRATADA:</strong> Kōura Impressões, atendimento exclusivo via WhatsApp — +55 11 99542-5863.</p>
 
         <h2>2. DO OBJETO</h2>
         <p>${objeto ? esc(objeto) : 'Prestação de serviços administrativos, documentos e impressão.'}</p>

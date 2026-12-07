@@ -25,8 +25,8 @@ window.SITE_CONFIG = {
   instagram: "https://www.instagram.com/kouraimpressoes",
   mapsUrl: "",
 
-  // Aviso da transição de marca (aparece na barra superior e no rodapé)
-  legacyName: "A antiga R&B Copiadora agora é Kōura Impressões — a mesma confiança e agilidade de sempre!",
+  // Assinatura curta exibida no rodapé
+  footerNote: "Documentos, impressão e serviços digitais com atendimento humano",
 
   // Mensagem inicial padrão dos botões de WhatsApp
   defaultMessage: "Olá! Vim pelo site da Kōura Impressões e gostaria de atendimento.",

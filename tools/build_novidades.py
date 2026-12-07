@@ -123,12 +123,29 @@ def main() -> None:
     before = re.sub(r'(<meta property="og:url" content=")[^"]*(")', rf'\1{SITE}/novidades\2', before, count=1)
     before = re.sub(r'(<meta name="twitter:title" content=")[^"]*(")', r'\1Novidades e promoções | Kōura Impressões\2', before, count=1)
     before = re.sub(r'(<meta name="twitter:description" content=")[^"]*(")', r'\1Promoções, novidades e avisos da Kōura Impressões.\2', before, count=1)
+    before = re.sub(r'(<meta property="og:image" content=")[^"]*(")', rf'\1{SITE}/assets/img/og/og-novidades.jpg\2', before, count=1)
+    before = re.sub(r'(<meta name="twitter:image" content=")[^"]*(")', rf'\1{SITE}/assets/img/og/og-novidades.jpg\2', before, count=1)
 
     # Link de novidades no menu e rodapé
     before = before.replace(' aria-current="page"', "")
     before = before.replace('<a href="/novidades"', '<a href="/novidades" aria-current="page"', 1)
 
     before = before.replace("<body>", '<body class="page-news">', 1)
+
+    page_url = f"{SITE}/novidades"
+    after = re.sub(
+        r'"@id": "https://kouradigital\.com/#breadcrumb"',
+        f'"@id": "{page_url}#breadcrumb"',
+        after,
+        count=1,
+    )
+    breadcrumb = (
+        '"itemListElement": [\n'
+        f'          {{ "@type": "ListItem", "position": 1, "name": "Início", "item": "{SITE}/" }},\n'
+        f'          {{ "@type": "ListItem", "position": 2, "name": "Novidades", "item": "{page_url}" }}\n'
+        '        ]'
+    )
+    after = re.sub(r'"itemListElement":\s*\[[^\]]*\]', breadcrumb, after, count=1)
 
     after = re.sub(r'<script src="assets/js/app\.js\?v=\d+" defer></script>', lambda m: m.group(0) + f'\n  <script src="assets/js/novidades.js?v={VERSION}" defer></script>', after, count=1)
     if "novidades.js" not in after:

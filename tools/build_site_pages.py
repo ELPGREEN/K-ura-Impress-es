@@ -254,7 +254,7 @@ SOBRE = r'''<main id="inicio" tabindex="-1">
         </nav>
         <span class="eyebrow"><span data-icon="spark"></span> Sobre a Kōura Impressões</span>
         <h1>Gente que resolve, tecnologia que agiliza</h1>
-        <p class="page-hero__desc">A nova fase da R&amp;B Copiadora: uma central de serviços administrativos, despachante documental e copiadora digital, com atendimento próximo e transparente.</p>
+        <p class="page-hero__desc">Uma central de serviços administrativos, documentos, impressão e soluções digitais. Atendimento humano, preço transparente e acompanhamento próximo em cada etapa.</p>
       </div>
     </section>
 
@@ -274,8 +274,8 @@ SOBRE = r'''<main id="inicio" tabindex="-1">
         </div>
         <div data-reveal>
           <span class="eyebrow"><span data-icon="layers"></span> Nossa história</span>
-          <h2>Da R&amp;B Copiadora à Kōura</h2>
-          <p style="color:var(--muted)">O nome mudou, o cuidado continua o mesmo. Unimos atendimento próximo com ferramentas online para resolver burocracia, documentos e impressão com agilidade.</p>
+          <h2>Uma central completa para o seu dia a dia</h2>
+          <p style="color:var(--muted)">A Kōura Impressões reúne documentos, serviços digitais, impressão e presentes em um só lugar. Nosso trabalho começa com uma conversa: entendemos o que você precisa, explicamos o caminho e acompanhamos cada etapa pelo WhatsApp — com preço combinado antes e sem surpresas.</p>
           <ul class="about__list">
             <li><span data-icon="check"></span> Orientação completa sobre documentos e prazos</li>
             <li><span data-icon="check"></span> Preço combinado antes de qualquer serviço</li>
@@ -517,7 +517,7 @@ PAGES = [
     ("categorias.html", "/categorias", "Categorias | Kōura Impressões", "Categorias de serviços da Kōura Impressões: Gov.br, documentos, empresa, impressão, digital e acessórios.", "og-categorias.jpg", CATEGORIAS),
     ("servicos.html", "/servicos", "Serviços e preços | Kōura Impressões", "Catálogo completo da Kōura Impressões: currículo, Gov.br, passaporte, MEI, certidões, contratos e impressão.", "og-servicos.jpg", SERVICOS),
     ("como-funciona.html", "/como-funciona", "Como funciona | Kōura Impressões", "Veja como funciona o atendimento da Kōura Impressões em 3 passos, documentos, prazos e pagamento.", "og-como-funciona.jpg", COMO_FUNCIONA),
-    ("sobre.html", "/sobre", "Sobre | Kōura Impressões", "Conheça a Kōura Impressões, a nova fase da R&B Copiadora: atendimento humano, documentos e impressão.", "og-sobre.jpg", SOBRE),
+    ("sobre.html", "/sobre", "Sobre | Kōura Impressões", "Conheça a Kōura Impressões: serviços administrativos, documentos, impressão e atendimento humano pelo WhatsApp.", "og-sobre.jpg", SOBRE),
     ("contato.html", "/contato", "Contato | Kōura Impressões", "Fale com a Kōura Impressões pelo WhatsApp +55 11 99542-5863, das 09:00 às 13:00.", "og-contato.jpg", CONTATO),
     ("calculadora.html", "/calculadora", "Calculadora de impressão | Kōura Impressões", "Calcule uma estimativa de impressão por papel, cor, páginas, cópias e acabamento. Confirme o valor final pelo WhatsApp.", "og-calculadora.jpg", CALCULADORA),
 ]
@@ -554,10 +554,10 @@ def build_page(src: str, filename: str, route: str, title: str, description: str
 
     # Breadcrumb estruturado por página (id e itens próprios).
     page_url = f"{SITE}{route}"
-    before = re.sub(
+    after = re.sub(
         r'"@id": "https://kouradigital\.com/#breadcrumb"',
         f'"@id": "{page_url}#breadcrumb"',
-        before,
+        after,
         count=1,
     )
     label = title.split("|")[0].strip()
@@ -567,7 +567,7 @@ def build_page(src: str, filename: str, route: str, title: str, description: str
         f'          {{ "@type": "ListItem", "position": 2, "name": "{esc(label)}", "item": "{page_url}" }}\n'
         '        ]'
     )
-    before = re.sub(r'"itemListElement":\s*\[[^\]]*\]', breadcrumb, before, count=1)
+    after = re.sub(r'"itemListElement":\s*\[[^\]]*\]', breadcrumb, after, count=1)
 
     # Remove o aria-current da home e marca a rota atual.
     before = before.replace(' aria-current="page"', "")

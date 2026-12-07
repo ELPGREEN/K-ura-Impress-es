@@ -53,8 +53,8 @@ PAGES = {
     "sobre": {
         "bg": "assets/img/about-team.jpg",
         "eyebrow": "SOBRE",
-        "title": "A nova fase da R&B Copiadora",
-        "sub": "Atendimento humano, documentos e impressão com a marca Kōura.",
+        "title": "Documentos, impressão e atendimento humano",
+        "sub": "Conheça a Kōura Impressões e nosso jeito de resolver burocracia.",
     },
     "contato": {
         "bg": "assets/img/services/lanhouse-1440.webp",

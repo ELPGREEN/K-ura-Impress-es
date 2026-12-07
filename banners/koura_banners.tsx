@@ -46,7 +46,7 @@ export const KOURA_WA_LINKS = {
   curriculo: kouraWhatsApp("Olá! Quero solicitar a elaboração de um currículo objetivo."),
   servicos: kouraWhatsApp("Olá! Preciso de ajuda com serviços públicos, documentos ou 2ª via."),
   transicao: kouraWhatsApp(
-    "Olá! Sou cliente da antiga R&B Copiadora e gostaria de atendimento na Kōura Impressões.",
+    "Olá! Vim pelo site da Kōura Impressões e gostaria de atendimento.",
   ),
 } as const;
 
@@ -178,8 +178,8 @@ export function BannerHero({ catalogHref = "#catalogo", className = "" }: Banner
           <p className="mb-5 inline-flex max-w-full flex-wrap items-center gap-2 rounded-full border border-[rgba(229,165,66,0.4)] bg-[rgba(229,165,66,0.1)] px-3.5 py-2 text-[0.78rem] leading-snug text-white/80">
             <span aria-hidden="true" className="h-[7px] w-[7px] shrink-0 rounded-full bg-[#e5a542] ring-4 ring-[rgba(229,165,66,0.15)]" />
             <span>
-              A antiga R&amp;B Copiadora agora é{" "}
-              <strong className="font-semibold text-[#ffe7ba]">Kōura Impressões</strong>
+              Documentos, impressão e{" "}
+              <strong className="font-semibold text-[#ffe7ba]">serviços digitais</strong>
             </span>
           </p>
 
@@ -594,10 +594,10 @@ type BannerTransicaoProps = {
 };
 
 const trustItems = [
-  "Mesmo atendimento de confiança",
-  "Praticidade de sempre",
-  "Atendimento direto via WhatsApp",
-  "Horário das 09:00 às 13:00",
+  "Atendimento humano do início ao fim",
+  "Preço combinado antes do serviço",
+  "Documentos e impressão em um só lugar",
+  "Acompanhamento pelo WhatsApp",
 ];
 
 export function BannerTransicao({ className = "" }: BannerTransicaoProps) {
@@ -615,31 +615,19 @@ export function BannerTransicao({ className = "" }: BannerTransicaoProps) {
       <div className={`${container} grid grid-cols-1 items-center gap-10 py-12 sm:py-16 lg:grid-cols-[minmax(0,0.86fr)_minmax(0,1.14fr)] lg:gap-16 lg:py-20`}>
         <div className="min-w-0">
           <div className="relative rounded-[22px] border border-white/20 bg-white/5 p-5 shadow-[0_30px_60px_-34px_rgba(0,0,0,0.6)] backdrop-blur-sm sm:mx-auto sm:max-w-[460px] sm:p-6 lg:mx-0 lg:max-w-none">
-            <div className="flex items-center gap-2.5 sm:gap-3" role="img" aria-label="A antiga R&B Copiadora agora é Kōura Impressões">
+            <div className="flex items-center justify-center" role="img" aria-label="Kōura Impressões">
               <span
-                className="min-w-0 flex-1 rounded-[14px] border border-dashed border-white/25 bg-white/5 px-1.5 py-3 text-center text-[clamp(0.98rem,2.6vw,1.18rem)] font-extrabold leading-none tracking-[-0.01em] text-white/60"
-                style={displayFont}
-              >
-                R&amp;B
-                <small className="mt-1.5 block text-[0.57rem] font-bold uppercase tracking-[0.14em] text-white/40">
-                  Copiadora
-                </small>
-              </span>
-              <span aria-hidden="true" className="grid h-[30px] w-[30px] shrink-0 place-items-center rounded-full bg-[#e5a542] text-[#2a1f0f] shadow-[0_8px_18px_-8px_rgba(229,165,66,0.9)] sm:h-[34px] sm:w-[34px]">
-                <ArrowRight className="h-[17px] w-[17px]" />
-              </span>
-              <span
-                className="min-w-0 flex-1 rounded-[14px] border border-[rgba(229,165,66,0.55)] bg-gradient-to-br from-[rgba(229,165,66,0.2)] to-[rgba(229,165,66,0.07)] px-1.5 py-3 text-center text-[clamp(0.98rem,2.6vw,1.18rem)] font-extrabold leading-none tracking-[-0.01em] text-white"
+                className="min-w-0 flex-1 rounded-[14px] border border-[rgba(229,165,66,0.55)] bg-gradient-to-br from-[rgba(229,165,66,0.2)] to-[rgba(229,165,66,0.07)] px-1.5 py-4 text-center text-[clamp(1.18rem,3vw,1.5rem)] font-extrabold leading-none tracking-[-0.01em] text-white"
                 style={displayFont}
               >
                 Kōura
-                <small className="mt-1.5 block text-[0.57rem] font-bold uppercase tracking-[0.14em] text-[#ffe7ba]">
+                <small className="mt-1.5 block text-[0.6rem] font-bold uppercase tracking-[0.14em] text-[#ffe7ba]">
                   Impressões
                 </small>
               </span>
             </div>
             <p className="mt-4 text-center text-[0.66rem] font-bold uppercase leading-snug tracking-[0.14em] text-white/55">
-              Nova fase, mesma confiança
+              Documentos, impressão e atendimento humano
             </p>
           </div>
         </div>
@@ -647,7 +635,7 @@ export function BannerTransicao({ className = "" }: BannerTransicaoProps) {
         <div className="min-w-0">
           <span className="inline-flex max-w-full items-center gap-2 rounded-full border border-[rgba(229,165,66,0.42)] bg-[rgba(229,165,66,0.12)] px-3 py-2 text-[0.7rem] font-extrabold uppercase leading-tight tracking-[0.07em] text-[#ffe7ba]">
             <Sparkles className="h-[15px] w-[15px] shrink-0" aria-hidden="true" />
-            Aviso de transição
+            Atendimento próximo
           </span>
 
           <h2
@@ -655,16 +643,17 @@ export function BannerTransicao({ className = "" }: BannerTransicaoProps) {
             className="mt-4 text-[clamp(1.85rem,4.4vw,2.95rem)] font-extrabold leading-[1.07] tracking-[-0.035em] text-white"
             style={displayFont}
           >
-            A R&amp;B Copiadora agora é{" "}
+            Tudo o que você precisa,{" "}
             <span className="text-[#7fe0c8]" style={highlightAqua}>
-              Kōura Impressões
+              em um só lugar
             </span>
             .
           </h2>
 
           <p className="mt-5 max-w-[56ch] text-[clamp(0.98rem,1.35vw,1.08rem)] leading-[1.65] text-white/80">
-            O nome mudou, o cuidado continua o mesmo. Você mantém a confiança e a praticidade de
-            sempre, agora com uma identidade nova e atendimento direto pelo WhatsApp.
+            Documentos, serviços digitais, impressão e presentes com atendimento próximo.
+            Você fala com uma pessoa de verdade, combina o preço antes e acompanha cada etapa
+            pelo WhatsApp.
           </p>
 
           <ul className="mt-5 grid list-none grid-cols-1 gap-x-4 gap-y-2.5 p-0 sm:grid-cols-2">

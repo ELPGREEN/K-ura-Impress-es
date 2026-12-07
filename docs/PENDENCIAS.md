@@ -28,7 +28,7 @@
 - [x] Histórico de pagamentos (`payments[]`) e `paidAt` atualizado no último pagamento.
 - [x] CSV sem injeção de fórmula (prefixo `'` em `= + - @`).
 - [x] Checagem de `Origin` nos métodos de escrita (403 cross-site).
-- [x] Importação do legado R&B por CSV (admin → Contatos).
+- [x] Importação de contatos por CSV (admin → Contatos).
 - [x] Cobrança em lote assistida (gera links, sem disparo automático).
 - [x] LGPD: excluir cadastro + anonimizar pedidos (admin → Ficha).
 - [ ] Revisar contabilização de parcial (receita reconhecida só quando `paid`; caixa recebe o sinal).

@@ -343,6 +343,31 @@ def build_page(html_src: str, cat: dict, cats: list[dict], counts: Counter, bann
         head,
         count=1,
     )
+    og_url = f'{SITE_URL}/assets/img/og/og-{clean_page}.jpg'
+    head = re.sub(
+        r'(<meta property="og:image" content=")[^"]*(")',
+        rf'\1{esc(og_url)}\2',
+        head,
+        count=1,
+    )
+    head = re.sub(
+        r'(<meta name="twitter:image" content=")[^"]*(")',
+        rf'\1{esc(og_url)}\2',
+        head,
+        count=1,
+    )
+    head = re.sub(
+        r'(<meta property="og:image:alt" content=")[^"]*(")',
+        rf'\1{esc(title)}\2',
+        head,
+        count=1,
+    )
+    head = re.sub(
+        r'(<meta name="twitter:image:alt" content=")[^"]*(")',
+        rf'\1{esc(title)}\2',
+        head,
+        count=1,
+    )
 
     # JSON-LD: a página de categoria tem seu próprio breadcrumb e não exibe o FAQ da home.
     breadcrumb = (

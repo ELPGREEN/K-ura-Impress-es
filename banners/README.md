@@ -1,12 +1,12 @@
 # Banners — Kōura Impressões
 
-Conjunto de 4 banners responsivos para as páginas da Kōura Impressões (antiga R&B Copiadora), com foco em atendimento pelo WhatsApp.
+Conjunto de 3 banners responsivos para as páginas da Kōura Impressões, com foco em atendimento pelo WhatsApp.
 
 ## Arquivos
 
 | Arquivo | Uso |
 | --- | --- |
-| `koura-banners.html` | Prévia visual dos 4 banners (abra no navegador). |
+| `koura-banners.html` | Prévia visual dos banners (abra no navegador). |
 | `koura-banners.css` | CSS dos banners, com namespace `.kb`. Independe do CSS do site. |
 | `koura_banners.tsx` | Módulo React + Tailwind reutilizável. |
 
@@ -22,10 +22,9 @@ Ou abra o arquivo diretamente no navegador. As fontes são carregadas de `../ass
 
 ## Banners
 
-1. **Hero Home/Loja** — marca + transição, Currículo Objetivo, Gov.br/Documentos, 2ª via/Impressões, CTA WhatsApp e catálogo.
+1. **Hero Home/Loja** — marca, Currículo Objetivo, Gov.br/Documentos, 2ª via/Impressões, CTA WhatsApp e catálogo.
 2. **Currículo Objetivo** — valor do currículo bem estruturado + CTA WhatsApp.
 3. **Serviços públicos e conveniência** — 6 serviços oficiais + CTA rápido no WhatsApp.
-4. **Transição e confiança** — R&B Copiadora → Kōura Impressões, com horário e CTA.
 
 ## React + Tailwind
 
@@ -34,7 +33,6 @@ import {
   BannerHero,
   BannerCurriculo,
   BannerServicos,
-  BannerTransicao,
   KOURA_WA_LINKS,
   kouraWhatsApp,
 } from "./koura_banners";
@@ -48,8 +46,6 @@ import {
 // Página de serviços públicos
 <BannerServicos />
 
-// Faixa de transição (home ou página "sobre")
-<BannerTransicao />
 ```
 
 O módulo exporta:
@@ -59,7 +55,7 @@ O módulo exporta:
 - `KOURA_HOURS` — `09:00 às 13:00`
 - `KOURA_HOURS_NOTE` — `Atendimento exclusivo via WhatsApp`
 - `kouraWhatsApp(mensagem)` — gera o link `wa.me` com texto codificado
-- `KOURA_WA_LINKS` — links prontos para hero, currículo, serviços e transição
+- `KOURA_WA_LINKS` — links prontos para hero, currículo, serviços e institucional
 
 ### Fontes
 
@@ -72,7 +68,6 @@ Os banners já estão publicados nas páginas abaixo (markup copiado de `koura-b
 | Página | Banner | Posição |
 | --- | --- | --- |
 | `index.html` | 1 · Hero (`banner-hero`) | abaixo do hero, fora dele — o `<h1>` vira `<h2>` porque a home já tem `<h1>` |
-| `index.html` | 4 · Transição (`banner-transicao`) | antes da seção de contato |
 | `servicos-empresariais.html` | 2 · Currículo Objetivo (`banner-curriculo`) | entre o `cat-hero` e o catálogo |
 | `servicos-governamentais.html`, `documentacao-e-certidoes.html`, `servicos-digitais.html` | 3 · Serviços públicos (`banner-servicos`) | entre o `cat-hero` e o catálogo |
 
@@ -91,7 +86,7 @@ Cada página de banner inclui `banners/koura-banners.css` no `<head>` e o sprite
 ### Letreiro digital da topbar
 
 A barra superior de todas as páginas é um **ticker rolante** (`role="marquee"`) com os avisos
-dos banners: transição de marca, Currículo Objetivo, serviços públicos, 2ª via/impressões,
+dos banners: Currículo Objetivo, serviços públicos, 2ª via/impressões,
 horário `09:00 às 13:00` e WhatsApp `+55 11 99542-5863`. O markup fica no `index.html`
 (`.topbar__ticker`) e o CSS no fim de `assets/css/styles.css`. Não há mais WhatsApp fixo na
 topbar — o número vai dentro do letreiro. Pausa no hover/foco e `prefers-reduced-motion`
@@ -101,7 +96,7 @@ respeitado.
 
 - Apenas os 7 serviços oficiais do catálogo; **Currículo Objetivo** é o carro-chefe.
 - Sem preços ou prazos inventados nos banners.
-- WhatsApp, horário e aviso de transição sempre com os dados oficiais.
+- WhatsApp e horário sempre com os dados oficiais.
 - Texto sempre sobre superfície/gradiente com contraste; mínimo 320 px sem rolagem horizontal.
 
 ## Acessibilidade

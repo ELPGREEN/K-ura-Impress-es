@@ -1,6 +1,6 @@
 # Kōura Impressões — site
 
-Site institucional e catálogo comercial da **Kōura Impressões** (antiga R&B Copiadora).
+Site institucional e catálogo comercial da **Kōura Impressões**.
 Feito em HTML, CSS e JavaScript puro — sem dependências. A home concentra o catálogo completo
 e cada categoria tem uma **página própria** com todos os seus serviços.
 
@@ -148,7 +148,7 @@ As páginas públicas rodam em qualquer servidor estático, mas `/conta`, `/admi
 | `email` | E-mail (deixe `""` para ocultar os links de e-mail) |
 | `address` | Texto de atendimento/local |
 | `hours` | Horário exibido |
-| `legacyName` | Aviso da transição de marca |
+| `footerNote` | Assinatura curta exibida no rodapé |
 | `instagram` | URL do Instagram (opcional) |
 | `stats` | Números da seção “Sobre” |
 
@@ -198,7 +198,7 @@ Requer **Upstash Redis** + variáveis na Vercel: `KV_REST_API_URL`/`KV_REST_API_
 - Perfil salvo (nome, WhatsApp, observações padrão) usado para preencher o checkout.
 
 ### Extras do CRM
-- **Importar legado R&B** por CSV (Contatos) e **cobrança em lote** assistida (só gera links, sem envio automático).
+- **Importar contatos** por CSV (Contatos) e **cobrança em lote** assistida (só gera links, sem envio automático).
 - **Exportar tudo** (CSV de todos os pedidos + despesas do mês) e exportação mensal.
 - **LGPD**: excluir cadastro e anonimizar pedidos pela Ficha do cliente.
 - CSV protegido contra injeção de fórmula; escrita bloqueada para `Origin` cruzada.
@@ -274,7 +274,7 @@ Requer **Upstash Redis** + variáveis na Vercel: `KV_REST_API_URL`/`KV_REST_API_
 - **Três dimensões por pedido**: pagamento (`unpaid/partial/paid`), funil (Novo → Aguardando Dados → Em Andamento → **Pronto** → Concluído/Cancelado) e **arquivamento** (com confirmação se houver saldo).
 - **Abas de fila**: Fila · Pagos · Não pagos · Arquivados.
 - **Saldo parcial**: sinal pago (`paidAmount`) e saldo restante exibidos/idempotentes no card.
-- **Contatos**: aba com base unificada (telefone/e-mail), origem Kōura/legado R&B, pedidos pagos/em aberto, total gasto, saldo e último atendimento; filtro “só com saldo”.
+- **Contatos**: aba com base unificada (telefone/e-mail), origem Kōura/importado, pedidos pagos/em aberto, total gasto, saldo e último atendimento; filtro “só com saldo”.
 - **Notificações assistidas**: 3 modelos de WhatsApp (dados, cobrança, entrega) que registram tipo/data no pedido; aviso visual fora do horário 09:00–13:00.
 - **Currículos**: padrão **branco + cinza claro + azul-marinho escuro (`#0b1b33`)**; a cor escolhida pinta títulos, subtítulos, bordas e fundos suaves (sempre claros).
 - **Por pedido**: **Serviço (R$)** e **Repasse/taxa oficial (R$)** separados; total = soma dos dois.
@@ -284,7 +284,7 @@ Requer **Upstash Redis** + variáveis na Vercel: `KV_REST_API_URL`/`KV_REST_API_
 - **Pedido manual**: botão “+ Novo pedido manual” (itens `qtd; descrição; valor`, valores e status) e **edição** de itens/contato em pedidos existentes.
 - **Entrega do pedido**: diálogo “Entregar/Editar entrega” (currículo, contrato, declaração, recibo, produto digital ou link) e botão **“Anexar ao pedido”** no gerador; o cliente abre o documento em `/conta` (HTML com CSP ou link).
 - **Checkout**: forma de pagamento (A combinar/Pix/Dinheiro/Cartão), entrega (WhatsApp/E-mail/Retirada) e observações são persistidas no pedido.
-- **Ficha rápida do cliente**: clique no nome → atendimentos, concluídos, ticket médio, serviços mais pedidos, observações e legado R&B.
+- **Ficha rápida do cliente**: clique no nome → atendimentos, concluídos, ticket médio, serviços mais pedidos, observações e contatos importados.
 - **Escopo seguro**: o CRM consulta `/api/orders?scope=admin`; `/conta` sempre usa a sessão do cliente (não vaza pedidos de terceiros).
 - **Ficha do cliente** (API): `GET /api/customers?email=` (somente admin, sem hash de senha).
 
@@ -392,6 +392,6 @@ Depois de publicar, atualize:
 
 - O nome **Kōura Impressões** usa o “ō” (o com macron). Se preferir “Koura” sem acento, troque em `config.js`, no `index.html`, no logo e no favicon.
 - O logo oficial fica em `assets/img/koura-logo-oficial.png` (completo), `koura-logo-compact.webp` (cabeçalho/rodapé e OG), `koura-logo-mark.webp` (coroa/admin) e `favicon.png`/`apple-touch-icon.png`.
-- O aviso “A antiga R&B Copiadora agora é Kōura Impressões” aparece na barra superior e no rodapé e pode ser editado em `config.js` (`legacyName`).
+- A assinatura do rodapé fica no `index.html` e pode ser editada em `config.js` (`footerNote`).
 - As imagens dos serviços e das categorias são **fotos reais** (Pexels, licença gratuita para uso comercial) e foram otimizadas para WebP 800×500 em `assets/img/services/`.
 - Crédits das imagens (Pexels) estão em [CREDITS.md](CREDITS.md).
