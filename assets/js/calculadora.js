@@ -30,14 +30,6 @@
     minimum: 5.00
   };
 
-  const $ = (s, ctx = document) => ctx.querySelector(s);
-  const form = $("#printCalc");
-  if (!form) return;
-
-  const result = $("#printResult");
-  const waBtn = $("#printWhatsApp");
-  const resetBtn = $("#printReset");
-
   function money(value) {
     return Number(value || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
   }
@@ -47,13 +39,14 @@
     return tier ? tier.factor : 1;
   }
 
-  function calculate() {
-    const paper = PRINT_PRICES.paper[form.paper.value] || PRINT_PRICES.paper["a4-75"];
-    const color = form.color.value === "color";
-    const sides = PRINT_PRICES.sides[form.sides.value] || PRINT_PRICES.sides.single;
-    const finish = PRINT_PRICES.finish[form.finish.value] || PRINT_PRICES.finish.none;
-    const pages = Math.max(1, Math.min(999, Number(form.pages.value) || 1));
-    const copies = Math.max(1, Math.min(999, Number(form.copies.value) || 1));
+  function calculateFrom(values) {
+    const v = values || {};
+    const paper = PRINT_PRICES.paper[v.paper] || PRINT_PRICES.paper["a4-75"];
+    const color = v.color === "color";
+    const sides = PRINT_PRICES.sides[v.sides] || PRINT_PRICES.sides.single;
+    const finish = PRINT_PRICES.finish[v.finish] || PRINT_PRICES.finish.none;
+    const pages = Math.max(1, Math.min(999, Number(v.pages) || 1));
+    const copies = Math.max(1, Math.min(999, Number(v.copies) || 1));
     const printed = pages * copies;
     const unit = color ? paper.color : paper.bw;
     const printing = printed * unit * sides.factor;
@@ -64,8 +57,21 @@
     return { paper, color, sides, finish, pages, copies, printed, unit, printing, factor, discount, finishCost, total };
   }
 
-  function render() {
-    const c = calculate();
+  const $ = (s, ctx = document) => ctx.querySelector(s);
+  const form = $("#printCalc");
+
+  function renderPublic() {
+    if (!form) return;
+    const result = $("#printResult");
+    const waBtn = $("#printWhatsApp");
+    const c = calculateFrom({
+      paper: form.paper.value,
+      color: form.color.value,
+      sides: form.sides.value,
+      finish: form.finish.value,
+      pages: form.pages.value,
+      copies: form.copies.value
+    });
     const perPage = c.total / c.printed;
     const perCopy = c.total / c.copies;
     const discountLine = c.discount > 0.005
@@ -96,13 +102,18 @@ Vou enviar o arquivo por aqui.`;
     }
   }
 
-  form.addEventListener("input", render);
-  form.addEventListener("change", render);
-  if (resetBtn) resetBtn.addEventListener("click", () => {
-    form.reset();
-    form.pages.value = "1";
-    form.copies.value = "1";
-    render();
-  });
-  render();
+  if (form) {
+    form.addEventListener("input", renderPublic);
+    form.addEventListener("change", renderPublic);
+    const resetBtn = $("#printReset");
+    if (resetBtn) resetBtn.addEventListener("click", () => {
+      form.reset();
+      form.pages.value = "1";
+      form.copies.value = "1";
+      renderPublic();
+    });
+    renderPublic();
+  }
+
+  window.KouraPrintQuote = { PRICES: PRINT_PRICES, money, calculate: calculateFrom };
 })();

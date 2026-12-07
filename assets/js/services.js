@@ -487,5 +487,41 @@ window.SERVICES = [
     icon: "a3",
     image: "assets/img/services/banners-faixas.webp",
     details: ["Banners em lona ou tecido", "Faixas e cartazes promocionais", "Impressão colorida de alta qualidade", "Acabamento com bastão, ilhós ou corda", "Banners e faixas para lojas, eventos e campanhas"]
-  }
+  },
+  {
+    id: "planilha-fluxo-caixa",
+    name: "Planilha de fluxo de caixa personalizada",
+    short: "Controle entradas, saídas e saldo com a sua realidade.",
+    desc: "Entregamos uma planilha de fluxo de caixa editável, sem macros, com instruções, categorias e uma rodada de personalização para o seu negócio. Ideal para MEI, autônomos e pequenas lojas.",
+    category: "digital",
+    price: null,
+    unit: "por planilha",
+    icon: "chart",
+    image: "assets/img/services/boletos.webp",
+    details: ["Arquivo XLSX editável", "Sem macros", "Categorias e saldo automático", "Uma rodada de ajustes"]
+  },
+  {
+    id: "pacote-mei-essencial",
+    name: "Pacote MEI Essencial (planilhas)",
+    short: "Fluxo de caixa, contas a pagar/receber e vendas.",
+    desc: "Pacote com planilhas de fluxo de caixa, contas a pagar, contas a receber e controle de vendas, adaptadas ao MEI. Inclui instruções de uso e uma rodada de personalização.",
+    category: "digital",
+    price: null,
+    unit: "por pacote",
+    icon: "calculator",
+    image: "assets/img/services/mei.webp",
+    details: ["4 planilhas em XLSX", "Sem macros", "Instruções em cada arquivo", "Uma rodada de ajustes"]
+  },
+  {
+    id: "pacote-loja-estoque",
+    name: "Pacote Loja e Estoque (planilhas)",
+    short: "Estoque, CMV, despesas e nota fiscal.",
+    desc: "Pacote para lojas e pequenos negócios com controle de estoque, CMV, despesas diárias e modelo de nota fiscal. Arquivos editáveis, sem macros, com orientação de uso.",
+    category: "digital",
+    price: null,
+    unit: "por pacote",
+    icon: "layers",
+    image: "assets/img/services/acessorios.webp",
+    details: ["4 planilhas em XLSX", "Sem macros", "Controle de estoque e CMV", "Uma rodada de ajustes"]
+  },
 ];

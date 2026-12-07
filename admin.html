@@ -331,6 +331,43 @@
                 <option value="concluido">Concluído</option><option value="cancelado">Cancelado</option>
               </select>
             </label>
+            <div class="admin-quote" id="moQuote">
+              <div class="admin-quote__head">
+                <strong>Calculadora rápida de impressão</strong>
+                <span>Use para preencher o pedido manual</span>
+              </div>
+              <div class="admin-quote__grid">
+                <label class="field"><span>Papel</span>
+                  <select id="moPaper">
+                    <option value="a4-75">A4 sulfite 75g</option>
+                    <option value="a4-90">A4 sulfite 90g</option>
+                    <option value="a4-couche">A4 couché 170g</option>
+                    <option value="a3-75">A3 sulfite 75g</option>
+                    <option value="a3-couche">A3 couché 170g</option>
+                  </select>
+                </label>
+                <label class="field"><span>Cor</span>
+                  <select id="moColor"><option value="bw">Preto e branco</option><option value="color">Colorido</option></select>
+                </label>
+                <label class="field"><span>Impressão</span>
+                  <select id="moSides"><option value="single">Somente frente</option><option value="double">Frente e verso</option></select>
+                </label>
+                <label class="field"><span>Acabamento</span>
+                  <select id="moFinish">
+                    <option value="none">Sem acabamento</option>
+                    <option value="grampo">Grampo</option>
+                    <option value="espiral">Espiral</option>
+                    <option value="capa">Capa + espiral</option>
+                    <option value="plastificar">Plastificação</option>
+                  </select>
+                </label>
+                <label class="field"><span>Páginas</span><input type="number" id="moPages" min="1" max="999" value="1" /></label>
+                <label class="field"><span>Cópias</span><input type="number" id="moCopies" min="1" max="999" value="1" /></label>
+              </div>
+              <p class="admin-quote__result">Estimativa: <strong id="moQuoteTotal">R$ 0,00</strong>
+                <button type="button" class="btn btn--ghost btn--xs" id="moQuoteApply">Usar no pedido</button>
+              </p>
+            </div>
             <label class="field admin-manual__items"><span>Itens (uma linha por item: qtd; descrição; valor unitário)</span>
               <textarea id="moItems" rows="3" placeholder="1; Currículo Objetivo; 35.00&#10;10; Impressão A4; 1.50"></textarea>
             </label>
@@ -494,28 +531,61 @@
               </fieldset>
 
               <label class="field">
+                <span>Buscar modelo</span>
+                <input type="search" id="docTemplateSearch" placeholder="Digite: NDA, procuração, recibo, contrato…" autocomplete="off" />
+              </label>
+              <label class="field">
                 <span>Modelo</span>
                 <select id="docTemplate">
-                  <option value="classic">Currículo Objetivo — Clássico (ATS · Jake's)</option>
-                  <option value="modern">Currículo Moderno PT-BR (Modern Curriculum)</option>
-                  <option value="twenty">Currículo Twenty One Seconds (2 colunas)</option>
-                  <option value="firstjob">Currículo — Primeiro Emprego / Operacional</option>
-                  <option value="cover">Carta de Apresentação</option>
-                  <option value="declaration">Declaração (residência / comparecimento)</option>
-                  <option value="receipt">Recibo / Orçamento Kōura (com itens)</option>
-                  <option value="contract">Contrato de Prestação de Serviço</option>
-                  <option value="procuracao">Procuração</option>
-                  <option value="vinculo">Declaração de vínculo empregatício</option>
-                  <option value="demissao">Carta de demissão</option>
-                  <option value="locacao">Contrato de locação de imóvel</option>
-                  <option value="requerimento">Requerimento</option>
-                  <option value="nda">Acordo de confidencialidade (NDA)</option>
-                  <option value="loi">Carta de intenção (LOI)</option>
-                  <option value="notificacao">Notificação extrajudicial</option>
-                  <option value="oficio">Ofício / carta convite</option>
-                  <option value="representacao">Contrato de representação comercial</option>
+                  <optgroup label="Pessoal &amp; Geral">
+                    <option value="classic">Currículo Objetivo — Clássico (ATS · Jake's)</option>
+                    <option value="modern">Currículo Moderno PT-BR (Modern Curriculum)</option>
+                    <option value="twenty">Currículo Twenty One Seconds (2 colunas)</option>
+                    <option value="firstjob">Currículo — Primeiro Emprego / Operacional</option>
+                    <option value="cover">Carta de Apresentação</option>
+                    <option value="declaration">Declaração (residência / comparecimento)</option>
+                    <option value="procuracao">Procuração</option>
+                    <option value="vinculo">Declaração de vínculo empregatício</option>
+                    <option value="requerimento">Requerimento</option>
+                    <option value="demissao">Carta de demissão</option>
+                  </optgroup>
+                  <optgroup label="Financeiro &amp; Recibos">
+                    <option value="receipt">Recibo / Orçamento Kōura (com itens)</option>
+                  </optgroup>
+                  <optgroup label="Empresarial &amp; Contratos">
+                    <option value="contract">Contrato de Prestação de Serviço</option>
+                    <option value="locacao">Contrato de locação de imóvel</option>
+                    <option value="compra-venda">Contrato de compra e venda</option>
+                    <option value="nda">Acordo de confidencialidade (NDA)</option>
+                    <option value="loi">Carta de intenção (LOI)</option>
+                    <option value="notificacao">Notificação extrajudicial</option>
+                    <option value="oficio">Ofício / carta convite</option>
+                    <option value="representacao">Contrato de representação comercial</option>
+                  </optgroup>
                 </select>
               </label>
+
+              <fieldset class="docgen__group" data-doc-group="compra-venda" hidden>
+                <legend>Contrato de compra e venda</legend>
+                <div class="docgen__row">
+                  <label class="field"><span>Vendedor</span><input type="text" id="docCompraVendedor" autocomplete="off" /></label>
+                  <label class="field"><span>CPF/CNPJ do vendedor</span><input type="text" id="docCompraVendedorDoc" autocomplete="off" /></label>
+                </div>
+                <div class="docgen__row">
+                  <label class="field"><span>Comprador</span><input type="text" id="docCompraComprador" autocomplete="off" /></label>
+                  <label class="field"><span>CPF/CNPJ do comprador</span><input type="text" id="docCompraCompradorDoc" autocomplete="off" /></label>
+                </div>
+                <label class="field"><span>Bem / objeto</span><textarea id="docCompraBem" rows="2" placeholder="Veículo, imóvel, equipamento…"></textarea></label>
+                <div class="docgen__row">
+                  <label class="field"><span>Valor (R$)</span><input type="text" id="docCompraValor" inputmode="decimal" placeholder="10.000,00" autocomplete="off" /></label>
+                  <label class="field"><span>Forma de pagamento</span><input type="text" id="docCompraPagamento" placeholder="Pix à vista, parcelado…" autocomplete="off" /></label>
+                </div>
+                <div class="docgen__row">
+                  <label class="field"><span>Cidade</span><input type="text" id="docCompraCity" placeholder="São Paulo/SP" autocomplete="off" /></label>
+                  <label class="field"><span>Data</span><input type="date" id="docCompraDate" /></label>
+                </div>
+              </fieldset>
+
               <p class="account-muted field__hint">Modelos editáveis da Kōura. Documentos jurídicos devem ser revisados por um advogado antes da assinatura.</p>
 
               <fieldset class="docgen__group">
@@ -1072,9 +1142,10 @@
   <!-- Área de impressão: só o documento sai no PDF -->
   <div id="printRoot" aria-hidden="true"></div>
 
-  <script src="assets/js/config.js?v=20261234"></script>
-  <script src="assets/js/icons.js?v=20261234"></script>
-  <script src="assets/js/services.js?v=20261234"></script>
-  <script src="admin.js?v=20261234"></script>
+  <script src="assets/js/config.js?v=20261235"></script>
+  <script src="assets/js/icons.js?v=20261235"></script>
+  <script src="assets/js/services.js?v=20261235"></script>
+  <script src="assets/js/calculadora.js?v=20261235"></script>
+  <script src="admin.js?v=20261235"></script>
 </body>
 </html>

@@ -4761,3 +4761,14 @@ body.is-auth-screen .portal-actions { margin-left: auto; }
 @media (max-width: 560px) {
   .calc-fields { grid-template-columns: 1fr; }
 }
+
+/* ---------- Calculadora rápida no pedido manual (admin) ---------- */
+.admin-quote { border: 1px solid #dbe7e3; background: #f6faf9; border-radius: 14px; padding: 14px 16px; margin: 4px 0 14px; }
+.admin-quote__head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; align-items: baseline; margin-bottom: 10px; }
+.admin-quote__head strong { color: #0f2a26; }
+.admin-quote__head span { color: #6a7a76; font-size: .8rem; }
+.admin-quote__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.admin-quote__result { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 12px 0 0; color: #415a56; }
+.admin-quote__result strong { color: #0f2a26; font-size: 1.05rem; }
+@media (max-width: 760px) { .admin-quote__grid { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 480px) { .admin-quote__grid { grid-template-columns: 1fr; } }

@@ -3020,6 +3020,42 @@
     if (cancelManual && manualForm) cancelManual.addEventListener('click', () => { manualForm.hidden = true; });
     if (manualForm) manualForm.addEventListener('submit', submitManualOrder);
 
+    const moQuote = document.getElementById('moQuote');
+    if (moQuote && window.KouraPrintQuote) {
+      const fields = ['moPaper', 'moColor', 'moSides', 'moFinish', 'moPages', 'moCopies'];
+      const readQuote = () => window.KouraPrintQuote.calculate({
+        paper: document.getElementById('moPaper').value,
+        color: document.getElementById('moColor').value,
+        sides: document.getElementById('moSides').value,
+        finish: document.getElementById('moFinish').value,
+        pages: document.getElementById('moPages').value,
+        copies: document.getElementById('moCopies').value,
+      });
+      const updateQuote = () => {
+        const q = readQuote();
+        document.getElementById('moQuoteTotal').textContent = window.KouraPrintQuote.money(q.total);
+        return q;
+      };
+      fields.forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) { el.addEventListener('input', updateQuote); el.addEventListener('change', updateQuote); }
+      });
+      const apply = document.getElementById('moQuoteApply');
+      if (apply) apply.addEventListener('click', () => {
+        const q = readQuote();
+        const desc = `Impressão ${q.paper.label} · ${q.color ? 'colorida' : 'P&B'} · ${q.sides.label} · ${q.finish.label}`;
+        const items = document.getElementById('moItems');
+        const value = document.getElementById('moServiceValue');
+        const notes = document.getElementById('moNotes');
+        if (items) items.value = `1; ${desc} (${q.pages} pág. × ${q.copies} cópia(s)); ${q.total.toFixed(2)}`;
+        if (value) value.value = q.total.toFixed(2);
+        if (notes && !notes.value.includes(desc)) notes.value = [notes.value, `Orçamento calculado: ${desc}; ${q.printed} página(s).`].filter(Boolean).join('\n');
+        showAlert('Orçamento aplicado ao pedido manual.', 'success');
+      });
+      updateQuote();
+    }
+
+
     document.addEventListener('click', (e) => {
       const userEdit = e.target.closest('.js-user-edit');
       if (userEdit) { openUserDialog(userEdit.getAttribute('data-email')); return; }
@@ -3315,11 +3351,12 @@
     notFatos: $('#docNotFatos'), notPedido: $('#docNotPedido'), notPrazo: $('#docNotPrazo'), notCity: $('#docNotCity'), notDate: $('#docNotDate'),
     ofDestinatario: $('#docOfDestinatario'), ofOrgao: $('#docOfOrgao'), ofAssunto: $('#docOfAssunto'), ofTexto: $('#docOfTexto'), ofAnexos: $('#docOfAnexos'), ofCity: $('#docOfCity'), ofDate: $('#docOfDate'),
     repRepresentada: $('#docRepRepresentada'), repRepresentadaDoc: $('#docRepRepresentadaDoc'), repRepresentante: $('#docRepRepresentante'), repRepresentanteDoc: $('#docRepRepresentanteDoc'),
+    compraVendedor: $('#docCompraVendedor'), compraVendedorDoc: $('#docCompraVendedorDoc'), compraComprador: $('#docCompraComprador'), compraCompradorDoc: $('#docCompraCompradorDoc'), compraBem: $('#docCompraBem'), compraValor: $('#docCompraValor'), compraPagamento: $('#docCompraPagamento'), compraCity: $('#docCompraCity'), compraDate: $('#docCompraDate'),
     repZona: $('#docRepZona'), repPoderes: $('#docRepPoderes'), repComissao: $('#docRepComissao'), repPrazo: $('#docRepPrazo'), repCity: $('#docRepCity'), repDate: $('#docRepDate'),
   };
 
   const COMMON = ['name', 'city', 'phone', 'email', 'linkedin'];
-  const NEW_DATE_IDS = ['procDate', 'vincDate', 'demDate', 'locDate', 'reqDate', 'ndaDate', 'loiDate', 'notDate', 'ofDate', 'repDate'];
+  const NEW_DATE_IDS = ['procDate', 'vincDate', 'demDate', 'locDate', 'reqDate', 'ndaDate', 'loiDate', 'notDate', 'ofDate', 'repDate', 'compraDate'];
 
   const TEMPLATE_FIELDS = {
     classic: ['objetivo', 'resumo', 'experiencia', 'formacao', 'competencias'],
@@ -3339,6 +3376,7 @@
     loi: ['loiDestinatario', 'loiDestinatarioDoc', 'loiObjeto', 'loiCondicoes', 'loiPrazo', 'loiCity', 'loiDate'],
     notificacao: ['notDestinatario', 'notDestinatarioDoc', 'notContrato', 'notFatos', 'notPedido', 'notPrazo', 'notCity', 'notDate'],
     oficio: ['ofDestinatario', 'ofOrgao', 'ofAssunto', 'ofTexto', 'ofAnexos', 'ofCity', 'ofDate'],
+    'compra-venda': ['compraVendedor', 'compraVendedorDoc', 'compraComprador', 'compraCompradorDoc', 'compraBem', 'compraValor', 'compraPagamento', 'compraCity', 'compraDate'],
     representacao: ['repRepresentada', 'repRepresentadaDoc', 'repRepresentante', 'repRepresentanteDoc', 'repZona', 'repPoderes', 'repComissao', 'repPrazo', 'repCity', 'repDate'],
   };
 
@@ -3693,6 +3731,34 @@
   /* ---------- modelo ---------- */
   function currentTemplate() { return el.template.value; }
 
+  function seedNewTemplateFields() {
+    const name = val('name');
+    const city = val('city') || 'São Paulo/SP';
+    const party = { locLocatario: name, ndaParte1: name, repRepresentante: name, compraComprador: name };
+    Object.keys(party).forEach((k) => { if (!val(k) && party[k]) setVal(k, party[k]); });
+    ['procCity', 'vincCity', 'demCity', 'locCity', 'reqCity', 'ndaCity', 'loiCity', 'notCity', 'ofCity', 'repCity', 'compraCity']
+      .forEach((k) => { if (!val(k)) setVal(k, city); });
+  }
+
+  function filterTemplates(query) {
+    const sel = el.template;
+    const norm = String(query || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    let first = null;
+    [...sel.options].forEach((opt) => {
+      const text = opt.textContent.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      const match = !norm || text.includes(norm);
+      opt.hidden = !match;
+      if (match && !first) first = opt;
+    });
+    [...sel.querySelectorAll('optgroup')].forEach((group) => {
+      group.hidden = ![...group.querySelectorAll('option')].some((o) => !o.hidden);
+    });
+    if (sel.selectedOptions[0] && sel.selectedOptions[0].hidden && first) {
+      sel.value = first.value;
+      sel.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+  }
+
   function applyVisibility() {
     const t = currentTemplate();
     const isCv = t === 'classic' || t === 'modern' || t === 'firstjob' || t === 'twenty';
@@ -3723,6 +3789,7 @@
       : t === 'loi' ? renderLoi()
       : t === 'notificacao' ? renderNotificacao()
       : t === 'oficio' ? renderOficio()
+      : t === 'compra-venda' ? renderCompraVenda()
       : t === 'representacao' ? renderRepresentacao()
       : renderReceipt();
     updateItemsTotal();
@@ -4243,6 +4310,28 @@
     </article>`;
   }
 
+  function renderCompraVenda() {
+    const vendedor = val('compraVendedor') || 'Vendedor';
+    const comprador = val('compraComprador') || val('name') || 'Comprador';
+    return `<article class="doc-sheet doc-contract doc-legal">
+      <h1 class="doc-contract__title">CONTRATO DE COMPRA E VENDA</h1>
+      <h2>1. DAS PARTES</h2>
+      <p><strong>VENDEDOR:</strong> ${esc(vendedor)}${val('compraVendedorDoc') ? ', CPF/CNPJ ' + esc(val('compraVendedorDoc')) : ''}.</p>
+      <p><strong>COMPRADOR:</strong> ${esc(comprador)}${val('compraCompradorDoc') ? ', CPF/CNPJ ' + esc(val('compraCompradorDoc')) : ''}.</p>
+      <h2>2. DO OBJETO</h2>
+      <p>${esc(val('compraBem') || 'Bem a ser descrito pelas partes.')}</p>
+      <h2>3. DO PREÇO E PAGAMENTO</h2>
+      <p>O valor total é de <strong>${docMoney(val('compraValor'))}</strong>, a ser pago da seguinte forma: ${esc(val('compraPagamento') || 'a combinar entre as partes')}.</p>
+      <h2>4. DAS DISPOSIÇÕES GERAIS</h2>
+      <p>As partes declaram que o bem é transferido livre de ônus, salvo os informados neste contrato. Fica eleito o foro da comarca de ${esc(val('compraCity') || 'São Paulo/SP')} para dirimir eventuais dúvidas.</p>
+      ${legalEnding(val('compraCity'), shortDate(val('compraDate')))}
+      <div class="doc-contract__sign">
+        <div><span class="doc-decl__line"></span><strong>${esc(vendedor)}</strong><span>VENDEDOR</span></div>
+        <div><span class="doc-decl__line"></span><strong>${esc(comprador)}</strong><span>COMPRADOR</span></div>
+      </div>
+    </article>`;
+  }
+
   function renderRepresentacao() {
     const repda = val('repRepresentada') || 'Representada';
     const rep = val('repRepresentante') || val('name') || 'Representante';
@@ -4449,6 +4538,7 @@ body { font-family: Inter, "Segoe UI", Arial, sans-serif; font-size: 11pt; line-
       if (!val(key)) setVal(key, 'São Paulo/SP');
     });
     applyVisibility();
+    seedNewTemplateFields();
     render();
     saveDraft();
     currentDocProtocol = order.protocol || '';
@@ -4491,6 +4581,7 @@ body { font-family: Inter, "Segoe UI", Arial, sans-serif; font-size: 11pt; line-
     setVal('email', client.email || '');
     setVal('t21Phone', client.whatsapp || '');
     fillProfileFields(client);
+    seedNewTemplateFields();
     applyVisibility();
     render();
     setStatus('Dados de ' + (client.name || client.email) + ' carregados do cadastro.');
@@ -4600,6 +4691,7 @@ body { font-family: Inter, "Segoe UI", Arial, sans-serif; font-size: 11pt; line-
       activeTemplate = next;
       try { localStorage.setItem('koura-doc-template', next); } catch { /* ignore */ }
       loadDraft(true);
+      seedNewTemplateFields();
       if (next === 'twenty') {
         if (!readRows('edu').length) addRepeatRow('edu');
         if (!readRows('exp').length) addRepeatRow('exp');
@@ -4608,6 +4700,9 @@ body { font-family: Inter, "Segoe UI", Arial, sans-serif; font-size: 11pt; line-
       saveDraft();
       setStatus('Modelo alterado. Os campos do modelo anterior foram salvos no rascunho.');
     });
+
+    const templateSearch = $('#docTemplateSearch');
+    if (templateSearch) templateSearch.addEventListener('input', () => filterTemplates(templateSearch.value));
 
     // salva ao sair do campo (garante rascunho mesmo sem esperar o debounce)
     $('#tabDocs').addEventListener('focusout', (e) => {
@@ -4688,8 +4783,8 @@ body { font-family: Inter, "Segoe UI", Arial, sans-serif; font-size: 11pt; line-
       if (!validateDoc()) return;
       render();
       const model = currentTemplate();
-      const typeMap = { classic: 'curriculo', modern: 'curriculo', firstjob: 'curriculo', twenty: 'curriculo', cover: 'outro', declaration: 'declaracao', receipt: 'recibo', contract: 'contrato', procuracao: 'outro', vinculo: 'declaracao', demissao: 'outro', locacao: 'contrato', requerimento: 'outro', nda: 'contrato', loi: 'outro', notificacao: 'outro', oficio: 'outro', representacao: 'contrato' };
-      const labelMap = { classic: 'Currículo Objetivo', modern: 'Currículo Moderno', firstjob: 'Currículo Primeiro Emprego', twenty: 'Currículo Twenty One Seconds', cover: 'Carta de Apresentação', declaration: 'Declaração', receipt: 'Recibo', contract: 'Contrato', procuracao: 'Procuração', vinculo: 'Declaração de Vínculo', demissao: 'Carta de Demissão', locacao: 'Contrato de Locação', requerimento: 'Requerimento', nda: 'Acordo de Confidencialidade', loi: 'Carta de Intenção', notificacao: 'Notificação Extrajudicial', oficio: 'Ofício', representacao: 'Contrato de Representação' };
+      const typeMap = { classic: 'curriculo', modern: 'curriculo', firstjob: 'curriculo', twenty: 'curriculo', cover: 'outro', declaration: 'declaracao', receipt: 'recibo', contract: 'contrato', procuracao: 'outro', vinculo: 'declaracao', demissao: 'outro', locacao: 'contrato', requerimento: 'outro', nda: 'contrato', loi: 'outro', notificacao: 'outro', oficio: 'outro', representacao: 'contrato', 'compra-venda': 'contrato' };
+      const labelMap = { classic: 'Currículo Objetivo', modern: 'Currículo Moderno', firstjob: 'Currículo Primeiro Emprego', twenty: 'Currículo Twenty One Seconds', cover: 'Carta de Apresentação', declaration: 'Declaração', receipt: 'Recibo', contract: 'Contrato', procuracao: 'Procuração', vinculo: 'Declaração de Vínculo', demissao: 'Carta de Demissão', locacao: 'Contrato de Locação', requerimento: 'Requerimento', nda: 'Acordo de Confidencialidade', loi: 'Carta de Intenção', notificacao: 'Notificação Extrajudicial', oficio: 'Ofício', representacao: 'Contrato de Representação', 'compra-venda': 'Contrato de Compra e Venda' };
       const full = '<!DOCTYPE html>\n<html lang="pt-BR"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>' +
         esc((labelMap[model] || 'Documento') + ' — ' + (val('name') || currentDocProtocol)) +
         '</title><style>' + DOC_CSS + '</style></head><body>' + preview.innerHTML + '</body></html>';
