@@ -20,6 +20,14 @@
   const accountCartTotal = $('#accountCartTotal');
   const accountCartBadge = $('#accountCartBadge');
   const accountOrdersBadge = $('#accountOrdersBadge');
+  const pixDialog = $('#pixDialog');
+  const pixQr = $('#pixQr');
+  const pixCode = $('#pixCode');
+  const pixAmount = $('#pixAmount');
+  const pixProtocol = $('#pixProtocol');
+  const pixHint = $('#pixHint');
+  const pixCopy = $('#pixCopy');
+  const pixDismiss = $('#pixDismiss');
 
   const IMAGE_BY_ID = new Map();
   let catalogImagesLoaded = false;
@@ -379,6 +387,13 @@
           if (proto) openCancelDialog(proto);
         });
       });
+      $$('.js-pix', ordersList).forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const proto = btn.getAttribute('data-protocol');
+          const ord = orders.find((o) => o.protocol === proto);
+          if (ord) openPixDialog(ord);
+        });
+      });
     } catch (err) {
       ordersList.innerHTML = `<p class="account-muted">Erro ao carregar pedidos: ${escapeHtml(err.message)}</p>`;
     }
@@ -480,6 +495,39 @@
     return `<span class="order-item__thumb order-item__thumb--fallback" aria-hidden="true">${escapeHtml(initial)}</span>`;
   }
 
+  function pixBalance(order) {
+    const total = order.finalPrice != null ? Number(order.finalPrice) : Number(order.total) || 0;
+    if (String(order.paymentStatus || '') === 'paid') return 0;
+    if (String(order.paymentStatus || '') === 'partial') return Math.max(0, total - (Number(order.paidAmount) || 0));
+    return total;
+  }
+
+  function canPayPix(order) {
+    return Boolean(window.KouraPix && window.KouraPix.configured && order.status !== 'cancelado' && pixBalance(order) > 0.009);
+  }
+
+  function openPixDialog(order) {
+    if (!pixDialog || !order) return;
+    const balance = pixBalance(order);
+    const code = window.KouraPix.payload({
+      amount: balance,
+      txid: order.protocol,
+      name: 'KOURA IMPRESSOES',
+      city: 'SAO PAULO',
+    });
+    if (pixProtocol) pixProtocol.textContent = order.protocol;
+    if (pixAmount) pixAmount.textContent = fmtMoney(balance);
+    if (pixQr) pixQr.innerHTML = code ? window.KouraPix.qrSvg(code) : '';
+    if (pixCode) pixCode.value = code;
+    if (pixHint) {
+      pixHint.textContent = code
+        ? 'Escaneie o QR ou copie o código no app do banco. Depois envie o comprovante pelo WhatsApp.'
+        : 'Chave Pix ainda não configurada. Fale com a gente pelo WhatsApp para pagar.';
+    }
+    if (typeof pixDialog.showModal === 'function') pixDialog.showModal();
+    else pixDialog.setAttribute('open', '');
+  }
+
   function renderOrder(order) {
     const items = (order.items || []).map((it) => {
       const total = it.unitPrice != null ? fmtMoney(it.unitPrice * it.qty) : 'Consultar';
@@ -527,6 +575,7 @@
           ${valueLine}
           <div class="order-card__actions">
             <a class="btn btn--whatsapp btn--sm" href="${protocolWaLink(order)}" target="_blank" rel="noopener">Enviar documentos / Pix</a>
+            ${canPayPix(order) ? `<button type="button" class="btn btn--ghost btn--sm js-pix" data-protocol="${escapeHtml(order.protocol)}">Pagar com Pix</button>` : ''}
             <button type="button" class="btn btn--ghost btn--sm js-reorder" data-items="${itemsAttr}">Refazer pedido</button>
             ${canCustomerCancel(order) ? `<button type="button" class="btn btn--danger-ghost btn--sm js-cancel-order" data-protocol="${escapeHtml(order.protocol)}">Cancelar pedido</button>` : ''}
           </div>
@@ -557,6 +606,21 @@
   }
 
   function bindForms() {
+    if (pixDismiss && pixDialog) pixDismiss.addEventListener('click', () => {
+      if (typeof pixDialog.close === 'function' && pixDialog.open) pixDialog.close();
+      else pixDialog.removeAttribute('open');
+    });
+    if (pixCopy) pixCopy.addEventListener('click', async () => {
+      if (!pixCode) return;
+      try {
+        await navigator.clipboard.writeText(pixCode.value);
+        pixCopy.textContent = 'Copiado!';
+        setTimeout(() => { pixCopy.textContent = 'Copiar código'; }, 1600);
+      } catch {
+        pixCode.select();
+        document.execCommand('copy');
+      }
+    });
     $('#loginForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       clearAlert();

@@ -1,0 +1,189 @@
+// api/print-orders.js — pedido direto da calculadora pública (preço validado no servidor)
+const {
+  getCustomerSessionVerified,
+  normalizeEmail,
+  isValidEmail,
+  readJsonBody,
+  sendJson,
+  rejectCrossOrigin,
+} = require('./_lib/auth');
+const { rateLimit, getClientIp, hasRedis, redisGet, redisCommand } = require('./_lib/redis');
+const { createOrder } = require('./_lib/orders-store');
+const { getPrices, calculateQuote } = require('./_lib/print-prices');
+const { recordAudit } = require('./_lib/audit');
+
+function cleanStr(v, max) {
+  return String(v == null ? '' : v).trim().slice(0, max);
+}
+
+function digits(v) {
+  return String(v || '').replace(/\D/g, '').slice(0, 20);
+}
+
+function nowIso() {
+  return new Date().toISOString();
+}
+
+function makeProtocol() {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  const rand = Math.random().toString(36).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4).padEnd(4, '0');
+  return `KOU-${y}${m}${day}-${rand}`;
+}
+
+module.exports = async function handler(req, res) {
+  try {
+    if (!hasRedis()) return sendJson(res, 503, { error: 'Armazenamento (Upstash Redis) não configurado.' });
+    if (req.method !== 'POST') {
+      res.setHeader('Allow', 'POST');
+      return sendJson(res, 405, { error: 'Método não permitido.' });
+    }
+    if (rejectCrossOrigin(req, res)) return;
+
+    const ip = getClientIp(req);
+    const rl = await rateLimit(`print-order:${ip}`, 10, 60 * 15);
+    if (!rl.ok) {
+      res.setHeader('Retry-After', String(rl.reset || 900));
+      return sendJson(res, 429, { error: 'Muitas tentativas. Aguarde alguns minutos.' });
+    }
+
+    const body = await readJsonBody(req);
+    const name = cleanStr(body.name, 120);
+    const whatsapp = digits(body.whatsapp);
+    const email = normalizeEmail(body.email);
+    if (name.length < 2) return sendJson(res, 400, { error: 'Informe seu nome.' });
+    if (whatsapp.length < 10) return sendJson(res, 400, { error: 'Informe o WhatsApp com DDD.' });
+    if (email && !isValidEmail(email)) return sendJson(res, 400, { error: 'E-mail inválido.' });
+
+    const { prices } = await getPrices();
+    const quote = calculateQuote(body, prices);
+    if (!Number.isFinite(quote.total) || quote.total <= 0) {
+      return sendJson(res, 400, { error: 'Não foi possível calcular o orçamento.' });
+    }
+
+    const requestId = cleanStr(body.requestId, 80);
+    if (requestId && !/^[A-Za-z0-9_-]{8,80}$/.test(requestId)) {
+      return sendJson(res, 400, { error: 'Identificador de requisição inválido.' });
+    }
+    if (requestId) {
+      try {
+        const saved = await redisGet('koura:idem:' + requestId);
+        if (saved) return sendJson(res, 200, { ok: true, protocol: saved, duplicate: true });
+      } catch (err) {
+        console.error('print order idempotency read error', err);
+      }
+    }
+
+    const customer = await getCustomerSessionVerified(req);
+    const ownerEmail = customer && customer.email ? normalizeEmail(customer.email) : email;
+    const itemName = `Impressão ${quote.paperLabel} · ${quote.color ? 'colorida' : 'P&B'} · ${quote.sidesLabel} · ${quote.finishLabel} · ${quote.pages} pág. × ${quote.copies} cópia(s)`;
+    const notes = [
+      'Pedido criado pela calculadora do site.',
+      `Papel: ${quote.paperLabel}`,
+      `Cor: ${quote.color ? 'colorido' : 'preto e branco'}`,
+      `Impressão: ${quote.sidesLabel}`,
+      `Páginas: ${quote.pages} · Cópias: ${quote.copies} (${quote.printed} páginas)`,
+      `Acabamento: ${quote.finishLabel}`,
+      `Subtotal: R$ ${quote.printing.toFixed(2)}`,
+      quote.discount > 0.005 ? `Desconto por volume: - R$ ${quote.discount.toFixed(2)}` : '',
+      `Total estimado: R$ ${quote.total.toFixed(2)}`,
+      cleanStr(body.notes, 500),
+    ].filter(Boolean).join('\n');
+
+    const createdAt = nowIso();
+    const order = {
+      protocol: makeProtocol(),
+      createdAt,
+      updatedAt: createdAt,
+      status: 'recebido',
+      customerName: name,
+      email: ownerEmail || '',
+      whatsapp,
+      notes,
+      items: [{
+        id: 'impressao-calculada',
+        name: itemName,
+        qty: 1,
+        unitPrice: quote.total,
+        unit: '',
+      }],
+      total: quote.total,
+      finalPrice: quote.total,
+      serviceValue: quote.total,
+      officialFee: null,
+      paymentStatus: 'unpaid',
+      paymentMethod: '',
+      paidAt: null,
+      paidAmount: null,
+      payments: [],
+      archived: false,
+      notifications: [],
+      adminNote: '',
+      source: 'site',
+      paymentPreference: 'pix',
+      deliveryMethod: 'whatsapp',
+      deliveryNotes: '',
+      expectedAt: null,
+      trackingCode: '',
+      trackingUrl: '',
+      history: [{ at: createdAt, type: 'created', by: customer && customer.email ? 'customer' : 'guest', to: 'recebido' }],
+    };
+
+    let created = false;
+    for (let attempt = 0; attempt < 8 && !created; attempt += 1) {
+      order.protocol = makeProtocol();
+      try {
+        created = await createOrder(order);
+      } catch (err) {
+        console.error('print order create error', err);
+        created = false;
+      }
+    }
+    if (!created) return sendJson(res, 500, { error: 'Não foi possível registrar o pedido. Tente novamente.' });
+
+    if (requestId) {
+      try {
+        await redisCommand(['SET', 'koura:idem:' + requestId, order.protocol, 'EX', '86400']);
+      } catch (err) {
+        console.error('print order idempotency save error', err);
+      }
+    }
+
+    await recordAudit(req, {
+      actor: customer && customer.email ? 'customer' : 'guest',
+      actorEmail: ownerEmail || '',
+      action: 'order.create',
+      entity: 'order',
+      entityId: order.protocol,
+      summary: `Pedido criado pela calculadora: ${quote.paperLabel}, ${quote.pages} pág. × ${quote.copies}, total R$ ${quote.total.toFixed(2)}.`,
+      after: {
+        protocol: order.protocol,
+        status: order.status,
+        paymentStatus: order.paymentStatus,
+        finalPrice: order.finalPrice,
+        items: order.items,
+      },
+      meta: { source: 'site', calculator: true },
+    });
+
+    return sendJson(res, 201, {
+      ok: true,
+      protocol: order.protocol,
+      total: quote.total,
+      quote: {
+        paper: quote.paperLabel,
+        color: quote.color ? 'colorido' : 'P&B',
+        sides: quote.sidesLabel,
+        pages: quote.pages,
+        copies: quote.copies,
+        finish: quote.finishLabel,
+        total: quote.total,
+      },
+    });
+  } catch (err) {
+    console.error('api/print-orders error', err);
+    return sendJson(res, 500, { error: 'Erro interno.' });
+  }
+};

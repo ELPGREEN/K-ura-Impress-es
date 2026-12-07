@@ -4866,3 +4866,19 @@ body.is-auth-screen .portal-actions { margin-left: auto; }
     margin-bottom: 10px;
   }
 }
+
+/* ---------- Calculadora: gerar pedido ---------- */
+.calc-order { margin-top: 18px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,.18); }
+.calc-order h3 { margin: 0 0 6px; font-size: 1.05rem; color: #fff; }
+.calc-order__hint { margin: 0 0 12px; color: #cfe3dd; font-size: .82rem; line-height: 1.5; }
+.calc-order__form { display: grid; gap: 10px; }
+.calc-order__form .field { display: grid; gap: 5px; }
+.calc-order__form .field span { color: #cfe3dd; font-size: .76rem; font-weight: 700; }
+.calc-order__form input { width: 100%; min-height: 40px; padding: 8px 10px; border-radius: 9px; border: 1px solid rgba(255,255,255,.25); background: rgba(255,255,255,.96); color: #0b1b33; font: inherit; }
+.calc-order__status { margin: 0; color: #ffd98d; font-size: .82rem; font-weight: 700; min-height: 18px; }
+.calc-order .account-form__actions { margin-top: 4px; }
+
+/* ---------- Pix local (/conta) ---------- */
+.pix-qr { display: flex; justify-content: center; padding: 12px; margin: 8px 0 10px; background: #fff; border: 1px solid #dbe7e3; border-radius: 14px; }
+.pix-qr svg { width: 220px; height: 220px; max-width: 100%; display: block; }
+.pix-dialog textarea { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .74rem; line-height: 1.4; }

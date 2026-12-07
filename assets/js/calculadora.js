@@ -141,6 +141,62 @@ Vou enviar o arquivo por aqui.`;
       form.copies.value = "1";
       renderPublic();
     });
+
+    const orderBox = $("#printOrderBox");
+    const orderForm = $("#printOrderForm");
+    const orderStatus = $("#printOrderStatus");
+    const orderStart = $("#printOrderStart");
+    if (orderStart && orderBox) orderStart.addEventListener("click", () => {
+      orderBox.hidden = false;
+      orderForm?.name?.focus();
+    });
+    if (orderForm) orderForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = orderForm.querySelector("button[type=submit]");
+      const name = orderForm.name.value.trim();
+      const whatsapp = orderForm.whatsapp.value.trim();
+      const email = orderForm.email.value.trim();
+      if (name.length < 2) { orderStatus.textContent = "Informe seu nome."; return; }
+      if (whatsapp.replace(/\D/g, "").length < 10) { orderStatus.textContent = "Informe o WhatsApp com DDD."; return; }
+      btn.disabled = true;
+      orderStatus.textContent = "Gerando pedido...";
+      try {
+        const requestId = (window.crypto && crypto.randomUUID)
+          ? crypto.randomUUID()
+          : `calc-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+        const res = await fetch("/api/print-orders", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name,
+            whatsapp,
+            email,
+            requestId,
+            paper: form.paper.value,
+            color: form.color.value,
+            sides: form.sides.value,
+            finish: form.finish.value,
+            pages: form.pages.value,
+            copies: form.copies.value,
+          }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || "Não foi possível gerar o pedido.");
+        const wa = `https://wa.me/${(window.SITE_CONFIG && window.SITE_CONFIG.whatsapp) || "5511995425863"}?text=${encodeURIComponent(`Olá! Gerei o pedido ${data.protocol} pela calculadora. Vou enviar o arquivo por aqui.`)}`;
+        orderBox.innerHTML = `<h3>Pedido criado</h3>
+          <p class="calc-order__hint">Protocolo <strong>${data.protocol}</strong> · Total estimado <strong>${money(data.total)}</strong>.</p>
+          <p class="calc-order__status">Guarde o protocolo. O valor final é confirmado após conferir o arquivo.</p>
+          <div class="account-form__actions">
+            <a class="btn btn--primary btn--sm" href="/conta">Acompanhar em Minha conta</a>
+            <a class="btn btn--whatsapp btn--sm" href="${wa}" target="_blank" rel="noopener">Enviar arquivo no WhatsApp</a>
+          </div>`;
+      } catch (err) {
+        orderStatus.textContent = err.message || "Erro ao gerar o pedido.";
+        btn.disabled = false;
+      }
+    });
+
     renderPublic();
   }
 

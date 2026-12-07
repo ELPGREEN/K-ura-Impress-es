@@ -477,6 +477,7 @@ CALCULADORA = r'''<main id="inicio" tabindex="-1">
               </label>
             </div>
             <div class="account-form__actions">
+              <button type="button" class="btn btn--primary" id="printOrderStart">Gerar pedido</button>
               <a class="btn btn--whatsapp" id="printWhatsApp" href="#" target="_blank" rel="noopener"><span data-icon="whatsapp"></span> Confirmar no WhatsApp</a>
               <button type="button" class="btn btn--ghost btn--sm" id="printReset">Limpar</button>
             </div>
@@ -488,6 +489,17 @@ CALCULADORA = r'''<main id="inicio" tabindex="-1">
               <p class="calc-result__label">Estimativa</p>
               <p class="calc-result__total">R$ 0,00</p>
               <p class="calc-result__unit">Preencha os dados ao lado.</p>
+            </div>
+            <div id="printOrderBox" class="calc-order" hidden>
+              <h3>Gerar pedido</h3>
+              <p class="calc-order__hint">O valor é calculado novamente no servidor. Você recebe um protocolo KOU-... e pode acompanhar em Minha conta.</p>
+              <form id="printOrderForm" class="calc-order__form">
+                <label class="field"><span>Nome</span><input type="text" name="name" autocomplete="name" required maxlength="120" /></label>
+                <label class="field"><span>WhatsApp (com DDD)</span><input type="tel" name="whatsapp" autocomplete="tel" inputmode="tel" required maxlength="20" /></label>
+                <label class="field"><span>E-mail (opcional)</span><input type="email" name="email" autocomplete="email" maxlength="160" /></label>
+                <button type="submit" class="btn btn--primary">Confirmar pedido</button>
+                <p class="calc-order__status" id="printOrderStatus" role="status" aria-live="polite"></p>
+              </form>
             </div>
           </aside>
         </div>

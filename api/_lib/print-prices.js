@@ -12,7 +12,7 @@ const DEFAULT_PRICES = {
     'a3-couche': { bw: 2.00, color: 5.00 },
   },
   sidesDouble: 1.7,
-  finish: { grampo: 3.00, espiral: 8.00, capa: 12.00, plastificar: 4.50 },
+  finish: { none: 0, grampo: 3.00, espiral: 8.00, capa: 12.00, plastificar: 4.50 },
   quantity: { '50': 0.95, '100': 0.90, '250': 0.85, '500': 0.80 },
   minimum: 5.00,
 };
@@ -20,6 +20,21 @@ const DEFAULT_PRICES = {
 const PAPER_KEYS = Object.keys(DEFAULT_PRICES.paper);
 const FINISH_KEYS = Object.keys(DEFAULT_PRICES.finish);
 const QTY_KEYS = Object.keys(DEFAULT_PRICES.quantity);
+
+const PAPER_LABELS = {
+  'a4-75': 'A4 sulfite 75g',
+  'a4-90': 'A4 sulfite 90g',
+  'a4-couche': 'A4 couché 170g',
+  'a3-75': 'A3 sulfite 75g',
+  'a3-couche': 'A3 couché 170g',
+};
+const FINISH_LABELS = {
+  none: 'Sem acabamento',
+  grampo: 'Grampo',
+  espiral: 'Espiral',
+  capa: 'Capa + espiral',
+  plastificar: 'Plastificação',
+};
 
 function clone(value) {
   return JSON.parse(JSON.stringify(value));
@@ -56,6 +71,50 @@ function normalize(input) {
   return out;
 }
 
+
+function calculateQuote(input, prices = DEFAULT_PRICES) {
+  const src = input && typeof input === 'object' ? input : {};
+  const paperKey = PAPER_KEYS.includes(src.paper) ? src.paper : 'a4-75';
+  const color = src.color === 'color';
+  const double = src.sides === 'double';
+  const finishKey = FINISH_KEYS.includes(src.finish) ? src.finish : 'none';
+  const pages = Math.max(1, Math.min(999, Number(src.pages) || 1));
+  const copies = Math.max(1, Math.min(999, Number(src.copies) || 1));
+  const printed = pages * copies;
+  const paper = prices.paper[paperKey];
+  const unit = color ? paper.color : paper.bw;
+  const sidesFactor = double ? Number(prices.sidesDouble) || 1.7 : 1;
+  const printing = printed * unit * sidesFactor;
+  let factor = 1;
+  Object.keys(prices.quantity).forEach((threshold) => {
+    if (printed >= Number(threshold)) factor = Math.min(factor, Number(prices.quantity[threshold]));
+  });
+  const discount = printing * (1 - factor);
+  const finishPrice = Number(prices.finish[finishKey]) || 0;
+  const finishCost = finishKey === 'plastificar' ? printed * finishPrice : copies * finishPrice;
+  const total = Math.max(Number(prices.minimum) || 0, printing * factor + finishCost);
+  return {
+    paperKey,
+    paperLabel: PAPER_LABELS[paperKey],
+    color,
+    sides: double ? 'double' : 'single',
+    sidesLabel: double ? 'Frente e verso' : 'Somente frente',
+    finishKey,
+    finishLabel: FINISH_LABELS[finishKey],
+    pages,
+    copies,
+    printed,
+    unit,
+    printing,
+    factor,
+    discount,
+    finishCost,
+    total: Math.round(total * 100) / 100,
+    perPage: Math.round((total / printed) * 100) / 100,
+    perCopy: Math.round((total / copies) * 100) / 100,
+  };
+}
+
 async function getPrices() {
   if (!hasRedis()) return { prices: clone(DEFAULT_PRICES), custom: false };
   try {
@@ -90,4 +149,7 @@ module.exports = {
   getPrices,
   savePrices,
   resetPrices,
+  calculateQuote,
+  PAPER_LABELS,
+  FINISH_LABELS,
 };
