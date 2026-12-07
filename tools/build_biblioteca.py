@@ -211,7 +211,6 @@ def main() -> None:
             "localizacao": str(row.get("localizacao") or "").strip(),
             "capa": cover_path,
             "descricao": str(row.get("descricao") or "").strip(),
-            "referencia": str(row.get("referencia") or "").strip(),
             "ativo": active,
             "destaque": featured,
         }

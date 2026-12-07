@@ -16,3 +16,4 @@ backups/
 # Biblioteca: PDFs de referência não são versionados nem publicados
 biblioteca/referencias/
 biblioteca/**/*.pdf
+biblioteca/referencias.csv

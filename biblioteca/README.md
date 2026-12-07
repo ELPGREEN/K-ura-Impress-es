@@ -10,6 +10,7 @@ biblioteca/
   categorias.json    # categorias da livraria
   capas/             # capas ilustrativas geradas pelo script
   referencias/       # PDFs locais de referência (ignorado pelo Git)
+  referencias.csv    # mapa id → arquivo local (ignorado pelo Git)
 ```
 
 ## Como atualizar
@@ -42,4 +43,4 @@ python3 tools/build_catalog_base.py
 
 `id;titulo;autor;categoria;editora;ano;isbn;idioma;paginas;condicao;preco;custo;estoque;sku;localizacao;capa;descricao;referencia;ativo;destaque`
 
-O campo `referencia` guarda apenas o **nome do arquivo local** para conferência de estoque. Ele não é publicado no site.
+O mapa `referencias.csv` guarda apenas o **nome do arquivo local** para conferência de estoque. Ele é ignorado pelo Git e não é publicado no site.
