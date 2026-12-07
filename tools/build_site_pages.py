@@ -445,6 +445,23 @@ def build_page(src: str, filename: str, route: str, title: str, description: str
     before = re.sub(r'(<meta property="og:image:alt" content=")[^"]*(")', rf'\1{esc(title)}\2', before, count=1)
     before = re.sub(r'(<meta name="twitter:image:alt" content=")[^"]*(")', rf'\1{esc(title)}\2', before, count=1)
 
+    # Breadcrumb estruturado por página (id e itens próprios).
+    page_url = f"{SITE}{route}"
+    before = re.sub(
+        r'"@id": "https://kouradigital\.com/#breadcrumb"',
+        f'"@id": "{page_url}#breadcrumb"',
+        before,
+        count=1,
+    )
+    label = title.split("|")[0].strip()
+    breadcrumb = (
+        '"itemListElement": [\n'
+        f'          {{ "@type": "ListItem", "position": 1, "name": "Início", "item": "{SITE}/" }},\n'
+        f'          {{ "@type": "ListItem", "position": 2, "name": "{esc(label)}", "item": "{page_url}" }}\n'
+        '        ]'
+    )
+    before = re.sub(r'"itemListElement":\s*\[[^\]]*\]', breadcrumb, before, count=1)
+
     # Remove o aria-current da home e marca a rota atual.
     before = before.replace(' aria-current="page"', "")
     marker = f'<a href="{route}"'

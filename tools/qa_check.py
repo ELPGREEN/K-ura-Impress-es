@@ -160,6 +160,13 @@ def check_social_meta():
         if not img.startswith(site + "/assets/img/"):
             print(f"  ✗ {f}: og:image não é URL absoluta do site ({img})"); ok = False
             continue
+        canonical = re.search(r'<link rel="canonical" href="([^"]+)"', src)
+        canonical = canonical.group(1) if canonical else ""
+        if not canonical.startswith(site):
+            print(f"  ✗ {f}: canonical fora do domínio ({canonical})"); ok = False
+        breadcrumb = re.search(r'"@id": "([^"]+#breadcrumb)"', src)
+        if breadcrumb and canonical and breadcrumb.group(1) != f"{canonical}#breadcrumb":
+            print(f"  ✗ {f}: breadcrumb @id não corresponde ao canonical"); ok = False
         local = img.replace(site + "/", "")
         if not os.path.exists(local):
             print(f"  ✗ {f}: og:image local ausente ({local})"); ok = False
@@ -179,6 +186,25 @@ def check_social_meta():
             pass
         except Exception as exc:
             print(f"  ✗ {f}: og:image inválida ({exc})"); ok = False
+
+    # Domínio antigo e base canônica do JavaScript.
+    legacy = []
+    for pattern in ("*.html", "assets/js/*.js", "sitemap.xml", "robots.txt"):
+        for path in glob.glob(pattern):
+            try:
+                if "vercel.app" in open(path, encoding="utf-8").read():
+                    legacy.append(path)
+            except OSError:
+                pass
+    if legacy:
+        print(f"  ✗ domínio antigo vercel.app em: {', '.join(legacy)}"); ok = False
+    try:
+        config = open("assets/js/config.js", encoding="utf-8").read()
+        if 'siteUrl: "https://kouradigital.com"' not in config:
+            print("  ✗ assets/js/config.js sem siteUrl canônico"); ok = False
+    except OSError:
+        ok = False
+
     print("• SEO/Open Graph:", "OK" if ok else "FALHAS")
     return ok
 

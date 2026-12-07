@@ -356,7 +356,7 @@ def build_page(html_src: str, cat: dict, cats: list[dict], counts: Counter, bann
         r'"itemListElement":\s*\[[^\]]*\]', breadcrumb, after_main, count=1
     )
     after_main = re.sub(
-        r'"@id": "https://koura-impressoes\.vercel\.app/#breadcrumb"',
+        r'"@id": "[^"]*#breadcrumb"',
         f'"@id": "{esc(page_url)}#breadcrumb"',
         after_main,
         count=1,
