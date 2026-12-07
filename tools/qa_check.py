@@ -22,13 +22,14 @@ JS_FILES = [
     "conta.js","admin.js",
     "api/_lib/redis.js","api/_lib/auth.js","api/_lib/orders-store.js","api/_lib/order-pricing.js",
     "api/auth.js","api/customer-auth.js","api/orders.js","api/expenses.js","api/customers.js","api/health.js","api/catalog.js","api/news.js","api/audit.js",
-    "api/_lib/audit.js",
+    "api/_lib/audit.js","api/_lib/rbac.js","api/_lib/users.js",
+    "api/users.js",
     "templates/prontos/curriculo-objetivo/app.js",
 ]
 REQUIRED = [
     "index.html","conta.html","admin.html","novidades.html","privacidade.html","termos.html","sitemap.xml","robots.txt","vercel.json",
     "api/auth.js","api/customer-auth.js","api/orders.js","api/expenses.js","api/customers.js","api/health.js","api/catalog.js","api/news.js","api/audit.js",
-    "api/_lib/audit.js",
+    "api/_lib/audit.js","api/users.js","api/_lib/users.js","api/_lib/rbac.js",
     "api/_lib/catalog-base.json","tools/build_catalog_base.py","tools/backup_snapshot.py","tools/restore_snapshot.py",
     "banners/koura-banners.css","templates/INDEX.md","docs/PENDENCIAS.md",
 ]

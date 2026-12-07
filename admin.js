@@ -30,6 +30,42 @@
   let auditLoaded = false;
   let auditEntries = [];
   const auditActionsKnown = new Set();
+  let staff = { email: '', role: '', name: '', capabilities: [] };
+  let teamUsers = [];
+  let teamLoaded = false;
+
+  const ROLE_LABELS = {
+    admin: 'Administrador',
+    finance: 'Financeiro',
+    production: 'Produção/Arte',
+    support: 'Atendimento',
+  };
+  const TAB_CAPS = {
+    overview: '',
+    finance: 'finance:read',
+    orders: 'orders:read',
+    contacts: 'customers:read',
+    catalog: 'catalog:read',
+    news: 'news:read',
+    docs: 'docs',
+    audit: 'audit:read',
+    team: 'users',
+  };
+
+  function canCap(cap) {
+    if (!cap) return true;
+    const caps = staff.capabilities || [];
+    return caps.includes('*') || caps.includes(cap);
+  }
+
+  function applyRoleUI() {
+    Object.entries(TAB_CAPS).forEach(([tab, cap]) => {
+      const btn = document.getElementById('tabBtn' + tab.charAt(0).toUpperCase() + tab.slice(1));
+      if (btn) btn.hidden = !canCap(cap);
+    });
+    const roleEl = document.getElementById('adminSessionRole');
+    if (roleEl) roleEl.textContent = ROLE_LABELS[staff.role] || 'Equipe';
+  }
   const AUDIT_LABEL = {
     'admin.login': 'Login',
     'admin.login.failed': 'Falha de login',
@@ -229,6 +265,9 @@
     auditLoaded = false;
     auditEntries = [];
     auditActionsKnown.clear();
+    teamLoaded = false;
+    teamUsers = [];
+    staff = { email: '', role: '', name: '', capabilities: [] };
     if (logoutBtn) logoutBtn.hidden = true;
     if (adminSessionInfo) adminSessionInfo.hidden = true;
     if (adminStoreLink) adminStoreLink.hidden = true;
@@ -239,6 +278,7 @@
   function showCrm() {
     loginPanel.hidden = true;
     crmPanel.hidden = false;
+    applyRoleUI();
     if (logoutBtn) logoutBtn.hidden = false;
     if (adminSessionInfo) adminSessionInfo.hidden = false;
     if (adminStoreLink) adminStoreLink.hidden = false;
@@ -246,8 +286,8 @@
     if (adminLoginBack) adminLoginBack.hidden = true;
     showTab('overview');
     checkHealth();
-    loadExpenses();
-    loadClients();
+    if (canCap('finance:read')) loadExpenses();
+    if (canCap('customers:read')) loadClients();
     loadCatalogAdmin();
     if (window.__kouraLoadClients) window.__kouraLoadClients();
     updateHoursWarning();
@@ -286,6 +326,12 @@
     try {
       const data = await api('/api/auth', { method: 'GET' });
       if (data.authenticated) {
+        staff = {
+          email: data.email || '',
+          role: data.role || 'admin',
+          name: data.name || '',
+          capabilities: data.capabilities || [],
+        };
         setAdminEmail(data.email);
         showCrm();
         await loadOrders();
@@ -485,6 +531,11 @@
   }
 
   function showTab(which) {
+    const requiredCap = TAB_CAPS[which];
+    if (requiredCap && !canCap(requiredCap)) {
+      showAlert('Seu perfil não tem acesso a esta seção.', 'error');
+      which = 'overview';
+    }
     const isOverview = which === 'overview';
     const isFinance = which === 'finance';
     const isOrders = which === 'orders';
@@ -493,6 +544,7 @@
     const isCatalog = which === 'catalog';
     const isNews = which === 'news';
     const isAudit = which === 'audit';
+    const isTeam = which === 'team';
     const btnOverview = $('#tabBtnOverview');
     const btnFinance = $('#tabBtnFinance');
     const btnOrders = $('#tabBtnOrders');
@@ -501,6 +553,7 @@
     const btnCatalog = $('#tabBtnCatalog');
     const btnNews = $('#tabBtnNews');
     const btnAudit = $('#tabBtnAudit');
+    const btnTeam = $('#tabBtnTeam');
     const panelOverview = $('#tabOverview');
     const panelFinance = $('#tabFinance');
     const panelOrders = $('#tabOrders');
@@ -509,6 +562,7 @@
     const panelCatalog = $('#tabCatalog');
     const panelNews = $('#tabNews');
     const panelAudit = $('#tabAudit');
+    const panelTeam = $('#tabTeam');
     if (!btnOrders || !btnDocs) return;
     if (btnOverview) btnOverview.classList.toggle('is-active', isOverview);
     if (btnFinance) btnFinance.classList.toggle('is-active', isFinance);
@@ -518,6 +572,7 @@
     if (btnCatalog) btnCatalog.classList.toggle('is-active', isCatalog);
     if (btnNews) btnNews.classList.toggle('is-active', isNews);
     if (btnAudit) btnAudit.classList.toggle('is-active', isAudit);
+    if (btnTeam) btnTeam.classList.toggle('is-active', isTeam);
     if (btnOverview) btnOverview.setAttribute('aria-selected', isOverview ? 'true' : 'false');
     if (btnFinance) btnFinance.setAttribute('aria-selected', isFinance ? 'true' : 'false');
     btnOrders.setAttribute('aria-selected', isOrders ? 'true' : 'false');
@@ -526,6 +581,7 @@
     if (btnCatalog) btnCatalog.setAttribute('aria-selected', isCatalog ? 'true' : 'false');
     if (btnNews) btnNews.setAttribute('aria-selected', isNews ? 'true' : 'false');
     if (btnAudit) btnAudit.setAttribute('aria-selected', isAudit ? 'true' : 'false');
+    if (btnTeam) btnTeam.setAttribute('aria-selected', isTeam ? 'true' : 'false');
     if (panelOverview) panelOverview.hidden = !isOverview;
     if (panelFinance) panelFinance.hidden = !isFinance;
     panelOrders.hidden = !isOrders;
@@ -534,7 +590,8 @@
     if (panelCatalog) panelCatalog.hidden = !isCatalog;
     if (panelNews) panelNews.hidden = !isNews;
     if (panelAudit) panelAudit.hidden = !isAudit;
-    [btnOverview, btnFinance, btnOrders, btnDocs, btnContacts, btnCatalog, btnNews, btnAudit].forEach((btn) => {
+    if (panelTeam) panelTeam.hidden = !isTeam;
+    [btnOverview, btnFinance, btnOrders, btnDocs, btnContacts, btnCatalog, btnNews, btnAudit, btnTeam].forEach((btn) => {
       if (btn) btn.tabIndex = btn.classList.contains('is-active') ? 0 : -1;
     });
     if (isOverview) renderDashboard();
@@ -543,6 +600,7 @@
     if (isCatalog) loadCatalogAdmin();
     if (isNews) loadNewsAdmin();
     if (isAudit && !auditLoaded) loadAudit();
+    if (isTeam && !teamLoaded) loadUsers();
     if (isDocs && window.__kouraLoadClients) window.__kouraLoadClients();
     const activeBtn = [btnOverview, btnFinance, btnOrders, btnContacts, btnCatalog, btnNews, btnDocs, btnAudit]
       .find((b) => b && b.classList.contains('is-active'));
@@ -636,6 +694,151 @@
     if (action) params.set('action', action);
     if (entity) params.set('entity', entity);
     window.open(`/api/audit?${params.toString()}`, '_blank', 'noopener');
+  }
+
+  /* ---------- equipe (usuários internos) ---------- */
+  function roleLabel(role) {
+    return ROLE_LABELS[role] || role || '—';
+  }
+
+  function fmtLastLogin(value) {
+    if (!value) return 'nunca acessou';
+    const d = new Date(value);
+    if (Number.isNaN(d.getTime())) return '—';
+    return d.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+  }
+
+  function renderUsers() {
+    const wrap = $('#teamList');
+    if (!wrap) return;
+    if (!teamUsers.length) {
+      wrap.innerHTML = '<p class="account-muted">Nenhum usuário cadastrado além do administrador principal.</p>';
+      return;
+    }
+    wrap.innerHTML = teamUsers.map((u) => {
+      const active = u.active !== false;
+      return `
+        <article class="team-row ${active ? '' : 'is-inactive'}">
+          <div class="team-row__main">
+            <strong>${escapeHtml(u.name || u.email)}${u.owner ? ' <span class="team-owner">principal</span>' : ''}</strong>
+            <span>${escapeHtml(u.email)}</span>
+            <small>Último acesso: ${escapeHtml(fmtLastLogin(u.lastLoginAt))}</small>
+          </div>
+          <span class="team-badge team-badge--${escapeHtml(u.role)}">${escapeHtml(roleLabel(u.role))}</span>
+          <span class="team-state ${active ? 'is-on' : 'is-off'}">${active ? 'Ativo' : 'Inativo'}</span>
+          <div class="team-row__actions">
+            ${u.owner ? '<span class="account-muted">gerido pela Vercel</span>' : `
+              <button type="button" class="btn btn--ghost btn--xs js-user-edit" data-email="${escapeHtml(u.email)}">Editar</button>
+              <button type="button" class="btn btn--ghost btn--xs js-user-delete" data-email="${escapeHtml(u.email)}" data-name="${escapeHtml(u.name || u.email)}">Excluir</button>
+            `}
+          </div>
+        </article>`;
+    }).join('');
+  }
+
+  async function loadUsers() {
+    const wrap = $('#teamList');
+    if (wrap) wrap.innerHTML = '<p class="account-muted">Carregando equipe…</p>';
+    try {
+      const data = await api('/api/users', { method: 'GET' });
+      teamUsers = data.users || [];
+      teamLoaded = true;
+      renderUsers();
+    } catch (err) {
+      if (err.status === 401) { showLogin(); return; }
+      if (wrap) wrap.innerHTML = `<p class="account-muted">Erro ao carregar equipe: ${escapeHtml(err.message)}</p>`;
+    }
+  }
+
+  function openUserDialog(email) {
+    const dialog = document.getElementById('userDialog');
+    const content = document.getElementById('userDialogContent');
+    if (!dialog || !content) return;
+    const user = email ? teamUsers.find((u) => u.email === email) : null;
+    const editing = Boolean(user);
+    const roleOpts = Object.entries(ROLE_LABELS).map(([value, label]) =>
+      `<option value="${value}" ${editing && user.role === value ? 'selected' : ''}>${label}</option>`).join('');
+    content.innerHTML = `
+      <div class="admin-profile">
+        <div class="admin-profile__head">
+          <div>
+            <span class="eyebrow">${editing ? 'Editar acesso' : 'Novo acesso'}</span>
+            <h2 id="userDialogTitle">${editing ? escapeHtml(user.name || user.email) : 'Novo usuário'}</h2>
+            <p class="account-muted">${editing ? 'Trocar papel ou senha revoga as sessões abertas deste usuário.' : 'A pessoa acessa /admin com este e-mail e senha.'}</p>
+          </div>
+          <button type="button" class="js-close-user" aria-label="Fechar">×</button>
+        </div>
+        <form id="userForm" class="account-form">
+          <label class="field"><span>Nome</span><input type="text" name="name" value="${editing ? escapeHtml(user.name || '') : ''}" required /></label>
+          <label class="field"><span>E-mail</span><input type="email" name="email" value="${editing ? escapeHtml(user.email) : ''}" ${editing ? 'readonly' : 'required'} /></label>
+          <label class="field"><span>Papel</span><select name="role">${roleOpts}</select></label>
+          <label class="field"><span>${editing ? 'Nova senha (deixe em branco para manter)' : 'Senha (mín. 8 caracteres)'}</span><input type="password" name="password" minlength="8" ${editing ? '' : 'required'} autocomplete="new-password" /></label>
+          ${editing ? `<label class="checkout-check"><input type="checkbox" name="active" ${user.active !== false ? 'checked' : ''} /> Ativo (pode entrar no painel)</label>` : ''}
+          <div class="account-form__actions">
+            <button type="submit" class="btn btn--primary btn--sm">${editing ? 'Salvar acesso' : 'Criar usuário'}</button>
+            <button type="button" class="btn btn--ghost btn--sm js-close-user">Cancelar</button>
+          </div>
+        </form>
+      </div>`;
+    if (typeof dialog.showModal === 'function') dialog.showModal();
+    else dialog.setAttribute('open', '');
+
+    $$('.js-close-user', content).forEach((btn) => btn.addEventListener('click', () => {
+      if (typeof dialog.close === 'function' && dialog.open) dialog.close();
+      else dialog.removeAttribute('open');
+    }));
+
+    const form = document.getElementById('userForm');
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = form.querySelector('button[type="submit"]');
+      btn.disabled = true;
+      try {
+        if (editing) {
+          const payload = {
+            email: user.email,
+            name: form.name.value.trim(),
+            role: form.role.value,
+            active: form.active ? form.active.checked : true,
+          };
+          if (form.password.value) payload.password = form.password.value;
+          const data = await api('/api/users', { method: 'PATCH', body: JSON.stringify(payload) });
+          if (user.email === staff.email && data.user) {
+            staff.role = data.user.role;
+            staff.capabilities = data.user.capabilities || [];
+            applyRoleUI();
+          }
+        } else {
+          await api('/api/users', {
+            method: 'POST',
+            body: JSON.stringify({
+              name: form.name.value.trim(),
+              email: form.email.value.trim(),
+              role: form.role.value,
+              password: form.password.value,
+            }),
+          });
+        }
+        if (typeof dialog.close === 'function' && dialog.open) dialog.close();
+        showAlert(editing ? 'Acesso atualizado.' : 'Usuário criado.', 'success');
+        await loadUsers();
+      } catch (err) {
+        showAlert(err.message, 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  }
+
+  async function deleteUser(email, name) {
+    if (!window.confirm(`Excluir o acesso de ${name || email}? A pessoa perde o acesso imediatamente.`)) return;
+    try {
+      await api('/api/users?email=' + encodeURIComponent(email), { method: 'DELETE' });
+      showAlert('Acesso excluído.', 'success');
+      await loadUsers();
+    } catch (err) {
+      showAlert(err.message, 'error');
+    }
   }
 
   async function loadOrders() {
@@ -809,6 +1012,9 @@
   }
 
   function renderOrder(order) {
+    const finWrite = canCap('finance:write');
+    const ordersWrite = canCap('orders:write');
+    const canDocs = canCap('docs');
     const items = (order.items || []).map((it) => {
       const total = it.unitPrice != null ? fmtMoney(it.unitPrice * it.qty) : 'Consultar';
       return `<li><span>${it.qty}x ${escapeHtml(it.name)}</span><span>${total}</span></li>`;
@@ -884,51 +1090,51 @@
         <ul class="order-card__items">${items || '<li><span>—</span></li>'}</ul>
 
         <div class="admin-order-finance">
-          <div class="admin-field">
+          <div class="admin-field" ${finWrite ? '' : 'hidden'}>
             <label for="svc-${escapeHtml(order.protocol)}">Serviço (R$)</label>
             <input type="number" min="0" step="0.01" inputmode="decimal" id="svc-${escapeHtml(order.protocol)}"
                    class="js-service-value" data-protocol="${escapeHtml(order.protocol)}"
                    value="${order.serviceValue != null ? order.serviceValue : ''}" placeholder="0,00" />
           </div>
 
-          <div class="admin-field">
+          <div class="admin-field" ${finWrite ? '' : 'hidden'}>
             <label for="fee-${escapeHtml(order.protocol)}">Repasse/taxa (R$)</label>
             <input type="number" min="0" step="0.01" inputmode="decimal" id="fee-${escapeHtml(order.protocol)}"
                    class="js-official-fee" data-protocol="${escapeHtml(order.protocol)}"
                    value="${order.officialFee != null ? order.officialFee : ''}" placeholder="0,00" />
           </div>
 
-          <div class="admin-field">
+          <div class="admin-field" ${finWrite ? '' : 'hidden'}>
             <label for="paid-${escapeHtml(order.protocol)}">Sinal pago (R$)</label>
             <input type="number" min="0" step="0.01" inputmode="decimal" id="paid-${escapeHtml(order.protocol)}"
                    class="js-paid-amount" data-protocol="${escapeHtml(order.protocol)}"
                    value="${order.paidAmount != null ? order.paidAmount : ''}" placeholder="0,00" />
           </div>
 
-          <div class="admin-field">
+          <div class="admin-field" ${finWrite ? '' : 'hidden'}>
             <label for="pay-${escapeHtml(order.protocol)}">Pagamento</label>
             <select id="pay-${escapeHtml(order.protocol)}" class="js-payment-status admin-status-select" data-protocol="${escapeHtml(order.protocol)}">${payOpts}</select>
           </div>
 
-          <div class="admin-field">
+          <div class="admin-field" ${finWrite ? '' : 'hidden'}>
             <label for="method-${escapeHtml(order.protocol)}">Forma</label>
             <select id="method-${escapeHtml(order.protocol)}" class="js-payment-method admin-status-select" data-protocol="${escapeHtml(order.protocol)}">${methodOpts}</select>
           </div>
 
           <div class="admin-field">
             <label for="status-${escapeHtml(order.protocol)}">Status do funil</label>
-            <select id="status-${escapeHtml(order.protocol)}" class="js-status admin-status-select" data-protocol="${escapeHtml(order.protocol)}">${statusOpts}</select>
+            <select id="status-${escapeHtml(order.protocol)}" class="js-status admin-status-select" data-protocol="${escapeHtml(order.protocol)}" ${ordersWrite ? '' : 'disabled'}>${statusOpts}</select>
           </div>
 
           <div class="admin-field">
             <label>Nota interna</label>
-            <button type="button" class="btn btn--ghost btn--sm js-note" data-protocol="${escapeHtml(order.protocol)}">${order.adminNote ? 'Editar nota' : 'Adicionar nota'}</button>
+            <button type="button" class="btn btn--ghost btn--sm js-note" data-protocol="${escapeHtml(order.protocol)}" ${ordersWrite ? '' : 'hidden'}>${order.adminNote ? 'Editar nota' : 'Adicionar nota'}</button>
           </div>
 
           <div class="admin-field">
             <label>Documento</label>
-            <button type="button" class="btn btn--primary btn--xs js-generate-doc" data-protocol="${escapeHtml(order.protocol)}">Gerar documento</button>
-            <button type="button" class="btn btn--ghost btn--xs js-deliverable" data-protocol="${escapeHtml(order.protocol)}">${order.deliverable ? 'Editar entrega' : 'Entregar'}</button>
+            <button type="button" class="btn btn--primary btn--xs js-generate-doc" data-protocol="${escapeHtml(order.protocol)}" ${canDocs ? '' : 'hidden'}>Gerar documento</button>
+            <button type="button" class="btn btn--ghost btn--xs js-deliverable" data-protocol="${escapeHtml(order.protocol)}" ${ordersWrite ? '' : 'hidden'}>${order.deliverable ? 'Editar entrega' : 'Entregar'}</button>
           </div>
         </div>
 
@@ -939,13 +1145,13 @@
             · Estimado: ${fmtMoney(order.total)}
           </span>
           <div class="admin-order-total-actions">
-            <button type="button" class="btn btn--ghost btn--xs js-edit-order" data-protocol="${escapeHtml(order.protocol)}">Editar</button>
-            <button type="button" class="btn btn--ghost btn--xs js-archive" data-protocol="${escapeHtml(order.protocol)}" data-archived="${order.archived ? '1' : '0'}" data-group="${paymentGroupOf(order)}">${order.archived ? 'Desarquivar' : 'Arquivar'}</button>
-            <button type="button" class="btn btn--primary btn--xs js-save-finance" data-protocol="${escapeHtml(order.protocol)}">Salvar valores</button>
+            <button type="button" class="btn btn--ghost btn--xs js-edit-order" data-protocol="${escapeHtml(order.protocol)}" ${ordersWrite ? '' : 'hidden'}>Editar</button>
+            <button type="button" class="btn btn--ghost btn--xs js-archive" data-protocol="${escapeHtml(order.protocol)}" data-archived="${order.archived ? '1' : '0'}" data-group="${paymentGroupOf(order)}" ${ordersWrite ? '' : 'hidden'}>${order.archived ? 'Desarquivar' : 'Arquivar'}</button>
+            <button type="button" class="btn btn--primary btn--xs js-save-finance" data-protocol="${escapeHtml(order.protocol)}" ${finWrite ? '' : 'hidden'}>Salvar valores</button>
           </div>
         </div>
 
-        <div class="admin-wa-row" aria-label="Disparos prontos de WhatsApp">
+        <div class="admin-wa-row" aria-label="Disparos prontos de WhatsApp" ${ordersWrite ? '' : 'hidden'}>
           ${linkData ? `<a class="btn btn--ghost btn--sm js-notify" data-type="data" data-protocol="${escapeHtml(order.protocol)}" href="${linkData}" target="_blank" rel="noopener">Pedir dados/documentos</a>` : ''}
           ${linkPix ? `<a class="btn btn--ghost btn--sm js-notify" data-type="charge" data-protocol="${escapeHtml(order.protocol)}" href="${linkPix}" target="_blank" rel="noopener">Enviar cobrança Pix</a>` : ''}
           ${linkDone ? `<a class="btn btn--whatsapp btn--sm js-notify" data-type="delivery" data-protocol="${escapeHtml(order.protocol)}" href="${linkDone}" target="_blank" rel="noopener">Avisar conclusão/entrega</a>` : ''}
@@ -2524,6 +2730,12 @@
       btn.disabled = true;
       try {
         const session = await api('/api/auth', { method: 'POST', body: JSON.stringify({ action: 'login', email, password }) });
+        staff = {
+          email: session.email || email,
+          role: session.role || 'admin',
+          name: session.name || '',
+          capabilities: session.capabilities || [],
+        };
         setAdminEmail(session.email || email);
         loginForm.reset();
         showCrm();
@@ -2554,6 +2766,7 @@
     const btnCatalog = $('#tabBtnCatalog');
     const btnNews = $('#tabBtnNews');
     const btnAudit = $('#tabBtnAudit');
+    const btnTeam = $('#tabBtnTeam');
     if (btnOverview) btnOverview.addEventListener('click', () => showTab('overview'));
     if (btnFinance) btnFinance.addEventListener('click', () => showTab('finance'));
     if (btnOrders) btnOrders.addEventListener('click', () => showTab('orders'));
@@ -2562,7 +2775,13 @@
     if (btnCatalog) btnCatalog.addEventListener('click', () => showTab('catalog'));
     if (btnNews) btnNews.addEventListener('click', () => showTab('news'));
     if (btnAudit) btnAudit.addEventListener('click', () => showTab('audit'));
+    if (btnTeam) btnTeam.addEventListener('click', () => showTab('team'));
     window.__kouraShowTab = showTab;
+
+    const newUserBtn = document.getElementById('newUserBtn');
+    if (newUserBtn) newUserBtn.addEventListener('click', () => openUserDialog(''));
+    const refreshUsersBtn = document.getElementById('refreshUsersBtn');
+    if (refreshUsersBtn) refreshUsersBtn.addEventListener('click', () => loadUsers());
 
     const refreshAuditBtn = document.getElementById('refreshAuditBtn');
     if (refreshAuditBtn) refreshAuditBtn.addEventListener('click', () => loadAudit());
@@ -2615,10 +2834,10 @@
       adminRefreshAllBtn.disabled = true;
       try {
         await loadOrders();
-        await loadClients();
-        await loadCatalogAdmin();
-        await loadNewsAdmin();
-        await loadExpenses();
+        if (canCap('customers:read')) await loadClients();
+        if (canCap('catalog:read')) await loadCatalogAdmin();
+        if (canCap('news:read')) await loadNewsAdmin();
+        if (canCap('finance:read')) await loadExpenses();
         checkHealth();
         showAlert('Dados atualizados.', 'success');
       } finally {
@@ -2798,6 +3017,11 @@
     if (manualForm) manualForm.addEventListener('submit', submitManualOrder);
 
     document.addEventListener('click', (e) => {
+      const userEdit = e.target.closest('.js-user-edit');
+      if (userEdit) { openUserDialog(userEdit.getAttribute('data-email')); return; }
+      const userDelete = e.target.closest('.js-user-delete');
+      if (userDelete) { deleteUser(userDelete.getAttribute('data-email'), userDelete.getAttribute('data-name')); return; }
+
       const clientBtn = e.target.closest('.js-client');
       if (clientBtn) { openClientProfile(clientBtn); return; }
 

@@ -1,0 +1,70 @@
+// api/_lib/rbac.js — papéis e permissões do painel interno.
+const ROLES = ['admin', 'finance', 'production', 'support'];
+
+const ROLE_LABELS = {
+  admin: 'Administrador',
+  finance: 'Financeiro',
+  production: 'Produção/Arte',
+  support: 'Atendimento',
+};
+
+const ROLE_CAPS = {
+  // Admin enxerga tudo (inclusive Equipe e Auditoria).
+  admin: ['*'],
+  finance: ['orders:read', 'finance:read', 'finance:write', 'customers:read'],
+  production: ['orders:read', 'orders:write', 'catalog:read', 'catalog:write', 'customers:read', 'docs'],
+  support: ['orders:read', 'orders:write', 'customers:read', 'customers:write'],
+};
+
+const FINANCE_FIELDS = [
+  'serviceValue', 'officialFee', 'paidAmount', 'paymentStatus',
+  'paymentMethod', 'finalPrice', 'amount', 'payments', 'financeAudit',
+];
+
+function normalizeRole(role) {
+  const r = String(role || '').toLowerCase();
+  return ROLES.includes(r) ? r : 'support';
+}
+
+function capsFor(role) {
+  return ROLE_CAPS[normalizeRole(role)] || ROLE_CAPS.support;
+}
+
+function hasCap(session, cap) {
+  if (!session) return false;
+  const caps = session.capabilities || capsFor(session.role);
+  if (caps.includes('*')) return true;
+  return caps.includes(cap);
+}
+
+// Campos financeiros exigem finance:write, mesmo em papéis com orders:write.
+function touchesFinance(body) {
+  if (!body || typeof body !== 'object') return false;
+  return FINANCE_FIELDS.some((field) => body[field] !== undefined);
+}
+
+async function authorize(req, res, cap) {
+  const { getStaffSession, sendJson } = require('./auth');
+  const staff = await getStaffSession(req);
+  if (!staff) {
+    sendJson(res, 401, { error: 'Acesso restrito à equipe.' });
+    return null;
+  }
+  if (!hasCap(staff, cap)) {
+    sendJson(res, 403, { error: 'Seu perfil não tem permissão para esta ação.' });
+    return null;
+  }
+  return staff;
+}
+
+module.exports = {
+  ROLES,
+  ROLE_LABELS,
+  ROLE_CAPS,
+  FINANCE_FIELDS,
+  normalizeRole,
+  capsFor,
+  hasCap,
+  touchesFinance,
+  authorize,
+};

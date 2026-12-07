@@ -1,5 +1,6 @@
 // api/news.js - Novidades, propagandas e promoções (banner + cards no Redis)
-const { getAdminSession, readJsonBody, sendJson, rejectCrossOrigin } = require('./_lib/auth');
+const { getStaffSession, readJsonBody, sendJson, rejectCrossOrigin } = require('./_lib/auth');
+const { authorize, hasCap } = require('./_lib/rbac');
 const { redisGet, redisSet, hasRedis } = require('./_lib/redis');
 
 const KEY = 'koura:news:v1';
@@ -186,15 +187,16 @@ module.exports = async function handler(req, res) {
 
     if (req.method === 'GET') {
       const data = await readData();
-      if (getAdminSession(req)) {
+      const staff = await getStaffSession(req);
+      if (staff && hasCap(staff, 'news:read')) {
         return sendJson(res, 200, { ok: true, banner: data.banner, items: data.items, scope: 'admin' });
       }
       return sendJson(res, 200, { ok: true, ...publicData(data) });
     }
 
     if (rejectCrossOrigin(req, res)) return;
-    const admin = getAdminSession(req);
-    if (!admin) return sendJson(res, 401, { error: 'Acesso restrito ao administrador.' });
+    const staff = await authorize(req, res, 'news:write');
+    if (!staff) return;
 
     const data = await readData();
 

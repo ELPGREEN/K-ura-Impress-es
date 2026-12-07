@@ -218,6 +218,18 @@ Requer **Upstash Redis** + variáveis na Vercel: `KV_REST_API_URL`/`KV_REST_API_
 - **Backup completo**: `python3 tools/backup_snapshot.py` grava `koura-snapshot-AAAAmmdd-HHMMSS.json` com pedidos, clientes, catálogo (overrides + base), gastos, novidades, entregáveis e auditoria, valida a integridade e aplica retenção (`--keep`, padrão 14). `--verify ARQUIVO` valida um snapshot existente; `--gzip` compacta. O envio para destino externo (Blob/S3/Drive/repositório privado) e o cron ficam a cargo do job que executa o script.
 - **Restauração**: `tools/restore_snapshot.py ARQUIVO` roda em dry-run e mostra os totais; `--yes` grava (com `--only orders,customers,...` para limitar). Use um Redis de staging para o ensaio completo antes de restaurar em produção.
 
+### Equipe, papéis e permissões (RBAC)
+- **Administrador principal**: definido por `ADMIN_EMAIL`/`ADMIN_PASSWORD` na Vercel; não é armazenado no Redis e não pode ser excluído.
+- **Contas individuais**: `api/users.js` + `koura:admin:user:<email>` com nome, papel, senha (scrypt), ativo, `sessionVersion` e último acesso. Gerenciadas na aba **Equipe** (somente Administrador).
+- **Papéis**:
+  - **Administrador** — tudo, incluindo Equipe e Auditoria.
+  - **Financeiro** — pedidos (leitura), valores/pagamentos, gastos e lucros.
+  - **Produção/Arte** — pedidos, catálogo, gerador de documentos e clientes (leitura).
+  - **Atendimento** — pedidos (sem valores) e clientes.
+- **Aplicação**: abas escondidas no cliente e permissões verificadas na API (`orders:read/write`, `finance:read/write`, `catalog:*`, `news:*`, `customers:*`, `docs`, `audit:read`, `users`). Alterar valores/pagamentos exige `finance:write`, mesmo em papéis com `orders:write`.
+- **Revogação**: trocar senha, mudar papel ou desativar incrementa/invalida a sessão; o cookie carrega `sub`, `role` e `v` e é revalidado contra o Redis em cada requisição da equipe (fail-closed).
+- **Auditoria**: login/logout, falhas de login e CRUD de usuários registrados com o e-mail do ator.
+
 ### `/admin` — Financeiro e clientes
 - **Três dimensões por pedido**: pagamento (`unpaid/partial/paid`), funil (Novo → Aguardando Dados → Em Andamento → **Pronto** → Concluído/Cancelado) e **arquivamento** (com confirmação se houver saldo).
 - **Abas de fila**: Fila · Pagos · Não pagos · Arquivados.

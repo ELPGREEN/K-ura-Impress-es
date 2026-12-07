@@ -95,6 +95,34 @@ function getAdminSession(req) {
   return getSession(req, ADMIN_COOKIE);
 }
 
+// Sessão da equipe validada contra o cadastro no Redis.
+// Inativação, troca de papel ou de senha (sessionVersion) revogam o cookie.
+async function getStaffSession(req) {
+  const session = getSession(req, ADMIN_COOKIE);
+  if (!session) return null;
+  const ownerEmail = normalizeEmail(process.env.ADMIN_EMAIL || 'adm@koura.com');
+  const sub = normalizeEmail(session.sub);
+
+  // Compatibilidade com cookies antigos (sub "admin") e dono via env.
+  if (session.role === 'admin' && (sub === ownerEmail || sub === 'admin')) {
+    return { email: ownerEmail, role: 'admin', name: 'Administrador', owner: true };
+  }
+  if (!sub) return null;
+
+  try {
+    const raw = await redisGet(`koura:admin:user:${sub}`);
+    if (!raw) return null;
+    const user = typeof raw === 'string' ? JSON.parse(raw) : raw;
+    if (!user || user.active === false) return null;
+    if (Number(session.v || 0) !== Number(user.sessionVersion || 0)) return null;
+    if (String(session.role || '') !== String(user.role || '')) return null;
+    return { email: sub, role: user.role, name: user.name || '', owner: false };
+  } catch {
+    // Fail-closed: sem conseguir validar o cadastro, não autoriza.
+    return null;
+  }
+}
+
 function getCustomerSession(req) {
   return getSession(req, CUSTOMER_COOKIE);
 }
@@ -118,7 +146,7 @@ async function getCustomerSessionVerified(req) {
 }
 
 function setAdminCookie(res, payload) {
-  const token = signSession({ ...payload, role: 'admin' }, ADMIN_TTL);
+  const token = signSession({ ...payload }, ADMIN_TTL);
   res.setHeader('Set-Cookie', serializeCookie(ADMIN_COOKIE, token, { maxAge: ADMIN_TTL }));
   return token;
 }
@@ -218,7 +246,9 @@ module.exports = {
   parseCookies,
   serializeCookie,
   clearCookie,
+  getSession,
   getAdminSession,
+  getStaffSession,
   getCustomerSession,
   getCustomerSessionVerified,
   setAdminCookie,

@@ -1,5 +1,6 @@
 // api/customers.js - Cadastros + pedidos (visão unificada para o admin)
-const { getAdminSession, sendJson, normalizeEmail, isValidEmail, readJsonBody, rejectCrossOrigin } = require('./_lib/auth');
+const { sendJson, normalizeEmail, isValidEmail, readJsonBody, rejectCrossOrigin } = require('./_lib/auth');
+const { authorize } = require('./_lib/rbac');
 const { redisGet, redisSet, redisUnlink, redisCommand, hasRedis } = require('./_lib/redis');
 const { listOrders, saveOrder } = require('./_lib/orders-store');
 const { recordAudit, pick } = require('./_lib/audit');
@@ -13,10 +14,6 @@ function digits(v) { return String(v || '').replace(/\D/g, ''); }
 
 function customerAuditSnapshot(customer) {
   return pick(customer, ['email', 'name', 'whatsapp', 'notes', 'updatedAt']);
-}
-
-function adminActorEmail() {
-  return normalizeEmail(process.env.ADMIN_EMAIL || 'adm@koura.com');
 }
 
 // Telefone canônico: DDD + número com 55 (ex.: 5511995425863).
@@ -254,8 +251,8 @@ module.exports = async function handler(req, res) {
     if (!hasRedis()) {
       return sendJson(res, 503, { error: 'Armazenamento (Upstash Redis) não configurado.' });
     }
-    const admin = getAdminSession(req);
-    if (!admin) return sendJson(res, 401, { error: 'Acesso restrito ao administrador.' });
+    const staff = await authorize(req, res, req.method === 'GET' ? 'customers:read' : 'customers:write');
+    if (!staff) return;
 
     if (req.method === 'PATCH') {
       if (rejectCrossOrigin(req, res)) return;
@@ -281,7 +278,7 @@ module.exports = async function handler(req, res) {
       await redisSet(`koura:customer:${email}`, JSON.stringify(customer));
       await recordAudit(req, {
         actor: 'admin',
-        actorEmail: adminActorEmail(),
+        actorEmail: staff.email,
         action: beforeCustomer ? 'customer.update' : 'customer.create',
         entity: 'customer',
         entityId: email,
@@ -339,7 +336,7 @@ module.exports = async function handler(req, res) {
 
       await recordAudit(req, {
         actor: 'admin',
-        actorEmail: adminActorEmail(),
+        actorEmail: staff.email,
         action: req.query.anonymize === '1' ? 'customer.anonymize' : 'customer.delete',
         entity: 'customer',
         entityId: email,

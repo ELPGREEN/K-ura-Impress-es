@@ -1,6 +1,6 @@
 // api/health.js - Monitor de banco (Upstash Redis) para o painel admin
 const { hasRedis, getRedisSource, redisCommand } = require('./_lib/redis');
-const { getAdminSession, sendJson } = require('./_lib/auth');
+const { getStaffSession, sendJson } = require('./_lib/auth');
 
 module.exports = async function handler(req, res) {
   try {
@@ -9,7 +9,7 @@ module.exports = async function handler(req, res) {
       return sendJson(res, 405, { error: 'Método não permitido.' });
     }
 
-    const admin = getAdminSession(req);
+    const admin = await getStaffSession(req);
     const configured = hasRedis();
 
     let redisOk = false;

@@ -1,7 +1,8 @@
 // api/expenses.js - Gastos/saídas operacionais (admin)
 // Chave única: koura:expenses:v1. Migra automaticamente as antigas chaves mensais.
 const crypto = require('crypto');
-const { getAdminSession, readJsonBody, sendJson, rejectCrossOrigin, normalizeEmail } = require('./_lib/auth');
+const { readJsonBody, sendJson, rejectCrossOrigin } = require('./_lib/auth');
+const { authorize } = require('./_lib/rbac');
 const { redisGet, redisSet, redisCommand, hasRedis } = require('./_lib/redis');
 const { recordAudit, pick } = require('./_lib/audit');
 
@@ -241,18 +242,14 @@ function expenseAuditSnapshot(expense) {
   return pick(expense, ['id', 'date', 'title', 'amount', 'category', 'paymentMethod', 'notes']);
 }
 
-function adminActorEmail() {
-  return normalizeEmail(process.env.ADMIN_EMAIL || 'adm@koura.com');
-}
-
 module.exports = async function handler(req, res) {
   try {
     if (!hasRedis()) {
       return sendJson(res, 503, { error: 'Armazenamento (Upstash Redis) não configurado.' });
     }
 
-    const admin = getAdminSession(req);
-    if (!admin) return sendJson(res, 401, { error: 'Acesso restrito ao administrador.' });
+    const staff = await authorize(req, res, req.method === 'GET' ? 'finance:read' : 'finance:write');
+    if (!staff) return;
 
     if (req.method === 'GET') {
       const query = req.query || {};
@@ -305,7 +302,7 @@ module.exports = async function handler(req, res) {
       await writeAll(list);
       await recordAudit(req, {
         actor: 'admin',
-        actorEmail: adminActorEmail(),
+        actorEmail: staff.email,
         action: 'expense.create',
         entity: 'expense',
         entityId: expense.id,
@@ -339,7 +336,7 @@ module.exports = async function handler(req, res) {
       await writeAll(list);
       await recordAudit(req, {
         actor: 'admin',
-        actorEmail: adminActorEmail(),
+        actorEmail: staff.email,
         action: 'expense.update',
         entity: 'expense',
         entityId: id,
@@ -361,7 +358,7 @@ module.exports = async function handler(req, res) {
       await writeAll(next);
       await recordAudit(req, {
         actor: 'admin',
-        actorEmail: adminActorEmail(),
+        actorEmail: staff.email,
         action: 'expense.delete',
         entity: 'expense',
         entityId: id,

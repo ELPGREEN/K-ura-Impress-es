@@ -19,8 +19,10 @@
 - [x] **Trilho de auditoria** append-only em `koura:audit:v1` (lista com teto de 20.000 eventos): login/falha de login, pedidos (criar/editar/cancelar), catálogo, clientes (criar/editar/excluir/anonimizar) e gastos.
 - [x] Aba **Auditoria** no `/admin` com busca, filtros por ação/entidade, detalhe antes/depois e exportação CSV (`GET /api/audit?format=csv`).
 - [x] Remoção de chaves grandes via `UNLINK` (assíncrono) em vez de `DEL`.
-- [ ] RBAC: hoje há um único papel (`admin`) com senha compartilhada; criar papéis Admin/Financeiro/Produção/Atendimento com contas individuais.
+- [x] **RBAC**: contas individuais em `koura:admin:user:<email>` com papéis **Administrador / Financeiro / Produção-Arte / Atendimento**, abas e APIs filtradas por permissão, sessão com `sessionVersion` (trocar senha, desativar ou mudar papel revoga o acesso) e e-mail do ator na auditoria.
+- [x] Desativar/excluir usuário, redefinir senha e reemitir sessão ao editar o próprio acesso (aba **Equipe**).
 - [ ] Alertas de falha (Redis, backup atrasado, pico de erros) para e-mail/WhatsApp.
+- [ ] 2FA para o Administrador e política de expiração de senha.
 
 ## P1 — regras de negócio
 - [x] Histórico de pagamentos (`payments[]`) e `paidAt` atualizado no último pagamento.

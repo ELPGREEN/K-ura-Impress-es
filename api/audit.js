@@ -1,5 +1,6 @@
 // api/audit.js - leitura do trilho de auditoria (somente admin)
-const { getAdminSession, sendJson } = require('./_lib/auth');
+const { sendJson } = require('./_lib/auth');
+const { authorize } = require('./_lib/rbac');
 const { hasRedis } = require('./_lib/redis');
 const { listAudit, toCsv } = require('./_lib/audit');
 
@@ -10,9 +11,8 @@ module.exports = async function handler(req, res) {
       res.setHeader('Allow', 'GET');
       return sendJson(res, 405, { error: 'Método não permitido.' });
     }
-    if (!getAdminSession(req)) {
-      return sendJson(res, 401, { error: 'Acesso restrito ao administrador.' });
-    }
+    const staff = await authorize(req, res, 'audit:read');
+    if (!staff) return;
 
     const query = req.query || {};
     const limitRaw = Number(query.limit);

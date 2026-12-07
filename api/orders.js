@@ -1,6 +1,6 @@
 // api/orders.js - Pedidos (criação, histórico do cliente, gestão admin)
 const {
-  getAdminSession,
+  getStaffSession,
   getCustomerSessionVerified,
   normalizeEmail,
   isValidEmail,
@@ -12,6 +12,7 @@ const { redisGet, redisCommand, rateLimit, getClientIp, hasRedis } = require('./
 const { listOrders, getOrder, createOrder, saveOrder } = require('./_lib/orders-store');
 const { priceItems } = require('./_lib/order-pricing');
 const { recordAudit } = require('./_lib/audit');
+const { hasCap, touchesFinance } = require('./_lib/rbac');
 
 const PAYMENT_METHODS = ['pix', 'dinheiro', 'cartao', 'isento', ''];
 const PAYMENT_PREFERENCES = ['a_combinar', 'pix', 'dinheiro', 'cartao'];
@@ -157,10 +158,6 @@ function orderAuditSnapshot(order) {
   };
 }
 
-function adminActorEmail() {
-  return normalizeEmail(process.env.ADMIN_EMAIL || 'adm@koura.com');
-}
-
 function publicOrder(order, { includeContact = true, admin = false } = {}) {
   const status = order.status || 'recebido';
   const rawPay = String(order.paymentStatus || 'unpaid').toLowerCase();
@@ -239,7 +236,7 @@ module.exports = async function handler(req, res) {
       return sendJson(res, 503, { error: 'Armazenamento (Upstash Redis) não configurado.' });
     }
 
-    const admin = getAdminSession(req);
+    const admin = await getStaffSession(req);
     const customer = await getCustomerSessionVerified(req);
 
     if (req.method === 'GET') {
@@ -247,7 +244,13 @@ module.exports = async function handler(req, res) {
       if (wantsAdmin && !admin) {
         return sendJson(res, 401, { error: 'Acesso restrito ao administrador.' });
       }
+      if (wantsAdmin && !hasCap(admin, 'orders:read')) {
+        return sendJson(res, 403, { error: 'Seu perfil não tem acesso aos pedidos.' });
+      }
       if (wantsAdmin || (admin && !(customer && customer.email))) {
+        if (!hasCap(admin, 'orders:read')) {
+          return sendJson(res, 403, { error: 'Seu perfil não tem acesso aos pedidos.' });
+        }
         const orders = await listOrders();
         const status = cleanStr(req.query && req.query.status, 40);
         const q = cleanStr(req.query && req.query.q, 120).toLowerCase();
@@ -510,6 +513,13 @@ module.exports = async function handler(req, res) {
           after: orderAuditSnapshot(order),
         });
         return sendJson(res, 200, { ok: true, order: publicOrder(order) });
+      }
+
+      if (!hasCap(admin, 'orders:write')) {
+        return sendJson(res, 403, { error: 'Seu perfil não pode alterar pedidos.' });
+      }
+      if (touchesFinance(body) && !hasCap(admin, 'finance:write')) {
+        return sendJson(res, 403, { error: 'Seu perfil não pode alterar valores ou pagamentos.' });
       }
 
       const beforeFinance = {
@@ -787,7 +797,7 @@ module.exports = async function handler(req, res) {
       const changed = Object.keys(afterAudit).filter((key) => JSON.stringify(beforeAudit[key]) !== JSON.stringify(afterAudit[key]));
       await recordAudit(req, {
         actor: 'admin',
-        actorEmail: adminActorEmail(),
+        actorEmail: admin.email,
         action: order.status === 'cancelado' && beforeAudit.status !== 'cancelado' ? 'order.cancel' : 'order.update',
         entity: 'order',
         entityId: order.protocol,

@@ -1,7 +1,8 @@
 // api/catalog.js - Catálogo gerenciável (base estática + overrides no Redis)
-const { getAdminSession, readJsonBody, sendJson, rejectCrossOrigin, normalizeEmail } = require('./_lib/auth');
+const { getStaffSession, readJsonBody, sendJson, rejectCrossOrigin } = require('./_lib/auth');
 const { redisGet, redisSet, hasRedis } = require('./_lib/redis');
 const { recordAudit, pick } = require('./_lib/audit');
+const { authorize, hasCap } = require('./_lib/rbac');
 const BASE_SERVICES = require('./_lib/catalog-base.json');
 
 const KEY = 'koura:catalog:items';
@@ -171,10 +172,6 @@ function catalogAuditSnapshot(item) {
   ]);
 }
 
-function adminActorEmail() {
-  return normalizeEmail(process.env.ADMIN_EMAIL || 'adm@koura.com');
-}
-
 function isWritableMethod(method) {
   return method === 'POST' || method === 'PATCH' || method === 'PUT' || method === 'DELETE';
 }
@@ -188,7 +185,8 @@ module.exports = async function handler(req, res) {
       const catalog = mergedCatalog(overrides);
       // Admin vê tudo (inclusive pausados/arquivados/ocultos) e recebe o catálogo
       // unificado, sem precisar repetir a base estática no cliente.
-      if (getAdminSession(req)) {
+      const staff = await getStaffSession(req);
+      if (staff && hasCap(staff, 'catalog:read')) {
         return sendJson(res, 200, {
           ok: true,
           items: overrides,
@@ -214,8 +212,8 @@ module.exports = async function handler(req, res) {
     }
 
     if (rejectCrossOrigin(req, res)) return;
-    const admin = getAdminSession(req);
-    if (!admin) return sendJson(res, 401, { error: 'Acesso restrito ao administrador.' });
+    const staff = await authorize(req, res, 'catalog:write');
+    if (!staff) return;
 
     if (req.method === 'POST') {
       const body = await readJsonBody(req);
@@ -249,7 +247,7 @@ module.exports = async function handler(req, res) {
       await writeItems(items);
       await recordAudit(req, {
         actor: 'admin',
-        actorEmail: adminActorEmail(),
+        actorEmail: staff.email,
         action: idx !== -1 ? 'catalog.update' : 'catalog.create',
         entity: 'catalog',
         entityId: id,
@@ -285,7 +283,7 @@ module.exports = async function handler(req, res) {
       await writeItems(items);
       await recordAudit(req, {
         actor: 'admin',
-        actorEmail: adminActorEmail(),
+        actorEmail: staff.email,
         action: 'catalog.update',
         entity: 'catalog',
         entityId: id,
@@ -309,7 +307,7 @@ module.exports = async function handler(req, res) {
         if (base) {
           await recordAudit(req, {
             actor: 'admin',
-            actorEmail: adminActorEmail(),
+            actorEmail: staff.email,
             action: 'catalog.restore',
             entity: 'catalog',
             entityId: id,
@@ -326,7 +324,7 @@ module.exports = async function handler(req, res) {
       const removed = items.find((i) => i.id === id) || null;
       await recordAudit(req, {
         actor: 'admin',
-        actorEmail: adminActorEmail(),
+        actorEmail: staff.email,
         action: base ? 'catalog.restore' : 'catalog.delete',
         entity: 'catalog',
         entityId: id,

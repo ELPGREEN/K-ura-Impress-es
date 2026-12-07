@@ -25,7 +25,7 @@
         <span class="admin-session__dot" aria-hidden="true"></span>
         <div>
           <strong id="adminSessionEmail">adm@koura.com</strong>
-          <span>Administrador</span>
+          <span id="adminSessionRole">Administrador</span>
         </div>
         <span class="admin-hours-chip" id="adminHoursStatus">
           <i aria-hidden="true"></i>
@@ -105,6 +105,9 @@
               </button>
               <button class="admin-nav__item" id="tabBtnAudit" type="button" role="tab" aria-selected="false" aria-controls="tabAudit" tabindex="-1">
                 <span data-icon="shieldcheck"></span><span>Auditoria</span>
+              </button>
+              <button class="admin-nav__item" id="tabBtnTeam" type="button" role="tab" aria-selected="false" aria-controls="tabTeam" tabindex="-1">
+                <span data-icon="user"></span><span>Equipe</span>
               </button>
             </nav>
             <div class="admin-sidebar__foot">
@@ -755,6 +758,29 @@
           </div>
         </div><!-- /tabAudit -->
 
+        <div id="tabTeam" role="tabpanel" aria-labelledby="tabBtnTeam" tabindex="0" hidden>
+          <div class="admin-crm__head">
+            <div>
+              <span class="eyebrow"><span data-icon="user"></span> Acesso</span>
+              <h1>Equipe</h1>
+              <p class="account-muted">Contas individuais com papéis. Desativar ou trocar a senha revoga as sessões abertas. O administrador principal continua definido pelas variáveis da Vercel.</p>
+            </div>
+            <div class="admin-order-actions">
+              <button type="button" class="btn btn--ghost btn--sm" id="refreshUsersBtn">Atualizar</button>
+              <button type="button" class="btn btn--primary btn--sm" id="newUserBtn">+ Novo usuário</button>
+            </div>
+          </div>
+          <div class="team-legend">
+            <span><strong>Administrador</strong> — tudo, incluindo equipe e auditoria.</span>
+            <span><strong>Financeiro</strong> — gastos, lucros, pagamentos e leitura de pedidos.</span>
+            <span><strong>Produção/Arte</strong> — pedidos, catálogo, gerador de documentos.</span>
+            <span><strong>Atendimento</strong> — pedidos e clientes.</span>
+          </div>
+          <div id="teamList" class="audit-list" aria-live="polite">
+            <p class="account-muted">Carregando equipe…</p>
+          </div>
+        </div><!-- /tabTeam -->
+
         <div id="tabContacts" role="tabpanel" aria-labelledby="tabBtnContacts" tabindex="0" hidden>
           <div class="admin-crm__head">
             <div>
@@ -829,6 +855,9 @@
   <dialog id="bulkChargeDialog" class="admin-profile-dialog" aria-labelledby="bulkChargeTitle">
     <div id="bulkChargeContent"></div>
   </dialog>
+  <dialog id="userDialog" class="admin-profile-dialog" aria-labelledby="userDialogTitle">
+    <div id="userDialogContent"></div>
+  </dialog>
 
   <dialog id="clientProfile" class="admin-profile-dialog" aria-labelledby="clientProfileTitle">
     <div id="clientProfileContent"></div>
@@ -839,9 +868,9 @@
   <!-- Área de impressão: só o documento sai no PDF -->
   <div id="printRoot" aria-hidden="true"></div>
 
-  <script src="assets/js/config.js?v=20261228"></script>
-  <script src="assets/js/icons.js?v=20261228"></script>
-  <script src="assets/js/services.js?v=20261228"></script>
-  <script src="admin.js?v=20261228"></script>
+  <script src="assets/js/config.js?v=20261229"></script>
+  <script src="assets/js/icons.js?v=20261229"></script>
+  <script src="assets/js/services.js?v=20261229"></script>
+  <script src="admin.js?v=20261229"></script>
 </body>
 </html>
