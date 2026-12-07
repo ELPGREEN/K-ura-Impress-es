@@ -18,11 +18,22 @@ const ROUTES = {
   users: './_handlers/users',
 };
 
-module.exports = async function handler(req, res) {
-  const raw = req.query && req.query.path;
-  const segments = (Array.isArray(raw) ? raw : String(raw || '').split('/'))
+function segmentsFromRequest(req) {
+  // Fonte principal: a própria URL (/api/<rota>/...). Funciona mesmo quando
+  // o runtime não popula o parâmetro do catch-all.
+  try {
+    const pathname = new URL(req.url || '', 'http://localhost').pathname;
+    const fromUrl = pathname.replace(/^\/api\/?/i, '').split('/').filter(Boolean);
+    if (fromUrl.length) return fromUrl.map((part) => decodeURIComponent(part));
+  } catch { /* segue para o query */ }
+  const raw = req.query && (req.query.path || req.query['...path']);
+  return (Array.isArray(raw) ? raw : String(raw || '').split('/'))
     .map((part) => String(part || '').trim())
     .filter(Boolean);
+}
+
+module.exports = async function handler(req, res) {
+  const segments = segmentsFromRequest(req);
   const name = String(segments[0] || '').toLowerCase();
 
   const loader = ROUTES[name];
@@ -34,6 +45,7 @@ module.exports = async function handler(req, res) {
 
   if (req.query) {
     delete req.query.path;
+    delete req.query['...path'];
     // /api/orders/KOU-... (sem depender de rewrite)
     if (name === 'orders' && segments.length > 1 && !req.query.id) {
       req.query.id = segments.slice(1).join('/');
