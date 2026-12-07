@@ -80,6 +80,9 @@
             <div class="admin-sidebar__head">
               <span class="admin-sidebar__eyebrow">Operação</span>
               <strong>Menu do painel</strong>
+              <button type="button" class="admin-nav-toggle" id="adminNavToggle" aria-expanded="true" aria-controls="adminNav">
+                <span data-icon="menu"></span><span class="admin-nav-toggle__text">Recolher menu</span>
+              </button>
             </div>
             <nav class="admin-nav" id="adminNav" role="tablist" aria-label="Seções do painel" aria-orientation="vertical">
               <button class="admin-nav__item is-active" id="tabBtnOverview" type="button" role="tab" aria-selected="true" aria-controls="tabOverview" tabindex="0">
@@ -367,6 +370,16 @@
               <p class="admin-quote__result">Estimativa: <strong id="moQuoteTotal">R$ 0,00</strong>
                 <button type="button" class="btn btn--ghost btn--xs" id="moQuoteApply">Usar no pedido</button>
               </p>
+              <details class="admin-quote__prices" id="moPriceEditor">
+                <summary>Editar tabela de preços</summary>
+                <div id="moPriceFields" class="admin-price-grid"></div>
+                <div class="admin-quote__price-actions">
+                  <button type="button" class="btn btn--ghost btn--xs" id="moPriceApply">Aplicar no orçamento</button>
+                  <button type="button" class="btn btn--primary btn--xs" id="moPriceSave">Salvar tabela</button>
+                  <button type="button" class="btn btn--ghost btn--xs" id="moPriceReset">Restaurar padrão</button>
+                  <span class="admin-quote__price-status" id="moPriceStatus" role="status" aria-live="polite"></span>
+                </div>
+              </details>
             </div>
             <label class="field admin-manual__items"><span>Itens (uma linha por item: qtd; descrição; valor unitário)</span>
               <textarea id="moItems" rows="3" placeholder="1; Currículo Objetivo; 35.00&#10;10; Impressão A4; 1.50"></textarea>
@@ -984,7 +997,14 @@
             <div class="docgen__preview">
               <div class="docgen__preview-head">
                 <span>Pré-visualização A4</span>
-                <span class="docgen__hint">O PDF sai só com a folha do documento.</span>
+                <div class="docgen__zoom" role="group" aria-label="Zoom da pré-visualização">
+                  <button type="button" class="btn btn--ghost btn--xs" data-doc-zoom="fit">Ajustar</button>
+                  <button type="button" class="btn btn--ghost btn--xs" data-doc-zoom="0.75">75%</button>
+                  <button type="button" class="btn btn--ghost btn--xs" data-doc-zoom="1">100%</button>
+                  <button type="button" class="btn btn--ghost btn--xs" data-doc-zoom="out" aria-label="Diminuir zoom">−</button>
+                  <output class="docgen__zoom-label" id="docZoomLabel">100%</output>
+                  <button type="button" class="btn btn--ghost btn--xs" data-doc-zoom="in" aria-label="Aumentar zoom">+</button>
+                </div>
               </div>
               <div class="docgen__paper" id="docPreview"></div>
             </div>
@@ -1144,10 +1164,10 @@
   <!-- Área de impressão: só o documento sai no PDF -->
   <div id="printRoot" aria-hidden="true"></div>
 
-  <script src="assets/js/config.js?v=20261238"></script>
-  <script src="assets/js/icons.js?v=20261238"></script>
-  <script src="assets/js/services.js?v=20261238"></script>
-  <script src="assets/js/calculadora.js?v=20261238"></script>
-  <script src="admin.js?v=20261238"></script>
+  <script src="assets/js/config.js?v=20261239"></script>
+  <script src="assets/js/icons.js?v=20261239"></script>
+  <script src="assets/js/services.js?v=20261239"></script>
+  <script src="assets/js/calculadora.js?v=20261239"></script>
+  <script src="admin.js?v=20261239"></script>
 </body>
 </html>

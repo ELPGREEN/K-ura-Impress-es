@@ -2835,6 +2835,27 @@
       }, { passive: false });
     }
 
+    const adminShell = document.querySelector('.admin-shell');
+    const navToggle = document.getElementById('adminNavToggle');
+    const applyNavCollapsed = (collapsed, persist = true) => {
+      if (!adminShell) return;
+      adminShell.classList.toggle('is-nav-collapsed', collapsed);
+      if (navToggle) {
+        navToggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+        const label = navToggle.querySelector('.admin-nav-toggle__text');
+        if (label) label.textContent = collapsed ? 'Expandir menu' : 'Recolher menu';
+      }
+      if (persist) {
+        try { localStorage.setItem('koura-admin-nav-collapsed', collapsed ? '1' : '0'); } catch { /* ignore */ }
+      }
+    };
+    try {
+      applyNavCollapsed(localStorage.getItem('koura-admin-nav-collapsed') === '1', false);
+    } catch { /* ignore */ }
+    if (navToggle) navToggle.addEventListener('click', () => {
+      applyNavCollapsed(!(adminShell && adminShell.classList.contains('is-nav-collapsed')));
+    });
+
     if (adminRefreshAllBtn) adminRefreshAllBtn.addEventListener('click', async () => {
       adminRefreshAllBtn.disabled = true;
       try {
@@ -3094,6 +3115,101 @@
         const payment = document.getElementById('moPayment');
         if (paid && payment && payment.value === 'paid' && serviceInput.value) paid.value = Number(serviceInput.value).toFixed(2);
       });
+
+      const priceFields = document.getElementById('moPriceFields');
+      const priceStatus = document.getElementById('moPriceStatus');
+      const renderPriceEditor = () => {
+        if (!priceFields) return;
+        const prices = window.KouraPrintQuote.PRICES;
+        const html = [];
+        Object.keys(prices.paper).forEach((key) => {
+          const p = prices.paper[key];
+          html.push(`<label class="field"><span>${p.label} · P&B</span><input type="number" min="0" step="0.01" id="pp-paper-${key}-bw" value="${p.bw.toFixed(2)}" /></label>`);
+          html.push(`<label class="field"><span>${p.label} · Color</span><input type="number" min="0" step="0.01" id="pp-paper-${key}-color" value="${p.color.toFixed(2)}" /></label>`);
+        });
+        html.push(`<label class="field"><span>Frente e verso (fator)</span><input type="number" min="1" max="3" step="0.01" id="pp-sides" value="${prices.sides.double.factor.toFixed(2)}" /></label>`);
+        Object.keys(prices.finish).forEach((key) => {
+          html.push(`<label class="field"><span>${prices.finish[key].label}</span><input type="number" min="0" step="0.01" id="pp-finish-${key}" value="${prices.finish[key].price.toFixed(2)}" /></label>`);
+        });
+        prices.quantity.forEach((tier) => {
+          if (tier.min === 1) return;
+          html.push(`<label class="field"><span>Desconto ${tier.min}+ páginas (%)</span><input type="number" min="1" max="100" step="1" id="pp-qty-${tier.min}" value="${Math.round(tier.factor * 100)}" /></label>`);
+        });
+        html.push(`<label class="field"><span>Pedido mínimo (R$)</span><input type="number" min="0" step="0.01" id="pp-minimum" value="${prices.minimum.toFixed(2)}" /></label>`);
+        priceFields.innerHTML = html.join('');
+      };
+      const readPriceEditor = () => {
+        const prices = window.KouraPrintQuote.PRICES;
+        const out = { paper: {}, sidesDouble: 1, finish: {}, quantity: {}, minimum: prices.minimum };
+        Object.keys(prices.paper).forEach((key) => {
+          const bw = document.getElementById('pp-paper-' + key + '-bw');
+          const color = document.getElementById('pp-paper-' + key + '-color');
+          out.paper[key] = { bw: Number(bw && bw.value), color: Number(color && color.value) };
+        });
+        const sides = document.getElementById('pp-sides');
+        out.sidesDouble = Number(sides && sides.value);
+        Object.keys(prices.finish).forEach((key) => {
+          const input = document.getElementById('pp-finish-' + key);
+          out.finish[key] = Number(input && input.value);
+        });
+        prices.quantity.forEach((tier) => {
+          if (tier.min === 1) return;
+          const input = document.getElementById('pp-qty-' + tier.min);
+          out.quantity[String(tier.min)] = Number(input && input.value) / 100;
+        });
+        const min = document.getElementById('pp-minimum');
+        out.minimum = Number(min && min.value);
+        return out;
+      };
+      const setPriceStatus = (text) => { if (priceStatus) priceStatus.textContent = text; };
+      renderPriceEditor();
+      const applyPricesBtn = document.getElementById('moPriceApply');
+      if (applyPricesBtn) applyPricesBtn.addEventListener('click', () => {
+        window.KouraPrintQuote.applyPrices(readPriceEditor());
+        updateQuote();
+        setPriceStatus('Preços aplicados ao orçamento atual.');
+      });
+      const savePricesBtn = document.getElementById('moPriceSave');
+      if (savePricesBtn) savePricesBtn.addEventListener('click', async () => {
+        savePricesBtn.disabled = true;
+        try {
+          const res = await fetch('/api/print-prices', {
+            method: 'PUT',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ prices: readPriceEditor() }),
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(data.error || 'Falha ao salvar.');
+          window.KouraPrintQuote.applyPrices(data.prices);
+          renderPriceEditor();
+          updateQuote();
+          setPriceStatus('Tabela salva e aplicada.');
+        } catch (err) {
+          setPriceStatus('Erro: ' + err.message);
+        } finally {
+          savePricesBtn.disabled = false;
+        }
+      });
+      const resetPricesBtn = document.getElementById('moPriceReset');
+      if (resetPricesBtn) resetPricesBtn.addEventListener('click', async () => {
+        if (!window.confirm('Restaurar a tabela de preços padrão da calculadora?')) return;
+        resetPricesBtn.disabled = true;
+        try {
+          const res = await fetch('/api/print-prices', { method: 'DELETE', credentials: 'same-origin' });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(data.error || 'Falha ao restaurar.');
+          window.KouraPrintQuote.applyPrices(data.prices || window.KouraPrintQuote.DEFAULTS);
+          renderPriceEditor();
+          updateQuote();
+          setPriceStatus('Tabela restaurada ao padrão.');
+        } catch (err) {
+          setPriceStatus('Erro: ' + err.message);
+        } finally {
+          resetPricesBtn.disabled = false;
+        }
+      });
+      window.addEventListener('koura-prices-loaded', () => { renderPriceEditor(); updateQuote(); });
       updateQuote();
     }
 
@@ -4755,6 +4871,31 @@ body { font-family: Inter, "Segoe UI", Arial, sans-serif; font-size: 11pt; line-
 
     const templateSearch = $('#docTemplateSearch');
     if (templateSearch) templateSearch.addEventListener('input', () => filterTemplates(templateSearch.value));
+
+    const zoomLabel = $('#docZoomLabel');
+    let docZoom = 1;
+    let docZoomFit = false;
+    const applyDocZoom = (value, fit = false) => {
+      docZoom = Math.max(0.4, Math.min(1.6, Number(value) || 1));
+      docZoomFit = fit;
+      preview.style.setProperty('--doc-zoom', String(docZoom));
+      if (zoomLabel) zoomLabel.textContent = Math.round(docZoom * 100) + '%';
+    };
+    const fitDocZoom = () => {
+      const available = Math.max(240, preview.clientWidth - 36);
+      applyDocZoom(Math.min(1, available / 794), true);
+    };
+    $$('[data-doc-zoom]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const action = btn.getAttribute('data-doc-zoom');
+        if (action === 'fit') fitDocZoom();
+        else if (action === 'in') applyDocZoom(docZoom + 0.1);
+        else if (action === 'out') applyDocZoom(docZoom - 0.1);
+        else applyDocZoom(Number(action));
+      });
+    });
+    window.addEventListener('resize', () => { if (docZoomFit) fitDocZoom(); });
+    applyDocZoom(1);
 
     // salva ao sair do campo (garante rascunho mesmo sem esperar o debounce)
     $('#tabDocs').addEventListener('focusout', (e) => {

@@ -30,6 +30,35 @@
     minimum: 5.00
   };
 
+  const DEFAULT_PRICES = JSON.parse(JSON.stringify(PRINT_PRICES));
+
+  function applyPrices(remote) {
+    if (!remote || typeof remote !== 'object') return;
+    Object.keys(PRINT_PRICES.paper).forEach((key) => {
+      const item = remote.paper && remote.paper[key];
+      if (!item) return;
+      if (Number.isFinite(Number(item.bw))) PRINT_PRICES.paper[key].bw = Number(item.bw);
+      if (Number.isFinite(Number(item.color))) PRINT_PRICES.paper[key].color = Number(item.color);
+    });
+    if (Number.isFinite(Number(remote.sidesDouble))) PRINT_PRICES.sides.double.factor = Number(remote.sidesDouble);
+    Object.keys(PRINT_PRICES.finish).forEach((key) => {
+      if (remote.finish && Number.isFinite(Number(remote.finish[key]))) {
+        PRINT_PRICES.finish[key].price = Number(remote.finish[key]);
+      }
+    });
+    if (remote.quantity && typeof remote.quantity === 'object') {
+      PRINT_PRICES.quantity.forEach((tier) => {
+        const value = remote.quantity[String(tier.min)];
+        if (Number.isFinite(Number(value))) tier.factor = Number(value);
+      });
+    }
+    if (Number.isFinite(Number(remote.minimum))) PRINT_PRICES.minimum = Number(remote.minimum);
+  }
+
+  function resetPrices() {
+    applyPrices(DEFAULT_PRICES);
+  }
+
   function money(value) {
     return Number(value || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
   }
@@ -115,5 +144,22 @@ Vou enviar o arquivo por aqui.`;
     renderPublic();
   }
 
-  window.KouraPrintQuote = { PRICES: PRINT_PRICES, money, calculate: calculateFrom };
+  window.KouraPrintQuote = {
+    PRICES: PRINT_PRICES,
+    DEFAULTS: DEFAULT_PRICES,
+    money,
+    calculate: calculateFrom,
+    applyPrices,
+    resetPrices,
+  };
+
+  fetch('/api/print-prices', { cache: 'no-store' })
+    .then((res) => (res.ok ? res.json() : null))
+    .then((data) => {
+      if (!data || !data.prices) return;
+      applyPrices(data.prices);
+      window.dispatchEvent(new CustomEvent('koura-prices-loaded'));
+      if (form) renderPublic();
+    })
+    .catch(() => { /* mantém PRINT_PRICES padrão */ });
 })();
