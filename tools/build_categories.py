@@ -20,6 +20,7 @@ INDEX = ROOT / "index.html"
 SERVICES_JS = ROOT / "assets" / "js" / "services.js"
 BANNERS_HTML = ROOT / "banners" / "koura-banners.html"
 SITE_URL = "https://kouradigital.com"
+OG_VERSION = "20261258"
 
 BANNERS_CSS_HREF = "banners/koura-banners.css"
 
@@ -343,7 +344,7 @@ def build_page(html_src: str, cat: dict, cats: list[dict], counts: Counter, bann
         head,
         count=1,
     )
-    og_url = f'{SITE_URL}/assets/img/og/og-{clean_page}.jpg'
+    og_url = f'{SITE_URL}/assets/img/og/og-{clean_page}.jpg?v={OG_VERSION}'
     head = re.sub(
         r'(<meta property="og:image" content=")[^"]*(")',
         rf'\1{esc(og_url)}\2',

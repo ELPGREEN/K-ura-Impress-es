@@ -16,6 +16,7 @@ INDEX = ROOT / "index.html"
 OUT = ROOT / "novidades.html"
 SITE = "https://kouradigital.com"
 VERSION = "20261225"
+OG_VERSION = "20261258"
 
 MAIN = r'''<main id="inicio" tabindex="-1">
     <section class="news-hero" id="newsBanner" aria-labelledby="newsBannerTitle">
@@ -123,8 +124,8 @@ def main() -> None:
     before = re.sub(r'(<meta property="og:url" content=")[^"]*(")', rf'\1{SITE}/novidades\2', before, count=1)
     before = re.sub(r'(<meta name="twitter:title" content=")[^"]*(")', r'\1Novidades e promoções | Kōura Impressões\2', before, count=1)
     before = re.sub(r'(<meta name="twitter:description" content=")[^"]*(")', r'\1Promoções, novidades e avisos da Kōura Impressões.\2', before, count=1)
-    before = re.sub(r'(<meta property="og:image" content=")[^"]*(")', rf'\1{SITE}/assets/img/og/og-novidades.jpg\2', before, count=1)
-    before = re.sub(r'(<meta name="twitter:image" content=")[^"]*(")', rf'\1{SITE}/assets/img/og/og-novidades.jpg\2', before, count=1)
+    before = re.sub(r'(<meta property="og:image" content=")[^"]*(")', rf'\1{SITE}/assets/img/og/og-novidades.jpg?v={OG_VERSION}\2', before, count=1)
+    before = re.sub(r'(<meta name="twitter:image" content=")[^"]*(")', rf'\1{SITE}/assets/img/og/og-novidades.jpg?v={OG_VERSION}\2', before, count=1)
 
     # Link de novidades no menu e rodapé
     before = before.replace(' aria-current="page"', "")

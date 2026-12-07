@@ -153,11 +153,14 @@ def check_social_meta():
     private = {"admin.html", "conta.html"}
     required = [
         "description", "og:title", "og:description", "og:image",
-        "og:image:width", "og:image:height", "og:url", "twitter:card",
-        "twitter:image", "canonical",
+        "og:image:width", "og:image:height", "og:image:type", "og:image:alt",
+        "og:url", "og:site_name", "og:locale", "twitter:card",
+        "twitter:image", "twitter:image:alt", "canonical",
     ]
     ok = True
     used = {}
+    titles = {}
+    descriptions = {}
     for f in sorted(glob.glob("*.html")):
         src = open(f, encoding="utf-8").read()
         if f in private:
@@ -178,8 +181,38 @@ def check_social_meta():
         if missing:
             print(f"  ✗ {f}: meta ausente -> {', '.join(missing)}"); ok = False
             continue
+        title = re.search(r"<title>(.*?)</title>", src, re.S)
+        title = title.group(1).strip() if title else ""
+        desc = re.search(r'<meta name="description" content="([^"]*)"', src)
+        desc = desc.group(1).strip() if desc else ""
+        if not (15 <= len(title) <= 65):
+            print(f"  ✗ {f}: título com {len(title)} caracteres (ideal 15–65)"); ok = False
+        if not (50 <= len(desc) <= 165):
+            print(f"  ✗ {f}: description com {len(desc)} caracteres (ideal 50–165)"); ok = False
+        if title in titles:
+            print(f"  ✗ {f}: título repetido com {titles[title]}"); ok = False
+        titles[title] = f
+        if desc in descriptions:
+            print(f"  ✗ {f}: description repetida com {descriptions[desc]}"); ok = False
+        descriptions[desc] = f
+        if len(re.findall(r"<h1\b", src)) != 1:
+            print(f"  ✗ {f}: deve ter exatamente um <h1>"); ok = False
+        card = re.search(r'<meta name="twitter:card" content="([^"]*)"', src)
+        if not card or card.group(1) != "summary_large_image":
+            print(f"  ✗ {f}: twitter:card deve ser summary_large_image"); ok = False
+        img_type = re.search(r'<meta property="og:image:type" content="([^"]*)"', src)
+        if not img_type or not img_type.group(1).startswith("image/"):
+            print(f"  ✗ {f}: og:image:type inválido"); ok = False
         img = re.search(r'<meta property="og:image" content="([^"]+)"', src)
         img = img.group(1) if img else ""
+        twitter_img = re.search(r'<meta name="twitter:image" content="([^"]+)"', src)
+        if twitter_img and twitter_img.group(1) != img:
+            print(f"  ✗ {f}: twitter:image diferente de og:image"); ok = False
+        for block in re.findall(r'<script type="application/ld\+json">(.*?)</script>', src, re.S):
+            try:
+                json.loads(block)
+            except Exception as exc:
+                print(f"  ✗ {f}: JSON-LD inválido ({exc})"); ok = False
         if not img.startswith(site + "/assets/img/"):
             print(f"  ✗ {f}: og:image não é URL absoluta do site ({img})"); ok = False
             continue
@@ -190,7 +223,7 @@ def check_social_meta():
         breadcrumb = re.search(r'"@id": "([^"]+#breadcrumb)"', src)
         if breadcrumb and canonical and breadcrumb.group(1) != f"{canonical}#breadcrumb":
             print(f"  ✗ {f}: breadcrumb @id não corresponde ao canonical"); ok = False
-        local = img.replace(site + "/", "")
+        local = img.split("?")[0].replace(site + "/", "")
         if not os.path.exists(local):
             print(f"  ✗ {f}: og:image local ausente ({local})"); ok = False
             continue

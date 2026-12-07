@@ -28,6 +28,7 @@ FONT_REG = "/System/Library/Fonts/Supplemental/Arial.ttf"
 PAGES = {
     "home": {
         "bg": "assets/img/hero-woman.webp",
+        "focus": 0.18,
         "eyebrow": "KŌURA IMPRESSÕES",
         "title": "Sua burocracia resolvida, do documento ao digital.",
         "sub": "Gov.br, passaporte, MEI, currículos, certidões, impressão e presentes.",
@@ -129,12 +130,12 @@ def font(path: str, size: int) -> ImageFont.FreeTypeFont:
     return ImageFont.truetype(path, size)
 
 
-def cover(img: Image.Image) -> Image.Image:
+def cover(img: Image.Image, focus: float = 0.5) -> Image.Image:
     ratio = max(W / img.width, H / img.height)
     size = (max(1, int(img.width * ratio + 0.5)), max(1, int(img.height * ratio + 0.5)))
     img = img.resize(size, Image.LANCZOS)
     left = (img.width - W) // 2
-    top = (img.height - H) // 2
+    top = int((img.height - H) * min(1.0, max(0.0, focus)))
     return img.crop((left, top, left + W, top + H))
 
 
@@ -162,8 +163,15 @@ def draw_tracked(draw: ImageDraw.ImageDraw, xy, text: str, f, fill, tracking: in
 
 
 def build(name: str, cfg: dict) -> Path:
-    bg = Image.open(ROOT / cfg["bg"]).convert("RGB")
-    bg = cover(bg).filter(ImageFilter.GaussianBlur(1.2))
+    src = Image.open(ROOT / cfg["bg"])
+    if src.mode in ("RGBA", "LA"):
+        # Fotos recortadas: compõe sobre o verde da marca para não criar borda branca.
+        src = src.convert("RGBA")
+        base = Image.new("RGBA", src.size, GREEN_SOFT + (255,))
+        base.alpha_composite(src)
+        src = base
+    bg = cover(src.convert("RGB"), cfg.get("focus", 0.5))
+    bg = bg.filter(ImageFilter.GaussianBlur(1.2))
 
     # Base escura + gradiente da esquerda para a direita.
     overlay = Image.new("RGBA", (W, H), (0, 0, 0, 0))

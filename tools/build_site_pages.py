@@ -14,6 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 INDEX = ROOT / "index.html"
 SITE = "https://kouradigital.com"
+OG_VERSION = "20261258"
 
 
 def esc(value: str) -> str:
@@ -518,7 +519,7 @@ PAGES = [
     ("servicos.html", "/servicos", "Serviços e preços | Kōura Impressões", "Catálogo completo da Kōura Impressões: currículo, Gov.br, passaporte, MEI, certidões, contratos e impressão.", "og-servicos.jpg", SERVICOS),
     ("como-funciona.html", "/como-funciona", "Como funciona | Kōura Impressões", "Veja como funciona o atendimento da Kōura Impressões em 3 passos, documentos, prazos e pagamento.", "og-como-funciona.jpg", COMO_FUNCIONA),
     ("sobre.html", "/sobre", "Sobre | Kōura Impressões", "Conheça a Kōura Impressões: serviços administrativos, documentos, impressão e atendimento humano pelo WhatsApp.", "og-sobre.jpg", SOBRE),
-    ("contato.html", "/contato", "Contato | Kōura Impressões", "Fale com a Kōura Impressões pelo WhatsApp +55 11 99542-5863, das 09:00 às 13:00.", "og-contato.jpg", CONTATO),
+    ("contato.html", "/contato", "Contato | Kōura Impressões", "Fale com a Kōura Impressões pelo WhatsApp +55 11 99542-5863. Atendimento humano das 09:00 às 13:00.", "og-contato.jpg", CONTATO),
     ("calculadora.html", "/calculadora", "Calculadora de impressão | Kōura Impressões", "Calcule uma estimativa de impressão por papel, cor, páginas, cópias e acabamento. Confirme o valor final pelo WhatsApp.", "og-calculadora.jpg", CALCULADORA),
 ]
 
@@ -546,7 +547,7 @@ def build_page(src: str, filename: str, route: str, title: str, description: str
     before = re.sub(r'(<meta property="og:url" content=")[^"]*(")', rf'\1{SITE}{route}\2', before, count=1)
     before = re.sub(r'(<meta name="twitter:title" content=")[^"]*(")', rf'\1{esc(title)}\2', before, count=1)
     before = re.sub(r'(<meta name="twitter:description" content=")[^"]*(")', rf'\1{esc(description)}\2', before, count=1)
-    og_url = f"{SITE}/assets/img/og/{og_image}"
+    og_url = f"{SITE}/assets/img/og/{og_image}?v={OG_VERSION}"
     before = re.sub(r'(<meta property="og:image" content=")[^"]*(")', rf'\1{og_url}\2', before, count=1)
     before = re.sub(r'(<meta name="twitter:image" content=")[^"]*(")', rf'\1{og_url}\2', before, count=1)
     before = re.sub(r'(<meta property="og:image:alt" content=")[^"]*(")', rf'\1{esc(title)}\2', before, count=1)
