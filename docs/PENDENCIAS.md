@@ -57,6 +57,8 @@
 ## Catálogo — produtos e serviços
 - [x] Novos serviços empresariais: NDA, carta de intenção (LOI), notificação extrajudicial, ofício/carta convite e contrato de representação comercial (sob consulta).
 - [x] Calculadora paramétrica de impressão em `/calculadora` e no pedido manual do `/admin`, com CTA para o WhatsApp e valores editáveis em `assets/js/calculadora.js`.
+- [x] Pedido direto pela calculadora pública (`/api/print-orders`) com preço recalculado no servidor e protocolo KOU-... .
+- [x] Pix local com QR/copia-e-cola no `/conta` (confirmação manual; depende de `pixKey`).
 - [x] “Usar no pedido” preenche itens, descrição técnica, valor, observações e sinal pago; `paidAmount`/`payments[]` coerentes ao marcar Pago.
 - [x] Gerador ignora rascunhos antigos ao selecionar cliente/pedido e propaga CPF/CNPJ comum para os documentos.
 - [x] Pacotes de planilhas digitais no catálogo (fluxo de caixa, MEI Essencial, Loja/Estoque).

@@ -165,6 +165,14 @@ def main():
         "Preços da calculadora: abra <b>Editar tabela de preços</b>, ajuste os valores e use <b>Aplicar no orçamento</b>, <b>Salvar tabela</b> ou <b>Restaurar padrão</b>. A loja pública usa a tabela salva e, sem configuração, volta ao padrão.",
         body,
     ))
+    story.append(Paragraph(
+        "Na loja pública, o cliente também pode preencher nome, WhatsApp e e-mail e clicar em <b>Gerar pedido</b>. O servidor recalcula o valor e cria o protocolo KOU-... diretamente, sem aceitar preço manipulado no navegador.",
+        body,
+    ))
+    story.append(Paragraph(
+        "Pix local: configure <i>pixKey</i> em assets/js/config.js. No /conta, o cliente vê <b>Pagar com Pix</b> com QR e código copia-e-cola; a confirmação é manual no admin, marcando o pedido como Pago.",
+        body,
+    ))
     story.append(PageBreak())
 
     story += section(
