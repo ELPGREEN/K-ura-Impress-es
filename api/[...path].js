@@ -13,6 +13,7 @@ const ROUTES = {
   expenses: require('./_handlers/expenses'),
   health: require('./_handlers/health'),
   images: require('./_handlers/images'),
+  'livraria-page': require('./_handlers/livraria-page'),
   news: require('./_handlers/news'),
   orders: require('./_handlers/orders'),
   'print-orders': require('./_handlers/print-orders'),

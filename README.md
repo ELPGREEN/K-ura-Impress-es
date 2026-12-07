@@ -253,7 +253,7 @@ Requer **Upstash Redis** + variáveis na Vercel: `KV_REST_API_URL`/`KV_REST_API_
 - Fonte única do estoque: `biblioteca/estoque.csv` (preço, custo, condição, quantidade, SKU e localização).
 - Capas ilustrativas próprias, geradas por `tools/build_biblioteca.py` — sem uso de arte de editora.
 - A página `/livraria` tem busca, filtro por categoria, ordenação e botão de consulta no WhatsApp. Quando o preço e o estoque estão preenchidos, o livro entra no carrinho normal.
-- **A livraria começa oculta.** Ative em `/admin` → **Livraria** → “Ativar Livraria na loja”. Só então ela aparece na grade de categorias, no menu, no rodapé e na home.
+- **A livraria começa oculta.** Ative em `/admin` → **Livraria** → “Ativar página /livraria e exibição na loja”. Só então a página responde, aparece na grade de categorias, no menu, no rodapé e na home. Desativada, `/livraria` redireciona para a home.
 - Enquanto desativada, `/livraria` mostra apenas “Livraria em preparação”, com `noindex`, e não entra no sitemap.
 - `biblioteca/referencias/` e arquivos PDF são **ignorados pelo Git** e não são publicados nem entregues ao cliente.
 - Para publicar mudanças no estoque:

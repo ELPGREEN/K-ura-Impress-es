@@ -3350,6 +3350,11 @@
         if (!res.ok) return;
         const data = await res.json();
         if (libraryEnabled) libraryEnabled.checked = data.settings && data.settings.livrariaEnabled === true;
+        if (libraryStatus && !libraryStatus.textContent) {
+          libraryStatus.textContent = libraryEnabled && libraryEnabled.checked
+            ? 'Página /livraria ativa.'
+            : 'Página /livraria desativada. O endereço redireciona para a home.';
+        }
       } catch (err) {
         if (libraryStatus) libraryStatus.textContent = 'Não foi possível carregar a configuração.';
       }
@@ -3369,8 +3374,8 @@
         if (!res.ok) throw new Error(data.error || 'Falha ao salvar.');
         if (libraryStatus) {
           libraryStatus.textContent = data.settings && data.settings.livrariaEnabled
-            ? 'Livraria ativada na loja.'
-            : 'Livraria ocultada da loja.';
+            ? 'Página /livraria ativada e publicada na loja.'
+            : 'Página /livraria desativada. O endereço redireciona para a home.';
         }
         renderLibraryStats();
       } catch (err) {

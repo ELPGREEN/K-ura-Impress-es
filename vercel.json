@@ -44,7 +44,7 @@
     },
     {
       "source": "/livraria",
-      "destination": "/livraria.html"
+      "destination": "/api/livraria-page"
     }
   ],
   "headers": [
@@ -108,5 +108,10 @@
         }
       ]
     }
-  ]
+  ],
+  "functions": {
+    "api/[...path].js": {
+      "includeFiles": "livraria.html"
+    }
+  }
 }
