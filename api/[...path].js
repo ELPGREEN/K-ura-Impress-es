@@ -39,7 +39,13 @@ module.exports = async function handler(req, res) {
   const loader = ROUTES[name];
   if (!loader) return sendJson(res, 404, { error: 'Rota de API não encontrada.' });
 
-  const mod = require(loader);
+  let mod;
+  try {
+    mod = require(loader);
+  } catch (err) {
+    console.error('api router require', loader, err);
+    return sendJson(res, 500, { error: 'Erro interno.', detail: String((err && err.message) || err) });
+  }
   const fn = typeof mod === 'function' ? mod : (mod && mod.default);
   if (typeof fn !== 'function') return sendJson(res, 500, { error: 'Rota de API inválida.' });
 
