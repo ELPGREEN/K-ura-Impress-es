@@ -273,7 +273,7 @@ SOBRE = r'''<main id="inicio" tabindex="-1">
           </div>
         </div>
         <div data-reveal>
-          <span class="eyebrow"><span data-icon="layers"></span> Nossa história</span>
+          <span class="eyebrow"><span data-icon="layers"></span> Nosso jeito de trabalhar</span>
           <h2>Uma central completa para o seu dia a dia</h2>
           <p style="color:var(--muted)">A Kōura Impressões reúne documentos, serviços digitais, impressão e presentes em um só lugar. Nosso trabalho começa com uma conversa: entendemos o que você precisa, explicamos o caminho e acompanhamos cada etapa pelo WhatsApp — com preço combinado antes e sem surpresas.</p>
           <ul class="about__list">
