@@ -6,7 +6,7 @@
   <title>Admin | Kōura Impressões</title>
   <meta name="robots" content="noindex, nofollow" />
   <meta name="theme-color" content="#0e4b45" />
-  <link rel="icon" href="favicon.png?v=20261249" type="image/png" sizes="64x64" />
+  <link rel="icon" href="favicon.png?v=20261250" type="image/png" sizes="64x64" />
   <link rel="stylesheet" href="assets/css/styles.css" />
 </head>
 <body class="admin-body">
@@ -38,6 +38,7 @@
       </div>
 
       <div class="admin-topbar__actions">
+        <button type="button" class="btn btn--ghost btn--sm" id="adminHelpQuick" aria-label="Abrir ajuda rápida">? Ajuda</button>
         <a class="btn btn--ghost btn--sm" id="adminStoreLink" href="/" target="_blank" rel="noopener" hidden>Ver loja pública</a>
         <button type="button" class="btn btn--ghost btn--sm" id="adminRefreshAllBtn" hidden>Atualizar dados</button>
         <button type="button" class="btn btn--ghost btn--sm" id="adminLogoutBtn" hidden>Sair</button>
@@ -1145,105 +1146,148 @@
         </div><!-- /tabTeam -->
 
         <div id="tabHelp" role="tabpanel" aria-labelledby="tabBtnHelp" tabindex="0" hidden>
-          <div class="admin-crm__head">
+          <div class="help-hero">
             <div>
-              <span class="eyebrow"><span data-icon="info"></span> Manual rápido</span>
+              <span class="eyebrow"><span data-icon="info"></span> Central de ajuda</span>
               <h1>Ajuda do painel</h1>
-              <p class="account-muted">Guia direto para o dia a dia. Atendimento oficial pelo WhatsApp +55 11 99542-5863, das 09:00 às 13:00.</p>
+              <p class="account-muted">Atendimento oficial pelo WhatsApp <strong>+55 11 99542-5863</strong>, das <strong>09:00 às 13:00</strong>. Busque um assunto ou abra o guia da sua rotina.</p>
             </div>
-            <div class="admin-order-actions">
-              <a class="btn btn--primary btn--sm" href="/docs/manual-admin-koura.pdf" download>Baixar manual em PDF</a>
+            <div class="help-actions">
+              <a class="btn btn--primary btn--sm" href="/docs/manual-admin-koura.pdf" download><span data-icon="doc"></span> Manual em PDF</a>
+              <a class="btn btn--ghost btn--sm" href="/calculadora" target="_blank" rel="noopener"><span data-icon="calculator"></span> Calculadora pública</a>
+              <a class="btn btn--whatsapp btn--sm" href="https://wa.me/5511995425863" target="_blank" rel="noopener"><span data-icon="whatsapp"></span> Suporte</a>
             </div>
           </div>
 
-          <nav class="help-links" aria-label="Atalhos da ajuda">
-            <button type="button" class="help-link" data-help-tab="orders"><span data-icon="receipt"></span><strong>Pedidos &amp; CRM</strong><small>Fila, status e pagamentos</small></button>
-            <button type="button" class="help-link" data-help-tab="prices"><span data-icon="calculator"></span><strong>Calculadora &amp; Preços</strong><small>Simular e editar valores</small></button>
-            <button type="button" class="help-link" data-help-tab="docs"><span data-icon="doc"></span><strong>Gerador de Documentos</strong><small>Modelos A4 e entregas</small></button>
-            <button type="button" class="help-link" data-help-tab="contacts"><span data-icon="user"></span><strong>Clientes</strong><small>Fichas e histórico</small></button>
-            <button type="button" class="help-link" data-help-tab="catalog"><span data-icon="layers"></span><strong>Produtos &amp; Serviços</strong><small>Catálogo e preços</small></button>
-            <button type="button" class="help-link" data-help-tab="finance"><span data-icon="chart"></span><strong>Gastos &amp; Lucro</strong><small>Despesas e resultado</small></button>
-            <button type="button" class="help-link" data-help-tab="team"><span data-icon="shieldcheck"></span><strong>Equipe</strong><small>Acessos e papéis</small></button>
-            <button type="button" class="help-link" data-help-tab="audit"><span data-icon="shieldcheck"></span><strong>Auditoria</strong><small>Quem alterou o quê</small></button>
-            <a class="help-link" href="/calculadora" target="_blank" rel="noopener"><span data-icon="calculator"></span><strong>Calculadora pública</strong><small>Abrir a página do cliente</small></a>
-            <a class="help-link" href="/docs/manual-admin-koura.pdf" download><span data-icon="doc"></span><strong>Manual em PDF</strong><small>Baixar e imprimir</small></a>
-            <a class="help-link" href="https://wa.me/5511995425863" target="_blank" rel="noopener"><span data-icon="whatsapp"></span><strong>WhatsApp oficial</strong><small>+55 11 99542-5863</small></a>
-          </nav>
-
-          <div class="help-grid">
-            <article class="account-card help-card">
-              <h2>Comece por aqui</h2>
-              <ol>
-                <li><button type="button" class="help-inline" data-help-tab="orders">Pedidos &amp; CRM</button> — veja a fila, atualize status e pagamento.</li>
-                <li><button type="button" class="help-inline" data-help-tab="contacts">Clientes / Cadastros</button> — histórico e ficha de cada cliente.</li>
-                <li><button type="button" class="help-inline" data-help-tab="docs">Gerador de Documentos</button> — currículo, contrato, NDA, recibo etc.</li>
-                <li><button type="button" class="help-inline" data-help-tab="finance">Gastos &amp; Lucro</button> — lance as despesas do mês.</li>
-              </ol>
-            </article>
-            <article class="account-card help-card">
-              <h2>Pedido manual em 6 passos</h2>
-              <ol>
-                <li>Abra <button type="button" class="help-inline" data-help-tab="orders">Pedidos &amp; CRM</button> e clique em <strong>+ Novo pedido manual</strong>.</li>
-                <li>Preencha nome, WhatsApp e e-mail.</li>
-                <li>Use a <strong>Calculadora rápida</strong> e clique em <strong>Usar no pedido</strong>.</li>
-                <li>Revise itens, valor e observações.</li>
-                <li>Escolha status e pagamento.</li>
-                <li>Clique em <strong>Salvar pedido</strong> — o protocolo KOU-... é gerado.</li>
-              </ol>
-            </article>
-            <article class="account-card help-card">
-              <h2>Documentos A4</h2>
-              <ol>
-                <li>Abra a aba <button type="button" class="help-inline" data-help-tab="docs">Gerador de Documentos</button>.</li>
-                <li>Escolha o cliente/pedido no topo.</li>
-                <li>Busque o modelo: currículo, contrato, NDA, recibo...</li>
-                <li>Preencha e use <strong>Imprimir / Salvar PDF</strong>.</li>
-                <li>Se abriu por um pedido, clique em <strong>Anexar ao pedido</strong>.</li>
-                <li>Use <strong>Ajustar / 75% / 100% / − / +</strong> para dar zoom só na tela.</li>
-              </ol>
-            </article>
-            <article class="account-card help-card">
-              <h2>Status do pedido</h2>
-              <p><strong>Novo</strong> → <strong>Aguardando Dados</strong> → <strong>Em Andamento</strong> → <strong>Pronto</strong> → <strong>Concluído</strong>.</p>
-              <p>Use <strong>Cancelado</strong> só quando o pedido não vai mais acontecer. Pagamento pode ser <strong>Não pago</strong>, <strong>Parcial/Sinal</strong> ou <strong>Pago</strong>.</p>
-            </article>
-            <article class="account-card help-card">
-              <h2>Catálogo e preços</h2>
-              <ul>
-                <li><strong>Produtos &amp; Serviços</strong>: criar, editar, pausar, destacar e arquivar.</li>
-                <li>Preço vazio = “sob consulta”.</li>
-                <li>Preços da calculadora: aba <button type="button" class="help-inline" data-help-tab="prices">Calculadora &amp; Preços</button>. Use <strong>Salvar tabela</strong> para valer na loja.</li>
-              </ul>
-            </article>
-            <article class="account-card help-card">
-              <h2>Calculadora pública e Pix</h2>
-              <ul>
-                <li>O cliente pode usar <strong>/calculadora</strong> e clicar em <strong>Gerar pedido</strong>; o protocolo KOU-... é criado na hora.</li>
-                <li>O valor é recalculado no servidor; não aceita preço manipulado no navegador.</li>
-                <li>Para o Pix local, configure <code>pixKey</code> em <code>assets/js/config.js</code>. O botão <strong>Pagar com Pix</strong> aparece no /conta.</li>
-                <li>A confirmação do Pix é manual: confira o comprovante e marque <strong>Pago</strong> no pedido.</li>
-              </ul>
-            </article>
-            <article class="account-card help-card">
-              <h2>Segurança e equipe</h2>
-              <ul>
-                <li>Crie um acesso individual em <button type="button" class="help-inline" data-help-tab="team">Equipe</button>; não compartilhe sua senha.</li>
-                <li>Papéis: Administrador, Financeiro, Produção/Arte e Atendimento.</li>
-                <li><button type="button" class="help-inline" data-help-tab="audit">Auditoria</button> mostra quem alterou o quê.</li>
-                <li>Sessão dura 12h; saia no botão <strong>Sair</strong> ao usar computador compartilhado.</li>
-              </ul>
-            </article>
-            <article class="account-card help-card help-card--wide">
-              <h2>Dúvidas frequentes</h2>
-              <dl class="help-faq">
-                <dt>O pedido sumiu.</dt><dd>Confira os filtros <strong>Ativos / Pagos / Não pagos / Arquivados</strong> e limpe a busca.</dd>
-                <dt>O documento não apareceu no /conta.</dt><dd>Veja se está <strong>publicado</strong> e anexado ao pedido certo.</dd>
-                <dt>O valor da calculadora está errado.</dt><dd>Ajuste a tabela de preços e clique em <strong>Salvar tabela</strong>.</dd>
-                <dt>Esqueci a senha.</dt><dd>A senha fica em <code>ADMIN_PASSWORD</code> na Vercel; troque e faça redeploy.</dd>
-                <dt>A tela está apertada.</dt><dd>Recolha o menu e use o zoom da prévia A4. No celular, o menu abre/fecha no botão <strong>Menu</strong>.</dd>
-              </dl>
-            </article>
+          <div class="help-searchbar">
+            <label class="search help-search">
+              <span class="sr-only">Buscar na ajuda</span>
+              <span data-icon="search"></span>
+              <input type="search" id="helpSearch" placeholder="Buscar: pedido, pix, zoom, senha, documento…" autocomplete="off" />
+            </label>
+            <div class="help-pills" aria-label="Assuntos mais buscados">
+              <button type="button" data-help-search="pedido sumiu">O pedido sumiu</button>
+              <button type="button" data-help-search="documento /conta">Documento não apareceu</button>
+              <button type="button" data-help-search="pix">Confirmar Pix</button>
+              <button type="button" data-help-search="senha">Esqueci a senha</button>
+              <button type="button" data-help-search="zoom">Zoom do PDF</button>
+            </div>
           </div>
+
+          <div class="help-roles" id="helpRoleFilter" role="group" aria-label="Filtrar ajuda por papel">
+            <span>Mostrar para:</span>
+            <button type="button" class="is-active" data-help-role="all">Todos</button>
+            <button type="button" data-help-role="support">Atendimento</button>
+            <button type="button" data-help-role="production">Produção/Arte</button>
+            <button type="button" data-help-role="finance">Financeiro</button>
+            <button type="button" data-help-role="admin">Administrador</button>
+          </div>
+
+          <section class="account-card help-checklist">
+            <div class="help-section-head">
+              <div><h2>Comece por aqui</h2><p class="account-muted">Marque o que já fez. O progresso fica salvo neste navegador.</p></div>
+              <span class="help-progress" id="helpProgress">0 de 4</span>
+            </div>
+            <div class="help-checks">
+              <label class="help-check" data-help-roles="all"><input type="checkbox" data-help-check="pedidos" /> Abrir <button type="button" class="help-inline" data-help-tab="orders">Pedidos &amp; CRM</button> e conferir a fila</label>
+              <label class="help-check" data-help-roles="all"><input type="checkbox" data-help-check="precos" /> Revisar a <button type="button" class="help-inline" data-help-tab="prices">tabela de preços</button></label>
+              <label class="help-check" data-help-roles="all"><input type="checkbox" data-help-check="documento" /> Gerar um <button type="button" class="help-inline" data-help-tab="docs">documento A4</button> de teste</label>
+              <label class="help-check" data-help-roles="admin"><input type="checkbox" data-help-check="backup" /> Conferir <button type="button" class="help-inline" data-help-tab="team">equipe</button> e <button type="button" class="help-inline" data-help-tab="audit">auditoria</button></label>
+            </div>
+          </section>
+
+          <section class="help-section">
+            <div class="help-section-head"><div><h2>Módulos do painel</h2><p class="account-muted">Clique para abrir a aba correspondente.</p></div></div>
+            <h3 class="help-subhead">Operação diária</h3>
+            <div class="help-modules">
+              <article class="help-module" data-help-roles="admin,finance,production,support" data-help-keywords="pedidos crm fila status pagamento whatsapp pix">
+                <span data-icon="receipt"></span>
+                <div><h3>Pedidos &amp; CRM</h3><p>Fila, status, pagamento, WhatsApp, entrega e Pix.</p><button type="button" data-help-tab="orders">Abrir Pedidos &amp; CRM</button></div>
+              </article>
+              <article class="help-module" data-help-roles="admin,finance,production,support" data-help-keywords="clientes cadastros ficha historico">
+                <span data-icon="user"></span>
+                <div><h3>Clientes</h3><p>Ficha, histórico, ticket médio e LGPD.</p><button type="button" data-help-tab="contacts">Abrir Clientes</button></div>
+              </article>
+              <article class="help-module" data-help-roles="admin,finance" data-help-keywords="calculadora precos tabela orcamento">
+                <span data-icon="calculator"></span>
+                <div><h3>Calculadora &amp; Preços</h3><p>Simular orçamento e salvar a tabela do site.</p><button type="button" data-help-tab="prices">Abrir Calculadora</button></div>
+              </article>
+              <article class="help-module" data-help-roles="admin,production" data-help-keywords="documentos gerador pdf contrato curriculo nda zoom">
+                <span data-icon="doc"></span>
+                <div><h3>Gerador de Documentos</h3><p>Modelos A4, rascunho, PDF e entrega no /conta.</p><button type="button" data-help-tab="docs">Abrir Gerador</button></div>
+              </article>
+            </div>
+            <h3 class="help-subhead">Gestão e controle</h3>
+            <div class="help-modules">
+              <article class="help-module" data-help-roles="admin,production" data-help-keywords="catalogo produtos servicos preco destaque">
+                <span data-icon="layers"></span>
+                <div><h3>Produtos &amp; Serviços</h3><p>Criar, editar, pausar, destacar e arquivar.</p><button type="button" data-help-tab="catalog">Abrir Catálogo</button></div>
+              </article>
+              <article class="help-module" data-help-roles="admin,finance" data-help-keywords="gastos lucro despesas financeiro">
+                <span data-icon="chart"></span>
+                <div><h3>Gastos &amp; Lucro</h3><p>Despesas, entradas realizadas e lucro do mês.</p><button type="button" data-help-tab="finance">Abrir Financeiro</button></div>
+              </article>
+              <article class="help-module" data-help-roles="admin" data-help-keywords="equipe usuarios papeis senha acesso">
+                <span data-icon="shieldcheck"></span>
+                <div><h3>Equipe</h3><p>Acessos individuais e papéis do painel.</p><button type="button" data-help-tab="team">Abrir Equipe</button></div>
+              </article>
+              <article class="help-module" data-help-roles="admin" data-help-keywords="auditoria logs seguranca historico">
+                <span data-icon="shieldcheck"></span>
+                <div><h3>Auditoria</h3><p>Quem alterou o quê, com exportação CSV.</p><button type="button" data-help-tab="audit">Abrir Auditoria</button></div>
+              </article>
+            </div>
+          </section>
+
+          <section class="help-section">
+            <div class="help-section-head"><div><h2>Guias por fluxo</h2><p class="account-muted">Escolha o assunto. Cada guia abre em uma aba.</p></div></div>
+            <div class="help-tabs" id="helpGuides" role="tablist" aria-label="Guias de ajuda">
+              <button type="button" class="is-active" data-help-guide="pedidos" role="tab" aria-selected="true">Pedidos &amp; Pix</button>
+              <button type="button" data-help-guide="docs" role="tab" aria-selected="false">Documentos &amp; Calculadora</button>
+              <button type="button" data-help-guide="catalogo" role="tab" aria-selected="false">Catálogo &amp; Preços</button>
+              <button type="button" data-help-guide="seguranca" role="tab" aria-selected="false">Segurança &amp; Equipe</button>
+            </div>
+
+            <div class="help-guide" id="helpGuidePedidos" data-help-guide-panel="pedidos" data-help-keywords="pedido pix status pagamento manual">
+              <h3>Pedido manual em 6 passos</h3>
+              <ol><li>Abra <button type="button" class="help-inline" data-help-tab="orders">Pedidos &amp; CRM</button> e clique em <b>+ Novo pedido manual</b>.</li><li>Preencha nome, WhatsApp e e-mail.</li><li>Use a <b>Calculadora rápida</b> e clique em <b>Usar no pedido</b>.</li><li>Revise itens, valor e observações.</li><li>Escolha status e pagamento.</li><li>Clique em <b>Salvar pedido</b> — o protocolo KOU-... é gerado.</li></ol>
+              <div class="help-steps"><span>Novo</span><i>→</i><span>Aguardando Dados</span><i>→</i><span>Em Andamento</span><i>→</i><span>Pronto</span><i>→</i><span>Concluído</span></div>
+              <p><b>Pagamento:</b> Não pago · Parcial/Sinal · Pago. <b>Cancelado</b> fica separado. A nota interna não aparece no /conta.</p>
+              <p><b>Pix local:</b> no /conta o cliente vê <b>Pagar com Pix</b> com QR e código copia-e-cola. Confira o comprovante e marque <b>Pago</b> no pedido.</p>
+            </div>
+
+            <div class="help-guide" id="helpGuideDocs" data-help-guide-panel="docs" data-help-keywords="documento pdf zoom calculadora curriculo contrato" hidden>
+              <h3>Documentos A4</h3>
+              <ol><li>Abra <button type="button" class="help-inline" data-help-tab="docs">Gerador de Documentos</button>.</li><li>Escolha cliente/pedido no topo.</li><li>Busque o modelo: currículo, contrato, NDA, recibo...</li><li>Preencha e use <b>Imprimir / Salvar PDF</b>.</li><li>Se abriu por um pedido, clique em <b>Anexar ao pedido</b>.</li><li>Use <b>Ajustar / 75% / 100% / − / +</b> para o zoom; a impressão continua A4.</li></ol>
+              <h3>Calculadora pública</h3>
+              <p>O cliente pode usar <b>/calculadora</b>, escolher papel/cor/páginas/acabamento e clicar em <b>Gerar pedido</b>. O valor é recalculado no servidor e o protocolo KOU-... é criado.</p>
+              <p>Para alterar os preços, abra <button type="button" class="help-inline" data-help-tab="prices">Calculadora &amp; Preços</button>, edite a tabela e clique em <b>Salvar tabela</b>.</p>
+            </div>
+
+            <div class="help-guide" id="helpGuideCatalogo" data-help-guide-panel="catalogo" data-help-keywords="catalogo produto preco tabela destaque" hidden>
+              <h3>Produtos &amp; Serviços</h3>
+              <ul><li><b>+ Novo item</b> cria; <b>Editar</b> altera.</li><li>Preço vazio = “sob consulta”.</li><li><b>Ocultar</b> tira da loja; <b>Arquivar</b> tira da fila ativa.</li><li><b>Destacar</b> coloca na home.</li></ul>
+              <h3>Tabela de preços</h3>
+              <p>Fica em <button type="button" class="help-inline" data-help-tab="prices">Calculadora &amp; Preços</button>. Edite os grupos (papel, frente/verso, acabamentos, descontos e mínimo) e clique em <b>Salvar tabela</b>. O selo mostra <b>Tabela padrão</b> ou <b>Tabela personalizada</b>.</p>
+            </div>
+
+            <div class="help-guide" id="helpGuideSeguranca" data-help-guide-panel="seguranca" data-help-keywords="equipe auditoria senha seguranca acesso" hidden>
+              <h3>Equipe e auditoria</h3>
+              <ul><li>Crie um acesso individual em <button type="button" class="help-inline" data-help-tab="team">Equipe</button>; não compartilhe sua senha.</li><li>Papéis: Administrador, Financeiro, Produção/Arte e Atendimento.</li><li><button type="button" class="help-inline" data-help-tab="audit">Auditoria</button> mostra quem alterou o quê.</li><li>Sessão de 12h; use <b>Sair</b> em computador compartilhado.</li></ul>
+              <details class="help-admin-only" data-help-roles="admin"><summary>Administração e infraestrutura (somente Admin)</summary><p><b>Chave Pix:</b> configure <code>pixKey</code> em <code>assets/js/config.js</code>.</p><p><b>Senha do admin:</b> fica em <code>ADMIN_PASSWORD</code> na Vercel; ao trocar, faça redeploy.</p><p><b>Preços:</b> persistidos em <code>koura:print-prices:v1</code>; API <code>/api/print-prices</code>.</p></details>
+            </div>
+          </section>
+
+          <section class="help-section">
+            <div class="help-section-head"><div><h2>Dúvidas frequentes</h2><p class="account-muted">Clique para abrir a resposta.</p></div></div>
+            <div class="help-faq-list" id="helpFaqList">
+              <details class="help-faq-item" data-help-keywords="pedido sumiu filtro busca arquivado"><summary>O pedido sumiu.</summary><p>Confira os filtros <b>Ativos / Pagos / Não pagos / Arquivados</b> e limpe a busca. Pedidos arquivados saem da fila principal.</p></details>
+              <details class="help-faq-item" data-help-keywords="documento conta publicado entrega"><summary>O documento não apareceu no /conta.</summary><p>Veja se ele está <b>publicado</b> e anexado ao pedido certo. Rascunhos não aparecem para o cliente.</p></details>
+              <details class="help-faq-item" data-help-keywords="calculadora valor preco tabela"><summary>O valor da calculadora está errado.</summary><p>Abra <button type="button" class="help-inline" data-help-tab="prices">Calculadora &amp; Preços</button>, ajuste a tabela e clique em <b>Salvar tabela</b>.</p></details>
+              <details class="help-faq-item" data-help-keywords="senha acesso login admin"><summary>Esqueci a senha.</summary><p>A senha fica em <code>ADMIN_PASSWORD</code> na Vercel. Troque o valor e faça redeploy. Se você tem acesso de Equipe, outro administrador pode redefinir.</p></details>
+              <details class="help-faq-item" data-help-keywords="tela apertada menu zoom mobile"><summary>A tela está apertada.</summary><p>Recolha o menu e use o zoom da prévia A4. No celular, o menu abre/fecha no botão <b>Menu</b>.</p></details>
+            </div>
+            <p class="help-empty" id="helpEmpty" hidden>Nenhum resultado. Tente outra palavra ou fale no WhatsApp.</p>
+          </section>
         </div><!-- /tabHelp -->
 
         <div id="tabContacts" role="tabpanel" aria-labelledby="tabBtnContacts" tabindex="0" hidden>
@@ -1320,6 +1364,21 @@
   <dialog id="bulkChargeDialog" class="admin-profile-dialog" aria-labelledby="bulkChargeTitle">
     <div id="bulkChargeContent"></div>
   </dialog>
+  <dialog id="helpQuickDialog" class="admin-profile-dialog" aria-labelledby="helpQuickTitle">
+    <div class="admin-profile">
+      <div class="admin-profile__head">
+        <div><span class="eyebrow">Ajuda rápida</span><h2 id="helpQuickTitle">Ajuda</h2></div>
+        <button type="button" class="js-close-help-quick" aria-label="Fechar">×</button>
+      </div>
+      <div id="helpQuickBody"></div>
+      <div class="account-form__actions">
+        <button type="button" class="btn btn--primary btn--sm" id="helpQuickGo">Abrir aba</button>
+        <a class="btn btn--whatsapp btn--sm" href="https://wa.me/5511995425863" target="_blank" rel="noopener">WhatsApp</a>
+        <button type="button" class="btn btn--ghost btn--sm js-close-help-quick">Fechar</button>
+      </div>
+    </div>
+  </dialog>
+
   <dialog id="userDialog" class="admin-profile-dialog" aria-labelledby="userDialogTitle">
     <div id="userDialogContent"></div>
   </dialog>
@@ -1333,10 +1392,10 @@
   <!-- Área de impressão: só o documento sai no PDF -->
   <div id="printRoot" aria-hidden="true"></div>
 
-  <script src="assets/js/config.js?v=20261249"></script>
-  <script src="assets/js/icons.js?v=20261249"></script>
-  <script src="assets/js/services.js?v=20261249"></script>
-  <script src="assets/js/calculadora.js?v=20261249"></script>
-  <script src="admin.js?v=20261249"></script>
+  <script src="assets/js/config.js?v=20261250"></script>
+  <script src="assets/js/icons.js?v=20261250"></script>
+  <script src="assets/js/services.js?v=20261250"></script>
+  <script src="assets/js/calculadora.js?v=20261250"></script>
+  <script src="admin.js?v=20261250"></script>
 </body>
 </html>

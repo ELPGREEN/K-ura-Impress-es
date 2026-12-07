@@ -2839,6 +2839,137 @@
       }
     });
 
+    /* ---------- Ajuda: busca, papéis, checklist, guias e gaveta ---------- */
+    const helpSearch = document.getElementById('helpSearch');
+    const helpEmpty = document.getElementById('helpEmpty');
+    const helpRoleFilter = document.getElementById('helpRoleFilter');
+    const helpProgress = document.getElementById('helpProgress');
+    const helpChecks = $$('[data-help-check]');
+    const helpModules = $$('#tabHelp .help-module');
+    const helpFaqs = $$('#tabHelp .help-faq-item');
+    const helpGuideButtons = $$('#helpGuides [data-help-guide]');
+    const helpGuidePanels = $$('#tabHelp [data-help-guide-panel]');
+    let helpRole = 'all';
+
+    const helpNorm = (value) => String(value || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const helpMatches = (el, query) => {
+      if (!query) return true;
+      return helpNorm(el.textContent + ' ' + (el.getAttribute('data-help-keywords') || '')).includes(query);
+    };
+    const helpRoleOk = (el) => {
+      const roles = String(el.getAttribute('data-help-roles') || 'all').split(',').map((r) => r.trim());
+      if (helpRole !== 'all') return roles.includes(helpRole);
+      return roles.includes('all') || roles.includes(staff.role) || staff.role === 'admin';
+    };
+    const showHelpGuide = (key) => {
+      helpGuideButtons.forEach((btn) => {
+        const active = btn.getAttribute('data-help-guide') === key;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+      helpGuidePanels.forEach((panel) => { panel.hidden = panel.getAttribute('data-help-guide-panel') !== key; });
+    };
+    const updateHelpProgress = () => {
+      if (!helpProgress) return;
+      const visible = helpChecks.filter((cb) => !cb.closest('.help-check').hidden);
+      const done = visible.filter((cb) => cb.checked).length;
+      helpProgress.textContent = `${done} de ${visible.length}`;
+    };
+    const applyHelpFilters = () => {
+      const q = helpNorm(helpSearch && helpSearch.value);
+      helpModules.forEach((el) => { el.hidden = !helpRoleOk(el) || !helpMatches(el, q); });
+      helpFaqs.forEach((el) => { el.hidden = !helpMatches(el, q); });
+      helpChecks.forEach((cb) => { cb.closest('.help-check').hidden = !helpRoleOk(cb.closest('.help-check')) || !helpMatches(cb.closest('.help-check'), q); });
+      $$('#tabHelp [data-help-roles]').forEach((el) => {
+        if (el.classList.contains('help-module') || el.classList.contains('help-check') || el.classList.contains('help-admin-only')) return;
+        el.hidden = !helpRoleOk(el);
+      });
+      $$('#tabHelp .help-admin-only').forEach((el) => { el.hidden = !helpRoleOk(el); });
+      if (q) {
+        const panel = helpGuidePanels.find((p) => helpNorm(p.textContent + ' ' + (p.getAttribute('data-help-keywords') || '')).includes(q));
+        if (panel) showHelpGuide(panel.getAttribute('data-help-guide-panel'));
+      }
+      const visibleModules = helpModules.filter((el) => !el.hidden).length;
+      const visibleFaqs = helpFaqs.filter((el) => !el.hidden).length;
+      const visibleGuide = helpGuidePanels.some((panel) => !panel.hidden);
+      if (helpEmpty) helpEmpty.hidden = !(q && !visibleModules && !visibleFaqs && !visibleGuide);
+      updateHelpProgress();
+    };
+
+    if (helpRoleFilter) {
+      helpRoleFilter.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-help-role]');
+        if (!btn) return;
+        helpRole = btn.getAttribute('data-help-role');
+        helpRoleFilter.querySelectorAll('[data-help-role]').forEach((b) => b.classList.toggle('is-active', b === btn));
+        applyHelpFilters();
+      });
+    }
+    if (helpSearch) {
+      helpSearch.addEventListener('input', applyHelpFilters);
+      $$('#tabHelp [data-help-search]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          helpSearch.value = btn.getAttribute('data-help-search');
+          applyHelpFilters();
+          helpSearch.focus();
+        });
+      });
+    }
+    helpGuideButtons.forEach((btn) => btn.addEventListener('click', () => showHelpGuide(btn.getAttribute('data-help-guide'))));
+
+    const HELP_CHECK_KEY = 'koura-help-checklist';
+    let helpDone = [];
+    try { helpDone = JSON.parse(localStorage.getItem(HELP_CHECK_KEY) || '[]'); } catch { helpDone = []; }
+    helpChecks.forEach((cb) => {
+      cb.checked = helpDone.includes(cb.getAttribute('data-help-check'));
+      cb.addEventListener('change', () => {
+        helpDone = helpChecks.filter((x) => x.checked).map((x) => x.getAttribute('data-help-check'));
+        try { localStorage.setItem(HELP_CHECK_KEY, JSON.stringify(helpDone)); } catch { /* ignore */ }
+        updateHelpProgress();
+      });
+    });
+
+    const helpQuick = document.getElementById('adminHelpQuick');
+    const helpQuickDialog = document.getElementById('helpQuickDialog');
+    const helpQuickTitle = document.getElementById('helpQuickTitle');
+    const helpQuickBody = document.getElementById('helpQuickBody');
+    const helpQuickGo = document.getElementById('helpQuickGo');
+    const HELP_CONTEXT = {
+      tabBtnOverview: ['overview', 'Visão Geral', 'Acompanhe pedidos, receita, valores a receber e clientes. Use os filtros e os gráficos para entender o mês.'],
+      tabBtnFinance: ['finance', 'Gastos & Lucro', 'Lance despesas, confira entradas realizadas e veja o lucro líquido do período.'],
+      tabBtnOrders: ['orders', 'Pedidos & CRM', 'Atualize status e pagamento, use a calculadora, envie mensagens e anexe documentos.'],
+      tabBtnPrices: ['prices', 'Calculadora & Preços', 'Simule impressões e edite a tabela usada pela loja. Salve para aplicar.'],
+      tabBtnCatalog: ['catalog', 'Produtos & Serviços', 'Crie, edite, pause, destaque ou arquive itens do catálogo.'],
+      tabBtnNews: ['news', 'Novidades & Banners', 'Publique novidades, promoções e o banner principal.'],
+      tabBtnDocs: ['docs', 'Gerador de Documentos', 'Escolha o cliente, o modelo A4, preencha, imprima e anexe ao pedido.'],
+      tabBtnAudit: ['audit', 'Auditoria', 'Veja quem alterou pedidos, catálogo, clientes, gastos e usuários.'],
+      tabBtnTeam: ['team', 'Equipe', 'Crie acessos individuais e defina papéis.'],
+      tabBtnContacts: ['contacts', 'Clientes', 'Abra a ficha, veja histórico, saldo e pedidos.'],
+      tabBtnHelp: ['help', 'Ajuda', 'Use a busca, os guias por fluxo e o manual em PDF.'],
+    };
+    const openHelpQuick = () => {
+      if (!helpQuickDialog) return;
+      const active = document.querySelector('#adminNav .admin-nav__item.is-active');
+      const ctx = HELP_CONTEXT[active && active.id] || HELP_CONTEXT.tabBtnOverview;
+      if (helpQuickTitle) helpQuickTitle.textContent = ctx[1];
+      if (helpQuickBody) helpQuickBody.innerHTML = `<p>${ctx[2]}</p><p class="account-muted">Precisa de mais detalhes? Abra a aba ou consulte o manual em PDF.</p>`;
+      if (helpQuickGo) helpQuickGo.setAttribute('data-help-tab', ctx[0]);
+      if (typeof helpQuickDialog.showModal === 'function') helpQuickDialog.showModal();
+      else helpQuickDialog.setAttribute('open', '');
+    };
+    if (helpQuick) helpQuick.addEventListener('click', openHelpQuick);
+    if (helpQuickDialog) {
+      helpQuickDialog.querySelectorAll('.js-close-help-quick').forEach((btn) => btn.addEventListener('click', () => {
+        if (typeof helpQuickDialog.close === 'function' && helpQuickDialog.open) helpQuickDialog.close();
+        else helpQuickDialog.removeAttribute('open');
+      }));
+      if (helpQuickGo) helpQuickGo.addEventListener('click', () => {
+        if (typeof helpQuickDialog.close === 'function' && helpQuickDialog.open) helpQuickDialog.close();
+        else helpQuickDialog.removeAttribute('open');
+      });
+    }
+    applyHelpFilters();
+
     const adminNav = document.getElementById('adminNav');
     if (adminNav) {
       const syncAdminNavOrientation = () => {
