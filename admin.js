@@ -3694,7 +3694,7 @@
   function loadDraft(silent) {
     const tpl = currentTemplate();
     const d = readDrafts();
-    const stale = Boolean(d[tpl + ':at'] && prefillAt && d[tpl + ':at'] < prefillAt);
+    const stale = Boolean(prefillAt && (!d[tpl + ':at'] || d[tpl + ':at'] < prefillAt));
     // Nunca deixa campos do modelo anterior presos no formulário.
     (TEMPLATE_FIELDS[tpl] || []).forEach((k) => setVal(k, ''));
     if (tpl === 'receipt') setItems([]);
