@@ -369,12 +369,18 @@ module.exports = async function handler(req, res) {
 
       const reqStatus = ORDER_STATUSES.includes(body.status) ? body.status : 'recebido';
       const orderCreatedAt = createdAtIn;
+      const dueTotal = serviceValue != null || officialFee != null
+        ? Math.round(((Number(serviceValue) || 0) + (Number(officialFee) || 0)) * 100) / 100
+        : calcTotal(items);
+      const paidAmountFinal = paymentStatus === 'paid'
+        ? dueTotal
+        : paymentStatus === 'partial'
+          ? Math.round((Number(paidAmountIn) || 0) * 100) / 100
+          : null;
       const initialPayments = (paymentStatus === 'paid' || paymentStatus === 'partial')
         ? [{
             at: orderCreatedAt,
-            amount: paymentStatus === 'paid'
-              ? Number((serviceValue || 0) + (officialFee || 0))
-              : Number(paidAmountIn || 0),
+            amount: paidAmountFinal || 0,
             method: paymentMethod,
             status: paymentStatus,
           }]
@@ -398,7 +404,7 @@ module.exports = async function handler(req, res) {
         paymentStatus,
         paymentMethod,
         paidAt: initialPayments.length ? orderCreatedAt : null,
-        paidAmount: paidAmountIn,
+        paidAmount: paidAmountFinal,
         payments: initialPayments,
         archived: archivedIn,
         notifications: [],
@@ -707,8 +713,10 @@ module.exports = async function handler(req, res) {
           });
           if (order.payments.length > 50) order.payments = order.payments.slice(-50);
           order.paidAt = nowIso();
+          order.paidAmount = round2(amount);
         } else {
           order.paidAt = null;
+          order.paidAmount = null;
         }
       }
       if (body.paymentMethod !== undefined) {

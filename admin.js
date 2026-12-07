@@ -1806,6 +1806,7 @@
       officialFee: document.getElementById('moOfficialFee').value || null,
       paymentStatus: document.getElementById('moPayment').value,
       paymentMethod: document.getElementById('moPaymentMethod').value,
+      paidAmount: document.getElementById('moPaidAmount').value || null,
       status: document.getElementById('moStatus').value,
       source: 'manual',
     };
@@ -3043,14 +3044,55 @@
       const apply = document.getElementById('moQuoteApply');
       if (apply) apply.addEventListener('click', () => {
         const q = readQuote();
-        const desc = `Impressão ${q.paper.label} · ${q.color ? 'colorida' : 'P&B'} · ${q.sides.label} · ${q.finish.label}`;
         const items = document.getElementById('moItems');
         const value = document.getElementById('moServiceValue');
+        const fee = document.getElementById('moOfficialFee');
+        const paid = document.getElementById('moPaidAmount');
         const notes = document.getElementById('moNotes');
-        if (items) items.value = `1; ${desc} (${q.pages} pág. × ${q.copies} cópia(s)); ${q.total.toFixed(2)}`;
+        const payment = document.getElementById('moPayment');
+        const discountPct = Math.round((1 - q.factor) * 100);
+        const perPage = q.total / q.printed;
+        const perCopy = q.total / q.copies;
+        const desc = `Impressão ${q.paper.label} · ${q.color ? 'colorida' : 'P&B'} · ${q.sides.label} · ${q.finish.label} · ${q.pages} pág. × ${q.copies} cópia(s) · total ${window.KouraPrintQuote.money(q.total)}`;
+        if (items) items.value = `1; ${desc}; ${q.total.toFixed(2)}`;
         if (value) value.value = q.total.toFixed(2);
-        if (notes && !notes.value.includes(desc)) notes.value = [notes.value, `Orçamento calculado: ${desc}; ${q.printed} página(s).`].filter(Boolean).join('\n');
-        showAlert('Orçamento aplicado ao pedido manual.', 'success');
+        if (fee) fee.value = '';
+        if (paid && payment) {
+          if (payment.value === 'paid') paid.value = q.total.toFixed(2);
+          else if (payment.value === 'unpaid') paid.value = '';
+        }
+        if (notes) {
+          const marker = '— Resumo técnico da calculadora —';
+          const existing = notes.value.includes(marker) ? notes.value.split(marker)[0].trim() : notes.value.trim();
+          const summary = [
+            marker,
+            `Papel: ${q.paper.label}`,
+            `Cor: ${q.color ? 'colorido' : 'preto e branco'}`,
+            `Impressão: ${q.sides.label}`,
+            `Páginas: ${q.pages} · Cópias: ${q.copies} (${q.printed} páginas)`,
+            `Acabamento: ${q.finish.label}`,
+            `Subtotal: ${window.KouraPrintQuote.money(q.printing)}`,
+            q.discount > 0.005 ? `Desconto por volume (${discountPct}%): - ${window.KouraPrintQuote.money(q.discount)}` : '',
+            `Total: ${window.KouraPrintQuote.money(q.total)}`,
+            `Valor por página: ${window.KouraPrintQuote.money(perPage)} · por cópia: ${window.KouraPrintQuote.money(perCopy)}`,
+          ].filter(Boolean).join('\n');
+          notes.value = [existing, summary].filter(Boolean).join('\n\n');
+        }
+        showAlert('Orçamento aplicado ao pedido manual. Revise os campos antes de salvar.', 'success');
+      });
+      const paymentSelect = document.getElementById('moPayment');
+      if (paymentSelect) paymentSelect.addEventListener('change', () => {
+        const paid = document.getElementById('moPaidAmount');
+        const value = document.getElementById('moServiceValue');
+        if (!paid) return;
+        if (paymentSelect.value === 'unpaid') paid.value = '';
+        else if (paymentSelect.value === 'paid' && value && value.value) paid.value = Number(value.value).toFixed(2);
+      });
+      const serviceInput = document.getElementById('moServiceValue');
+      if (serviceInput) serviceInput.addEventListener('input', () => {
+        const paid = document.getElementById('moPaidAmount');
+        const payment = document.getElementById('moPayment');
+        if (paid && payment && payment.value === 'paid' && serviceInput.value) paid.value = Number(serviceInput.value).toFixed(2);
       });
       updateQuote();
     }
@@ -3313,11 +3355,12 @@
   let accent = '#0b1b33';
   let photoData = '';
   let currentDocProtocol = '';
+  let prefillAt = 0;
   let activeTemplate = 'classic';
 
   const el = {
     template: $('#docTemplate'),
-    name: $('#docName'), city: $('#docCity'), phone: $('#docPhone'), email: $('#docEmail'), linkedin: $('#docLinkedin'),
+    name: $('#docName'), city: $('#docCity'), phone: $('#docPhone'), email: $('#docEmail'), linkedin: $('#docLinkedin'), document: $('#docDocument'),
     objetivo: $('#docObjetivo'), resumo: $('#docResumo'), experiencia: $('#docExperiencia'),
     formacao: $('#docFormacao'), competencias: $('#docCompetencias'),
     fjObjetivo: $('#docFjObjetivo'), fjCursos: $('#docFjCursos'),
@@ -3355,7 +3398,7 @@
     repZona: $('#docRepZona'), repPoderes: $('#docRepPoderes'), repComissao: $('#docRepComissao'), repPrazo: $('#docRepPrazo'), repCity: $('#docRepCity'), repDate: $('#docRepDate'),
   };
 
-  const COMMON = ['name', 'city', 'phone', 'email', 'linkedin'];
+  const COMMON = ['name', 'city', 'phone', 'email', 'linkedin', 'document'];
   const NEW_DATE_IDS = ['procDate', 'vincDate', 'demDate', 'locDate', 'reqDate', 'ndaDate', 'loiDate', 'notDate', 'ofDate', 'repDate', 'compraDate'];
 
   const TEMPLATE_FIELDS = {
@@ -3644,19 +3687,21 @@
       ['edu', 'cert', 'award', 'exp', 'skill', 'side'].forEach((k) => { fields[k] = readRows(k); });
     }
     d[tpl] = fields;
+    d[tpl + ':at'] = Date.now();
     writeDrafts(d);
     if (manual) setStatus('Rascunho salvo no navegador.');
   }
   function loadDraft(silent) {
     const tpl = currentTemplate();
     const d = readDrafts();
+    const stale = Boolean(d[tpl + ':at'] && prefillAt && d[tpl + ':at'] < prefillAt);
     // Nunca deixa campos do modelo anterior presos no formulário.
     (TEMPLATE_FIELDS[tpl] || []).forEach((k) => setVal(k, ''));
     if (tpl === 'receipt') setItems([]);
     if (tpl === 'twenty') {
       ['edu', 'cert', 'award', 'exp', 'skill', 'side'].forEach((k) => setRows(k, []));
     }
-    if (d.common) COMMON.forEach((k) => setVal(k, d.common[k]));
+    if (d.common && !stale) COMMON.forEach((k) => setVal(k, d.common[k]));
     if (d.common && d.common.accent) {
       accent = d.common.accent;
       const custom = $('#docAccentCustom');
@@ -3670,11 +3715,11 @@
     photoData = d.common && typeof d.common.photo === 'string' ? d.common.photo : '';
     updatePhotoUI();
     const fields = d[tpl];
-    if (fields) (TEMPLATE_FIELDS[tpl] || []).forEach((k) => setVal(k, fields[k]));
-    if (tpl === 'receipt' && Array.isArray(fields && fields.items)) {
+    if (fields && !stale) (TEMPLATE_FIELDS[tpl] || []).forEach((k) => setVal(k, fields[k]));
+    if (!stale && tpl === 'receipt' && Array.isArray(fields && fields.items)) {
       setItems(fields.items);
     }
-    if (tpl === 'twenty' && fields) {
+    if (!stale && tpl === 'twenty' && fields) {
       ['edu', 'cert', 'award', 'exp', 'skill', 'side'].forEach((k) => setRows(k, fields[k]));
     }
     if (el.declDate && !el.declDate.value) el.declDate.value = todayISO();
@@ -3682,7 +3727,7 @@
     if (el.cvDate && !el.cvDate.value) el.cvDate.value = todayISO();
     if (el.ctDate && !el.ctDate.value) el.ctDate.value = todayISO();
     NEW_DATE_IDS.forEach((k) => { if (el[k] && !el[k].value) el[k].value = todayISO(); });
-    if (!silent) setStatus(fields ? 'Rascunho restaurado.' : 'Nenhum rascunho salvo para este modelo.');
+    if (!silent) setStatus(stale ? 'Modelo em branco para o cliente selecionado.' : (fields ? 'Rascunho restaurado.' : 'Nenhum rascunho salvo para este modelo.'));
     render();
   }
 
@@ -3734,7 +3779,10 @@
   function seedNewTemplateFields() {
     const name = val('name');
     const city = val('city') || 'São Paulo/SP';
+    const doc = val('document');
     const party = { locLocatario: name, ndaParte1: name, repRepresentante: name, compraComprador: name };
+    const partyDoc = { procOutorganteDoc: doc, vincCpf: doc, reqDoc: doc, ndaParte1Doc: doc, compraCompradorDoc: doc, locLocatarioDoc: doc, repRepresentanteDoc: doc };
+    Object.keys(partyDoc).forEach((k) => { if (!val(k) && partyDoc[k]) setVal(k, partyDoc[k]); });
     Object.keys(party).forEach((k) => { if (!val(k) && party[k]) setVal(k, party[k]); });
     ['procCity', 'vincCity', 'demCity', 'locCity', 'reqCity', 'ndaCity', 'loiCity', 'notCity', 'ofCity', 'repCity', 'compraCity']
       .forEach((k) => { if (!val(k)) setVal(k, city); });
@@ -4521,6 +4569,7 @@ body { font-family: Inter, "Segoe UI", Arial, sans-serif; font-size: 11pt; line-
   /* ---------- preencher a partir de um pedido ---------- */
   function prefillFromOrder(order) {
     if (!order) return;
+    prefillAt = Date.now();
     saveDraft(false, activeTemplate);
     el.template.value = 'receipt';
     activeTemplate = 'receipt';
@@ -4577,6 +4626,7 @@ body { font-family: Inter, "Segoe UI", Arial, sans-serif; font-size: 11pt; line-
 
   function fillFromClient(client) {
     if (!client) return;
+    prefillAt = Date.now();
     lastClientEmail = client.email || '';
     setVal('name', client.name || '');
     setVal('phone', client.whatsapp || '');
