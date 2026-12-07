@@ -69,6 +69,7 @@
   const AUDIT_LABEL = {
     'admin.login': 'Login',
     'admin.login.failed': 'Falha de login',
+    'admin.logout': 'Logout',
     'order.create': 'Pedido criado',
     'order.update': 'Pedido atualizado',
     'order.cancel': 'Pedido cancelado',
@@ -83,6 +84,9 @@
     'expense.create': 'Gasto criado',
     'expense.update': 'Gasto atualizado',
     'expense.delete': 'Gasto removido',
+    'user.create': 'Usuário criado',
+    'user.update': 'Usuário atualizado',
+    'user.delete': 'Usuário excluído',
   };
   const NEWS_TYPE_LABEL = { ad: 'Propaganda', news: 'Novidade', promo: 'Promoção' };
 
