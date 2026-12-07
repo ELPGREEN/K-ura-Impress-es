@@ -2630,6 +2630,7 @@
     f.title.value = b.title || '';
     f.subtitle.value = b.subtitle || '';
     f.image.value = b.image || '';
+    try { f.image.dispatchEvent(new Event('input', { bubbles: true })); } catch { /* ignore */ }
     f.ctaType.value = b.ctaType || 'whatsapp';
     f.ctaLabel.value = b.ctaLabel || '';
     f.ctaUrl.value = b.ctaUrl || '';
@@ -3171,6 +3172,35 @@
       const syncBanner = () => syncNewsCta(newsBannerForm, document.getElementById('newsBannerCtaHint'), document.getElementById('newsBannerCtaLabel'));
       newsBannerForm.ctaType.addEventListener('change', syncBanner);
       syncBanner();
+      const bannerPreview = document.getElementById('bannerImagePreview');
+      const bannerStatus = document.getElementById('bannerImageStatus');
+      const syncBannerPreview = () => {
+        if (!bannerPreview) return;
+        const src = newsBannerForm.image.value.trim();
+        if (!src) { bannerPreview.hidden = true; bannerPreview.removeAttribute('src'); return; }
+        bannerPreview.hidden = false;
+        bannerPreview.src = src;
+        bannerPreview.onerror = () => { bannerPreview.hidden = true; };
+      };
+      newsBannerForm.image.addEventListener('input', syncBannerPreview);
+      syncBannerPreview();
+      const bannerFile = document.getElementById('bannerImageFile');
+      if (bannerFile) bannerFile.addEventListener('change', async () => {
+        const file = bannerFile.files && bannerFile.files[0];
+        if (!file) return;
+        bannerFile.disabled = true;
+        try {
+          const url = await uploadImageFile(file, bannerStatus);
+          newsBannerForm.image.value = url;
+          syncBannerPreview();
+          showAlert('Imagem enviada. Clique em Salvar banner para publicar.', 'success');
+        } catch (err) {
+          if (bannerStatus) bannerStatus.textContent = err.message;
+        } finally {
+          bannerFile.disabled = false;
+          bannerFile.value = '';
+        }
+      });
     }
     if (newsBannerForm) newsBannerForm.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -3528,7 +3558,7 @@
       if (pcSave) pcSave.addEventListener('click', async () => {
         pcSave.disabled = true;
         try {
-          const res = await fetch('/api/print-prices', {
+          const res = await fetch('/api/print-orders?prices=1', {
             method: 'PUT',
             credentials: 'same-origin',
             headers: { 'Content-Type': 'application/json' },
@@ -3553,7 +3583,7 @@
         if (!window.confirm('Restaurar a tabela de preços padrão?')) return;
         pcReset.disabled = true;
         try {
-          const res = await fetch('/api/print-prices', { method: 'DELETE', credentials: 'same-origin' });
+          const res = await fetch('/api/print-orders?prices=1', { method: 'DELETE', credentials: 'same-origin' });
           const data = await res.json().catch(() => ({}));
           if (!res.ok) throw new Error(data.error || 'Falha ao restaurar.');
           window.KouraPrintQuote.applyPrices(data.prices || window.KouraPrintQuote.DEFAULTS);
@@ -3573,7 +3603,7 @@
         updatePcQuote();
         if (event && event.detail && typeof event.detail.custom === 'boolean') setPriceState(event.detail.custom);
       });
-      fetch('/api/print-prices', { cache: 'no-store' })
+      fetch('/api/print-orders?prices=1', { cache: 'no-store' })
         .then((res) => (res.ok ? res.json() : null))
         .then((data) => { if (data && typeof data.custom === 'boolean') setPriceState(data.custom); })
         .catch(() => {});

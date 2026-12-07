@@ -7,7 +7,7 @@ const {
   rejectCrossOrigin,
 } = require('./_lib/auth');
 const { hasCap } = require('./_lib/rbac');
-const { redisGet, redisSet, hasRedis, rateLimit, getClientIp } = require('./_lib/redis');
+const { redisGet, redisSet, redisDel, hasRedis, rateLimit, getClientIp } = require('./_lib/redis');
 const { recordAudit } = require('./_lib/audit');
 
 const KEY_PREFIX = 'koura:image:';
@@ -48,8 +48,32 @@ module.exports = async function handler(req, res) {
       return;
     }
 
+    if (req.method === 'DELETE') {
+      if (rejectCrossOrigin(req, res)) return;
+      const staff = await getStaffSession(req);
+      if (!staff) return sendJson(res, 401, { error: 'Acesso restrito à equipe.' });
+      if (!hasCap(staff, 'catalog:write') && !hasCap(staff, 'news:write')) {
+        return sendJson(res, 403, { error: 'Seu perfil não pode remover imagens.' });
+      }
+      const id = String((req.query && req.query.id) || '').replace(/[^a-f0-9]/gi, '').slice(0, 40);
+      if (!id) return sendJson(res, 400, { error: 'ID da imagem ausente.' });
+      const raw = await redisGet(KEY_PREFIX + id);
+      if (!raw) return sendJson(res, 404, { error: 'Imagem não encontrada.' });
+      await redisDel(KEY_PREFIX + id);
+      await recordAudit(req, {
+        actor: 'staff',
+        actorEmail: staff.email,
+        action: 'image.delete',
+        entity: 'image',
+        entityId: id,
+        summary: 'Imagem removida do armazenamento.',
+        before: { id },
+      });
+      return sendJson(res, 200, { ok: true, id, deleted: true });
+    }
+
     if (req.method !== 'POST') {
-      res.setHeader('Allow', 'GET, HEAD, POST');
+      res.setHeader('Allow', 'GET, HEAD, POST, DELETE');
       return sendJson(res, 405, { error: 'Método não permitido.' });
     }
     if (rejectCrossOrigin(req, res)) return;

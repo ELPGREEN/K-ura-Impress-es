@@ -62,7 +62,7 @@
 - [x] “Usar no pedido” preenche itens, descrição técnica, valor, observações e sinal pago; `paidAmount`/`payments[]` coerentes ao marcar Pago.
 - [x] Gerador ignora rascunhos antigos ao selecionar cliente/pedido e propaga CPF/CNPJ comum para os documentos.
 - [x] Pacotes de planilhas digitais no catálogo (fluxo de caixa, MEI Essencial, Loja/Estoque).
-- [x] Tabela de preços editável no admin com persistência (`/api/print-prices`) e fallback para `PRINT_PRICES`.
+- [x] Tabela de preços editável no admin com persistência (`/api/print-orders?prices=1`) e fallback para `PRINT_PRICES`.
 - [x] Menu sanfona e zoom da prévia A4 no `/admin`.
 - [x] 11 novos templates A4 no gerador (inclui compra e venda), com categorias e busca: procuração, declaração de vínculo, carta de demissão, contrato de locação, requerimento, NDA, LOI, notificação extrajudicial, ofício e contrato de representação.
 - [ ] Revisão jurídica dos modelos de NDA, LOI, notificação, locação e representação antes de uso comercial em escala.

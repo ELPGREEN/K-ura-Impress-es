@@ -23,13 +23,13 @@ JS_FILES = [
     "api/_lib/redis.js","api/_lib/auth.js","api/_lib/orders-store.js","api/_lib/order-pricing.js",
     "api/auth.js","api/customer-auth.js","api/orders.js","api/expenses.js","api/customers.js","api/health.js","api/catalog.js","api/news.js","api/audit.js",
     "api/_lib/audit.js","api/_lib/rbac.js","api/_lib/users.js","api/_lib/print-prices.js",
-    "api/users.js","api/print-prices.js","api/print-orders.js","api/images.js",
+    "api/users.js","api/print-orders.js","api/images.js",
     "templates/prontos/curriculo-objetivo/app.js",
 ]
 REQUIRED = [
     "index.html","conta.html","admin.html","novidades.html","privacidade.html","termos.html","sitemap.xml","robots.txt","vercel.json",
     "api/auth.js","api/customer-auth.js","api/orders.js","api/expenses.js","api/customers.js","api/health.js","api/catalog.js","api/news.js","api/audit.js",
-    "api/_lib/audit.js","api/users.js","api/print-prices.js","api/print-orders.js","api/images.js","api/images.js","api/print-orders.js","api/_lib/users.js","api/_lib/rbac.js","api/_lib/print-prices.js",
+    "api/_lib/audit.js","api/users.js","api/print-orders.js","api/images.js","api/images.js","api/print-orders.js","api/_lib/users.js","api/_lib/rbac.js","api/_lib/print-prices.js",
     "api/_lib/catalog-base.json","tools/build_catalog_base.py","tools/build_planilhas.py","tools/build_logo_source.py","assets/img/koura-logo-oficial.png","assets/img/koura-logo-compact.webp","assets/js/vendor/qrcode.js","docs/manual-admin-koura.pdf","planilhas/Koura-Estoque.xlsx","planilhas/README.md","tools/build_og_images.py","tools/backup_snapshot.py","tools/restore_snapshot.py",
     "banners/koura-banners.css","templates/INDEX.md","docs/PENDENCIAS.md",
 ]

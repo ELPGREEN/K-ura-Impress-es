@@ -209,7 +209,7 @@ Vou enviar o arquivo por aqui.`;
     resetPrices,
   };
 
-  fetch('/api/print-prices', { cache: 'no-store' })
+  fetch('/api/print-orders?prices=1', { cache: 'no-store' })
     .then((res) => (res.ok ? res.json() : null))
     .then((data) => {
       if (!data || !data.prices) return;

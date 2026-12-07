@@ -6,7 +6,7 @@
   <title>Admin | Kōura Impressões</title>
   <meta name="robots" content="noindex, nofollow" />
   <meta name="theme-color" content="#0e4b45" />
-  <link rel="icon" href="favicon.png?v=20261252" type="image/png" sizes="64x64" />
+  <link rel="icon" href="favicon.png?v=20261253" type="image/png" sizes="64x64" />
   <link rel="stylesheet" href="assets/css/styles.css" />
 </head>
 <body class="admin-body">
@@ -559,6 +559,12 @@
                     <option value="none">Sem botão</option>
                   </select>
                 </label>
+              </div>
+              <div class="upload-box">
+                <label class="field"><span>Enviar imagem do banner</span><input type="file" id="bannerImageFile" accept="image/jpeg,image/png,image/webp" /></label>
+                <img id="bannerImagePreview" class="catalog-image-preview" alt="" hidden />
+                <span class="upload-status" id="bannerImageStatus" role="status" aria-live="polite"></span>
+                <small class="account-muted">JPG, PNG ou WebP. Redimensionamos para até 1600 px e guardamos no banco.</small>
               </div>
               <div class="docgen__row">
                 <label class="field"><span>Texto do botão</span><input type="text" name="ctaLabel" maxlength="60" placeholder="Falar no WhatsApp" /></label>
@@ -1273,7 +1279,7 @@
             <div class="help-guide" id="helpGuideSeguranca" data-help-guide-panel="seguranca" data-help-keywords="equipe auditoria senha seguranca acesso" hidden>
               <h3>Equipe e auditoria</h3>
               <ul><li>Crie um acesso individual em <button type="button" class="help-inline" data-help-tab="team">Equipe</button>; não compartilhe sua senha.</li><li>Papéis: Administrador, Financeiro, Produção/Arte e Atendimento.</li><li><button type="button" class="help-inline" data-help-tab="audit">Auditoria</button> mostra quem alterou o quê.</li><li>Sessão de 12h; use <b>Sair</b> em computador compartilhado.</li></ul>
-              <details class="help-admin-only" data-help-roles="admin"><summary>Administração e infraestrutura (somente Admin)</summary><p><b>Chave Pix:</b> configure <code>pixKey</code> em <code>assets/js/config.js</code>.</p><p><b>Senha do admin:</b> fica em <code>ADMIN_PASSWORD</code> na Vercel; ao trocar, faça redeploy.</p><p><b>Preços:</b> persistidos em <code>koura:print-prices:v1</code>; API <code>/api/print-prices</code>.</p></details>
+              <details class="help-admin-only" data-help-roles="admin"><summary>Administração e infraestrutura (somente Admin)</summary><p><b>Chave Pix:</b> configure <code>pixKey</code> em <code>assets/js/config.js</code>.</p><p><b>Senha do admin:</b> fica em <code>ADMIN_PASSWORD</code> na Vercel; ao trocar, faça redeploy.</p><p><b>Preços:</b> persistidos em <code>koura:print-prices:v1</code>; API <code>/api/print-orders?prices=1</code>.</p></details>
             </div>
           </section>
 
@@ -1392,10 +1398,10 @@
   <!-- Área de impressão: só o documento sai no PDF -->
   <div id="printRoot" aria-hidden="true"></div>
 
-  <script src="assets/js/config.js?v=20261252"></script>
-  <script src="assets/js/icons.js?v=20261252"></script>
-  <script src="assets/js/services.js?v=20261252"></script>
-  <script src="assets/js/calculadora.js?v=20261252"></script>
-  <script src="admin.js?v=20261252"></script>
+  <script src="assets/js/config.js?v=20261253"></script>
+  <script src="assets/js/icons.js?v=20261253"></script>
+  <script src="assets/js/services.js?v=20261253"></script>
+  <script src="assets/js/calculadora.js?v=20261253"></script>
+  <script src="admin.js?v=20261253"></script>
 </body>
 </html>

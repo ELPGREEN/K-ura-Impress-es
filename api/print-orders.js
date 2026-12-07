@@ -9,8 +9,9 @@ const {
 } = require('./_lib/auth');
 const { rateLimit, getClientIp, hasRedis, redisGet, redisCommand } = require('./_lib/redis');
 const { createOrder } = require('./_lib/orders-store');
-const { getPrices, calculateQuote } = require('./_lib/print-prices');
-const { recordAudit } = require('./_lib/audit');
+const { getPrices, savePrices, resetPrices, normalize, calculateQuote } = require('./_lib/print-prices');
+const { recordAudit, pick } = require('./_lib/audit');
+const { authorize } = require('./_lib/rbac');
 
 function cleanStr(v, max) {
   return String(v == null ? '' : v).trim().slice(0, max);
@@ -36,6 +37,53 @@ function makeProtocol() {
 module.exports = async function handler(req, res) {
   try {
     if (!hasRedis()) return sendJson(res, 503, { error: 'Armazenamento (Upstash Redis) não configurado.' });
+
+    // Tabela de preços compartilhada no mesmo endpoint para respeitar o limite de funções.
+    const isPrices = String((req.query && req.query.prices) || '') === '1';
+    if (isPrices) {
+      if (req.method === 'GET') {
+        const data = await getPrices();
+        res.setHeader('Cache-Control', 'no-store');
+        return sendJson(res, 200, { ok: true, prices: data.prices, custom: data.custom });
+      }
+      if (rejectCrossOrigin(req, res)) return;
+      const staff = await authorize(req, res, 'finance:write');
+      if (!staff) return;
+      if (req.method === 'PUT' || req.method === 'PATCH') {
+        const body = await readJsonBody(req);
+        const before = await getPrices();
+        const prices = await savePrices(body.prices || body);
+        await recordAudit(req, {
+          actor: 'staff',
+          actorEmail: staff.email,
+          action: 'print.prices.update',
+          entity: 'settings',
+          entityId: 'print-prices',
+          summary: 'Tabela de preços da calculadora atualizada.',
+          before: before.prices,
+          after: pick(prices, ['paper', 'sidesDouble', 'finish', 'quantity', 'minimum']),
+        });
+        return sendJson(res, 200, { ok: true, prices, custom: true });
+      }
+      if (req.method === 'DELETE') {
+        const before = await getPrices();
+        await resetPrices();
+        await recordAudit(req, {
+          actor: 'staff',
+          actorEmail: staff.email,
+          action: 'print.prices.reset',
+          entity: 'settings',
+          entityId: 'print-prices',
+          summary: 'Tabela de preços restaurada ao padrão.',
+          before: before.prices,
+          after: normalize({}),
+        });
+        return sendJson(res, 200, { ok: true, reset: true, prices: normalize({}) });
+      }
+      res.setHeader('Allow', 'GET, PUT, PATCH, DELETE');
+      return sendJson(res, 405, { error: 'Método não permitido.' });
+    }
+
     if (req.method !== 'POST') {
       res.setHeader('Allow', 'POST');
       return sendJson(res, 405, { error: 'Método não permitido.' });
