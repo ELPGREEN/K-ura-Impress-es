@@ -6,7 +6,7 @@
   <title>Admin | Kōura Impressões</title>
   <meta name="robots" content="noindex, nofollow" />
   <meta name="theme-color" content="#0e4b45" />
-  <link rel="icon" href="favicon.png?v=20261244" type="image/png" sizes="64x64" />
+  <link rel="icon" href="favicon.png?v=20261245" type="image/png" sizes="64x64" />
   <link rel="stylesheet" href="assets/css/styles.css" />
 </head>
 <body class="admin-body">
@@ -96,6 +96,9 @@
               </button>
               <button class="admin-nav__item" id="tabBtnContacts" type="button" role="tab" aria-selected="false" aria-controls="tabContacts" tabindex="-1">
                 <span data-icon="user"></span><span>Clientes / Cadastros</span><span class="admin-nav__badge" id="navBadgeClients">0</span>
+              </button>
+              <button class="admin-nav__item" id="tabBtnPrices" type="button" role="tab" aria-selected="false" aria-controls="tabPrices" tabindex="-1">
+                <span data-icon="calculator"></span><span>Calculadora &amp; Preços</span>
               </button>
               <button class="admin-nav__item" id="tabBtnCatalog" type="button" role="tab" aria-selected="false" aria-controls="tabCatalog" tabindex="-1">
                 <span data-icon="layers"></span><span>Produtos &amp; Serviços</span><span class="admin-nav__badge" id="navBadgeCatalog">0</span>
@@ -322,7 +325,10 @@
           <button type="button" class="admin-scope" data-scope="archived">Arquivados</button>
         </div>
 
-        <button type="button" class="btn btn--primary btn--sm" id="toggleManualOrder">+ Novo pedido manual</button>
+        <div class="admin-order-actions">
+          <button type="button" class="btn btn--ghost btn--sm" id="openPricesBtn">Tabela de preços</button>
+          <button type="button" class="btn btn--primary btn--sm" id="toggleManualOrder">+ Novo pedido manual</button>
+        </div>
 
         <form id="manualOrderForm" class="account-card admin-manual" hidden>
           <h2>Novo pedido manual</h2>
@@ -373,16 +379,10 @@
               <p class="admin-quote__result">Estimativa: <strong id="moQuoteTotal">R$ 0,00</strong>
                 <button type="button" class="btn btn--ghost btn--xs" id="moQuoteApply">Usar no pedido</button>
               </p>
-              <details class="admin-quote__prices" id="moPriceEditor">
-                <summary>Editar tabela de preços</summary>
-                <div id="moPriceFields" class="admin-price-grid"></div>
-                <div class="admin-quote__price-actions">
-                  <button type="button" class="btn btn--ghost btn--xs" id="moPriceApply">Aplicar no orçamento</button>
-                  <button type="button" class="btn btn--primary btn--xs" id="moPriceSave">Salvar tabela</button>
-                  <button type="button" class="btn btn--ghost btn--xs" id="moPriceReset">Restaurar padrão</button>
-                  <span class="admin-quote__price-status" id="moPriceStatus" role="status" aria-live="polite"></span>
-                </div>
-              </details>
+              <p class="admin-quote__link">
+                <button type="button" class="btn btn--ghost btn--xs" id="moOpenPrices">Editar tabela de preços</button>
+                <span>Abre a aba Calculadora &amp; Preços</span>
+              </p>
             </div>
             <label class="field admin-manual__items"><span>Itens (uma linha por item: qtd; descrição; valor unitário)</span>
               <textarea id="moItems" rows="3" placeholder="1; Currículo Objetivo; 35.00&#10;10; Impressão A4; 1.50"></textarea>
@@ -438,6 +438,60 @@
           <p class="account-muted">Carregando pedidos…</p>
         </div>
         </div><!-- /tabOrders -->
+
+        <div id="tabPrices" role="tabpanel" aria-labelledby="tabBtnPrices" tabindex="0" hidden>
+          <div class="admin-crm__head">
+            <div>
+              <span class="eyebrow"><span data-icon="calculator"></span> Orçamentos</span>
+              <h1>Calculadora &amp; preços</h1>
+              <p class="account-muted">Simule um orçamento e edite a tabela usada pelo site. Valores salvos aqui passam a valer na loja pública.</p>
+            </div>
+          </div>
+
+          <div class="admin-prices-grid">
+            <section class="account-card">
+              <h2>Simular orçamento</h2>
+              <div class="admin-quote__grid">
+                <label class="field"><span>Papel</span>
+                  <select id="pcPaper">
+                    <option value="a4-75">A4 sulfite 75g</option>
+                    <option value="a4-90">A4 sulfite 90g</option>
+                    <option value="a4-couche">A4 couché 170g</option>
+                    <option value="a3-75">A3 sulfite 75g</option>
+                    <option value="a3-couche">A3 couché 170g</option>
+                  </select>
+                </label>
+                <label class="field"><span>Cor</span><select id="pcColor"><option value="bw">Preto e branco</option><option value="color">Colorido</option></select></label>
+                <label class="field"><span>Impressão</span><select id="pcSides"><option value="single">Somente frente</option><option value="double">Frente e verso</option></select></label>
+                <label class="field"><span>Acabamento</span>
+                  <select id="pcFinish">
+                    <option value="none">Sem acabamento</option>
+                    <option value="grampo">Grampo</option>
+                    <option value="espiral">Espiral</option>
+                    <option value="capa">Capa + espiral</option>
+                    <option value="plastificar">Plastificação</option>
+                  </select>
+                </label>
+                <label class="field"><span>Páginas</span><input type="number" id="pcPages" min="1" max="999" value="1" /></label>
+                <label class="field"><span>Cópias</span><input type="number" id="pcCopies" min="1" max="999" value="1" /></label>
+              </div>
+              <p class="admin-quote__result">Estimativa: <strong id="pcTotal">R$ 0,00</strong></p>
+              <p class="account-muted">Esta simulação não cria pedido. Para criar, use <strong>Pedidos &amp; CRM → + Novo pedido manual</strong>.</p>
+            </section>
+
+            <section class="account-card">
+              <h2>Tabela de preços</h2>
+              <p class="account-muted">Papel/gramatura P&amp;B e colorido, frente e verso, acabamentos, descontos por volume e pedido mínimo.</p>
+              <div id="pcPriceFields" class="admin-price-grid"></div>
+              <div class="admin-quote__price-actions">
+                <button type="button" class="btn btn--ghost btn--xs" id="pcPriceApply">Aplicar no cálculo</button>
+                <button type="button" class="btn btn--primary btn--xs" id="pcPriceSave">Salvar tabela</button>
+                <button type="button" class="btn btn--ghost btn--xs" id="pcPriceReset">Restaurar padrão</button>
+                <span class="admin-quote__price-status" id="pcPriceStatus" role="status" aria-live="polite"></span>
+              </div>
+            </section>
+          </div>
+        </div><!-- /tabPrices -->
 
         <div id="tabCatalog" role="tabpanel" aria-labelledby="tabBtnCatalog" tabindex="0" hidden>
           <div class="admin-crm__head">
@@ -1134,7 +1188,7 @@
               <ul>
                 <li><strong>Produtos &amp; Serviços</strong>: criar, editar, pausar, destacar e arquivar.</li>
                 <li>Preço vazio = “sob consulta”.</li>
-                <li>Preços da calculadora: <strong>Pedidos &amp; CRM → Novo pedido manual → Editar tabela de preços</strong>. Use <strong>Salvar tabela</strong> para valer na loja.</li>
+                <li>Preços da calculadora: aba <strong>Calculadora &amp; Preços</strong>. Use <strong>Salvar tabela</strong> para valer na loja.</li>
               </ul>
             </article>
             <article class="account-card help-card">
@@ -1255,10 +1309,10 @@
   <!-- Área de impressão: só o documento sai no PDF -->
   <div id="printRoot" aria-hidden="true"></div>
 
-  <script src="assets/js/config.js?v=20261244"></script>
-  <script src="assets/js/icons.js?v=20261244"></script>
-  <script src="assets/js/services.js?v=20261244"></script>
-  <script src="assets/js/calculadora.js?v=20261244"></script>
-  <script src="admin.js?v=20261244"></script>
+  <script src="assets/js/config.js?v=20261245"></script>
+  <script src="assets/js/icons.js?v=20261245"></script>
+  <script src="assets/js/services.js?v=20261245"></script>
+  <script src="assets/js/calculadora.js?v=20261245"></script>
+  <script src="admin.js?v=20261245"></script>
 </body>
 </html>

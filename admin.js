@@ -51,6 +51,7 @@
     audit: 'audit:read',
     team: 'users',
     help: '',
+    prices: 'finance:read',
   };
 
   function canCap(cap) {
@@ -551,6 +552,7 @@
     const isAudit = which === 'audit';
     const isTeam = which === 'team';
     const isHelp = which === 'help';
+    const isPrices = which === 'prices';
     const btnOverview = $('#tabBtnOverview');
     const btnFinance = $('#tabBtnFinance');
     const btnOrders = $('#tabBtnOrders');
@@ -561,6 +563,7 @@
     const btnAudit = $('#tabBtnAudit');
     const btnTeam = $('#tabBtnTeam');
     const btnHelp = $('#tabBtnHelp');
+    const btnPrices = $('#tabBtnPrices');
     const panelOverview = $('#tabOverview');
     const panelFinance = $('#tabFinance');
     const panelOrders = $('#tabOrders');
@@ -571,6 +574,7 @@
     const panelAudit = $('#tabAudit');
     const panelTeam = $('#tabTeam');
     const panelHelp = $('#tabHelp');
+    const panelPrices = $('#tabPrices');
     if (!btnOrders || !btnDocs) return;
     if (btnOverview) btnOverview.classList.toggle('is-active', isOverview);
     if (btnFinance) btnFinance.classList.toggle('is-active', isFinance);
@@ -582,6 +586,7 @@
     if (btnAudit) btnAudit.classList.toggle('is-active', isAudit);
     if (btnTeam) btnTeam.classList.toggle('is-active', isTeam);
     if (btnHelp) btnHelp.classList.toggle('is-active', isHelp);
+    if (btnPrices) btnPrices.classList.toggle('is-active', isPrices);
     if (btnOverview) btnOverview.setAttribute('aria-selected', isOverview ? 'true' : 'false');
     if (btnFinance) btnFinance.setAttribute('aria-selected', isFinance ? 'true' : 'false');
     btnOrders.setAttribute('aria-selected', isOrders ? 'true' : 'false');
@@ -592,6 +597,7 @@
     if (btnAudit) btnAudit.setAttribute('aria-selected', isAudit ? 'true' : 'false');
     if (btnTeam) btnTeam.setAttribute('aria-selected', isTeam ? 'true' : 'false');
     if (btnHelp) btnHelp.setAttribute('aria-selected', isHelp ? 'true' : 'false');
+    if (btnPrices) btnPrices.setAttribute('aria-selected', isPrices ? 'true' : 'false');
     if (panelOverview) panelOverview.hidden = !isOverview;
     if (panelFinance) panelFinance.hidden = !isFinance;
     panelOrders.hidden = !isOrders;
@@ -602,7 +608,8 @@
     if (panelAudit) panelAudit.hidden = !isAudit;
     if (panelTeam) panelTeam.hidden = !isTeam;
     if (panelHelp) panelHelp.hidden = !isHelp;
-    [btnOverview, btnFinance, btnOrders, btnDocs, btnContacts, btnCatalog, btnNews, btnAudit, btnTeam, btnHelp].forEach((btn) => {
+    if (panelPrices) panelPrices.hidden = !isPrices;
+    [btnOverview, btnFinance, btnOrders, btnDocs, btnContacts, btnCatalog, btnNews, btnAudit, btnTeam, btnHelp, btnPrices].forEach((btn) => {
       if (btn) btn.tabIndex = btn.classList.contains('is-active') ? 0 : -1;
     });
     if (isOverview) renderDashboard();
@@ -613,7 +620,7 @@
     if (isAudit && !auditLoaded) loadAudit();
     if (isTeam && !teamLoaded) loadUsers();
     if (isDocs && window.__kouraLoadClients) window.__kouraLoadClients();
-    const activeBtn = [btnOverview, btnFinance, btnOrders, btnContacts, btnCatalog, btnNews, btnDocs, btnAudit, btnTeam, btnHelp]
+    const activeBtn = [btnOverview, btnFinance, btnOrders, btnContacts, btnCatalog, btnNews, btnDocs, btnAudit, btnTeam, btnHelp, btnPrices]
       .find((b) => b && b.classList.contains('is-active'));
     if (activeBtn && window.matchMedia('(max-width: 1100px)').matches) {
       activeBtn.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
@@ -2780,6 +2787,7 @@
     const btnAudit = $('#tabBtnAudit');
     const btnTeam = $('#tabBtnTeam');
     const btnHelp = $('#tabBtnHelp');
+    const btnPrices = $('#tabBtnPrices');
     if (btnOverview) btnOverview.addEventListener('click', () => showTab('overview'));
     if (btnFinance) btnFinance.addEventListener('click', () => showTab('finance'));
     if (btnOrders) btnOrders.addEventListener('click', () => showTab('orders'));
@@ -2790,7 +2798,13 @@
     if (btnAudit) btnAudit.addEventListener('click', () => showTab('audit'));
     if (btnTeam) btnTeam.addEventListener('click', () => showTab('team'));
     if (btnHelp) btnHelp.addEventListener('click', () => showTab('help'));
+    if (btnPrices) btnPrices.addEventListener('click', () => showTab('prices'));
     window.__kouraShowTab = showTab;
+
+    const openPricesBtn = document.getElementById('openPricesBtn');
+    if (openPricesBtn) openPricesBtn.addEventListener('click', () => showTab('prices'));
+    const moOpenPrices = document.getElementById('moOpenPrices');
+    if (moOpenPrices) moOpenPrices.addEventListener('click', () => showTab('prices'));
 
     const newUserBtn = document.getElementById('newUserBtn');
     if (newUserBtn) newUserBtn.addEventListener('click', () => openUserDialog(''));
@@ -3125,16 +3139,41 @@
         if (paid && payment && payment.value === 'paid' && serviceInput.value) paid.value = Number(serviceInput.value).toFixed(2);
       });
 
-      const priceFields = document.getElementById('moPriceFields');
-      const priceStatus = document.getElementById('moPriceStatus');
-      const renderPriceEditor = () => {
-        if (!priceFields) return;
+      window.addEventListener('koura-prices-changed', updateQuote);
+      updateQuote();
+    }
+
+    /* ---------- Calculadora & Preços (aba dedicada) ---------- */
+    const pcPriceFields = document.getElementById('pcPriceFields');
+    if (pcPriceFields && window.KouraPrintQuote) {
+      const pcPriceStatus = document.getElementById('pcPriceStatus');
+      const pcFields = ['pcPaper', 'pcColor', 'pcSides', 'pcFinish', 'pcPages', 'pcCopies'];
+      const readPcQuote = () => window.KouraPrintQuote.calculate({
+        paper: document.getElementById('pcPaper').value,
+        color: document.getElementById('pcColor').value,
+        sides: document.getElementById('pcSides').value,
+        finish: document.getElementById('pcFinish').value,
+        pages: document.getElementById('pcPages').value,
+        copies: document.getElementById('pcCopies').value,
+      });
+      const updatePcQuote = () => {
+        const q = readPcQuote();
+        const total = document.getElementById('pcTotal');
+        if (total) total.textContent = window.KouraPrintQuote.money(q.total);
+        return q;
+      };
+      pcFields.forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) { el.addEventListener('input', updatePcQuote); el.addEventListener('change', updatePcQuote); }
+      });
+
+      const renderPcPriceEditor = () => {
         const prices = window.KouraPrintQuote.PRICES;
         const html = [];
         Object.keys(prices.paper).forEach((key) => {
-          const p = prices.paper[key];
-          html.push(`<label class="field"><span>${p.label} · P&B</span><input type="number" min="0" step="0.01" id="pp-paper-${key}-bw" value="${p.bw.toFixed(2)}" /></label>`);
-          html.push(`<label class="field"><span>${p.label} · Color</span><input type="number" min="0" step="0.01" id="pp-paper-${key}-color" value="${p.color.toFixed(2)}" /></label>`);
+          const paper = prices.paper[key];
+          html.push(`<label class="field"><span>${paper.label} · P&amp;B</span><input type="number" min="0" step="0.01" id="pp-paper-${key}-bw" value="${paper.bw.toFixed(2)}" /></label>`);
+          html.push(`<label class="field"><span>${paper.label} · Color</span><input type="number" min="0" step="0.01" id="pp-paper-${key}-color" value="${paper.color.toFixed(2)}" /></label>`);
         });
         html.push(`<label class="field"><span>Frente e verso (fator)</span><input type="number" min="1" max="3" step="0.01" id="pp-sides" value="${prices.sides.double.factor.toFixed(2)}" /></label>`);
         Object.keys(prices.finish).forEach((key) => {
@@ -3145,9 +3184,9 @@
           html.push(`<label class="field"><span>Desconto ${tier.min}+ páginas (%)</span><input type="number" min="1" max="100" step="1" id="pp-qty-${tier.min}" value="${Math.round(tier.factor * 100)}" /></label>`);
         });
         html.push(`<label class="field"><span>Pedido mínimo (R$)</span><input type="number" min="0" step="0.01" id="pp-minimum" value="${prices.minimum.toFixed(2)}" /></label>`);
-        priceFields.innerHTML = html.join('');
+        pcPriceFields.innerHTML = html.join('');
       };
-      const readPriceEditor = () => {
+      const readPcPriceEditor = () => {
         const prices = window.KouraPrintQuote.PRICES;
         const out = { paper: {}, sidesDouble: 1, finish: {}, quantity: {}, minimum: prices.minimum };
         Object.keys(prices.paper).forEach((key) => {
@@ -3170,58 +3209,61 @@
         out.minimum = Number(min && min.value);
         return out;
       };
-      const setPriceStatus = (text) => { if (priceStatus) priceStatus.textContent = text; };
-      renderPriceEditor();
-      const applyPricesBtn = document.getElementById('moPriceApply');
-      if (applyPricesBtn) applyPricesBtn.addEventListener('click', () => {
-        window.KouraPrintQuote.applyPrices(readPriceEditor());
-        updateQuote();
-        setPriceStatus('Preços aplicados ao orçamento atual.');
+      const setPcStatus = (text) => { if (pcPriceStatus) pcPriceStatus.textContent = text; };
+      renderPcPriceEditor();
+
+      const pcApply = document.getElementById('pcPriceApply');
+      if (pcApply) pcApply.addEventListener('click', () => {
+        window.KouraPrintQuote.applyPrices(readPcPriceEditor());
+        updatePcQuote();
+        window.dispatchEvent(new Event('koura-prices-changed'));
+        setPcStatus('Preços aplicados ao cálculo.');
       });
-      const savePricesBtn = document.getElementById('moPriceSave');
-      if (savePricesBtn) savePricesBtn.addEventListener('click', async () => {
-        savePricesBtn.disabled = true;
+      const pcSave = document.getElementById('pcPriceSave');
+      if (pcSave) pcSave.addEventListener('click', async () => {
+        pcSave.disabled = true;
         try {
           const res = await fetch('/api/print-prices', {
             method: 'PUT',
             credentials: 'same-origin',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ prices: readPriceEditor() }),
+            body: JSON.stringify({ prices: readPcPriceEditor() }),
           });
           const data = await res.json().catch(() => ({}));
           if (!res.ok) throw new Error(data.error || 'Falha ao salvar.');
           window.KouraPrintQuote.applyPrices(data.prices);
-          renderPriceEditor();
-          updateQuote();
-          setPriceStatus('Tabela salva e aplicada.');
+          renderPcPriceEditor();
+          updatePcQuote();
+          window.dispatchEvent(new Event('koura-prices-changed'));
+          setPcStatus('Tabela salva e aplicada na loja.');
         } catch (err) {
-          setPriceStatus('Erro: ' + err.message);
+          setPcStatus('Erro: ' + err.message);
         } finally {
-          savePricesBtn.disabled = false;
+          pcSave.disabled = false;
         }
       });
-      const resetPricesBtn = document.getElementById('moPriceReset');
-      if (resetPricesBtn) resetPricesBtn.addEventListener('click', async () => {
-        if (!window.confirm('Restaurar a tabela de preços padrão da calculadora?')) return;
-        resetPricesBtn.disabled = true;
+      const pcReset = document.getElementById('pcPriceReset');
+      if (pcReset) pcReset.addEventListener('click', async () => {
+        if (!window.confirm('Restaurar a tabela de preços padrão?')) return;
+        pcReset.disabled = true;
         try {
           const res = await fetch('/api/print-prices', { method: 'DELETE', credentials: 'same-origin' });
           const data = await res.json().catch(() => ({}));
           if (!res.ok) throw new Error(data.error || 'Falha ao restaurar.');
           window.KouraPrintQuote.applyPrices(data.prices || window.KouraPrintQuote.DEFAULTS);
-          renderPriceEditor();
-          updateQuote();
-          setPriceStatus('Tabela restaurada ao padrão.');
+          renderPcPriceEditor();
+          updatePcQuote();
+          window.dispatchEvent(new Event('koura-prices-changed'));
+          setPcStatus('Tabela restaurada ao padrão.');
         } catch (err) {
-          setPriceStatus('Erro: ' + err.message);
+          setPcStatus('Erro: ' + err.message);
         } finally {
-          resetPricesBtn.disabled = false;
+          pcReset.disabled = false;
         }
       });
-      window.addEventListener('koura-prices-loaded', () => { renderPriceEditor(); updateQuote(); });
-      updateQuote();
+      window.addEventListener('koura-prices-loaded', () => { renderPcPriceEditor(); updatePcQuote(); });
+      updatePcQuote();
     }
-
 
     document.addEventListener('click', (e) => {
       const userEdit = e.target.closest('.js-user-edit');

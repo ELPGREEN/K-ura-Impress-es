@@ -4882,3 +4882,9 @@ body.is-auth-screen .portal-actions { margin-left: auto; }
 .pix-qr { display: flex; justify-content: center; padding: 12px; margin: 8px 0 10px; background: #fff; border: 1px solid #dbe7e3; border-radius: 14px; }
 .pix-qr svg { width: 220px; height: 220px; max-width: 100%; display: block; }
 .pix-dialog textarea { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .74rem; line-height: 1.4; }
+
+/* ---------- Admin: aba Calculadora & Preços ---------- */
+.admin-prices-grid { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 16px; align-items: start; }
+.admin-prices-grid .account-card h2 { margin: 0 0 10px; font-size: 1.1rem; color: #0f2a26; }
+.admin-quote__link { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0 0; font-size: .78rem; color: #6a7a76; }
+@media (max-width: 1000px) { .admin-prices-grid { grid-template-columns: 1fr; } }
