@@ -1,7 +1,7 @@
 // api/livraria-page.js — entrega /livraria somente quando ativada no painel.
 const fs = require('fs');
 const path = require('path');
-const { hasRedis, redisGet } = require('./_lib/redis');
+const { hasRedis, redisGet } = require('../_lib/redis');
 
 const KEY = 'koura:store:settings:v1';
 
@@ -43,7 +43,7 @@ module.exports = async function handler(req, res) {
       return;
     }
 
-    const file = path.join(process.cwd(), 'livraria.html');
+    const file = path.join(process.cwd(), 'livraria-page.html');
     let html = '';
     try {
       html = fs.readFileSync(file, 'utf8');

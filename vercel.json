@@ -111,7 +111,19 @@
   ],
   "functions": {
     "api/[...path].js": {
-      "includeFiles": "livraria.html"
+      "includeFiles": "livraria-page.html"
     }
-  }
+  },
+  "redirects": [
+    {
+      "source": "/livraria-page",
+      "destination": "/livraria",
+      "permanent": false
+    },
+    {
+      "source": "/livraria-page.html",
+      "destination": "/livraria",
+      "permanent": false
+    }
+  ]
 }

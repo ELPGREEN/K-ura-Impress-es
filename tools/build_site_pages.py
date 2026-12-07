@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parent.parent
 INDEX = ROOT / "index.html"
 SITE = "https://kouradigital.com"
 OG_VERSION = "20261258"
-ASSET_VERSION = "20261267"
+ASSET_VERSION = "20261268"
 
 
 def esc(value: str) -> str:
@@ -608,7 +608,7 @@ PAGES = [
     ("sobre.html", "/sobre", "Sobre | Kōura Impressões", "Conheça a Kōura Impressões: serviços administrativos, documentos, impressão e atendimento humano pelo WhatsApp.", "og-sobre.jpg", SOBRE),
     ("contato.html", "/contato", "Contato | Kōura Impressões", "Fale com a Kōura Impressões pelo WhatsApp +55 11 99542-5863. Atendimento humano das 09:00 às 13:00.", "og-contato.jpg", CONTATO),
     ("calculadora.html", "/calculadora", "Calculadora de impressão | Kōura Impressões", "Calcule uma estimativa de impressão por papel, cor, páginas, cópias e acabamento. Confirme o valor final pelo WhatsApp.", "og-calculadora.jpg", CALCULADORA),
-    ("livraria.html", "/livraria", "Livraria | Kōura Impressões", "Livros físicos de psicologia, espiritualidade, desenvolvimento pessoal, finanças e filosofia. Consulte condição e disponibilidade pelo WhatsApp.", "og-livraria.jpg", LIVRARIA),
+    ("livraria-page.html", "/livraria", "Livraria | Kōura Impressões", "Livros físicos de psicologia, espiritualidade, desenvolvimento pessoal, finanças e filosofia. Consulte condição e disponibilidade pelo WhatsApp.", "og-livraria.jpg", LIVRARIA),
 ]
 
 
@@ -665,7 +665,7 @@ def build_page(src: str, filename: str, route: str, title: str, description: str
         before = before.replace(marker, f'<a href="{route}" aria-current="page"', 1)
 
     before = before.replace("<body>", f'<body class="page-{filename[:-5]}">', 1)
-    if filename == "livraria.html":
+    if filename == "livraria-page.html":
         before = before.replace(
             '<meta name="robots" content="index, follow, max-image-preview:large"',
             '<meta name="robots" content="noindex, follow"',

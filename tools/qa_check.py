@@ -38,7 +38,7 @@ JS_FILES = [
     "templates/prontos/curriculo-objetivo/app.js",
 ]
 REQUIRED = [
-    "index.html","conta.html","admin.html","novidades.html","livraria.html","privacidade.html","termos.html","sitemap.xml","robots.txt","vercel.json",
+    "index.html","conta.html","admin.html","novidades.html","livraria-page.html","privacidade.html","termos.html","sitemap.xml","robots.txt","vercel.json",
     "api/[...path].js",
     "api/_handlers/audit.js",
     "api/_handlers/auth.js",
@@ -125,6 +125,9 @@ def check_links():
             frag = parts.fragment
             full = os.path.normpath(os.path.join(os.path.dirname(f), path)) if not os.path.isabs(path) else path
             target = full if os.path.exists(full) else path
+            # Rota pública /livraria é servida pela função de ativação.
+            if target in ("livraria", "livraria/"):
+                target = "livraria-page.html"
             # Rotas limpas (cleanUrls/rewrites): /conta -> conta.html, / -> index.html
             if not os.path.exists(target) and not target.endswith((".html", ".css", ".js", ".webp", ".jpg", ".png", ".svg", ".xml", ".txt", ".json")):
                 candidate = os.path.join(target, "index.html") if os.path.isdir(target) else target + ".html"
