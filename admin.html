@@ -6,8 +6,8 @@
   <title>Admin | Kōura Impressões</title>
   <meta name="robots" content="noindex, nofollow" />
   <meta name="theme-color" content="#0e4b45" />
-  <link rel="icon" href="favicon.png?v=20261259" type="image/png" sizes="64x64" />
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261259" />
+  <link rel="icon" href="favicon.png?v=20261263" type="image/png" sizes="64x64" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261263" />
 </head>
 <body class="admin-body">
   <a class="skip-link" href="#admin-main">Ir para o conteúdo principal</a>
@@ -103,6 +103,9 @@
               </button>
               <button class="admin-nav__item" id="tabBtnCatalog" type="button" role="tab" aria-selected="false" aria-controls="tabCatalog" tabindex="-1">
                 <span data-icon="layers"></span><span>Produtos &amp; Serviços</span><span class="admin-nav__badge" id="navBadgeCatalog">0</span>
+              </button>
+              <button class="admin-nav__item" id="tabBtnLibrary" type="button" role="tab" aria-selected="false" aria-controls="tabLibrary" tabindex="-1">
+                <span data-icon="book"></span><span>Livraria</span><span class="admin-nav__badge" id="navBadgeLibrary">0</span>
               </button>
               <button class="admin-nav__item" id="tabBtnNews" type="button" role="tab" aria-selected="false" aria-controls="tabNews" tabindex="-1">
                 <span data-icon="spark"></span><span>Novidades &amp; Banners</span><span class="admin-nav__badge" id="navBadgeNews">0</span>
@@ -524,6 +527,44 @@
             <button type="button" class="admin-scope" data-catalog-filter="archived">Arquivados</button>
           </div>
           <div id="catalogList" class="admin-catalog" aria-live="polite"></div>
+        </div>
+
+        <div id="tabLibrary" role="tabpanel" aria-labelledby="tabBtnLibrary" tabindex="0" hidden>
+          <div class="admin-crm__head">
+            <div>
+              <span class="eyebrow"><span data-icon="book"></span> Livraria</span>
+              <h1>Livraria física</h1>
+              <p class="account-muted">Ative quando as capas e o estoque estiverem prontos. Enquanto desativada, a livraria não aparece na loja, nas categorias nem no menu.</p>
+            </div>
+            <div class="admin-order-actions">
+              <a class="btn btn--ghost btn--sm" href="/livraria" target="_blank" rel="noopener">Abrir livraria</a>
+              <button type="button" class="btn btn--ghost btn--sm" id="refreshLibraryBtn">Atualizar</button>
+            </div>
+          </div>
+
+          <section class="account-card">
+            <div class="docgen__head">
+              <h2>Exibição na loja</h2>
+              <p class="account-muted">Quando ativada, a Livraria entra na grade de categorias, no menu e no rodapé. A página continua acessível diretamente.</p>
+            </div>
+            <label class="checkout-check"><input type="checkbox" id="libraryEnabled" /> Ativar Livraria na loja</label>
+            <div class="account-form__actions">
+              <button type="button" class="btn btn--primary btn--sm" id="librarySave">Salvar configuração</button>
+              <span id="libraryStatus" class="account-muted" role="status" aria-live="polite"></span>
+            </div>
+          </section>
+
+          <div class="admin-stats" id="libraryStats"></div>
+
+          <section class="account-card">
+            <div class="docgen__head">
+              <h2>Como configurar</h2>
+              <p class="account-muted">Preço, condição, estoque, SKU e localização são editados em <b>Produtos &amp; Serviços</b>. As capas são geradas a partir de <code>biblioteca/estoque.csv</code>.</p>
+            </div>
+            <div class="admin-order-actions">
+              <button type="button" class="btn btn--ghost btn--sm" id="libraryManageBtn">Gerenciar livros em Produtos &amp; Serviços</button>
+            </div>
+          </section>
         </div>
 
         <div id="tabNews" role="tabpanel" aria-labelledby="tabBtnNews" tabindex="0" hidden>
@@ -1398,11 +1439,11 @@
   <!-- Área de impressão: só o documento sai no PDF -->
   <div id="printRoot" aria-hidden="true"></div>
 
-  <script src="assets/js/config.js?v=20261259"></script>
-  <script src="assets/js/icons.js?v=20261259"></script>
-  <script src="assets/js/livraria-data.js?v=20261259"></script>
-  <script src="assets/js/services.js?v=20261259"></script>
-  <script src="assets/js/calculadora.js?v=20261259"></script>
-  <script src="admin.js?v=20261259"></script>
+  <script src="assets/js/config.js?v=20261263"></script>
+  <script src="assets/js/icons.js?v=20261263"></script>
+  <script src="assets/js/livraria-data.js?v=20261263"></script>
+  <script src="assets/js/services.js?v=20261263"></script>
+  <script src="assets/js/calculadora.js?v=20261263"></script>
+  <script src="admin.js?v=20261263"></script>
 </body>
 </html>

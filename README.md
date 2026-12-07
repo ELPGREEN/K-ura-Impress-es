@@ -253,6 +253,8 @@ Requer **Upstash Redis** + variáveis na Vercel: `KV_REST_API_URL`/`KV_REST_API_
 - Fonte única do estoque: `biblioteca/estoque.csv` (preço, custo, condição, quantidade, SKU e localização).
 - Capas ilustrativas próprias, geradas por `tools/build_biblioteca.py` — sem uso de arte de editora.
 - A página `/livraria` tem busca, filtro por categoria, ordenação e botão de consulta no WhatsApp. Quando o preço e o estoque estão preenchidos, o livro entra no carrinho normal.
+- **A livraria começa oculta.** Ative em `/admin` → **Livraria** → “Ativar Livraria na loja”. Só então ela aparece na grade de categorias, no menu, no rodapé e na home.
+- Enquanto desativada, `/livraria` mostra apenas “Livraria em preparação”, com `noindex`, e não entra no sitemap.
 - `biblioteca/referencias/` e arquivos PDF são **ignorados pelo Git** e não são publicados nem entregues ao cliente.
 - Para publicar mudanças no estoque:
 
@@ -262,6 +264,7 @@ python3 tools/build_catalog_base.py
 ```
 
 - O admin edita preço, condição, estoque, SKU, localização, descrição e disponibilidade em **Produtos & Serviços**. O CSV continua sendo a fonte para importação em massa e capas.
+- A ativação da livraria fica em `/admin` → **Livraria** e é salva em `koura:store:settings:v1`.
 
 ### Planilhas internas e referências do HD
 - **Produção:** `planilhas/` contém cinco modelos próprios (estoque, ordens de serviço, contas a receber, fluxo de caixa e DRE), gerados por `python3 tools/build_planilhas.py`.

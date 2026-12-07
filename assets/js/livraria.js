@@ -158,7 +158,43 @@
     render();
   });
 
-  render();
-  window.addEventListener("koura-catalog-ready", render);
-  setTimeout(render, 1200);
+  let active = false;
+
+  async function boot() {
+    let enabled = false;
+    try {
+      const res = await fetch("/api/settings", { cache: "no-store", credentials: "same-origin" });
+      if (res.ok) {
+        const data = await res.json();
+        enabled = Boolean(data.settings && data.settings.livrariaEnabled === true);
+      }
+    } catch (e) {
+      enabled = false;
+    }
+    if (!enabled) {
+      const hero = document.getElementById("libraryHero");
+      if (hero) hero.hidden = true;
+      const how = document.getElementById("libraryHow");
+      if (how) how.hidden = true;
+      const closed = document.getElementById("libraryClosed");
+      if (closed) closed.hidden = false;
+      return;
+    }
+    active = true;
+    const closed = document.getElementById("libraryClosed");
+    if (closed) closed.hidden = true;
+    const hero = document.getElementById("libraryHero");
+    if (hero) hero.hidden = false;
+    const how = document.getElementById("libraryHow");
+    if (how) how.hidden = false;
+    const section = document.getElementById("livraria");
+    if (section) section.hidden = false;
+    render();
+    setTimeout(render, 1200);
+  }
+
+  window.addEventListener("koura-catalog-ready", () => {
+    if (active) render();
+  });
+  boot();
 })();

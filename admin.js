@@ -3081,6 +3081,7 @@
       tabBtnOrders: ['orders', 'Pedidos & CRM', 'Atualize status e pagamento, use a calculadora, envie mensagens e anexe documentos.'],
       tabBtnPrices: ['prices', 'Calculadora & Preços', 'Simule impressões e edite a tabela usada pela loja. Salve para aplicar.'],
       tabBtnCatalog: ['catalog', 'Produtos & Serviços', 'Crie, edite, pause, destaque ou arquive itens do catálogo.'],
+      tabBtnLibrary: ['library', 'Livraria', 'Ative a livraria na loja e acompanhe preço, estoque e condição dos livros físicos.'],
       tabBtnNews: ['news', 'Novidades & Banners', 'Publique novidades, promoções e o banner principal.'],
       tabBtnDocs: ['docs', 'Gerador de Documentos', 'Escolha o cliente, o modelo A4, preencha, imprima e anexe ao pedido.'],
       tabBtnAudit: ['audit', 'Auditoria', 'Veja quem alterou pedidos, catálogo, clientes, gastos e usuários.'],
@@ -3270,6 +3271,72 @@
     if (newCatalog) newCatalog.addEventListener('click', () => openCatalogDialog(null));
     const refreshCatalog = document.getElementById('refreshCatalogBtn');
     if (refreshCatalog) refreshCatalog.addEventListener('click', loadCatalogAdmin);
+
+    /* ---------- Livraria: ativação e resumo ---------- */
+    const libraryEnabled = document.getElementById('libraryEnabled');
+    const libraryStatus = document.getElementById('libraryStatus');
+    const libraryStats = document.getElementById('libraryStats');
+    const navBadgeLibrary = document.getElementById('navBadgeLibrary');
+    const renderLibraryStats = () => {
+      const books = mergedCatalog().filter((item) => item.book === true);
+      if (navBadgeLibrary) navBadgeLibrary.textContent = String(books.length);
+      if (!libraryStats) return;
+      const priced = books.filter((book) => book.price != null).length;
+      const stock = books.reduce((total, book) => total + Number(book.stock || 0), 0);
+      const categories = new Set(books.map((book) => book.bookCategory).filter(Boolean)).size;
+      libraryStats.innerHTML = `
+        <div class="admin-stat"><strong>${books.length}</strong><span>Livros cadastrados</span></div>
+        <div class="admin-stat"><strong>${priced}</strong><span>Com preço definido</span></div>
+        <div class="admin-stat"><strong>${stock}</strong><span>Exemplares em estoque</span></div>
+        <div class="admin-stat"><strong>${categories}</strong><span>Categorias</span></div>`;
+    };
+    const loadLibraryAdmin = async () => {
+      renderLibraryStats();
+      try {
+        const res = await fetch('/api/settings', { cache: 'no-store', credentials: 'same-origin' });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (libraryEnabled) libraryEnabled.checked = data.settings && data.settings.livrariaEnabled === true;
+      } catch (err) {
+        if (libraryStatus) libraryStatus.textContent = 'Não foi possível carregar a configuração.';
+      }
+    };
+    const librarySave = document.getElementById('librarySave');
+    if (librarySave) librarySave.addEventListener('click', async () => {
+      librarySave.disabled = true;
+      if (libraryStatus) libraryStatus.textContent = 'Salvando…';
+      try {
+        const res = await fetch('/api/settings', {
+          method: 'PUT',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ livrariaEnabled: Boolean(libraryEnabled && libraryEnabled.checked) }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || 'Falha ao salvar.');
+        if (libraryStatus) {
+          libraryStatus.textContent = data.settings && data.settings.livrariaEnabled
+            ? 'Livraria ativada na loja.'
+            : 'Livraria ocultada da loja.';
+        }
+        renderLibraryStats();
+      } catch (err) {
+        if (libraryStatus) libraryStatus.textContent = err.message;
+      } finally {
+        librarySave.disabled = false;
+      }
+    });
+    const refreshLibrary = document.getElementById('refreshLibraryBtn');
+    if (refreshLibrary) refreshLibrary.addEventListener('click', loadLibraryAdmin);
+    const libraryManage = document.getElementById('libraryManageBtn');
+    if (libraryManage) libraryManage.addEventListener('click', () => {
+      const tab = document.getElementById('tabBtnCatalog');
+      if (tab) tab.click();
+      if (libraryStatus) libraryStatus.textContent = 'Use Produtos & Serviços para editar os livros.';
+    });
+    const libraryTab = document.getElementById('tabBtnLibrary');
+    if (libraryTab) libraryTab.addEventListener('click', loadLibraryAdmin);
+    loadLibraryAdmin();
 
     $$('.admin-scope').forEach((b) => {
       b.addEventListener('click', () => {

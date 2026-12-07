@@ -16,6 +16,7 @@ const ROUTES = {
   news: require('./_handlers/news'),
   orders: require('./_handlers/orders'),
   'print-orders': require('./_handlers/print-orders'),
+  settings: require('./_handlers/settings'),
   users: require('./_handlers/users'),
 };
 

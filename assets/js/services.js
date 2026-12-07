@@ -62,7 +62,7 @@ window.CATEGORIES = [
     name: "Livraria",
     short: "Livros físicos selecionados",
     icon: "book",
-    image: "biblioteca/capas/livro-as-48-leis-do-poder.jpg",
+    image: "biblioteca/capas/categoria-livraria.jpg",
     page: "livraria.html",
     desc: "Livros físicos de psicologia, espiritualidade, desenvolvimento pessoal, finanças e filosofia. Consulte condição e disponibilidade pelo WhatsApp.",
     hidden: true

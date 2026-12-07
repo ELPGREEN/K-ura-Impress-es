@@ -5040,3 +5040,9 @@ body.is-auth-screen .portal-actions { margin-left: auto; }
 /* ---------- Admin: campos da livraria ---------- */
 .catalog-book-fields { display: grid; gap: 10px; padding: 12px; border: 1px dashed #d8c79f; border-radius: 12px; background: #fffdf7; }
 .catalog-book-fields .docgen__row { margin: 0; }
+
+/* ---------- Livraria fechada / em preparação ---------- */
+.library-closed { display: grid; justify-items: center; gap: 10px; max-width: 640px; margin: 0 auto; padding: 40px 26px; text-align: center; }
+.library-closed > .icon { width: 42px; height: 42px; color: var(--emerald-700); }
+.library-closed h2 { margin: 0; }
+.library-closed p { margin: 0; max-width: 46ch; color: var(--muted); line-height: 1.6; }

@@ -188,7 +188,9 @@
           "</span>" +
           '<span class="cat-card__count">' +
           count +
-          (count === 1 ? " serviço" : " serviços") +
+          (cat.id === "livros"
+            ? (count === 1 ? " livro" : " livros")
+            : (count === 1 ? " serviço" : " serviços")) +
           "</span>" +
           "</div>" +
           '<div class="cat-card__body">' +
@@ -198,7 +200,8 @@
           "<p>" +
           esc(cat.short) +
           "</p>" +
-          '<span class="cat-card__link">Ver serviços ' +
+          '<span class="cat-card__link">' +
+          (cat.id === "livros" ? "Ver livraria " : "Ver serviços ") +
           window.icon("arrow") +
           "</span>" +
           "</div>" +
@@ -209,7 +212,7 @@
 
     const footer = $("#footerCategories");
     if (footer) {
-      footer.innerHTML = CATEGORIES.map(
+      footer.innerHTML = CATEGORIES.filter((cat) => !cat.hidden).map(
         (cat) =>
           '<a href="' +
           esc(publicHref(cat.page)) +
@@ -227,7 +230,9 @@
     if (!wrap) return;
     const total = SERVICES.length;
     const items = [{ id: "all", name: "Todos", count: total }].concat(
-      CATEGORIES.filter((c) => !c.hidden).map((c) => ({ id: c.id, name: CAT_LABEL[c.id] || c.name, count: countInCategory(c.id) }))
+      CATEGORIES
+        .filter((c) => !c.hidden && (PAGE_CATEGORY || c.id !== "livros"))
+        .map((c) => ({ id: c.id, name: CAT_LABEL[c.id] || c.name, count: countInCategory(c.id) }))
     );
 
     if (PAGE_CATEGORY) {
@@ -1527,6 +1532,26 @@
     } catch (e) { /* ignore */ }
   }
 
+  function applyStoreSettings(settings) {
+    const enabled = Boolean(settings && settings.livrariaEnabled === true);
+    const category = CATEGORIES.find((cat) => cat.id === "livros");
+    if (category) category.hidden = !enabled;
+    $$("[data-livraria-link]").forEach((el) => { el.hidden = !enabled; });
+    const home = document.getElementById("livraria-home");
+    if (home) home.hidden = !enabled;
+  }
+
+  async function loadStoreSettings() {
+    try {
+      const res = await fetch("/api/settings", { cache: "no-store", credentials: "same-origin" });
+      if (!res.ok) return;
+      const data = await res.json();
+      applyStoreSettings(data.settings || {});
+    } catch (e) {
+      /* mantém a livraria oculta por padrão */
+    }
+  }
+
   async function loadCatalogOverrides() {
     try {
       const res = await fetch("/api/catalog", {
@@ -1566,6 +1591,7 @@
   }
 
   async function init() {
+    await loadStoreSettings();
     await loadCatalogOverrides();
     applyQueryState();
     applyConfig();

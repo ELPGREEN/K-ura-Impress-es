@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parent.parent
 INDEX = ROOT / "index.html"
 SITE = "https://kouradigital.com"
 OG_VERSION = "20261258"
-ASSET_VERSION = "20261259"
+ASSET_VERSION = "20261263"
 
 
 def esc(value: str) -> str:
@@ -30,7 +30,7 @@ CATEGORIAS = r'''<main id="inicio" tabindex="-1">
         </nav>
         <span class="eyebrow"><span data-icon="layers"></span> Categorias</span>
         <h1>Encontre o serviço pela área</h1>
-        <p class="page-hero__desc">Seis categorias para resolver documentos, empresa, impressão e serviços digitais. Escolha uma área ou busque diretamente no catálogo.</p>
+        <p class="page-hero__desc">Categorias para resolver documentos, empresa, impressão, serviços digitais e livros. Escolha uma área ou busque diretamente no catálogo.</p>
         <form class="page-search" action="/servicos" method="get" role="search">
           <label class="search">
             <span class="sr-only">Buscar serviço</span>
@@ -516,7 +516,7 @@ CALCULADORA = r'''<main id="inicio" tabindex="-1">
   </main>'''
 
 LIVRARIA = r'''<main id="inicio" tabindex="-1">
-    <section class="page-hero page-hero--compact">
+    <section class="page-hero page-hero--compact" id="libraryHero">
       <div class="container">
         <nav class="breadcrumb" aria-label="Você está aqui">
           <a href="/">Início</a><span aria-hidden="true">/</span><span aria-current="page">Livraria</span>
@@ -531,7 +531,18 @@ LIVRARIA = r'''<main id="inicio" tabindex="-1">
       </div>
     </section>
 
-    <section class="section" id="livraria">
+    <section class="section" id="libraryClosed">
+      <div class="container">
+        <div class="account-card library-closed">
+          <span data-icon="book"></span>
+          <h2>Livraria em preparação</h2>
+          <p>Estamos finalizando as capas e o estoque dos livros físicos. Em breve a livraria estará disponível.</p>
+          <a class="btn btn--whatsapp js-wa" href="#" target="_blank" rel="noopener"><span data-icon="whatsapp"></span> Falar no WhatsApp</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="livraria" hidden>
       <div class="container">
         <div class="book-toolbar" data-reveal>
           <label class="search">
@@ -561,7 +572,7 @@ LIVRARIA = r'''<main id="inicio" tabindex="-1">
       </div>
     </section>
 
-    <section class="section section--soft">
+    <section class="section section--soft" id="libraryHow">
       <div class="container">
         <div class="section-head section-head--center" data-reveal>
           <span class="eyebrow"><span data-icon="book"></span> Como comprar</span>
@@ -655,6 +666,10 @@ def build_page(src: str, filename: str, route: str, title: str, description: str
 
     before = before.replace("<body>", f'<body class="page-{filename[:-5]}">', 1)
     if filename == "livraria.html":
+        before = before.replace(
+            '<meta name="robots" content="index, follow, max-image-preview:large"',
+            '<meta name="robots" content="noindex, follow"',
+        )
         after = after.replace("</body>", f'  <script src="assets/js/livraria.js?v={ASSET_VERSION}" defer></script>\n</body>')
     return before + main_html + after
 
