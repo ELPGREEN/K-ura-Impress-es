@@ -232,7 +232,7 @@ Requer **Upstash Redis** + variáveis na Vercel: `KV_REST_API_URL`/`KV_REST_API_
 
 ### SEO e compartilhamento (Open Graph / WhatsApp)
 - Cada página pública tem `title`, `meta description`, `canonical` (`https://kouradigital.com/...`), Open Graph e Twitter Card próprios.
-- Imagens OG em `assets/img/og/` (1200×630, JPG, < 100 KB) geradas por `python3 tools/build_og_images.py`; a home usa `og-koura.jpg`.
+- Imagens OG em `assets/img/og/` (1200×630, JPG, < 100 KB) geradas por `python3 tools/build_og_images.py`; a home usa `og-home.jpg`.
 - `/admin` e `/conta` continuam `noindex, nofollow`; `robots.txt` e `sitemap.xml` apontam para o domínio canônico.
 - O QA (`tools/qa_check.py`) valida metadados, unicidade da imagem, dimensões e peso, além do noindex das páginas privadas.
 
@@ -387,7 +387,7 @@ Depois de publicar, atualize:
 ## Observações
 
 - O nome **Kōura Impressões** usa o “ō” (o com macron). Se preferir “Koura” sem acento, troque em `config.js`, no `index.html`, no logo e no favicon.
-- O logo redondo fica em `assets/img/koura-logo.webp` (cabeçalho/rodapé), `favicon.png`, `apple-touch-icon.png` e `assets/img/koura-logo-og.jpg` (compartilhamento).
+- O logo oficial fica em `assets/img/koura-logo-oficial.png` (completo), `koura-logo-compact.webp` (cabeçalho/rodapé e OG), `koura-logo-mark.webp` (coroa/admin) e `favicon.png`/`apple-touch-icon.png`.
 - O aviso “A antiga R&B Copiadora agora é Kōura Impressões” aparece na barra superior e no rodapé e pode ser editado em `config.js` (`legacyName`).
 - As imagens dos serviços e das categorias são **fotos reais** (Pexels, licença gratuita para uso comercial) e foram otimizadas para WebP 800×500 em `assets/img/services/`.
 - Crédits das imagens (Pexels) estão em [CREDITS.md](CREDITS.md).

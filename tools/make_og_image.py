@@ -8,7 +8,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / "assets" / "img" / "og-koura.jpg"
+OUT = ROOT / "assets" / "img" / "og" / "og-home.jpg"
 
 W, H = 1200, 630
 EMERALD_DARK = (10, 61, 53)
