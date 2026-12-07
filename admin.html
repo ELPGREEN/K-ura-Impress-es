@@ -6,7 +6,7 @@
   <title>Admin | Kōura Impressões</title>
   <meta name="robots" content="noindex, nofollow" />
   <meta name="theme-color" content="#0e4b45" />
-  <link rel="icon" href="favicon.png?v=20261240" type="image/png" sizes="64x64" />
+  <link rel="icon" href="favicon.png?v=20261241" type="image/png" sizes="64x64" />
   <link rel="stylesheet" href="assets/css/styles.css" />
 </head>
 <body class="admin-body">
@@ -111,6 +111,9 @@
               </button>
               <button class="admin-nav__item" id="tabBtnTeam" type="button" role="tab" aria-selected="false" aria-controls="tabTeam" tabindex="-1">
                 <span data-icon="user"></span><span>Equipe</span>
+              </button>
+              <button class="admin-nav__item" id="tabBtnHelp" type="button" role="tab" aria-selected="false" aria-controls="tabHelp" tabindex="-1">
+                <span data-icon="info"></span><span>Ajuda</span>
               </button>
             </nav>
             <div class="admin-sidebar__foot">
@@ -1077,6 +1080,85 @@
           </div>
         </div><!-- /tabTeam -->
 
+        <div id="tabHelp" role="tabpanel" aria-labelledby="tabBtnHelp" tabindex="0" hidden>
+          <div class="admin-crm__head">
+            <div>
+              <span class="eyebrow"><span data-icon="info"></span> Manual rápido</span>
+              <h1>Ajuda do painel</h1>
+              <p class="account-muted">Guia direto para o dia a dia. Atendimento oficial pelo WhatsApp +55 11 99542-5863, das 09:00 às 13:00.</p>
+            </div>
+            <div class="admin-order-actions">
+              <a class="btn btn--primary btn--sm" href="/docs/manual-admin-koura.pdf" download>Baixar manual em PDF</a>
+            </div>
+          </div>
+
+          <div class="help-grid">
+            <article class="account-card help-card">
+              <h2>Comece por aqui</h2>
+              <ol>
+                <li><strong>Pedidos &amp; CRM</strong> — veja a fila, atualize status e pagamento.</li>
+                <li><strong>Clientes / Cadastros</strong> — histórico e ficha de cada cliente.</li>
+                <li><strong>Gerador de Documentos</strong> — currículo, contrato, NDA, recibo etc.</li>
+                <li><strong>Gastos &amp; Lucro</strong> — lance as despesas do mês.</li>
+              </ol>
+            </article>
+            <article class="account-card help-card">
+              <h2>Pedido manual em 6 passos</h2>
+              <ol>
+                <li>Clique em <strong>+ Novo pedido manual</strong>.</li>
+                <li>Preencha nome, WhatsApp e e-mail.</li>
+                <li>Use a <strong>Calculadora rápida</strong> e clique em <strong>Usar no pedido</strong>.</li>
+                <li>Revise itens, valor e observações.</li>
+                <li>Escolha status e pagamento.</li>
+                <li>Clique em <strong>Salvar pedido</strong> — o protocolo KOU-... é gerado.</li>
+              </ol>
+            </article>
+            <article class="account-card help-card">
+              <h2>Documentos A4</h2>
+              <ol>
+                <li>Abra a aba <strong>Gerador de Documentos</strong>.</li>
+                <li>Escolha o cliente/pedido no topo.</li>
+                <li>Busque o modelo: currículo, contrato, NDA, recibo...</li>
+                <li>Preencha e use <strong>Imprimir / Salvar PDF</strong>.</li>
+                <li>Se abriu por um pedido, clique em <strong>Anexar ao pedido</strong>.</li>
+                <li>Use <strong>Ajustar / 75% / 100% / − / +</strong> para dar zoom só na tela.</li>
+              </ol>
+            </article>
+            <article class="account-card help-card">
+              <h2>Status do pedido</h2>
+              <p><strong>Novo</strong> → <strong>Aguardando Dados</strong> → <strong>Em Andamento</strong> → <strong>Pronto</strong> → <strong>Concluído</strong>.</p>
+              <p>Use <strong>Cancelado</strong> só quando o pedido não vai mais acontecer. Pagamento pode ser <strong>Não pago</strong>, <strong>Parcial/Sinal</strong> ou <strong>Pago</strong>.</p>
+            </article>
+            <article class="account-card help-card">
+              <h2>Catálogo e preços</h2>
+              <ul>
+                <li><strong>Produtos &amp; Serviços</strong>: criar, editar, pausar, destacar e arquivar.</li>
+                <li>Preço vazio = “sob consulta”.</li>
+                <li>Preços da calculadora: <strong>Pedidos &amp; CRM → Novo pedido manual → Editar tabela de preços</strong>. Use <strong>Salvar tabela</strong> para valer na loja.</li>
+              </ul>
+            </article>
+            <article class="account-card help-card">
+              <h2>Segurança e equipe</h2>
+              <ul>
+                <li>Crie um acesso individual em <strong>Equipe</strong>; não compartilhe sua senha.</li>
+                <li>Papéis: Administrador, Financeiro, Produção/Arte e Atendimento.</li>
+                <li><strong>Auditoria</strong> mostra quem alterou o quê.</li>
+                <li>Sessão dura 12h; saia no botão <strong>Sair</strong> ao usar computador compartilhado.</li>
+              </ul>
+            </article>
+            <article class="account-card help-card help-card--wide">
+              <h2>Dúvidas frequentes</h2>
+              <dl class="help-faq">
+                <dt>O pedido sumiu.</dt><dd>Confira os filtros <strong>Ativos / Pagos / Não pagos / Arquivados</strong> e limpe a busca.</dd>
+                <dt>O documento não apareceu no /conta.</dt><dd>Veja se está <strong>publicado</strong> e anexado ao pedido certo.</dd>
+                <dt>O valor da calculadora está errado.</dt><dd>Ajuste a tabela de preços e clique em <strong>Salvar tabela</strong>.</dd>
+                <dt>Esqueci a senha.</dt><dd>A senha fica em <code>ADMIN_PASSWORD</code> na Vercel; troque e faça redeploy.</dd>
+                <dt>A tela está apertada.</dt><dd>Recolha o menu e use o zoom da prévia A4. No celular, o menu abre/fecha no botão <strong>Menu</strong>.</dd>
+              </dl>
+            </article>
+          </div>
+        </div><!-- /tabHelp -->
+
         <div id="tabContacts" role="tabpanel" aria-labelledby="tabBtnContacts" tabindex="0" hidden>
           <div class="admin-crm__head">
             <div>
@@ -1164,10 +1246,10 @@
   <!-- Área de impressão: só o documento sai no PDF -->
   <div id="printRoot" aria-hidden="true"></div>
 
-  <script src="assets/js/config.js?v=20261240"></script>
-  <script src="assets/js/icons.js?v=20261240"></script>
-  <script src="assets/js/services.js?v=20261240"></script>
-  <script src="assets/js/calculadora.js?v=20261240"></script>
-  <script src="admin.js?v=20261240"></script>
+  <script src="assets/js/config.js?v=20261241"></script>
+  <script src="assets/js/icons.js?v=20261241"></script>
+  <script src="assets/js/services.js?v=20261241"></script>
+  <script src="assets/js/calculadora.js?v=20261241"></script>
+  <script src="admin.js?v=20261241"></script>
 </body>
 </html>

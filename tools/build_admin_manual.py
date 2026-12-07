@@ -1,0 +1,270 @@
+#!/usr/bin/env python3
+"""Gera o manual PDF do painel administrativo da Kōura."""
+from pathlib import Path
+
+from PIL import Image as PILImage
+from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER, TA_LEFT
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import mm
+from reportlab.pdfbase import pdfmetrics
+from reportlab.pdfbase.ttfonts import TTFont
+from reportlab.platypus import (
+    Image, KeepTogether, ListFlowable, ListItem, PageBreak, Paragraph,
+    SimpleDocTemplate, Spacer, Table, TableStyle,
+)
+
+ROOT = Path(__file__).resolve().parent.parent
+DOCS = ROOT / "docs"
+IMG = DOCS / "manual-img"
+OUT = DOCS / "manual-admin-koura.pdf"
+
+GREEN = colors.HexColor("#0B3B2E")
+GOLD = colors.HexColor("#B08D57")
+CREAM = colors.HexColor("#F7F5EF")
+MUTED = colors.HexColor("#516B67")
+
+pdfmetrics.registerFont(TTFont("Koura", "/System/Library/Fonts/Supplemental/Arial.ttf"))
+pdfmetrics.registerFont(TTFont("Koura-Bold", "/System/Library/Fonts/Supplemental/Arial Bold.ttf"))
+
+styles = getSampleStyleSheet()
+body = ParagraphStyle("body", parent=styles["BodyText"], fontName="Koura", fontSize=10.5, leading=15, textColor=colors.HexColor("#1D3A35"), spaceAfter=6)
+small = ParagraphStyle("small", parent=body, fontSize=9, leading=13, textColor=MUTED)
+h1 = ParagraphStyle("h1", parent=styles["Heading1"], fontName="Koura-Bold", fontSize=20, leading=24, textColor=GREEN, spaceAfter=8)
+h2 = ParagraphStyle("h2", parent=styles["Heading2"], fontName="Koura-Bold", fontSize=13, leading=17, textColor=GREEN, spaceBefore=10, spaceAfter=6)
+cover_title = ParagraphStyle("cover_title", parent=h1, fontSize=27, leading=32, alignment=TA_CENTER, spaceBefore=18)
+cover_sub = ParagraphStyle("cover_sub", parent=body, fontSize=12, leading=17, alignment=TA_CENTER, textColor=MUTED)
+caption = ParagraphStyle("caption", parent=small, alignment=TA_CENTER, spaceBefore=4)
+
+
+def footer(canvas, doc):
+    canvas.saveState()
+    canvas.setFont("Koura", 8)
+    canvas.setFillColor(MUTED)
+    canvas.drawString(18 * mm, 10 * mm, "Kōura Impressões · Manual do painel administrativo")
+    canvas.drawRightString(A4[0] - 18 * mm, 10 * mm, f"Página {doc.page}")
+    canvas.restoreState()
+
+
+def bullets(items):
+    return ListFlowable(
+        [ListItem(Paragraph(item, body), leftIndent=12) for item in items],
+        bulletType="bullet", start="•", leftIndent=14, bulletFontSize=9, spaceAfter=6,
+    )
+
+
+def numbered(items):
+    return ListFlowable(
+        [ListItem(Paragraph(item, body), leftIndent=12) for item in items],
+        bulletType="1", leftIndent=16, bulletFontSize=10, spaceAfter=6,
+    )
+
+
+CAPTIONS = {
+    "01-visao-geral.png": "Visão Geral do painel",
+    "02-pedidos.png": "Pedidos & CRM",
+    "03-pedido-manual.png": "Novo pedido manual com a calculadora",
+    "04-clientes.png": "Clientes e cadastros",
+    "05-catalogo.png": "Produtos e serviços",
+    "06-financeiro.png": "Gastos e lucro",
+    "07-documentos.png": "Prévia A4 com controles de zoom",
+}
+
+def picture(name, max_h=125 * mm):
+    path = IMG / name
+    with PILImage.open(path) as im:
+        w, h = im.size
+    width = 170 * mm
+    height = width * h / w
+    if height > max_h:
+        height = max_h
+        width = height * w / h
+    return KeepTogether([Image(str(path), width=width, height=height), Paragraph(CAPTIONS.get(name, name), caption)])
+
+
+def section(title, intro, items=None, image=None, numbered_items=False):
+    flow = [Paragraph(title, h2)]
+    if intro:
+        flow.append(Paragraph(intro, body))
+    if items:
+        flow.append(numbered(items) if numbered_items else bullets(items))
+    if image:
+        flow.append(Spacer(1, 5 * mm))
+        flow.append(picture(image))
+    return flow
+
+
+def main():
+    doc = SimpleDocTemplate(
+        str(OUT), pagesize=A4,
+        leftMargin=18 * mm, rightMargin=18 * mm, topMargin=16 * mm, bottomMargin=18 * mm,
+        title="Manual do painel administrativo — Kōura Impressões",
+        author="Kōura Impressões",
+    )
+    story = []
+
+    story.append(Spacer(1, 10 * mm))
+    logo = ROOT / "assets/img/koura-logo-oficial.png"
+    story.append(Image(str(logo), width=95 * mm, height=95 * mm * 643 / 1121))
+    story.append(Paragraph("Manual do painel administrativo", cover_title))
+    story.append(Paragraph("Pedidos, clientes, catálogo, financeiro e documentos A4", cover_sub))
+    story.append(Spacer(1, 8 * mm))
+    story.append(Paragraph("Versão de 07/12/2026 · kouradigital.com/admin", cover_sub))
+    story.append(Spacer(1, 12 * mm))
+    box = Table([[Paragraph(
+        "<b>Atendimento oficial</b><br/>WhatsApp +55 11 99542-5863<br/>09:00 às 13:00 · exclusivo via WhatsApp<br/><br/>"
+        "<b>Acesso</b><br/>E-mail do administrador + senha definida em <font name='Koura'><i>ADMIN_PASSWORD</i></font> na Vercel. Sessão de 12 horas.",
+        body)]], colWidths=[150 * mm])
+    box.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (-1, -1), CREAM),
+        ("BOX", (0, 0), (-1, -1), 0.5, colors.HexColor("#DCE7E3")),
+        ("LEFTPADDING", (0, 0), (-1, -1), 12), ("RIGHTPADDING", (0, 0), (-1, -1), 12),
+        ("TOPPADDING", (0, 0), (-1, -1), 12), ("BOTTOMPADDING", (0, 0), (-1, -1), 12),
+    ]))
+    story.append(box)
+    story.append(PageBreak())
+
+    story += section(
+        "1. Visão geral",
+        "Ao entrar, o painel mostra os principais indicadores: clientes, receita paga, valores a receber, pedidos ativos e arquivados. Use o menu para navegar; no computador ele pode ser recolhido, no celular abre e fecha no botão Menu.",
+        image="01-visao-geral.png",
+    )
+    story.append(PageBreak())
+
+    story += section(
+        "2. Pedidos & CRM",
+        "É a tela principal da operação. Acompanhe o funil, pagamentos, arquivamento e entregas.",
+        [
+            "Use os filtros <b>Todos ativos</b>, <b>Pagos</b>, <b>Não pagos</b> e <b>Arquivados</b>.",
+            "No card do pedido, altere o status do funil e a situação de pagamento.",
+            "Preencha Serviço, Repasse/taxa e Sinal pago e clique em <b>Salvar valores</b>.",
+            "A nota interna é restrita ao admin; o cliente não vê.",
+            "Use os botões de WhatsApp para pedir documentos, cobrar ou avisar conclusão.",
+            "Arquive pedidos encerrados para limpar a fila.",
+        ],
+        image="02-pedidos.png",
+    )
+    story.append(PageBreak())
+
+    story += section(
+        "3. Novo pedido manual e calculadora",
+        "Para pedidos feitos pelo WhatsApp ou balcão.",
+        [
+            "Clique em <b>+ Novo pedido manual</b>.",
+            "Preencha nome, WhatsApp e e-mail.",
+            "Na Calculadora rápida, escolha papel, cor, impressão, acabamento, páginas e cópias.",
+            "Clique em <b>Usar no pedido</b>: itens, valor e observações são preenchidos.",
+            "Revise qualquer campo antes de salvar.",
+            "Escolha status e pagamento e clique em <b>Salvar pedido</b>. O protocolo KOU-... é gerado.",
+        ],
+        image="03-pedido-manual.png",
+        numbered_items=True,
+    )
+    story.append(Paragraph(
+        "Preços da calculadora: abra <b>Editar tabela de preços</b>, ajuste os valores e use <b>Aplicar no orçamento</b>, <b>Salvar tabela</b> ou <b>Restaurar padrão</b>. A loja pública usa a tabela salva e, sem configuração, volta ao padrão.",
+        body,
+    ))
+    story.append(PageBreak())
+
+    story += section(
+        "4. Clientes / Cadastros",
+        "Reúne cadastros e contatos que só compraram, com busca por nome, e-mail, WhatsApp ou protocolo.",
+        [
+            "Clique no cliente para abrir a ficha, o histórico e o ticket médio.",
+            "Use <b>Exportar clientes</b> para gerar CSV.",
+            "A exclusão/anonimização atende pedidos de LGPD; use com conferência.",
+        ],
+        image="04-clientes.png",
+    )
+    story.append(PageBreak())
+
+    story += section(
+        "5. Produtos & Serviços",
+        "Gerencie o catálogo da loja.",
+        [
+            "<b>+ Novo item</b> cria um serviço; <b>Editar</b> altera nome, descrição, preço, imagem e detalhes.",
+            "Preço vazio significa “sob consulta”.",
+            "<b>Destacar</b> coloca o item na home; <b>Ocultar</b> tira da loja sem apagar.",
+            "<b>Arquivar</b> preserva o histórico.",
+        ],
+        image="05-catalogo.png",
+    )
+    story.append(PageBreak())
+
+    story += section(
+        "6. Gastos & Lucro",
+        "Compare entradas realizadas, despesas e lucro líquido do mês.",
+        [
+            "Escolha o período no filtro.",
+            "Lance papel, toner, taxas, assinaturas, divulgação e outros gastos.",
+            "Valores a receber ficam separados e não entram no lucro até o pagamento.",
+            "Exporte o período ou tudo em CSV.",
+        ],
+        image="06-financeiro.png",
+    )
+    story.append(PageBreak())
+
+    story += section(
+        "7. Gerador de documentos A4",
+        "Crie currículos, declarações, recibos, contratos, procurações, NDA, LOI, notificações, ofícios e representação.",
+        [
+            "Abra a aba <b>Gerador de Documentos</b>.",
+            "Escolha o cliente/pedido no topo ou abra pelo botão <b>Gerar documento</b> no card do pedido.",
+            "Busque o modelo por nome (currículo, contrato, NDA, recibo...).",
+            "Preencha os campos e confira a prévia A4.",
+            "Use <b>Imprimir / Salvar PDF</b>.",
+            "Se abriu por um pedido, clique em <b>Anexar ao pedido</b> para publicar no /conta.",
+            "Use <b>Ajustar</b>, <b>75%</b>, <b>100%</b>, <b>−</b> e <b>+</b> para o zoom apenas na tela; a impressão continua A4.",
+        ],
+        image="07-documentos.png",
+        numbered_items=True,
+    )
+    story.append(Paragraph("Rascunho x publicado: “Anexar ao pedido” publica. Para deixar oculto, use o diálogo <b>Entregar</b> e desmarque Publicado.", body))
+    story.append(PageBreak())
+
+    story += section(
+        "8. Equipe, auditoria e segurança",
+        "O acesso deve ser individual.",
+        [
+            "Em <b>Equipe</b>, crie um usuário por pessoa e escolha o papel: Administrador, Financeiro, Produção/Arte ou Atendimento.",
+            "Trocar senha, mudar papel ou desativar revoga a sessão imediatamente.",
+            "Em <b>Auditoria</b>, veja login, alterações de pedido, catálogo, clientes, gastos e usuários; exporte CSV.",
+            "Nunca compartilhe sua senha. Em computador compartilhado, clique em <b>Sair</b>.",
+            "A sessão dura 12 horas. Se esquecer a senha, altere <i>ADMIN_PASSWORD</i> na Vercel e faça redeploy.",
+        ],
+        numbered_items=False,
+    )
+    story.append(PageBreak())
+
+    story += section(
+        "9. Rotina recomendada",
+        "Um caminho simples para o dia a dia.",
+        [
+            "<b>Manhã:</b> abra Pedidos & CRM, veja pedidos novos e aguardando dados, responda no WhatsApp.",
+            "<b>Produção:</b> atualize status para Em Andamento, Pronto e Concluído; anexe documentos.",
+            "<b>Financeiro:</b> marque pagamentos, lance gastos do mês e confira o lucro.",
+            "<b>Fim do dia:</b> arquive pedidos encerrados e confira a fila do dia seguinte.",
+        ],
+        numbered_items=True,
+    )
+    story.append(Spacer(1, 4 * mm))
+    story.append(Paragraph("Dúvidas frequentes", h2))
+    faq = [
+        ("O pedido sumiu.", "Confira os filtros Ativos/Pagos/Não pagos/Arquivados e limpe a busca."),
+        ("O documento não aparece no /conta.", "Verifique se está publicado e anexado ao pedido correto."),
+        ("O valor da calculadora está errado.", "Ajuste a tabela de preços e clique em Salvar tabela."),
+        ("A tela está apertada.", "Recolha o menu e use o zoom da prévia A4; no celular, use o botão Menu."),
+    ]
+    for q, a in faq:
+        story.append(Paragraph(f"<b>{q}</b> {a}", body))
+
+    story.append(Spacer(1, 8 * mm))
+    story.append(Paragraph("Kōura Impressões · kouradigital.com · WhatsApp +55 11 99542-5863 · 09:00 às 13:00", small))
+
+    doc.build(story, onFirstPage=footer, onLaterPages=footer)
+    print(f"{OUT.relative_to(ROOT)} · {OUT.stat().st_size // 1024} KB")
+
+
+if __name__ == "__main__":
+    main()

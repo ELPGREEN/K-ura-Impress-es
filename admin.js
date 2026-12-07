@@ -50,6 +50,7 @@
     docs: 'docs',
     audit: 'audit:read',
     team: 'users',
+    help: '',
   };
 
   function canCap(cap) {
@@ -549,6 +550,7 @@
     const isNews = which === 'news';
     const isAudit = which === 'audit';
     const isTeam = which === 'team';
+    const isHelp = which === 'help';
     const btnOverview = $('#tabBtnOverview');
     const btnFinance = $('#tabBtnFinance');
     const btnOrders = $('#tabBtnOrders');
@@ -558,6 +560,7 @@
     const btnNews = $('#tabBtnNews');
     const btnAudit = $('#tabBtnAudit');
     const btnTeam = $('#tabBtnTeam');
+    const btnHelp = $('#tabBtnHelp');
     const panelOverview = $('#tabOverview');
     const panelFinance = $('#tabFinance');
     const panelOrders = $('#tabOrders');
@@ -567,6 +570,7 @@
     const panelNews = $('#tabNews');
     const panelAudit = $('#tabAudit');
     const panelTeam = $('#tabTeam');
+    const panelHelp = $('#tabHelp');
     if (!btnOrders || !btnDocs) return;
     if (btnOverview) btnOverview.classList.toggle('is-active', isOverview);
     if (btnFinance) btnFinance.classList.toggle('is-active', isFinance);
@@ -577,6 +581,7 @@
     if (btnNews) btnNews.classList.toggle('is-active', isNews);
     if (btnAudit) btnAudit.classList.toggle('is-active', isAudit);
     if (btnTeam) btnTeam.classList.toggle('is-active', isTeam);
+    if (btnHelp) btnHelp.classList.toggle('is-active', isHelp);
     if (btnOverview) btnOverview.setAttribute('aria-selected', isOverview ? 'true' : 'false');
     if (btnFinance) btnFinance.setAttribute('aria-selected', isFinance ? 'true' : 'false');
     btnOrders.setAttribute('aria-selected', isOrders ? 'true' : 'false');
@@ -586,6 +591,7 @@
     if (btnNews) btnNews.setAttribute('aria-selected', isNews ? 'true' : 'false');
     if (btnAudit) btnAudit.setAttribute('aria-selected', isAudit ? 'true' : 'false');
     if (btnTeam) btnTeam.setAttribute('aria-selected', isTeam ? 'true' : 'false');
+    if (btnHelp) btnHelp.setAttribute('aria-selected', isHelp ? 'true' : 'false');
     if (panelOverview) panelOverview.hidden = !isOverview;
     if (panelFinance) panelFinance.hidden = !isFinance;
     panelOrders.hidden = !isOrders;
@@ -595,7 +601,8 @@
     if (panelNews) panelNews.hidden = !isNews;
     if (panelAudit) panelAudit.hidden = !isAudit;
     if (panelTeam) panelTeam.hidden = !isTeam;
-    [btnOverview, btnFinance, btnOrders, btnDocs, btnContacts, btnCatalog, btnNews, btnAudit, btnTeam].forEach((btn) => {
+    if (panelHelp) panelHelp.hidden = !isHelp;
+    [btnOverview, btnFinance, btnOrders, btnDocs, btnContacts, btnCatalog, btnNews, btnAudit, btnTeam, btnHelp].forEach((btn) => {
       if (btn) btn.tabIndex = btn.classList.contains('is-active') ? 0 : -1;
     });
     if (isOverview) renderDashboard();
@@ -606,7 +613,7 @@
     if (isAudit && !auditLoaded) loadAudit();
     if (isTeam && !teamLoaded) loadUsers();
     if (isDocs && window.__kouraLoadClients) window.__kouraLoadClients();
-    const activeBtn = [btnOverview, btnFinance, btnOrders, btnContacts, btnCatalog, btnNews, btnDocs, btnAudit]
+    const activeBtn = [btnOverview, btnFinance, btnOrders, btnContacts, btnCatalog, btnNews, btnDocs, btnAudit, btnTeam, btnHelp]
       .find((b) => b && b.classList.contains('is-active'));
     if (activeBtn && window.matchMedia('(max-width: 1100px)').matches) {
       activeBtn.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
@@ -2781,6 +2788,7 @@
     if (btnNews) btnNews.addEventListener('click', () => showTab('news'));
     if (btnAudit) btnAudit.addEventListener('click', () => showTab('audit'));
     if (btnTeam) btnTeam.addEventListener('click', () => showTab('team'));
+    if (btnHelp) btnHelp.addEventListener('click', () => showTab('help'));
     window.__kouraShowTab = showTab;
 
     const newUserBtn = document.getElementById('newUserBtn');
