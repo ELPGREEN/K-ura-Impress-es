@@ -2858,7 +2858,7 @@
     };
     const helpRoleOk = (el) => {
       const roles = String(el.getAttribute('data-help-roles') || 'all').split(',').map((r) => r.trim());
-      if (helpRole !== 'all') return roles.includes(helpRole);
+      if (helpRole !== 'all') return roles.includes('all') || roles.includes(helpRole);
       return roles.includes('all') || roles.includes(staff.role) || staff.role === 'admin';
     };
     const showHelpGuide = (key) => {
