@@ -55,6 +55,8 @@
 - [x] Rotas de clientes exigem admin (401 sem sessão).
 
 ## Catálogo — produtos e serviços
+- [x] Novos serviços empresariais: NDA, carta de intenção (LOI), notificação extrajudicial, ofício/carta convite e contrato de representação comercial (sob consulta).
+- [ ] Templates do gerador para os novos documentos empresariais (NDA, LOI, notificação, ofício, representação) e para os 5 documentos-base já selecionados.
 - [x] Cliente pode cancelar o próprio pedido em `/conta` enquanto estiver `recebido`/`aguardando_documentos` e sem pagamento; pagos ou em produção são direcionados ao WhatsApp.
 - [x] Cancelamento registra motivo opcional (até 300 caracteres), data e autor (`customer`/`admin`), exibidos no `/admin`.
 - [x] `api/_lib/catalog-base.json` gerado de `services.js` por `tools/build_catalog_base.py` (30 serviços) e conferido no QA.

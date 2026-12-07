@@ -241,6 +241,14 @@ Requer **Upstash Redis** + variáveis na Vercel: `KV_REST_API_URL`/`KV_REST_API_
 - **Referência local:** `referencia-hd/` guarda a seleção legível do HD externo (documentos-base, planilhas internas/MEI e lógica de cálculo) e está **ignorada pelo Git**. O inventário completo fica em `referencia-hd/INVENTARIO.md`.
 - Nada de `referencia-hd/` é servido pela Vercel; itens aprovados devem ser reescritos no código/templates reais antes do deploy.
 
+### Documentos empresariais (novos serviços)
+- **NDA / Acordo de confidencialidade** — proteção de informações em negociações e parcerias.
+- **Carta de intenção (LOI)** — formalização de interesse e condições preliminares.
+- **Notificação extrajudicial** — cobrança, descumprimento ou solicitação formal.
+- **Ofício e carta convite** — comunicação formal com empresas, órgãos e eventos.
+- **Contrato de representação comercial** — poderes, zona, comissões e prazo.
+- Todos com preço **sob consulta** no catálogo; a entrega é combinada pelo WhatsApp. Modelos de referência ficam em `referencia-hd/documentos-base/` e os templates do gerador serão implementados na próxima etapa.
+
 ### `/admin` — Financeiro e clientes
 - **Três dimensões por pedido**: pagamento (`unpaid/partial/paid`), funil (Novo → Aguardando Dados → Em Andamento → **Pronto** → Concluído/Cancelado) e **arquivamento** (com confirmação se houver saldo).
 - **Abas de fila**: Fila · Pagos · Não pagos · Arquivados.

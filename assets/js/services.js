@@ -163,6 +163,66 @@ window.SERVICES = [
     details: ["Dados completos das partes", "Objeto do contrato", "Condições, prazos e valores"]
   },
   {
+    id: "nda",
+    name: "Acordo de confidencialidade (NDA)",
+    short: "Proteja informações estratégicas antes de negociar.",
+    desc: "Elaboramos acordo de confidencialidade e não divulgação para reuniões, propostas, parcerias, fornecedores e prestadores de serviço, com definição de informações protegidas, obrigações, prazo e foro.",
+    category: "emp",
+    price: null,
+    unit: "por documento",
+    icon: "shieldcheck",
+    image: "assets/img/services/contratos.webp",
+    details: ["Partes e qualificação", "Definição do que é confidencial", "Obrigações, prazo e foro"]
+  },
+  {
+    id: "carta-intencao",
+    name: "Carta de intenção (LOI)",
+    short: "Formalize o interesse em uma parceria ou negócio.",
+    desc: "Preparamos carta de intenção para registrar o interesse das partes em uma negociação, com objetivo, condições preliminares, prazo e próximos passos.",
+    category: "emp",
+    price: null,
+    unit: "por documento",
+    icon: "mail",
+    image: "assets/img/services/contratos.webp",
+    details: ["Partes e destinatário", "Objetivo da negociação", "Condições preliminares e prazo"]
+  },
+  {
+    id: "notificacao-extrajudicial",
+    name: "Notificação extrajudicial",
+    short: "Comunique formalmente uma cobrança ou descumprimento.",
+    desc: "Elaboramos notificação extrajudicial para cobrança, descumprimento de contrato ou solicitação formal, com identificação das partes, fatos, fundamento e prazo para resposta.",
+    category: "emp",
+    price: null,
+    unit: "por documento",
+    icon: "mail",
+    image: "assets/img/services/contratos.webp",
+    details: ["Partes e contrato de referência", "Fatos e pedido", "Prazo e forma de envio"]
+  },
+  {
+    id: "oficio-carta-convite",
+    name: "Ofício e carta convite",
+    short: "Documentos formais para empresas, órgãos e eventos.",
+    desc: "Produzimos ofícios, cartas convite e comunicações formais para órgãos públicos, empresas e eventos, com timbre, assunto, destinatário e texto revisado.",
+    category: "emp",
+    price: null,
+    unit: "por documento",
+    icon: "fileBadge",
+    image: "assets/img/services/certidoes.webp",
+    details: ["Destinatário e assunto", "Corpo do texto", "Anexos e assinatura"]
+  },
+  {
+    id: "contrato-representacao",
+    name: "Contrato de representação comercial",
+    short: "Formalize representação, poderes e comissões.",
+    desc: "Elaboramos contrato de representação comercial com qualificação das partes, zona de atuação, poderes, comissões, exclusividade, prazo e rescisão.",
+    category: "emp",
+    price: null,
+    unit: "orçamento personalizado",
+    icon: "briefcase",
+    image: "assets/img/services/contratos.webp",
+    details: ["Representada e representante", "Zona e poderes", "Comissão, prazo e rescisão"]
+  },
+  {
     id: "lanhouse",
     name: "Serviços de Lan House",
     short: "Computadores, internet, digitação e apoio digital.",
