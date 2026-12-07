@@ -1,8 +1,9 @@
 // api/expenses.js - Gastos/saídas operacionais (admin)
 // Chave única: koura:expenses:v1. Migra automaticamente as antigas chaves mensais.
 const crypto = require('crypto');
-const { getAdminSession, readJsonBody, sendJson, rejectCrossOrigin } = require('./_lib/auth');
+const { getAdminSession, readJsonBody, sendJson, rejectCrossOrigin, normalizeEmail } = require('./_lib/auth');
 const { redisGet, redisSet, redisCommand, hasRedis } = require('./_lib/redis');
+const { recordAudit, pick } = require('./_lib/audit');
 
 const KEY = 'koura:expenses:v1';
 const MIGRATION_KEY = 'koura:expenses:migrated:v1';
@@ -236,6 +237,14 @@ function sortDesc(list) {
   });
 }
 
+function expenseAuditSnapshot(expense) {
+  return pick(expense, ['id', 'date', 'title', 'amount', 'category', 'paymentMethod', 'notes']);
+}
+
+function adminActorEmail() {
+  return normalizeEmail(process.env.ADMIN_EMAIL || 'adm@koura.com');
+}
+
 module.exports = async function handler(req, res) {
   try {
     if (!hasRedis()) {
@@ -294,6 +303,15 @@ module.exports = async function handler(req, res) {
       };
       list.push(expense);
       await writeAll(list);
+      await recordAudit(req, {
+        actor: 'admin',
+        actorEmail: adminActorEmail(),
+        action: 'expense.create',
+        entity: 'expense',
+        entityId: expense.id,
+        summary: `Gasto criado: ${expense.title} (${expense.amount}).`,
+        after: expenseAuditSnapshot(expense),
+      });
       return sendJson(res, 201, { ok: true, expense });
     }
 
@@ -316,8 +334,19 @@ module.exports = async function handler(req, res) {
         createdAt: list[idx].createdAt || new Date().toISOString(),
         updatedAt: new Date().toISOString(),
       };
+      const beforeExpense = expenseAuditSnapshot(list[idx]);
       list[idx] = expense;
       await writeAll(list);
+      await recordAudit(req, {
+        actor: 'admin',
+        actorEmail: adminActorEmail(),
+        action: 'expense.update',
+        entity: 'expense',
+        entityId: id,
+        summary: `Gasto atualizado: ${expense.title} (${expense.amount}).`,
+        before: beforeExpense,
+        after: expenseAuditSnapshot(expense),
+      });
       return sendJson(res, 200, { ok: true, expense });
     }
 
@@ -326,9 +355,19 @@ module.exports = async function handler(req, res) {
       if (!id) return sendJson(res, 400, { error: 'ID do gasto obrigatório.' });
 
       const list = await getAll();
+      const removed = list.find((e) => e.id === id) || null;
       const next = list.filter((e) => e.id !== id);
       if (next.length === list.length) return sendJson(res, 404, { error: 'Gasto não encontrado.' });
       await writeAll(next);
+      await recordAudit(req, {
+        actor: 'admin',
+        actorEmail: adminActorEmail(),
+        action: 'expense.delete',
+        entity: 'expense',
+        entityId: id,
+        summary: `Gasto removido: ${(removed && removed.title) || id}.`,
+        before: removed ? expenseAuditSnapshot(removed) : null,
+      });
       return sendJson(res, 200, { ok: true });
     }
 

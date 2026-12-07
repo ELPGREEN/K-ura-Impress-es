@@ -4668,3 +4668,16 @@ body.is-auth-screen .portal-actions { margin-left: auto; }
   .finance-filters .btn { width: 100%; justify-content: center; }
   .finance-bar-head { flex-wrap: wrap; }
 }
+
+/* ---------- Auditoria (admin) ---------- */
+.audit-list { display: grid; gap: 10px; margin-top: 14px; }
+.audit-item { background: #fff; border: 1px solid #dbe7e3; border-radius: 14px; padding: 14px 16px; box-shadow: 0 1px 0 rgba(15, 42, 38, .03); }
+.audit-item__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.audit-badge { font-size: .72rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: #0f2a26; background: #e8f3ef; border-radius: 999px; padding: 4px 10px; }
+.audit-item__when { font-size: .78rem; color: #5d7370; }
+.audit-item__summary { margin: 8px 0 4px; color: #1d3a35; font-weight: 600; }
+.audit-item__meta { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0 0 4px; font-size: .82rem; color: #516b67; }
+.audit-item__actor { margin: 0; font-size: .8rem; color: #6a7a76; }
+.audit-item__details { margin-top: 8px; font-size: .82rem; }
+.audit-item__details summary { cursor: pointer; color: #0f6b5c; font-weight: 700; }
+.audit-item__details pre { margin: 8px 0 0; padding: 10px; background: #f4f8f7; border-radius: 10px; overflow-x: auto; font-size: .78rem; line-height: 1.45; }

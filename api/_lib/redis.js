@@ -56,6 +56,11 @@ async function redisDel(key) {
   return redisCommand(['DEL', key]);
 }
 
+// Remoção assíncrona de memória (recomendada para chaves grandes).
+async function redisUnlink(key) {
+  return redisCommand(['UNLINK', key]);
+}
+
 async function redisIncr(key) {
   return redisCommand(['INCR', key]);
 }
@@ -94,6 +99,7 @@ module.exports = {
   redisGet,
   redisSet,
   redisDel,
+  redisUnlink,
   redisIncr,
   redisExpire,
   rateLimit,

@@ -3,15 +3,24 @@
 ## P0 — antes de abrir ao público
 - [x] Configurar na Vercel: `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`, `ADMIN_PASSWORD`, `AUTH_SECRET` + Redeploy (Production/Preview/Development; validado em 06/12/2026).
 - [ ] Cadastrar `pixKey` em `assets/js/config.js` (usada na cobrança).
+- [ ] Cadastrar CNPJ, razão social e e-mail público em `assets/js/config.js` (rodapé, contato e NFS-e).
+- [ ] Definir destino externo e frequência do backup (`tools/backup_snapshot.py`) e agendar cron.
 - [x] Testado com Redis real: health, cadastro, sessão, pedido v3, conta e limpeza (E2E 10/10).
 - [ ] Testar admin no ar (senha da Vercel é criptografada; requer login manual) — parcial/pago, arquivar, despesas, rate limit.
 - [x] **Integridade de escrita (pedidos)**: modelo v3 com `koura:order:<protocolo>` + índice `koura:orders:index` (ZSET) e escrita atômica por Lua.
       Migração automática na primeira leitura (`koura:orders:migrated:v3`), sem apagar o `koura:orders:v2`.
       Script manual: `python3 tools/migrate_orders_v3.py` (idempotente; `--dry-run` disponível).
-- [x] **Backup**: `tools/backup_orders.py` gera JSON completo; exportação CSV total no admin. Agendar execução (cron) e guardar fora do Redis.
+- [x] **Backup**: `tools/backup_snapshot.py` exporta pedidos, clientes, catálogo (com base), gastos, novidades, entregáveis e auditoria em um JSON verificado (`--verify`), com retenção `--keep`. Falta agendar (cron) e enviar para destino externo.
 - [x] Limite `MAX_ORDERS = 2000` removido (v3 não descarta pedidos).
 - [x] **Gastos & Lucro**: `api/expenses.js` usa `koura:expenses:v1` com GET/POST/PATCH/DELETE, categorias, forma de pagamento, observações, edição, exclusão, CSV e migração das chaves mensais antigas.
 - [x] Comparação Entradas × Saídas × Lucro líquido com filtro por mês, gráfico comparativo e breakdown por categoria.
+
+## Segurança e auditoria
+- [x] **Trilho de auditoria** append-only em `koura:audit:v1` (lista com teto de 20.000 eventos): login/falha de login, pedidos (criar/editar/cancelar), catálogo, clientes (criar/editar/excluir/anonimizar) e gastos.
+- [x] Aba **Auditoria** no `/admin` com busca, filtros por ação/entidade, detalhe antes/depois e exportação CSV (`GET /api/audit?format=csv`).
+- [x] Remoção de chaves grandes via `UNLINK` (assíncrono) em vez de `DEL`.
+- [ ] RBAC: hoje há um único papel (`admin`) com senha compartilhada; criar papéis Admin/Financeiro/Produção/Atendimento com contas individuais.
+- [ ] Alertas de falha (Redis, backup atrasado, pico de erros) para e-mail/WhatsApp.
 
 ## P1 — regras de negócio
 - [x] Histórico de pagamentos (`payments[]`) e `paidAt` atualizado no último pagamento.

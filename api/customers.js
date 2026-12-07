@@ -1,7 +1,8 @@
 // api/customers.js - Cadastros + pedidos (visão unificada para o admin)
 const { getAdminSession, sendJson, normalizeEmail, isValidEmail, readJsonBody, rejectCrossOrigin } = require('./_lib/auth');
-const { redisGet, redisSet, redisDel, redisCommand, hasRedis } = require('./_lib/redis');
+const { redisGet, redisSet, redisUnlink, redisCommand, hasRedis } = require('./_lib/redis');
 const { listOrders, saveOrder } = require('./_lib/orders-store');
+const { recordAudit, pick } = require('./_lib/audit');
 
 const MAX_CUSTOMERS = 5000;
 const MGET_CHUNK = 100;
@@ -9,6 +10,14 @@ const MGET_CHUNK = 100;
 function cleanStr(v, max) { return String(v || '').trim().slice(0, max); }
 
 function digits(v) { return String(v || '').replace(/\D/g, ''); }
+
+function customerAuditSnapshot(customer) {
+  return pick(customer, ['email', 'name', 'whatsapp', 'notes', 'updatedAt']);
+}
+
+function adminActorEmail() {
+  return normalizeEmail(process.env.ADMIN_EMAIL || 'adm@koura.com');
+}
 
 // Telefone canônico: DDD + número com 55 (ex.: 5511995425863).
 function phoneKey(v) {
@@ -260,6 +269,7 @@ module.exports = async function handler(req, res) {
         try { customer = typeof raw === 'string' ? JSON.parse(raw) : raw; } catch { customer = null; }
       }
       const now = new Date().toISOString();
+      const beforeCustomer = customer ? customerAuditSnapshot(customer) : null;
       if (!customer) {
         customer = { email, name: '', whatsapp: '', notes: '', profile: {}, createdAt: now, updatedAt: now, sessionVersion: 0 };
       }
@@ -269,6 +279,16 @@ module.exports = async function handler(req, res) {
       if (body.profile !== undefined) customer.profile = cleanProfile(body.profile);
       customer.updatedAt = now;
       await redisSet(`koura:customer:${email}`, JSON.stringify(customer));
+      await recordAudit(req, {
+        actor: 'admin',
+        actorEmail: adminActorEmail(),
+        action: beforeCustomer ? 'customer.update' : 'customer.create',
+        entity: 'customer',
+        entityId: email,
+        summary: `${beforeCustomer ? 'Cadastro atualizado' : 'Cadastro criado'}: ${customer.name || email}.`,
+        before: beforeCustomer,
+        after: customerAuditSnapshot(customer),
+      });
       return sendJson(res, 200, { ok: true, customer: publicCustomer(customer) });
     }
 
@@ -283,14 +303,17 @@ module.exports = async function handler(req, res) {
       let customer = {};
       try { customer = typeof rawDel === 'string' ? JSON.parse(rawDel) : rawDel; } catch { customer = {}; }
       const phone = phoneKey(customer.whatsapp);
+      const beforeCustomer = customerAuditSnapshot(customer);
 
-      await redisDel(`koura:customer:${email}`);
+      await redisUnlink(`koura:customer:${email}`);
 
+      let anonymizedOrders = 0;
       if (req.query.anonymize === '1') {
         // v3 (fonte atual): anonimiza os pedidos do cliente
         const orders = await listOrders();
         for (const order of orders) {
-          await anonymizeOrderInV3(order, email, phone);
+          const changed = await anonymizeOrderInV3(order, email, phone);
+          if (changed) anonymizedOrders += 1;
         }
         // legado v2 (se ainda existir)
         const ordersRaw = await redisGet('koura:orders:v2');
@@ -304,6 +327,7 @@ module.exports = async function handler(req, res) {
               const oPhone = phoneKey(o.whatsapp);
               if ((email && oEmail === email) || (phone && oPhone === phone)) {
                 changed = true;
+                anonymizedOrders += 1;
                 return { ...o, customerName: 'Cliente removido', email: '', whatsapp: '', notes: '', adminNote: '' };
               }
               return o;
@@ -313,6 +337,17 @@ module.exports = async function handler(req, res) {
         }
       }
 
+      await recordAudit(req, {
+        actor: 'admin',
+        actorEmail: adminActorEmail(),
+        action: req.query.anonymize === '1' ? 'customer.anonymize' : 'customer.delete',
+        entity: 'customer',
+        entityId: email,
+        summary: `${req.query.anonymize === '1' ? 'Cadastro excluído e pedidos anonimizados' : 'Cadastro excluído'}: ${email}${anonymizedOrders ? ` (${anonymizedOrders} pedido(s))` : ''}.`,
+        before: beforeCustomer,
+        after: null,
+        meta: { anonymizedOrders },
+      });
       return sendJson(res, 200, { ok: true });
     }
 

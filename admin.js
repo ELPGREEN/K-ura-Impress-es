@@ -27,6 +27,27 @@
   let registeredCustomers = [];
   let clientsLoaded = false;
   let newsFilter = 'all';
+  let auditLoaded = false;
+  let auditEntries = [];
+  const auditActionsKnown = new Set();
+  const AUDIT_LABEL = {
+    'admin.login': 'Login',
+    'admin.login.failed': 'Falha de login',
+    'order.create': 'Pedido criado',
+    'order.update': 'Pedido atualizado',
+    'order.cancel': 'Pedido cancelado',
+    'catalog.create': 'Item criado',
+    'catalog.update': 'Item atualizado',
+    'catalog.delete': 'Item removido',
+    'catalog.restore': 'Item restaurado',
+    'customer.create': 'Cliente criado',
+    'customer.update': 'Cliente atualizado',
+    'customer.delete': 'Cliente excluído',
+    'customer.anonymize': 'Cliente anonimizado',
+    'expense.create': 'Gasto criado',
+    'expense.update': 'Gasto atualizado',
+    'expense.delete': 'Gasto removido',
+  };
   const NEWS_TYPE_LABEL = { ad: 'Propaganda', news: 'Novidade', promo: 'Promoção' };
 
   const STATUS = [
@@ -205,6 +226,9 @@
   function showLogin() {
     loginPanel.hidden = false;
     crmPanel.hidden = true;
+    auditLoaded = false;
+    auditEntries = [];
+    auditActionsKnown.clear();
     if (logoutBtn) logoutBtn.hidden = true;
     if (adminSessionInfo) adminSessionInfo.hidden = true;
     if (adminStoreLink) adminStoreLink.hidden = true;
@@ -468,6 +492,7 @@
     const isContacts = which === 'contacts';
     const isCatalog = which === 'catalog';
     const isNews = which === 'news';
+    const isAudit = which === 'audit';
     const btnOverview = $('#tabBtnOverview');
     const btnFinance = $('#tabBtnFinance');
     const btnOrders = $('#tabBtnOrders');
@@ -475,6 +500,7 @@
     const btnContacts = $('#tabBtnContacts');
     const btnCatalog = $('#tabBtnCatalog');
     const btnNews = $('#tabBtnNews');
+    const btnAudit = $('#tabBtnAudit');
     const panelOverview = $('#tabOverview');
     const panelFinance = $('#tabFinance');
     const panelOrders = $('#tabOrders');
@@ -482,6 +508,7 @@
     const panelContacts = $('#tabContacts');
     const panelCatalog = $('#tabCatalog');
     const panelNews = $('#tabNews');
+    const panelAudit = $('#tabAudit');
     if (!btnOrders || !btnDocs) return;
     if (btnOverview) btnOverview.classList.toggle('is-active', isOverview);
     if (btnFinance) btnFinance.classList.toggle('is-active', isFinance);
@@ -490,6 +517,7 @@
     if (btnContacts) btnContacts.classList.toggle('is-active', isContacts);
     if (btnCatalog) btnCatalog.classList.toggle('is-active', isCatalog);
     if (btnNews) btnNews.classList.toggle('is-active', isNews);
+    if (btnAudit) btnAudit.classList.toggle('is-active', isAudit);
     if (btnOverview) btnOverview.setAttribute('aria-selected', isOverview ? 'true' : 'false');
     if (btnFinance) btnFinance.setAttribute('aria-selected', isFinance ? 'true' : 'false');
     btnOrders.setAttribute('aria-selected', isOrders ? 'true' : 'false');
@@ -497,6 +525,7 @@
     if (btnContacts) btnContacts.setAttribute('aria-selected', isContacts ? 'true' : 'false');
     if (btnCatalog) btnCatalog.setAttribute('aria-selected', isCatalog ? 'true' : 'false');
     if (btnNews) btnNews.setAttribute('aria-selected', isNews ? 'true' : 'false');
+    if (btnAudit) btnAudit.setAttribute('aria-selected', isAudit ? 'true' : 'false');
     if (panelOverview) panelOverview.hidden = !isOverview;
     if (panelFinance) panelFinance.hidden = !isFinance;
     panelOrders.hidden = !isOrders;
@@ -504,7 +533,8 @@
     if (panelContacts) panelContacts.hidden = !isContacts;
     if (panelCatalog) panelCatalog.hidden = !isCatalog;
     if (panelNews) panelNews.hidden = !isNews;
-    [btnOverview, btnFinance, btnOrders, btnDocs, btnContacts, btnCatalog, btnNews].forEach((btn) => {
+    if (panelAudit) panelAudit.hidden = !isAudit;
+    [btnOverview, btnFinance, btnOrders, btnDocs, btnContacts, btnCatalog, btnNews, btnAudit].forEach((btn) => {
       if (btn) btn.tabIndex = btn.classList.contains('is-active') ? 0 : -1;
     });
     if (isOverview) renderDashboard();
@@ -512,12 +542,100 @@
     if (isContacts) { if (!clientsLoaded) loadClients(); else { renderContacts(); renderDashboard(); } }
     if (isCatalog) loadCatalogAdmin();
     if (isNews) loadNewsAdmin();
+    if (isAudit && !auditLoaded) loadAudit();
     if (isDocs && window.__kouraLoadClients) window.__kouraLoadClients();
-    const activeBtn = [btnOverview, btnFinance, btnOrders, btnContacts, btnCatalog, btnNews, btnDocs]
+    const activeBtn = [btnOverview, btnFinance, btnOrders, btnContacts, btnCatalog, btnNews, btnDocs, btnAudit]
       .find((b) => b && b.classList.contains('is-active'));
     if (activeBtn && window.matchMedia('(max-width: 1100px)').matches) {
       activeBtn.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
     }
+  }
+
+  /* ---------- auditoria ---------- */
+  function auditLabel(action) {
+    return AUDIT_LABEL[action] || action || '—';
+  }
+
+  function fillAuditActions(entries) {
+    const select = $('#auditActionFilter');
+    if (!select) return;
+    const current = select.value;
+    (entries || []).forEach((e) => { if (e.action) auditActionsKnown.add(e.action); });
+    const actions = [...auditActionsKnown].sort();
+    const opts = ['<option value="">Todas</option>']
+      .concat(actions.map((a) => `<option value="${escapeHtml(a)}">${escapeHtml(auditLabel(a))}</option>`));
+    select.innerHTML = opts.join('');
+    if (current && actions.includes(current)) select.value = current;
+  }
+
+  function auditWhen(value) {
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return '—';
+    return date.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+  }
+
+  function renderAudit() {
+    const list = $('#auditList');
+    const summary = $('#auditSummary');
+    if (!list) return;
+    if (!auditEntries.length) {
+      list.innerHTML = '<p class="account-muted">Nenhum evento registrado ainda. As próximas ações no painel aparecerão aqui.</p>';
+      if (summary) summary.textContent = '';
+      return;
+    }
+    if (summary) summary.textContent = `${auditEntries.length} evento(s) nesta visualização.`;
+    list.innerHTML = auditEntries.map((entry) => {
+      const before = entry.before ? JSON.stringify(entry.before) : '';
+      const after = entry.after ? JSON.stringify(entry.after) : '';
+      const details = [
+        entry.entityId ? `<span><strong>${escapeHtml(entry.entity || 'registro')}:</strong> ${escapeHtml(entry.entityId)}</span>` : '',
+        entry.ip ? `<span><strong>IP:</strong> ${escapeHtml(entry.ip)}</span>` : '',
+      ].filter(Boolean).join('');
+      return `
+        <article class="audit-item">
+          <div class="audit-item__head">
+            <span class="audit-badge">${escapeHtml(auditLabel(entry.action))}</span>
+            <time class="audit-item__when">${escapeHtml(auditWhen(entry.at))}</time>
+          </div>
+          <p class="audit-item__summary">${escapeHtml(entry.summary || '—')}</p>
+          <p class="audit-item__meta">${details}</p>
+          <p class="audit-item__actor">${escapeHtml(entry.actorEmail || entry.actor || 'sistema')}</p>
+          ${(before || after) ? `<details class="audit-item__details"><summary>Antes/depois</summary><pre>${escapeHtml(JSON.stringify({ before: entry.before || null, after: entry.after || null }, null, 2))}</pre></details>` : ''}
+        </article>`;
+    }).join('');
+  }
+
+  async function loadAudit() {
+    const list = $('#auditList');
+    if (list) list.innerHTML = '<p class="account-muted">Carregando eventos…</p>';
+    try {
+      const params = new URLSearchParams({ limit: '300' });
+      const q = ($('#auditSearch') && $('#auditSearch').value || '').trim();
+      const action = ($('#auditActionFilter') && $('#auditActionFilter').value) || '';
+      const entity = ($('#auditEntityFilter') && $('#auditEntityFilter').value) || '';
+      if (q) params.set('q', q);
+      if (action) params.set('action', action);
+      if (entity) params.set('entity', entity);
+      const data = await api(`/api/audit?${params.toString()}`, { method: 'GET' });
+      auditEntries = data.entries || [];
+      auditLoaded = true;
+      fillAuditActions(auditEntries);
+      renderAudit();
+    } catch (err) {
+      if (err.status === 401) { showLogin(); return; }
+      if (list) list.innerHTML = `<p class="account-muted">Erro ao carregar auditoria: ${escapeHtml(err.message)}</p>`;
+    }
+  }
+
+  function exportAuditCsv() {
+    const q = ($('#auditSearch') && $('#auditSearch').value || '').trim();
+    const action = ($('#auditActionFilter') && $('#auditActionFilter').value) || '';
+    const entity = ($('#auditEntityFilter') && $('#auditEntityFilter').value) || '';
+    const params = new URLSearchParams({ format: 'csv', limit: '2000' });
+    if (q) params.set('q', q);
+    if (action) params.set('action', action);
+    if (entity) params.set('entity', entity);
+    window.open(`/api/audit?${params.toString()}`, '_blank', 'noopener');
   }
 
   async function loadOrders() {
@@ -2406,6 +2524,7 @@
     const btnContacts = $('#tabBtnContacts');
     const btnCatalog = $('#tabBtnCatalog');
     const btnNews = $('#tabBtnNews');
+    const btnAudit = $('#tabBtnAudit');
     if (btnOverview) btnOverview.addEventListener('click', () => showTab('overview'));
     if (btnFinance) btnFinance.addEventListener('click', () => showTab('finance'));
     if (btnOrders) btnOrders.addEventListener('click', () => showTab('orders'));
@@ -2413,6 +2532,25 @@
     if (btnContacts) btnContacts.addEventListener('click', () => showTab('contacts'));
     if (btnCatalog) btnCatalog.addEventListener('click', () => showTab('catalog'));
     if (btnNews) btnNews.addEventListener('click', () => showTab('news'));
+    if (btnAudit) btnAudit.addEventListener('click', () => showTab('audit'));
+    window.__kouraShowTab = showTab;
+
+    const refreshAuditBtn = document.getElementById('refreshAuditBtn');
+    if (refreshAuditBtn) refreshAuditBtn.addEventListener('click', () => loadAudit());
+    const exportAuditBtn = document.getElementById('exportAuditBtn');
+    if (exportAuditBtn) exportAuditBtn.addEventListener('click', exportAuditCsv);
+    const auditSearch = document.getElementById('auditSearch');
+    if (auditSearch) {
+      let auditSearchTimer = null;
+      auditSearch.addEventListener('input', () => {
+        if (auditSearchTimer) clearTimeout(auditSearchTimer);
+        auditSearchTimer = setTimeout(() => loadAudit(), 300);
+      });
+    }
+    const auditActionFilter = document.getElementById('auditActionFilter');
+    if (auditActionFilter) auditActionFilter.addEventListener('change', () => loadAudit());
+    const auditEntityFilter = document.getElementById('auditEntityFilter');
+    if (auditEntityFilter) auditEntityFilter.addEventListener('change', () => loadAudit());
 
     const adminNav = document.getElementById('adminNav');
     if (adminNav) {
@@ -3782,61 +3920,7 @@ body { font-family: Inter, "Segoe UI", Arial, sans-serif; font-size: 11pt; line-
 
   /* ---------- abas ---------- */
   function showTab(which) {
-    const isOverview = which === 'overview';
-    const isFinance = which === 'finance';
-    const isOrders = which === 'orders';
-    const isDocs = which === 'docs';
-    const isContacts = which === 'contacts';
-    const isCatalog = which === 'catalog';
-    const isNews = which === 'news';
-    const btnOverview = $('#tabBtnOverview');
-    const btnFinance = $('#tabBtnFinance');
-    const btnOrders = $('#tabBtnOrders');
-    const btnDocs = $('#tabBtnDocs');
-    const btnContacts = $('#tabBtnContacts');
-    const btnCatalog = $('#tabBtnCatalog');
-    const btnNews = $('#tabBtnNews');
-    const panelOverview = $('#tabOverview');
-    const panelFinance = $('#tabFinance');
-    const panelOrders = $('#tabOrders');
-    const panelDocs = $('#tabDocs');
-    const panelContacts = $('#tabContacts');
-    const panelCatalog = $('#tabCatalog');
-    const panelNews = $('#tabNews');
-    if (!btnOrders || !btnDocs) return;
-    if (btnOverview) btnOverview.classList.toggle('is-active', isOverview);
-    if (btnFinance) btnFinance.classList.toggle('is-active', isFinance);
-    btnOrders.classList.toggle('is-active', isOrders);
-    btnDocs.classList.toggle('is-active', isDocs);
-    if (btnContacts) btnContacts.classList.toggle('is-active', isContacts);
-    if (btnCatalog) btnCatalog.classList.toggle('is-active', isCatalog);
-    if (btnNews) btnNews.classList.toggle('is-active', isNews);
-    if (btnOverview) btnOverview.setAttribute('aria-selected', isOverview ? 'true' : 'false');
-    if (btnFinance) btnFinance.setAttribute('aria-selected', isFinance ? 'true' : 'false');
-    btnOrders.setAttribute('aria-selected', isOrders ? 'true' : 'false');
-    btnDocs.setAttribute('aria-selected', isDocs ? 'true' : 'false');
-    if (btnContacts) btnContacts.setAttribute('aria-selected', isContacts ? 'true' : 'false');
-    if (btnCatalog) btnCatalog.setAttribute('aria-selected', isCatalog ? 'true' : 'false');
-    if (btnNews) btnNews.setAttribute('aria-selected', isNews ? 'true' : 'false');
-    if (panelOverview) panelOverview.hidden = !isOverview;
-    if (panelFinance) panelFinance.hidden = !isFinance;
-    panelOrders.hidden = !isOrders;
-    panelDocs.hidden = !isDocs;
-    if (panelContacts) panelContacts.hidden = !isContacts;
-    if (panelCatalog) panelCatalog.hidden = !isCatalog;
-    if (panelNews) panelNews.hidden = !isNews;
-    [btnOverview, btnFinance, btnOrders, btnDocs, btnContacts, btnCatalog, btnNews].forEach((btn) => {
-      if (btn) btn.tabIndex = btn.classList.contains('is-active') ? 0 : -1;
-    });
-    if (isOverview) renderDashboard();
-    if (isFinance) { renderFinance(); renderExpenses(); }
-    if (isDocs) render();
-    if (isContacts) renderContacts();
-    const activeBtn = [btnOverview, btnFinance, btnOrders, btnContacts, btnCatalog, btnNews, btnDocs]
-      .find((b) => b && b.classList.contains('is-active'));
-    if (activeBtn && window.matchMedia('(max-width: 1100px)').matches) {
-      activeBtn.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
-    }
+    if (window.__kouraShowTab) window.__kouraShowTab(which);
   }
 
   /* ---------- preencher a partir de um pedido ---------- */

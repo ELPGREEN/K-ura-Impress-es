@@ -10,6 +10,7 @@ const {
   rejectCrossOrigin,
 } = require('./_lib/auth');
 const { rateLimit, getClientIp } = require('./_lib/redis');
+const { recordAudit } = require('./_lib/audit');
 
 module.exports = async function handler(req, res) {
   try {
@@ -60,10 +61,27 @@ module.exports = async function handler(req, res) {
         return sendJson(res, 401, { error: 'E-mail ou senha incorretos.' });
       }
       if (!password || !safeEqual(password, adminPassword)) {
+        await recordAudit(req, {
+          actor: 'anonymous',
+          actorEmail: email,
+          action: 'admin.login.failed',
+          entity: 'admin',
+          entityId: 'admin',
+          summary: 'Falha de login administrativo.',
+          meta: { emailInformado: email || '' },
+        });
         return sendJson(res, 401, { error: 'E-mail ou senha incorretos.' });
       }
 
       setAdminCookie(res, { sub: 'admin' });
+      await recordAudit(req, {
+        actor: 'admin',
+        actorEmail: adminEmail,
+        action: 'admin.login',
+        entity: 'admin',
+        entityId: 'admin',
+        summary: 'Login administrativo realizado.',
+      });
       return sendJson(res, 200, { ok: true, role: 'admin', email: adminEmail });
     }
 

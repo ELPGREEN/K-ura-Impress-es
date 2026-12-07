@@ -11,6 +11,7 @@ const {
 const { redisGet, redisCommand, rateLimit, getClientIp, hasRedis } = require('./_lib/redis');
 const { listOrders, getOrder, createOrder, saveOrder } = require('./_lib/orders-store');
 const { priceItems } = require('./_lib/order-pricing');
+const { recordAudit } = require('./_lib/audit');
 
 const PAYMENT_METHODS = ['pix', 'dinheiro', 'cartao', 'isento', ''];
 const PAYMENT_PREFERENCES = ['a_combinar', 'pix', 'dinheiro', 'cartao'];
@@ -96,6 +97,37 @@ function normalizeItems(items) {
 
 function calcTotal(items) {
   return items.reduce((sum, it) => sum + (it.unitPrice != null ? it.unitPrice * it.qty : 0), 0);
+}
+
+function orderAuditSnapshot(order) {
+  if (!order || typeof order !== 'object') return null;
+  return {
+    protocol: order.protocol || '',
+    status: order.status || '',
+    paymentStatus: order.paymentStatus || '',
+    paymentMethod: order.paymentMethod || '',
+    paidAmount: order.paidAmount != null ? order.paidAmount : null,
+    finalPrice: order.finalPrice != null ? order.finalPrice : null,
+    serviceValue: order.serviceValue != null ? order.serviceValue : null,
+    officialFee: order.officialFee != null ? order.officialFee : null,
+    archived: Boolean(order.archived),
+    canceledAt: order.canceledAt || null,
+    canceledBy: order.canceledBy || '',
+    cancelReason: order.cancelReason || '',
+    items: (order.items || []).map((it) => ({ id: it.id, name: it.name, qty: it.qty, unitPrice: it.unitPrice })),
+    deliverable: order.deliverable
+      ? {
+          type: order.deliverable.type || '',
+          title: order.deliverable.title || '',
+          format: order.deliverable.format || '',
+          published: Boolean(order.deliverable.published),
+        }
+      : null,
+  };
+}
+
+function adminActorEmail() {
+  return normalizeEmail(process.env.ADMIN_EMAIL || 'adm@koura.com');
 }
 
 function publicOrder(order, { includeContact = true, admin = false } = {}) {
@@ -357,17 +389,32 @@ module.exports = async function handler(req, res) {
           console.error('idempotency save error', err);
         }
       }
+      await recordAudit(req, {
+        actor: customer && customer.email ? 'customer' : 'guest',
+        actorEmail: order.email || (customer && customer.email) || '',
+        action: 'order.create',
+        entity: 'order',
+        entityId: order.protocol,
+        summary: `Pedido criado com ${order.items.length} item(ns) e total ${order.total}.`,
+        after: orderAuditSnapshot(order),
+        meta: {
+          source: order.source,
+          deliveryMethod: order.deliveryMethod,
+          paymentPreference: order.paymentPreference,
+        },
+      });
       return sendJson(res, 201, { ok: true, order: publicOrder(order) });
     }
 
     if (req.method === 'PATCH') {
-    if (rejectCrossOrigin(req, res)) return;
+      if (rejectCrossOrigin(req, res)) return;
       const body = await readJsonBody(req);
       const protocol = cleanStr(body.protocol || body.id || (req.query && req.query.id), 40);
       if (!protocol) return sendJson(res, 400, { error: 'Protocolo obrigatório.' });
 
       const order = await getOrder(protocol);
       if (!order) return sendJson(res, 404, { error: 'Pedido não encontrado.' });
+      const beforeAudit = orderAuditSnapshot(order);
 
       // Cliente autenticado só pode cancelar o próprio pedido, antes da produção e sem pagamento.
       if (!admin) {
@@ -409,6 +456,16 @@ module.exports = async function handler(req, res) {
         order.cancelReason = cleanStr(body.reason, 300);
         order.updatedAt = nowIso();
         await saveOrder(order);
+        await recordAudit(req, {
+          actor: 'customer',
+          actorEmail: customer.email,
+          action: 'order.cancel',
+          entity: 'order',
+          entityId: order.protocol,
+          summary: `Pedido cancelado pelo cliente${order.cancelReason ? ': ' + order.cancelReason : '.'}`,
+          before: beforeAudit,
+          after: orderAuditSnapshot(order),
+        });
         return sendJson(res, 200, { ok: true, order: publicOrder(order) });
       }
 
@@ -635,6 +692,20 @@ module.exports = async function handler(req, res) {
 
       order.updatedAt = nowIso();
       await saveOrder(order);
+      const afterAudit = orderAuditSnapshot(order);
+      const changed = Object.keys(afterAudit).filter((key) => JSON.stringify(beforeAudit[key]) !== JSON.stringify(afterAudit[key]));
+      await recordAudit(req, {
+        actor: 'admin',
+        actorEmail: adminActorEmail(),
+        action: order.status === 'cancelado' && beforeAudit.status !== 'cancelado' ? 'order.cancel' : 'order.update',
+        entity: 'order',
+        entityId: order.protocol,
+        summary: changed.length
+          ? `Pedido atualizado pelo admin (${changed.join(', ')}).`
+          : 'Pedido salvo pelo admin sem alterações detectadas.',
+        before: beforeAudit,
+        after: afterAudit,
+      });
       return sendJson(res, 200, { ok: true, order: publicOrder(order, { admin: true }) });
     }
 

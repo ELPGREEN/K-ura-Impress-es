@@ -103,6 +103,9 @@
               <button class="admin-nav__item" id="tabBtnDocs" type="button" role="tab" aria-selected="false" aria-controls="tabDocs" tabindex="-1">
                 <span data-icon="doc"></span><span>Gerador de Documentos</span>
               </button>
+              <button class="admin-nav__item" id="tabBtnAudit" type="button" role="tab" aria-selected="false" aria-controls="tabAudit" tabindex="-1">
+                <span data-icon="shieldcheck"></span><span>Auditoria</span>
+              </button>
             </nav>
             <div class="admin-sidebar__foot">
               <span>Kōura Impressões</span>
@@ -709,6 +712,49 @@
           </div>
         </div><!-- /tabDocs -->
 
+        <div id="tabAudit" role="tabpanel" aria-labelledby="tabBtnAudit" tabindex="0" hidden>
+          <div class="admin-crm__head">
+            <div>
+              <span class="eyebrow"><span data-icon="shieldcheck"></span> Segurança</span>
+              <h1>Trilho de auditoria</h1>
+              <p class="account-muted">Registro cronológico de logins e alterações críticas em pedidos, catálogo, clientes e gastos. Somente leitura, com até 20.000 eventos.</p>
+            </div>
+            <div class="admin-order-actions">
+              <button type="button" class="btn btn--ghost btn--sm" id="refreshAuditBtn">Atualizar</button>
+              <button type="button" class="btn btn--ghost btn--sm" id="exportAuditBtn">Exportar CSV</button>
+            </div>
+          </div>
+          <div class="admin-toolbar">
+            <label class="field admin-search">
+              <span>Buscar</span>
+              <input type="search" id="auditSearch" placeholder="Protocolo, e-mail, ação, resumo…" autocomplete="off" />
+            </label>
+            <div class="admin-order-actions">
+              <label class="admin-field">
+                <span>Ação</span>
+                <select id="auditActionFilter" class="admin-status-select">
+                  <option value="">Todas</option>
+                </select>
+              </label>
+              <label class="admin-field">
+                <span>Entidade</span>
+                <select id="auditEntityFilter" class="admin-status-select">
+                  <option value="">Todas</option>
+                  <option value="admin">Admin</option>
+                  <option value="order">Pedido</option>
+                  <option value="catalog">Catálogo</option>
+                  <option value="customer">Cliente</option>
+                  <option value="expense">Gasto</option>
+                </select>
+              </label>
+            </div>
+          </div>
+          <p class="account-muted" id="auditSummary"></p>
+          <div id="auditList" class="audit-list" aria-live="polite">
+            <p class="account-muted">Carregando eventos…</p>
+          </div>
+        </div><!-- /tabAudit -->
+
         <div id="tabContacts" role="tabpanel" aria-labelledby="tabBtnContacts" tabindex="0" hidden>
           <div class="admin-crm__head">
             <div>
@@ -793,9 +839,9 @@
   <!-- Área de impressão: só o documento sai no PDF -->
   <div id="printRoot" aria-hidden="true"></div>
 
-  <script src="assets/js/config.js?v=20261225"></script>
-  <script src="assets/js/icons.js?v=20261225"></script>
-  <script src="assets/js/services.js?v=20261225"></script>
-  <script src="admin.js?v=20261225"></script>
+  <script src="assets/js/config.js?v=20261226"></script>
+  <script src="assets/js/icons.js?v=20261226"></script>
+  <script src="assets/js/services.js?v=20261226"></script>
+  <script src="admin.js?v=20261226"></script>
 </body>
 </html>

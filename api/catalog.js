@@ -1,6 +1,7 @@
 // api/catalog.js - Catálogo gerenciável (base estática + overrides no Redis)
-const { getAdminSession, readJsonBody, sendJson, rejectCrossOrigin } = require('./_lib/auth');
+const { getAdminSession, readJsonBody, sendJson, rejectCrossOrigin, normalizeEmail } = require('./_lib/auth');
 const { redisGet, redisSet, hasRedis } = require('./_lib/redis');
+const { recordAudit, pick } = require('./_lib/audit');
 const BASE_SERVICES = require('./_lib/catalog-base.json');
 
 const KEY = 'koura:catalog:items';
@@ -163,6 +164,17 @@ function isPubliclyVisible(item) {
   return Boolean(item && item.active !== false && item.hidden !== true && item.archived !== true);
 }
 
+function catalogAuditSnapshot(item) {
+  return pick(item, [
+    'id', 'name', 'category', 'price', 'unit', 'active', 'hidden',
+    'archived', 'featured', 'featuredOrder', 'image', 'icon', 'badge', 'base',
+  ]);
+}
+
+function adminActorEmail() {
+  return normalizeEmail(process.env.ADMIN_EMAIL || 'adm@koura.com');
+}
+
 function isWritableMethod(method) {
   return method === 'POST' || method === 'PATCH' || method === 'PUT' || method === 'DELETE';
 }
@@ -235,6 +247,16 @@ module.exports = async function handler(req, res) {
       if (idx !== -1) items[idx] = { ...items[idx], ...item, id };
       else items.push(item);
       await writeItems(items);
+      await recordAudit(req, {
+        actor: 'admin',
+        actorEmail: adminActorEmail(),
+        action: idx !== -1 ? 'catalog.update' : 'catalog.create',
+        entity: 'catalog',
+        entityId: id,
+        summary: `${idx !== -1 ? 'Item atualizado' : 'Item criado'}: ${item.name || id}.`,
+        before: existing ? catalogAuditSnapshot(existing) : null,
+        after: catalogAuditSnapshot(item),
+      });
       return sendJson(res, idx !== -1 ? 200 : 201, { ok: true, item });
     }
 
@@ -261,6 +283,16 @@ module.exports = async function handler(req, res) {
       if (idx === -1) items.push(item);
       else items[idx] = { ...items[idx], ...item, id };
       await writeItems(items);
+      await recordAudit(req, {
+        actor: 'admin',
+        actorEmail: adminActorEmail(),
+        action: 'catalog.update',
+        entity: 'catalog',
+        entityId: id,
+        summary: `Item atualizado: ${item.name || id}.`,
+        before: existing ? catalogAuditSnapshot(existing) : (base ? catalogAuditSnapshot(base) : null),
+        after: catalogAuditSnapshot(item),
+      });
       return sendJson(res, 200, { ok: true, item });
     }
 
@@ -274,11 +306,34 @@ module.exports = async function handler(req, res) {
 
       if (next.length === items.length) {
         // Restaurar um item base sem override é uma operação idempotente.
-        if (base) return sendJson(res, 200, { ok: true, restored: true, base: true });
+        if (base) {
+          await recordAudit(req, {
+            actor: 'admin',
+            actorEmail: adminActorEmail(),
+            action: 'catalog.restore',
+            entity: 'catalog',
+            entityId: id,
+            summary: `Item base restaurado ao padrão: ${base.name || id}.`,
+            before: null,
+            after: catalogAuditSnapshot(base),
+          });
+          return sendJson(res, 200, { ok: true, restored: true, base: true });
+        }
         return sendJson(res, 404, { error: 'Item não encontrado.' });
       }
 
       await writeItems(next);
+      const removed = items.find((i) => i.id === id) || null;
+      await recordAudit(req, {
+        actor: 'admin',
+        actorEmail: adminActorEmail(),
+        action: base ? 'catalog.restore' : 'catalog.delete',
+        entity: 'catalog',
+        entityId: id,
+        summary: `${base ? 'Override removido e item base restaurado' : 'Item removido'}: ${(removed && removed.name) || id}.`,
+        before: removed ? catalogAuditSnapshot(removed) : null,
+        after: base ? catalogAuditSnapshot(base) : null,
+      });
       return sendJson(res, 200, { ok: true, restored: Boolean(base) });
     }
 

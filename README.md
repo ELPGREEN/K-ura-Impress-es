@@ -209,6 +209,12 @@ Requer **Upstash Redis** + variáveis na Vercel: `KV_REST_API_URL`/`KV_REST_API_
 - Resposta inclui aliases: `id`, `customerPhone`, `customerEmail`, `amount`, `stage`, `serviceSummary`, `internalNote`, `lastWhatsAppAction`, `paymentStatusSimple` (unpaid/partial/paid) e `paymentMethod`.
 - `DELETE /api/auth` encerra a sessão do administrador (além do `POST {action:"logout"}`).
 
+### Auditoria e backup
+- **Trilho de auditoria**: `GET /api/audit` (somente admin) lê `koura:audit:v1` (lista append-only com teto de 20.000 eventos). Filtros: `q`, `action`, `entity`, `limit` (até 2000) e `format=csv` para exportação.
+- Eventos registrados: login e falha de login do admin, criação/edição/cancelamento de pedido, criação/edição/remoção/restauração de catálogo, criação/edição/exclusão/anonimização de cliente e criação/edição/exclusão de gasto. Cada evento guarda ator, e-mail, IP, data, resumo e antes/depois (campos sensíveis são omitidos).
+- **Aba Auditoria** no `/admin`: busca, filtros por ação/entidade, detalhe antes/depois e **Exportar CSV**.
+- **Backup completo**: `python3 tools/backup_snapshot.py` grava `koura-snapshot-AAAAmmdd-HHMMSS.json` com pedidos, clientes, catálogo (overrides + base), gastos, novidades, entregáveis e auditoria, valida a integridade e aplica retenção (`--keep`, padrão 14). `--verify ARQUIVO` valida um snapshot existente; `--gzip` compacta. O envio para destino externo (Blob/S3/Drive/repositório privado) e o cron ficam a cargo do job que executa o script.
+
 ### `/admin` — Financeiro e clientes
 - **Três dimensões por pedido**: pagamento (`unpaid/partial/paid`), funil (Novo → Aguardando Dados → Em Andamento → **Pronto** → Concluído/Cancelado) e **arquivamento** (com confirmação se houver saldo).
 - **Abas de fila**: Fila · Pagos · Não pagos · Arquivados.
@@ -219,7 +225,7 @@ Requer **Upstash Redis** + variáveis na Vercel: `KV_REST_API_URL`/`KV_REST_API_
 - **Por pedido**: **Serviço (R$)** e **Repasse/taxa oficial (R$)** separados; total = soma dos dois.
 - **Situação de pagamento**: **Não pago · Parcial/Sinal · Pago** (com **forma**: Pix, Dinheiro, Cartão ou Isento) e `paidAt` automático.
 - **Topo do painel**: recebido hoje, a receber, serviços/repasses do mês, despesas do mês, lucro líquido e **Exportar CSV**.
-- **Despesas**: `POST/GET/DELETE /api/expenses` em `koura:expenses:<AAAA-MM>` (data, categoria, descrição, valor).
+- **Despesas**: `POST/GET/PATCH/DELETE /api/expenses` em `koura:expenses:v1` (data, categoria, descrição, valor, forma de pagamento, observações; migra as chaves mensais antigas).
 - **Pedido manual**: botão “+ Novo pedido manual” (itens `qtd; descrição; valor`, valores e status) e **edição** de itens/contato em pedidos existentes.
 - **Entrega do pedido**: diálogo “Entregar/Editar entrega” (currículo, contrato, declaração, recibo, produto digital ou link) e botão **“Anexar ao pedido”** no gerador; o cliente abre o documento em `/conta` (HTML com CSP ou link).
 - **Checkout**: forma de pagamento (A combinar/Pix/Dinheiro/Cartão), entrega (WhatsApp/E-mail/Retirada) e observações são persistidas no pedido.
