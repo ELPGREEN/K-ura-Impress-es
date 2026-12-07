@@ -13,7 +13,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 INDEX = ROOT / "index.html"
-SITE = "https://koura-impressoes.vercel.app"
+SITE = "https://kouradigital.com"
 
 
 def esc(value: str) -> str:

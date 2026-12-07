@@ -3,4 +3,4 @@ Allow: /
 Disallow: /admin
 Disallow: /conta
 
-Sitemap: https://koura-impressoes.vercel.app/sitemap.xml
+Sitemap: https://kouradigital.com/sitemap.xml

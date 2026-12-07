@@ -14,7 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 INDEX = ROOT / "index.html"
 OUT = ROOT / "novidades.html"
-SITE = "https://koura-impressoes.vercel.app"
+SITE = "https://kouradigital.com"
 VERSION = "20261225"
 
 MAIN = r'''<main id="inicio" tabindex="-1">

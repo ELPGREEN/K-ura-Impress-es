@@ -4,7 +4,7 @@
 Requer credenciais do Redis (KV/Upstash) para verificar e limpar os dados de teste.
 Uso:
     KV_REST_API_URL=... KV_REST_API_TOKEN=... python3 tools/e2e_public.py
-    python3 tools/e2e_public.py --base https://koura-impressoes.vercel.app
+    python3 tools/e2e_public.py --base https://kouradigital.com
 """
 from __future__ import annotations
 
@@ -35,7 +35,7 @@ def load_env():
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--base", default="https://koura-impressoes.vercel.app")
+    ap.add_argument("--base", default="https://kouradigital.com")
     ap.add_argument("--keep", action="store_true", help="não apaga os dados de teste")
     args = ap.parse_args()
 

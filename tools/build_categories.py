@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parent.parent
 INDEX = ROOT / "index.html"
 SERVICES_JS = ROOT / "assets" / "js" / "services.js"
 BANNERS_HTML = ROOT / "banners" / "koura-banners.html"
-SITE_URL = "https://koura-impressoes.vercel.app"
+SITE_URL = "https://kouradigital.com"
 
 BANNERS_CSS_HREF = "banners/koura-banners.css"
 
