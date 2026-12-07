@@ -40,9 +40,9 @@ SINGLE_KEYS = [
     "koura:catalog:items",
     "koura:expenses:v1",
     "koura:news:v1",
-    "koura:audit:v1",
 ]
-REQUIRED_SECTIONS = ["orders", "customers", "catalog"]
+AUDIT_KEY = "koura:audit:v1"
+REQUIRED_SECTIONS = ["orders", "customers"]
 
 
 def rest(url: str, token: str, command: list):
@@ -124,9 +124,19 @@ def slug(prefix: str) -> str:
 def collect_singles(url, token):
     out = {}
     for key in SINGLE_KEYS:
+        if key == AUDIT_KEY:
+            continue
         value = parse(rest(url, token, ["GET", key]))
         if value is not None:
             out[key] = value
+    audit = rest(url, token, ["LRANGE", AUDIT_KEY, "0", "-1"]) or []
+    entries = []
+    for raw in audit:
+        item = parse(raw)
+        if item is not None:
+            entries.append(item)
+    if entries:
+        out[AUDIT_KEY] = entries
     return out
 
 
@@ -172,6 +182,8 @@ def verify(path: str) -> int:
         payload = json.load(f)
     counts = payload.get("counts") or {}
     missing = [s for s in REQUIRED_SECTIONS if not counts.get(s)]
+    if not counts.get("catalog") and not counts.get("catalogBase"):
+        missing.append("catalog")
     print(f"Arquivo: {path}")
     for key, value in counts.items():
         print(f"  {key}: {value}")
@@ -221,7 +233,6 @@ def main() -> None:
         "raw": {k: v for k, v in scanned.items() if k not in ("koura:customer:", "koura:catalog:", "koura:expense:", "koura:news:", "koura:audit:", "koura:deliverable:")},
     }
     counts = {k: (len(v) if hasattr(v, "__len__") else 1) for k, v in data.items()}
-    counts["catalog"] = (len(data["catalog"]) if hasattr(data["catalog"], "__len__") else 1) + len(catalog_base)
 
     stamp = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S")
     ext = ".json.gz" if args.gzip else ".json"

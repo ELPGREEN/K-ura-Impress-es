@@ -214,6 +214,7 @@ Requer **Upstash Redis** + variáveis na Vercel: `KV_REST_API_URL`/`KV_REST_API_
 - Eventos registrados: login e falha de login do admin, criação/edição/cancelamento de pedido, criação/edição/remoção/restauração de catálogo, criação/edição/exclusão/anonimização de cliente e criação/edição/exclusão de gasto. Cada evento guarda ator, e-mail, IP, data, resumo e antes/depois (campos sensíveis são omitidos).
 - **Aba Auditoria** no `/admin`: busca, filtros por ação/entidade, detalhe antes/depois e **Exportar CSV**.
 - **Backup completo**: `python3 tools/backup_snapshot.py` grava `koura-snapshot-AAAAmmdd-HHMMSS.json` com pedidos, clientes, catálogo (overrides + base), gastos, novidades, entregáveis e auditoria, valida a integridade e aplica retenção (`--keep`, padrão 14). `--verify ARQUIVO` valida um snapshot existente; `--gzip` compacta. O envio para destino externo (Blob/S3/Drive/repositório privado) e o cron ficam a cargo do job que executa o script.
+- **Restauração**: `tools/restore_snapshot.py ARQUIVO` roda em dry-run e mostra os totais; `--yes` grava (com `--only orders,customers,...` para limitar). Use um Redis de staging para o ensaio completo antes de restaurar em produção.
 
 ### `/admin` — Financeiro e clientes
 - **Três dimensões por pedido**: pagamento (`unpaid/partial/paid`), funil (Novo → Aguardando Dados → Em Andamento → **Pronto** → Concluído/Cancelado) e **arquivamento** (com confirmação se houver saldo).

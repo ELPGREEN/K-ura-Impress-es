@@ -10,7 +10,7 @@
 - [x] **Integridade de escrita (pedidos)**: modelo v3 com `koura:order:<protocolo>` + índice `koura:orders:index` (ZSET) e escrita atômica por Lua.
       Migração automática na primeira leitura (`koura:orders:migrated:v3`), sem apagar o `koura:orders:v2`.
       Script manual: `python3 tools/migrate_orders_v3.py` (idempotente; `--dry-run` disponível).
-- [x] **Backup**: `tools/backup_snapshot.py` exporta pedidos, clientes, catálogo (com base), gastos, novidades, entregáveis e auditoria em um JSON verificado (`--verify`), com retenção `--keep`. Falta agendar (cron) e enviar para destino externo.
+- [x] **Backup**: `tools/backup_snapshot.py` exporta pedidos, clientes, catálogo (com base), gastos, novidades, entregáveis e auditoria em um JSON verificado (`--verify`), com retenção `--keep`. `tools/restore_snapshot.py` faz dry-run e restaura por domínio (`--yes --only`). Falta agendar (cron), ensaiar restauração em staging e enviar para destino externo.
 - [x] Limite `MAX_ORDERS = 2000` removido (v3 não descarta pedidos).
 - [x] **Gastos & Lucro**: `api/expenses.js` usa `koura:expenses:v1` com GET/POST/PATCH/DELETE, categorias, forma de pagamento, observações, edição, exclusão, CSV e migração das chaves mensais antigas.
 - [x] Comparação Entradas × Saídas × Lucro líquido com filtro por mês, gráfico comparativo e breakdown por categoria.
