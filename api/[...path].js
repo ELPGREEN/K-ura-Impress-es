@@ -3,19 +3,20 @@
 // deixando espaço para novas rotas no plano Hobby da Vercel.
 const { sendJson } = require('./_lib/auth');
 
+// Requires estáticos: a Vercel precisa enxergar os arquivos para incluí-los no bundle.
 const ROUTES = {
-  audit: './_handlers/audit',
-  auth: './_handlers/auth',
-  catalog: './_handlers/catalog',
-  'customer-auth': './_handlers/customer-auth',
-  customers: './_handlers/customers',
-  expenses: './_handlers/expenses',
-  health: './_handlers/health',
-  images: './_handlers/images',
-  news: './_handlers/news',
-  orders: './_handlers/orders',
-  'print-orders': './_handlers/print-orders',
-  users: './_handlers/users',
+  audit: require('./_handlers/audit'),
+  auth: require('./_handlers/auth'),
+  catalog: require('./_handlers/catalog'),
+  'customer-auth': require('./_handlers/customer-auth'),
+  customers: require('./_handlers/customers'),
+  expenses: require('./_handlers/expenses'),
+  health: require('./_handlers/health'),
+  images: require('./_handlers/images'),
+  news: require('./_handlers/news'),
+  orders: require('./_handlers/orders'),
+  'print-orders': require('./_handlers/print-orders'),
+  users: require('./_handlers/users'),
 };
 
 function segmentsFromRequest(req) {
@@ -36,16 +37,8 @@ module.exports = async function handler(req, res) {
   const segments = segmentsFromRequest(req);
   const name = String(segments[0] || '').toLowerCase();
 
-  const loader = ROUTES[name];
-  if (!loader) return sendJson(res, 404, { error: 'Rota de API não encontrada.' });
-
-  let mod;
-  try {
-    mod = require(loader);
-  } catch (err) {
-    console.error('api router require', loader, err);
-    return sendJson(res, 500, { error: 'Erro interno.', detail: String((err && err.message) || err) });
-  }
+  const mod = ROUTES[name];
+  if (!mod) return sendJson(res, 404, { error: 'Rota de API não encontrada.' });
   const fn = typeof mod === 'function' ? mod : (mod && mod.default);
   if (typeof fn !== 'function') return sendJson(res, 500, { error: 'Rota de API inválida.' });
 
