@@ -2779,6 +2779,7 @@
     const btnNews = $('#tabBtnNews');
     const btnAudit = $('#tabBtnAudit');
     const btnTeam = $('#tabBtnTeam');
+    const btnHelp = $('#tabBtnHelp');
     if (btnOverview) btnOverview.addEventListener('click', () => showTab('overview'));
     if (btnFinance) btnFinance.addEventListener('click', () => showTab('finance'));
     if (btnOrders) btnOrders.addEventListener('click', () => showTab('orders'));
