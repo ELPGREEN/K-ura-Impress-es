@@ -132,6 +132,7 @@ As páginas públicas rodam em qualquer servidor estático, mas `/conta`, `/admi
 2. No projeto da Vercel: **Settings → Environment Variables** e cadastre `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`, `ADMIN_PASSWORD` e `AUTH_SECRET` (Production e Preview).
 3. Faça **Redeploy** para aplicar as variáveis.
 4. Rotas: `/` (loja), `/conta`, `/admin` (noindex), `/api/health` (status do Redis).
+5. APIs: todas as rotas `/api/*` entram por uma única function (`api/[...path].js`), que despacha para `api/_handlers/*.js`. Isso mantém o projeto longe do limite de 12 functions do plano Hobby e não muda nenhuma URL pública.
 5. Se preferir CLI: `vercel --prod` na pasta do projeto.
 
 ## Onde editar
@@ -220,7 +221,7 @@ Requer **Upstash Redis** + variáveis na Vercel: `KV_REST_API_URL`/`KV_REST_API_
 
 ### Equipe, papéis e permissões (RBAC)
 - **Administrador principal**: definido por `ADMIN_EMAIL`/`ADMIN_PASSWORD` na Vercel; não é armazenado no Redis e não pode ser excluído.
-- **Contas individuais**: `api/users.js` + `koura:admin:user:<email>` com nome, papel, senha (scrypt), ativo, `sessionVersion` e último acesso. Gerenciadas na aba **Equipe** (somente Administrador).
+- **Contas individuais**: `api/_handlers/users.js` + `koura:admin:user:<email>` com nome, papel, senha (scrypt), ativo, `sessionVersion` e último acesso. Gerenciadas na aba **Equipe** (somente Administrador).
 - **Papéis**:
   - **Administrador** — tudo, incluindo Equipe e Auditoria.
   - **Financeiro** — pedidos (leitura), valores/pagamentos, gastos e lucros.
@@ -299,7 +300,7 @@ Requer **Upstash Redis** + variáveis na Vercel: `KV_REST_API_URL`/`KV_REST_API_
 ### Página `/novidades` e admin
 - Página pública `novidades.html` (URL limpa `/novidades`) com **banner principal** e cards de **Propaganda / Novidade / Promoção**, mantendo o cabeçalho, rodapé e estilo do site.
 - Aba **Novidades & Banners** no `/admin`: editar o banner (selo, título, subtítulo, imagem, CTA WhatsApp/link, ativo) e criar/editar/pausar/arquivar/apagar publicações, com validade opcional e ordem.
-- API `api/news.js`: leitura pública em `koura:news:v1`; escrita somente admin (`401` sem sessão), validação de imagem/link e ocultação automática de pausados, arquivados e expirados. Sem conteúdo cadastrado, a página usa um fallback seguro da marca.
+- API `api/_handlers/news.js`: leitura pública em `koura:news:v1`; escrita somente admin (`401` sem sessão), validação de imagem/link e ocultação automática de pausados, arquivados e expirados. Sem conteúdo cadastrado, a página usa um fallback seguro da marca.
 
 ### `/admin` — Modelos & Gerador PDF (aba interna)
 - Acesso só após o login do admin (nada aparece na loja pública).
