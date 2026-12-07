@@ -230,6 +230,12 @@ Requer **Upstash Redis** + variáveis na Vercel: `KV_REST_API_URL`/`KV_REST_API_
 - **Revogação**: trocar senha, mudar papel ou desativar incrementa/invalida a sessão; o cookie carrega `sub`, `role` e `v` e é revalidado contra o Redis em cada requisição da equipe (fail-closed).
 - **Auditoria**: login/logout, falhas de login e CRUD de usuários registrados com o e-mail do ator.
 
+### SEO e compartilhamento (Open Graph / WhatsApp)
+- Cada página pública tem `title`, `meta description`, `canonical` (`https://kouradigital.com/...`), Open Graph e Twitter Card próprios.
+- Imagens OG em `assets/img/og/` (1200×630, JPG, < 100 KB) geradas por `python3 tools/build_og_images.py`; a home usa `og-koura.jpg`.
+- `/admin` e `/conta` continuam `noindex, nofollow`; `robots.txt` e `sitemap.xml` apontam para o domínio canônico.
+- O QA (`tools/qa_check.py`) valida metadados, unicidade da imagem, dimensões e peso, além do noindex das páginas privadas.
+
 ### `/admin` — Financeiro e clientes
 - **Três dimensões por pedido**: pagamento (`unpaid/partial/paid`), funil (Novo → Aguardando Dados → Em Andamento → **Pronto** → Concluído/Cancelado) e **arquivamento** (com confirmação se houver saldo).
 - **Abas de fila**: Fila · Pagos · Não pagos · Arquivados.

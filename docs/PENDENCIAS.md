@@ -97,7 +97,8 @@
 
 ## P2 — qualidade
 - [ ] Refatorar `admin.js` (≈2.200 linhas; dois módulos com `showTab`) em `finance.js`, `contacts.js`, `generator.js`.
-- [x] Checagem estática `python3 tools/qa_check.py` (sintaxe JS, HTML, links, arquivos críticos) e Lighthouse 100/100/100 (a11y, boas práticas, SEO).
+- [x] SEO/Open Graph por página: canonical, Twitter Card e imagens 1200×630 únicas para WhatsApp/Facebook/X; páginas privadas com `noindex`.
+- [x] Checagem estática `python3 tools/qa_check.py` (sintaxe JS, HTML, links, arquivos críticos, SEO/OG) e Lighthouse 100/100/100 (a11y, boas práticas, SEO).
 - [ ] Suíte E2E (Playwright) e testes da API com Redis real/em memória.
 - [x] Lighthouse na home: acessibilidade/boas práticas/SEO = 100. Ajustes de `aria-pressed` e painéis focáveis aplicados.
 - [ ] Teste real em Safari iOS/Chrome Android (320–480) e impressão A4 no diálogo do sistema.
