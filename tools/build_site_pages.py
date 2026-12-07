@@ -408,15 +408,15 @@ CONTATO = r'''<main id="inicio" tabindex="-1">
   </main>'''
 
 PAGES = [
-    ("categorias.html", "/categorias", "Categorias | Kōura Impressões", "Categorias de serviços da Kōura Impressões: Gov.br, documentos, empresa, impressão, digital e acessórios.", CATEGORIAS),
-    ("servicos.html", "/servicos", "Serviços e preços | Kōura Impressões", "Catálogo completo da Kōura Impressões: currículo, Gov.br, passaporte, MEI, certidões, contratos e impressão.", SERVICOS),
-    ("como-funciona.html", "/como-funciona", "Como funciona | Kōura Impressões", "Veja como funciona o atendimento da Kōura Impressões em 3 passos, documentos, prazos e pagamento.", COMO_FUNCIONA),
-    ("sobre.html", "/sobre", "Sobre | Kōura Impressões", "Conheça a Kōura Impressões, a nova fase da R&B Copiadora: atendimento humano, documentos e impressão.", SOBRE),
-    ("contato.html", "/contato", "Contato | Kōura Impressões", "Fale com a Kōura Impressões pelo WhatsApp +55 11 99542-5863, das 09:00 às 13:00.", CONTATO),
+    ("categorias.html", "/categorias", "Categorias | Kōura Impressões", "Categorias de serviços da Kōura Impressões: Gov.br, documentos, empresa, impressão, digital e acessórios.", "og-categorias.jpg", CATEGORIAS),
+    ("servicos.html", "/servicos", "Serviços e preços | Kōura Impressões", "Catálogo completo da Kōura Impressões: currículo, Gov.br, passaporte, MEI, certidões, contratos e impressão.", "og-servicos.jpg", SERVICOS),
+    ("como-funciona.html", "/como-funciona", "Como funciona | Kōura Impressões", "Veja como funciona o atendimento da Kōura Impressões em 3 passos, documentos, prazos e pagamento.", "og-como-funciona.jpg", COMO_FUNCIONA),
+    ("sobre.html", "/sobre", "Sobre | Kōura Impressões", "Conheça a Kōura Impressões, a nova fase da R&B Copiadora: atendimento humano, documentos e impressão.", "og-sobre.jpg", SOBRE),
+    ("contato.html", "/contato", "Contato | Kōura Impressões", "Fale com a Kōura Impressões pelo WhatsApp +55 11 99542-5863, das 09:00 às 13:00.", "og-contato.jpg", CONTATO),
 ]
 
 
-def build_page(src: str, filename: str, route: str, title: str, description: str, main_html: str) -> str:
+def build_page(src: str, filename: str, route: str, title: str, description: str, og_image: str, main_html: str) -> str:
     start = src.index('<main id="inicio"')
     end = src.index("</main>", start) + len("</main>")
     before, after = src[:start], src[end:]
@@ -439,6 +439,11 @@ def build_page(src: str, filename: str, route: str, title: str, description: str
     before = re.sub(r'(<meta property="og:url" content=")[^"]*(")', rf'\1{SITE}{route}\2', before, count=1)
     before = re.sub(r'(<meta name="twitter:title" content=")[^"]*(")', rf'\1{esc(title)}\2', before, count=1)
     before = re.sub(r'(<meta name="twitter:description" content=")[^"]*(")', rf'\1{esc(description)}\2', before, count=1)
+    og_url = f"{SITE}/assets/img/og/{og_image}"
+    before = re.sub(r'(<meta property="og:image" content=")[^"]*(")', rf'\1{og_url}\2', before, count=1)
+    before = re.sub(r'(<meta name="twitter:image" content=")[^"]*(")', rf'\1{og_url}\2', before, count=1)
+    before = re.sub(r'(<meta property="og:image:alt" content=")[^"]*(")', rf'\1{esc(title)}\2', before, count=1)
+    before = re.sub(r'(<meta name="twitter:image:alt" content=")[^"]*(")', rf'\1{esc(title)}\2', before, count=1)
 
     # Remove o aria-current da home e marca a rota atual.
     before = before.replace(' aria-current="page"', "")
@@ -452,9 +457,9 @@ def build_page(src: str, filename: str, route: str, title: str, description: str
 
 def main() -> None:
     src = INDEX.read_text(encoding="utf-8")
-    for filename, route, title, description, main_html in PAGES:
+    for filename, route, title, description, og_image, main_html in PAGES:
         out = ROOT / filename
-        out.write_text(build_page(src, filename, route, title, description, main_html), encoding="utf-8")
+        out.write_text(build_page(src, filename, route, title, description, og_image, main_html), encoding="utf-8")
         print(f"gerado {filename}")
 
 

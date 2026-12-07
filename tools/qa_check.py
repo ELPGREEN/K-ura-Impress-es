@@ -30,7 +30,7 @@ REQUIRED = [
     "index.html","conta.html","admin.html","novidades.html","privacidade.html","termos.html","sitemap.xml","robots.txt","vercel.json",
     "api/auth.js","api/customer-auth.js","api/orders.js","api/expenses.js","api/customers.js","api/health.js","api/catalog.js","api/news.js","api/audit.js",
     "api/_lib/audit.js","api/users.js","api/_lib/users.js","api/_lib/rbac.js",
-    "api/_lib/catalog-base.json","tools/build_catalog_base.py","tools/backup_snapshot.py","tools/restore_snapshot.py",
+    "api/_lib/catalog-base.json","tools/build_catalog_base.py","tools/build_og_images.py","tools/backup_snapshot.py","tools/restore_snapshot.py",
     "banners/koura-banners.css","templates/INDEX.md","docs/PENDENCIAS.md",
 ]
 
@@ -124,6 +124,64 @@ def check_required():
     print("• Arquivos críticos:", "OK" if ok else "FALHAS")
     return ok
 
+def check_social_meta():
+    """Valida SEO/Open Graph das páginas públicas e o noindex das privadas."""
+    site = "https://kouradigital.com"
+    private = {"admin.html", "conta.html"}
+    required = [
+        "description", "og:title", "og:description", "og:image",
+        "og:image:width", "og:image:height", "og:url", "twitter:card",
+        "twitter:image", "canonical",
+    ]
+    ok = True
+    used = {}
+    for f in sorted(glob.glob("*.html")):
+        src = open(f, encoding="utf-8").read()
+        if f in private:
+            if not re.search(r'<meta name="robots" content="[^"]*noindex', src):
+                print(f"  ✗ {f}: página privada sem noindex"); ok = False
+            continue
+        missing = []
+        for key in required:
+            if key == "canonical":
+                if not re.search(r'<link rel="canonical" href="https?://[^"]+"', src):
+                    missing.append(key)
+                continue
+            pattern = (rf'<meta property="{re.escape(key)}" content="([^"]*)"'
+                       if key.startswith("og:")
+                       else rf'<meta name="{re.escape(key)}" content="([^"]*)"')
+            if not re.search(pattern, src):
+                missing.append(key)
+        if missing:
+            print(f"  ✗ {f}: meta ausente -> {', '.join(missing)}"); ok = False
+            continue
+        img = re.search(r'<meta property="og:image" content="([^"]+)"', src)
+        img = img.group(1) if img else ""
+        if not img.startswith(site + "/assets/img/"):
+            print(f"  ✗ {f}: og:image não é URL absoluta do site ({img})"); ok = False
+            continue
+        local = img.replace(site + "/", "")
+        if not os.path.exists(local):
+            print(f"  ✗ {f}: og:image local ausente ({local})"); ok = False
+            continue
+        size = os.path.getsize(local)
+        if size > 600 * 1024:
+            print(f"  ✗ {f}: og:image acima de 600 KB ({size // 1024} KB)"); ok = False
+        if local in used:
+            print(f"  ✗ {f}: og:image repetida com {used[local]}"); ok = False
+        used[local] = f
+        try:
+            from PIL import Image
+            with Image.open(local) as im:
+                if im.size != (1200, 630):
+                    print(f"  ✗ {f}: og:image {im.size} (esperado 1200x630)"); ok = False
+        except ImportError:
+            pass
+        except Exception as exc:
+            print(f"  ✗ {f}: og:image inválida ({exc})"); ok = False
+    print("• SEO/Open Graph:", "OK" if ok else "FALHAS")
+    return ok
+
 def check_catalog_sync():
     """Garante que o JSON usado pelas APIs tem os mesmos serviços da loja."""
     base_file = "api/_lib/catalog-base.json"
@@ -152,7 +210,7 @@ def check_catalog_sync():
 
 def main():
     print("== QA Kōura Impressões ==")
-    results = [check_js(), check_html(), check_links(), check_required(), check_catalog_sync()]
+    results = [check_js(), check_html(), check_links(), check_required(), check_social_meta(), check_catalog_sync()]
     ok = all(results)
     print("RESULTADO:", "TUDO OK" if ok else "FALHAS ENCONTRADAS")
     sys.exit(0 if ok else 1)
