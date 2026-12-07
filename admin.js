@@ -787,10 +787,17 @@
       cancel: 'Cancelamento', due: 'Previsão', tracking: 'Rastreio', deliverable: 'Documento',
     };
     const payLabels = { unpaid: 'Não pago', partial: 'Parcial', paid: 'Pago' };
+    const dateOnly = (v) => {
+      if (!v) return '—';
+      const d = new Date(`${v}T12:00:00`);
+      return Number.isNaN(d.getTime()) ? String(v) : d.toLocaleDateString('pt-BR');
+    };
     const rows = list.slice().reverse().slice(0, 12).map((e) => {
       let detail = labels[e.type] || 'Atualização';
-      if (e.type === 'due') {
-        detail = `Previsão: ${e.from || '—'} → ${e.to || '—'}`;
+      if (e.type === 'created') {
+        detail = 'Pedido recebido';
+      } else if (e.type === 'due') {
+        detail = `Previsão: ${dateOnly(e.from)} → ${dateOnly(e.to)}`;
       } else if (e.type === 'payment') {
         detail += `: ${payLabels[e.from] || e.from || '—'} → ${payLabels[e.to] || e.to || '—'}`;
       } else if (e.from || e.to) {
