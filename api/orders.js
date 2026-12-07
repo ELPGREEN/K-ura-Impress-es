@@ -359,13 +359,55 @@ module.exports = async function handler(req, res) {
 
     if (req.method === 'PATCH') {
     if (rejectCrossOrigin(req, res)) return;
-      if (!admin) return sendJson(res, 401, { error: 'Acesso restrito ao administrador.' });
       const body = await readJsonBody(req);
       const protocol = cleanStr(body.protocol || body.id || (req.query && req.query.id), 40);
       if (!protocol) return sendJson(res, 400, { error: 'Protocolo obrigatório.' });
 
       const order = await getOrder(protocol);
       if (!order) return sendJson(res, 404, { error: 'Pedido não encontrado.' });
+
+      // Cliente autenticado só pode cancelar o próprio pedido, antes da produção e sem pagamento.
+      if (!admin) {
+        if (!(customer && customer.email)) {
+          return sendJson(res, 401, { error: 'Não autenticado.' });
+        }
+        const action = cleanStr(body.action, 20);
+        if (action !== 'cancel') {
+          return sendJson(res, 403, { error: 'Ação não permitida.' });
+        }
+        const email = normalizeEmail(customer.email);
+        let profilePhone = '';
+        try {
+          const raw = await redisGet(`koura:customer:${email}`);
+          if (raw) {
+            const c = typeof raw === 'string' ? JSON.parse(raw) : raw;
+            profilePhone = String(c.whatsapp || '').replace(/\D/g, '').replace(/^55/, '');
+          }
+        } catch { profilePhone = ''; }
+        const orderPhone = String(order.whatsapp || '').replace(/\D/g, '').replace(/^55/, '');
+        const owns = normalizeEmail(order.email) === email || Boolean(profilePhone && orderPhone && orderPhone === profilePhone);
+        if (!owns) return sendJson(res, 404, { error: 'Pedido não encontrado.' });
+
+        if (order.status === 'cancelado') {
+          return sendJson(res, 200, { ok: true, alreadyCanceled: true, order: publicOrder(order) });
+        }
+        const CUSTOMER_CANCELABLE = ['recebido', 'aguardando_documentos'];
+        if (!CUSTOMER_CANCELABLE.includes(order.status)) {
+          return sendJson(res, 409, { error: 'Este pedido já entrou em produção. Fale com a gente pelo WhatsApp para cancelar.' });
+        }
+        const payGroup = paymentGroup(normalizePayment(order.paymentStatus).status);
+        if (payGroup !== 'unpaid') {
+          return sendJson(res, 409, { error: 'Há pagamento registrado neste pedido. Fale com a gente pelo WhatsApp para solicitar o cancelamento e eventual reembolso.' });
+        }
+
+        order.status = 'cancelado';
+        order.canceledAt = nowIso();
+        order.canceledBy = 'customer';
+        order.updatedAt = nowIso();
+        await saveOrder(order);
+        return sendJson(res, 200, { ok: true, order: publicOrder(order) });
+      }
+
       const beforeFinance = {
         serviceValue: order.serviceValue,
         officialFee: order.officialFee,

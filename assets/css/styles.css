@@ -215,6 +215,7 @@ button { cursor: pointer; }
 .btn:hover { transform: translateY(-2px); color: var(--btn-fg); }
 .btn:active { transform: translateY(0); }
 .btn .icon { width: 19px; height: 19px; }
+.btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
 
 .btn--primary {
     --btn-bg: var(--gold-700);
@@ -235,6 +236,13 @@ button { cursor: pointer; }
     --btn-border: var(--line-strong);
 }
 .btn--ghost:hover { --btn-bg: var(--gold-soft); --btn-border: var(--emerald-500); }
+
+.btn--danger-ghost {
+    --btn-bg: transparent;
+    --btn-fg: #b42318;
+    --btn-border: rgba(180, 35, 24, 0.28);
+}
+.btn--danger-ghost:hover { --btn-bg: #fdf2f2; --btn-border: rgba(180, 35, 24, 0.55); }
 
 .btn--whatsapp {
     --btn-bg: var(--whatsapp);

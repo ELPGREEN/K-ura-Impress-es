@@ -108,6 +108,15 @@
     return 'https://wa.me/' + KOURA_WA + '?text=' + encodeURIComponent(text);
   }
 
+  const CANCELABLE_STATUSES = ['recebido', 'aguardando_documentos'];
+  const PAID_STATUSES = ['partial', 'paid', 'sinal_50', 'pago_pix', 'pago_dinheiro', 'pago_cartao', 'isento'];
+
+  function canCustomerCancel(order) {
+    if (!order) return false;
+    if (!CANCELABLE_STATUSES.includes(order.status || 'recebido')) return false;
+    return !PAID_STATUSES.includes(String(order.paymentStatus || 'unpaid'));
+  }
+
   async function api(url, options = {}) {
     const res = await fetch(url, {
       headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
@@ -264,6 +273,22 @@
           }
         });
       });
+      $$('.js-cancel-order', ordersList).forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const proto = btn.getAttribute('data-protocol');
+          if (!proto) return;
+          if (!window.confirm(`Cancelar o pedido ${proto}? Essa ação não pode ser desfeita.`)) return;
+          btn.disabled = true;
+          try {
+            await api('/api/orders', { method: 'PATCH', body: JSON.stringify({ protocol: proto, action: 'cancel' }) });
+            showAlert(`Pedido ${proto} cancelado com sucesso.`, 'success');
+            await loadOrders();
+          } catch (err) {
+            btn.disabled = false;
+            showAlert(err.message || 'Não foi possível cancelar o pedido.', 'error');
+          }
+        });
+      });
     } catch (err) {
       ordersList.innerHTML = `<p class="account-muted">Erro ao carregar pedidos: ${escapeHtml(err.message)}</p>`;
     }
@@ -315,6 +340,7 @@
           <div class="order-card__actions">
             <a class="btn btn--whatsapp btn--sm" href="${protocolWaLink(order)}" target="_blank" rel="noopener">Enviar documentos / Pix</a>
             <button type="button" class="btn btn--ghost btn--sm js-reorder" data-items="${itemsAttr}">Refazer pedido</button>
+            ${canCustomerCancel(order) ? `<button type="button" class="btn btn--danger-ghost btn--sm js-cancel-order" data-protocol="${escapeHtml(order.protocol)}">Cancelar pedido</button>` : ''}
           </div>
         </div>
       </article>`;
