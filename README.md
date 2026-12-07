@@ -236,6 +236,11 @@ Requer **Upstash Redis** + variáveis na Vercel: `KV_REST_API_URL`/`KV_REST_API_
 - `/admin` e `/conta` continuam `noindex, nofollow`; `robots.txt` e `sitemap.xml` apontam para o domínio canônico.
 - O QA (`tools/qa_check.py`) valida metadados, unicidade da imagem, dimensões e peso, além do noindex das páginas privadas.
 
+### Calculadora de impressão (`/calculadora`)
+- Estima papel, cor, frente/verso, páginas, cópias e acabamento; mostra total, valor por página/cópia e leva o resumo para o WhatsApp.
+- Tabela de preços editável em `assets/js/calculadora.js` (`PRINT_PRICES`); o valor final é confirmado no atendimento.
+- Página com canonical, Open Graph próprio e link no menu/rodapé.
+
 ### Planilhas internas e referências do HD
 - **Produção:** `planilhas/` contém cinco modelos próprios (estoque, ordens de serviço, contas a receber, fluxo de caixa e DRE), gerados por `python3 tools/build_planilhas.py`.
 - **Referência local:** `referencia-hd/` guarda a seleção legível do HD externo (documentos-base, planilhas internas/MEI e lógica de cálculo) e está **ignorada pelo Git**. O inventário completo fica em `referencia-hd/INVENTARIO.md`.
