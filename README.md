@@ -314,13 +314,14 @@ Depois de publicar, atualize:
 
 - O domínio nos textos e no `og:image`, se necessário.
 - O link do WhatsApp (já está em `config.js`).
-- O e-mail e o Instagram, se forem criados.
+- O e-mail e o Instagram (Instagram já configurado em `config.js`).
 
 ## Antes de divulgar — checklist
 
 - [ ] Confirmar os preços e os itens marcados como **Consultar**.
 - [ ] Informar CNPJ e endereço, caso queira exibi-los no rodapé.
-- [ ] Criar e-mail profissional e Instagram (opcional).
+- [x] Instagram criado e configurado (`https://www.instagram.com/kouraimpressoes`).
+- [ ] Criar e-mail profissional.
 - [ ] Revisar os textos de prazo e formas de pagamento.
 - [ ] Testar o botão do WhatsApp em celular e desktop.
 - [ ] Cadastrar a empresa no **Google Meu Negócio** com o mesmo nome e telefone.

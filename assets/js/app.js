@@ -79,6 +79,15 @@
         if (CFG.email) el.setAttribute("href", "mailto:" + CFG.email);
       } else if (key === "mapsLink") {
         el.setAttribute("href", CFG.mapsUrl || "#");
+      } else if (key === "instagramLink") {
+        const item = el.closest(".contact__item");
+        if (!CFG.instagram) {
+          if (item) item.hidden = true;
+          return;
+        }
+        el.setAttribute("href", CFG.instagram);
+        el.setAttribute("target", "_blank");
+        el.setAttribute("rel", "noopener");
       } else {
         el.textContent = value;
       }

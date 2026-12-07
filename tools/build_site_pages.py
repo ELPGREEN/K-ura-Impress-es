@@ -353,6 +353,10 @@ CONTATO = r'''<main id="inicio" tabindex="-1">
               <div><strong>WhatsApp</strong><a class="js-wa" href="#" target="_blank" rel="noopener" data-bind="phone">(11) 99542-5863</a></div>
             </div>
             <div class="contact__item">
+              <span data-icon="instagram"></span>
+              <div><strong>Instagram</strong><a href="https://www.instagram.com/kouraimpressoes" target="_blank" rel="noopener" data-bind="instagramLink">@kouraimpressoes</a></div>
+            </div>
+            <div class="contact__item">
               <span data-icon="info"></span>
               <div><strong>Atendimento</strong><span data-bind="address">Atendimento exclusivo via WhatsApp</span></div>
             </div>

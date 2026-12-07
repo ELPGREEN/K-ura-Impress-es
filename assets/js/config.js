@@ -20,7 +20,7 @@ window.SITE_CONFIG = {
 
   address: "Atendimento exclusivo via WhatsApp",
   hours: "09:00 às 13:00 · atendimento exclusivo via WhatsApp",
-  instagram: "",
+  instagram: "https://www.instagram.com/kouraimpressoes",
   mapsUrl: "",
 
   // Aviso da transição de marca (aparece na barra superior e no rodapé)
