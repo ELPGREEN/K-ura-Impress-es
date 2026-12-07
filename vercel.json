@@ -41,6 +41,10 @@
     {
       "source": "/calculadora",
       "destination": "/calculadora.html"
+    },
+    {
+      "source": "/livraria",
+      "destination": "/livraria.html"
     }
   ],
   "headers": [

@@ -2461,6 +2461,23 @@
               <small id="catalogIconPreview" aria-hidden="true"></small>
             </label>
           </div>
+          <div id="catalogBookFields" class="catalog-book-fields" hidden>
+            <p class="account-muted">Campos da livraria física. Preencha preço, condição e estoque para o livro aparecer disponível.</p>
+            <div class="docgen__row">
+              <label class="field"><span>Condição do exemplar</span>
+                <select name="condition">
+                  <option value="a-confirmar" ${item && item.condition === 'a-confirmar' ? 'selected' : ''}>A confirmar</option>
+                  <option value="novo" ${item && item.condition === 'novo' ? 'selected' : ''}>Novo</option>
+                  <option value="usado" ${item && item.condition === 'usado' ? 'selected' : ''}>Usado</option>
+                </select>
+              </label>
+              <label class="field"><span>Estoque físico</span><input type="number" name="stock" min="0" max="100000" step="1" value="${item && item.stock != null ? item.stock : 0}" /></label>
+            </div>
+            <div class="docgen__row">
+              <label class="field"><span>SKU</span><input type="text" name="sku" maxlength="40" value="${item ? escapeHtml(item.sku || '') : ''}" placeholder="LIV-001" /></label>
+              <label class="field"><span>Localização</span><input type="text" name="location" maxlength="80" value="${item ? escapeHtml(item.location || '') : ''}" placeholder="Prateleira A3" /></label>
+            </div>
+          </div>
           <label class="field"><span>Resumo curto</span><input type="text" name="short" maxlength="160" value="${item ? escapeHtml(item.short || '') : ''}" placeholder="Aparece no card da loja." /></label>
           <label class="field"><span>Descrição</span><textarea name="desc" rows="3" maxlength="600">${item ? escapeHtml(item.desc || '') : ''}</textarea></label>
           <label class="field"><span>Itens necessários (um por linha)</span><textarea name="details" rows="3">${escapeHtml(details)}</textarea></label>
@@ -2498,6 +2515,12 @@
         </form>
       </div>`;
     const form = document.getElementById('catalogForm');
+    const bookFields = document.getElementById('catalogBookFields');
+    const syncBookFields = () => {
+      if (bookFields) bookFields.hidden = form.category.value !== 'livros';
+    };
+    form.category.addEventListener('change', syncBookFields);
+    syncBookFields();
     const imageInput = form.image;
     const imagePick = document.getElementById('catalogImagePick');
     const preview = document.getElementById('catalogImagePreview');
@@ -2587,6 +2610,13 @@
         archived: status === 'archived',
         base: item ? Boolean(item.base) : false,
       };
+      if (form.category.value === 'livros') {
+        payload.book = true;
+        payload.condition = form.condition.value;
+        payload.stock = form.stock.value === '' ? 0 : Number(form.stock.value);
+        payload.sku = form.sku.value.trim();
+        payload.location = form.location.value.trim();
+      }
       if (item) payload.id = item.id;
       try {
         await api('/api/catalog', { method: 'POST', body: JSON.stringify(payload) });

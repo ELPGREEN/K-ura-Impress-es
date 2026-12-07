@@ -12,3 +12,7 @@ node_modules/
 # Referências locais do HD externo (não versionar)
 referencia-hd/
 backups/
+
+# Biblioteca: PDFs de referência não são versionados nem publicados
+biblioteca/referencias/
+biblioteca/**/*.pdf

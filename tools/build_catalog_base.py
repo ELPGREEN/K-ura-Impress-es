@@ -17,6 +17,7 @@ import esprima
 ROOT = Path(__file__).resolve().parent.parent
 SERVICES_JS = ROOT / "assets" / "js" / "services.js"
 OUT = ROOT / "api" / "_lib" / "catalog-base.json"
+BOOKS = ROOT / "api" / "_lib" / "books-base.json"
 
 
 def literal(node):
@@ -59,6 +60,12 @@ def main() -> None:
 
     if not isinstance(services, list) or not services:
         raise SystemExit("window.SERVICES não encontrado em services.js")
+
+    if BOOKS.exists():
+        books = json.loads(BOOKS.read_text(encoding="utf-8"))
+        if not isinstance(books, list):
+            raise SystemExit("api/_lib/books-base.json inválido")
+        services = services + books
 
     ids = [item.get("id") for item in services]
     if len(ids) != len(set(ids)):

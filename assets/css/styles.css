@@ -4997,3 +4997,46 @@ body.is-auth-screen .portal-actions { margin-left: auto; }
 .upload-row input[type="file"], .upload-box input[type="file"] { font: inherit; font-size: .8rem; color: #35514d; max-width: 100%; }
 .upload-status { min-height: 16px; font-size: .76rem; font-weight: 700; color: #0f6b5c; }
 .upload-box { margin: 4px 0 8px; }
+
+/* ---------- Livraria ---------- */
+.book-toolbar { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 18px; }
+.book-toolbar .search { max-width: 520px; }
+.book-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
+.book-chip { border: 1px solid var(--line-strong); background: #fff; color: var(--ink-2); border-radius: 999px; padding: 8px 14px; font: inherit; font-size: .82rem; font-weight: 700; cursor: pointer; transition: all .18s ease; }
+.book-chip span { margin-left: 4px; font-size: .72rem; color: var(--muted); }
+.book-chip:hover { border-color: var(--gold); color: var(--emerald-700); }
+.book-chip.is-active { background: var(--emerald-700); border-color: var(--emerald-700); color: #fff; }
+.book-chip.is-active span { color: rgba(255,255,255,.72); }
+.book-count-row { display: flex; justify-content: space-between; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 18px; }
+.book-count { margin: 0; font-size: .82rem; font-weight: 800; color: var(--emerald-700); }
+.book-note { display: inline-flex; align-items: center; gap: 7px; font-size: .76rem; color: var(--muted); }
+.book-note .icon { width: 16px; height: 16px; }
+.book-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 18px; }
+.book-card { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 14px; background: #fff; overflow: hidden; transition: transform .2s ease, box-shadow .2s ease; }
+.book-card:hover { transform: translateY(-4px); box-shadow: 0 24px 50px -34px rgba(10,61,53,.4); }
+.book-card__cover { position: relative; aspect-ratio: 7 / 10; background: var(--emerald-900); overflow: hidden; }
+.book-card__cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.book-card__cat, .book-card__condition { position: absolute; top: 10px; left: 10px; max-width: calc(100% - 20px); padding: 4px 8px; border-radius: 999px; font-size: .62rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
+.book-card__cat { background: rgba(7,44,39,.86); color: #fff; }
+.book-card__condition { top: auto; bottom: 10px; background: rgba(233,167,38,.94); color: #2a1f0f; }
+.book-card__body { display: flex; flex-direction: column; gap: 4px; padding: 14px; flex: 1; }
+.book-card__body h3 { margin: 0; font-size: .95rem; line-height: 1.3; color: var(--emerald-900); }
+.book-card__author { margin: 0; font-size: .8rem; font-weight: 700; color: var(--emerald-700); }
+.book-card__meta { margin: 0 0 8px; font-size: .72rem; color: var(--muted); line-height: 1.4; }
+.book-card__foot { margin-top: auto; display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; padding-top: 10px; border-top: 1px solid var(--line); }
+.book-card__foot strong { display: block; font-size: .92rem; color: var(--emerald-900); }
+.book-card__foot small { display: block; margin-top: 2px; font-size: .68rem; color: var(--muted); }
+.book-card__add { white-space: nowrap; }
+.book-empty { padding: 34px 0; text-align: center; color: var(--muted); }
+@media (max-width: 560px) {
+  .book-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .book-card__body { padding: 11px; }
+  .book-card__body h3 { font-size: .86rem; }
+  .book-card__foot { flex-direction: column; align-items: stretch; }
+  .book-card__foot .btn { width: 100%; justify-content: center; }
+}
+@media (max-width: 380px) { .book-grid { grid-template-columns: 1fr; } }
+
+/* ---------- Admin: campos da livraria ---------- */
+.catalog-book-fields { display: grid; gap: 10px; padding: 12px; border: 1px dashed #d8c79f; border-radius: 12px; background: #fffdf7; }
+.catalog-book-fields .docgen__row { margin: 0; }

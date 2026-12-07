@@ -56,6 +56,16 @@ window.CATEGORIES = [
     image: "assets/img/services/acessorios.webp",
     page: "produtos-e-acessorios.html",
     desc: "Carregadores, fones, pen drives e acessórios para o seu dia a dia, com orientação na escolha."
+  },
+  {
+    id: "livros",
+    name: "Livraria",
+    short: "Livros físicos selecionados",
+    icon: "book",
+    image: "biblioteca/capas/livro-as-48-leis-do-poder.jpg",
+    page: "livraria.html",
+    desc: "Livros físicos de psicologia, espiritualidade, desenvolvimento pessoal, finanças e filosofia. Consulte condição e disponibilidade pelo WhatsApp.",
+    hidden: true
   }
 ];
 
@@ -525,3 +535,5 @@ window.SERVICES = [
     details: ["4 planilhas em XLSX", "Sem macros", "Controle de estoque e CMV", "Uma rodada de ajustes"]
   },
 ];
+
+window.SERVICES = window.SERVICES.concat(window.LIVRARIA_BOOKS || []);

@@ -6,7 +6,7 @@ const { authorize, hasCap } = require('../_lib/rbac');
 const BASE_SERVICES = require('../_lib/catalog-base.json');
 
 const KEY = 'koura:catalog:items';
-const CATEGORIES = ['gov', 'docs', 'emp', 'impressao', 'digital', 'produtos'];
+const CATEGORIES = ['gov', 'docs', 'emp', 'impressao', 'digital', 'produtos', 'livros'];
 const MAX_ITEMS = 500;
 const ICON_RE = /^[a-z0-9-]{1,40}$/i;
 
@@ -90,6 +90,15 @@ function normalizeItem(body) {
   if (iconRaw && !ICON_RE.test(iconRaw)) return { error: 'Ícone inválido.' };
   const icon = iconRaw || 'star';
 
+  const book = body.category === 'livros' || toBool(body.book);
+  const stockNumber = toNumber(body.stock);
+  if (stockNumber !== null && (!Number.isFinite(stockNumber) || stockNumber < 0 || stockNumber > 100000)) {
+    return { error: 'Estoque inválido.' };
+  }
+  const stock = stockNumber === null ? 0 : Math.round(stockNumber);
+  const conditionRaw = cleanStr(body.condition, 20).toLowerCase();
+  const condition = ['novo', 'usado', 'a-confirmar'].includes(conditionRaw) ? conditionRaw : 'a-confirmar';
+
   const featuredOrderNumber = toNumber(body.featuredOrder);
   if (featuredOrderNumber !== null && (!Number.isFinite(featuredOrderNumber) || featuredOrderNumber < 0 || featuredOrderNumber > 999)) {
     return { error: 'Ordem de destaque inválida (0 a 999).' };
@@ -116,6 +125,11 @@ function normalizeItem(body) {
       hidden: toBool(body.hidden),
       archived: toBool(body.archived),
       base: toBool(body.base),
+      book,
+      stock,
+      condition,
+      sku: cleanStr(body.sku, 40),
+      location: cleanStr(body.location, 80),
       updatedAt: new Date().toISOString(),
     },
   };
@@ -169,6 +183,7 @@ function catalogAuditSnapshot(item) {
   return pick(item, [
     'id', 'name', 'category', 'price', 'unit', 'active', 'hidden',
     'archived', 'featured', 'featuredOrder', 'image', 'icon', 'badge', 'base',
+    'book', 'stock', 'condition', 'sku', 'author', 'publisher', 'isbn', 'pages',
   ]);
 }
 

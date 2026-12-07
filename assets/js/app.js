@@ -19,7 +19,8 @@
     emp: "Empresarial",
     impressao: "Impressão",
     digital: "Digital",
-    produtos: "Produtos"
+    produtos: "Produtos",
+    livros: "Livraria"
   };
 
   const $ = (sel, root) => (root || document).querySelector(sel);
@@ -167,7 +168,7 @@
   function renderCategories() {
     const grid = $("#categoryGrid");
     if (grid) {
-      grid.innerHTML = CATEGORIES.map((cat) => {
+      grid.innerHTML = CATEGORIES.filter((cat) => !cat.hidden).map((cat) => {
         const count = countInCategory(cat.id);
         return (
           '<a class="cat-card" href="' +
@@ -226,7 +227,7 @@
     if (!wrap) return;
     const total = SERVICES.length;
     const items = [{ id: "all", name: "Todos", count: total }].concat(
-      CATEGORIES.map((c) => ({ id: c.id, name: CAT_LABEL[c.id] || c.name, count: countInCategory(c.id) }))
+      CATEGORIES.filter((c) => !c.hidden).map((c) => ({ id: c.id, name: CAT_LABEL[c.id] || c.name, count: countInCategory(c.id) }))
     );
 
     if (PAGE_CATEGORY) {
@@ -300,7 +301,7 @@
 
   function getFiltered() {
     const q = normalize(state.q).trim();
-    let list = SERVICES.filter(isAvailable);
+    let list = SERVICES.filter(isAvailable).filter((s) => !s.book);
 
     if (state.cat !== "all") {
       list = list.filter((s) => s.category === state.cat);
@@ -1558,6 +1559,7 @@
       SERVICES.length = 0;
       SERVICES.push(...merged);
       state.cart = loadCart();
+      window.dispatchEvent(new CustomEvent("koura-catalog-ready"));
     } catch (e) {
       /* mantém o catálogo estático */
     }

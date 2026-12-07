@@ -1,0 +1,9 @@
+[
+  { "id": "psicologia", "name": "Psicologia e Psicanálise", "short": "Jung, comportamento, emoções e mente", "icon": "book" },
+  { "id": "espiritualidade", "name": "Espiritualidade e Esoterismo", "short": "Consciência, espiritualidade e tradições", "icon": "spark" },
+  { "id": "desenvolvimento", "name": "Desenvolvimento Pessoal", "short": "Hábitos, propósito e transformação", "icon": "star" },
+  { "id": "financas", "name": "Finanças e Prosperidade", "short": "Dinheiro, negócios e abundância", "icon": "chart" },
+  { "id": "filosofia", "name": "Filosofia e Poder", "short": "Estratégia, ética e pensamento", "icon": "layers" },
+  { "id": "saude", "name": "Saúde e Bem-estar", "short": "Corpo, mente e qualidade de vida", "icon": "shieldcheck" },
+  { "id": "literatura", "name": "Literatura e Ficção", "short": "Romances, contos e narrativas", "icon": "book" }
+]

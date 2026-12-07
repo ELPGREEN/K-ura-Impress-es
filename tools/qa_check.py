@@ -19,7 +19,7 @@ os.chdir(ROOT)
 VOID = {"area","base","br","col","embed","hr","img","input","link","meta","param","source","track","wbr"}
 JS_FILES = [
     "assets/js/app.js","assets/js/calculadora.js","assets/js/pix.js","assets/js/config.js","assets/js/icons.js","assets/js/services.js","assets/js/novidades.js",
-    "conta.js","admin.js",
+    "conta.js","admin.js","assets/js/livraria.js",
     "api/_lib/redis.js","api/_lib/auth.js","api/_lib/orders-store.js","api/_lib/order-pricing.js",
     "api/[...path].js",
     "api/_handlers/audit.js",
@@ -38,7 +38,7 @@ JS_FILES = [
     "templates/prontos/curriculo-objetivo/app.js",
 ]
 REQUIRED = [
-    "index.html","conta.html","admin.html","novidades.html","privacidade.html","termos.html","sitemap.xml","robots.txt","vercel.json",
+    "index.html","conta.html","admin.html","novidades.html","livraria.html","privacidade.html","termos.html","sitemap.xml","robots.txt","vercel.json",
     "api/[...path].js",
     "api/_handlers/audit.js",
     "api/_handlers/auth.js",
@@ -53,7 +53,7 @@ REQUIRED = [
     "api/_handlers/print-orders.js",
     "api/_handlers/users.js",
     "api/_lib/audit.js","api/_lib/users.js","api/_lib/rbac.js","api/_lib/print-prices.js",
-    "api/_lib/catalog-base.json","tools/build_catalog_base.py","tools/build_planilhas.py","tools/build_logo_source.py","assets/img/koura-logo-oficial.png","assets/img/koura-logo-compact.webp","assets/js/vendor/qrcode.js","docs/manual-admin-koura.pdf","planilhas/Koura-Estoque.xlsx","planilhas/README.md","tools/build_og_images.py","tools/backup_snapshot.py","tools/restore_snapshot.py",
+    "api/_lib/catalog-base.json","api/_lib/books-base.json","biblioteca/estoque.csv","biblioteca/categorias.json","assets/js/livraria.js","tools/build_biblioteca.py","tools/build_catalog_base.py","tools/build_planilhas.py","tools/build_logo_source.py","assets/img/koura-logo-oficial.png","assets/img/koura-logo-compact.webp","assets/js/vendor/qrcode.js","docs/manual-admin-koura.pdf","planilhas/Koura-Estoque.xlsx","planilhas/README.md","tools/build_og_images.py","tools/backup_snapshot.py","tools/restore_snapshot.py",
     "banners/koura-banners.css","templates/INDEX.md","docs/PENDENCIAS.md",
 ]
 
@@ -278,6 +278,9 @@ def check_catalog_sync():
     src = open("assets/js/services.js", encoding="utf-8").read()
     block = src.split("window.SERVICES = [", 1)[1]
     live = re.findall(r'\n\s{4}id:\s*"([^"]+)",\n\s{4}name:\s*"([^"]+)"', block)
+    books_file = "api/_lib/books-base.json"
+    books = json.load(open(books_file, encoding="utf-8")) if os.path.exists(books_file) else []
+    live = live + [(item.get("id"), item.get("name")) for item in books]
     base_pairs = [(item.get("id"), item.get("name")) for item in base]
     if live != base_pairs:
         live_ids = [pair[0] for pair in live]

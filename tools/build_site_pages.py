@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parent.parent
 INDEX = ROOT / "index.html"
 SITE = "https://kouradigital.com"
 OG_VERSION = "20261258"
+ASSET_VERSION = "20261259"
 
 
 def esc(value: str) -> str:
@@ -514,6 +515,81 @@ CALCULADORA = r'''<main id="inicio" tabindex="-1">
     </section>
   </main>'''
 
+LIVRARIA = r'''<main id="inicio" tabindex="-1">
+    <section class="page-hero page-hero--compact">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Você está aqui">
+          <a href="/">Início</a><span aria-hidden="true">/</span><span aria-current="page">Livraria</span>
+        </nav>
+        <span class="eyebrow"><span data-icon="book"></span> Livraria Kōura</span>
+        <h1>Livros físicos selecionados</h1>
+        <p class="page-hero__desc">Psicologia, espiritualidade, desenvolvimento pessoal, finanças e filosofia. Consulte a condição de cada exemplar e fale com a equipe pelo WhatsApp.</p>
+        <div class="page-hero__actions">
+          <a class="btn btn--ghost-light js-wa" href="#" target="_blank" rel="noopener"><span data-icon="whatsapp"></span> Falar no WhatsApp</a>
+          <a class="btn btn--ghost-light" href="/servicos">Ver serviços <span data-icon="arrow"></span></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="livraria">
+      <div class="container">
+        <div class="book-toolbar" data-reveal>
+          <label class="search">
+            <span class="sr-only">Buscar livro</span>
+            <span data-icon="search"></span>
+            <input type="search" id="bookSearch" placeholder="Buscar por título, autor ou categoria…" autocomplete="off" />
+          </label>
+          <div class="sort">
+            <label for="bookSort">Ordenar</label>
+            <select id="bookSort">
+              <option value="featured">Destaques</option>
+              <option value="name">Título (A–Z)</option>
+              <option value="author">Autor (A–Z)</option>
+              <option value="price-asc">Menor preço</option>
+              <option value="price-desc">Maior preço</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="book-chips" id="bookCategories" role="group" aria-label="Categorias da livraria"></div>
+        <div class="book-count-row">
+          <p class="book-count" id="bookCount" aria-live="polite"></p>
+          <span class="book-note"><span data-icon="info"></span> Exemplares físicos · condição e disponibilidade confirmadas no atendimento</span>
+        </div>
+        <div class="book-grid" id="bookGrid" aria-live="polite"></div>
+        <p class="book-empty" id="bookEmpty" hidden>Nenhum livro encontrado. Tente outro título, autor ou categoria.</p>
+      </div>
+    </section>
+
+    <section class="section section--soft">
+      <div class="container">
+        <div class="section-head section-head--center" data-reveal>
+          <span class="eyebrow"><span data-icon="book"></span> Como comprar</span>
+          <h2>Reserve seu exemplar pelo WhatsApp</h2>
+          <p>Você confere a condição, combina o valor e a entrega com a equipe. A venda é do livro físico.</p>
+        </div>
+        <div class="steps" data-reveal>
+          <article class="step">
+            <span class="step__num">01</span>
+            <h3>Escolha o livro</h3>
+            <p>Filtre por categoria ou busque pelo título e pelo autor.</p>
+          </article>
+          <article class="step">
+            <span class="step__num">02</span>
+            <h3>Confirme a condição</h3>
+            <p>Cada exemplar tem uma condição e disponibilidade própria.</p>
+          </article>
+          <article class="step">
+            <span class="step__num">03</span>
+            <h3>Combine a entrega</h3>
+            <p>Finalize pelo WhatsApp ou adicione ao carrinho quando houver preço fechado.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>'''
+
+
 PAGES = [
     ("categorias.html", "/categorias", "Categorias | Kōura Impressões", "Categorias de serviços da Kōura Impressões: Gov.br, documentos, empresa, impressão, digital e acessórios.", "og-categorias.jpg", CATEGORIAS),
     ("servicos.html", "/servicos", "Serviços e preços | Kōura Impressões", "Catálogo completo da Kōura Impressões: currículo, Gov.br, passaporte, MEI, certidões, contratos e impressão.", "og-servicos.jpg", SERVICOS),
@@ -521,6 +597,7 @@ PAGES = [
     ("sobre.html", "/sobre", "Sobre | Kōura Impressões", "Conheça a Kōura Impressões: serviços administrativos, documentos, impressão e atendimento humano pelo WhatsApp.", "og-sobre.jpg", SOBRE),
     ("contato.html", "/contato", "Contato | Kōura Impressões", "Fale com a Kōura Impressões pelo WhatsApp +55 11 99542-5863. Atendimento humano das 09:00 às 13:00.", "og-contato.jpg", CONTATO),
     ("calculadora.html", "/calculadora", "Calculadora de impressão | Kōura Impressões", "Calcule uma estimativa de impressão por papel, cor, páginas, cópias e acabamento. Confirme o valor final pelo WhatsApp.", "og-calculadora.jpg", CALCULADORA),
+    ("livraria.html", "/livraria", "Livraria | Kōura Impressões", "Livros físicos de psicologia, espiritualidade, desenvolvimento pessoal, finanças e filosofia. Consulte condição e disponibilidade pelo WhatsApp.", "og-livraria.jpg", LIVRARIA),
 ]
 
 
@@ -577,6 +654,8 @@ def build_page(src: str, filename: str, route: str, title: str, description: str
         before = before.replace(marker, f'<a href="{route}" aria-current="page"', 1)
 
     before = before.replace("<body>", f'<body class="page-{filename[:-5]}">', 1)
+    if filename == "livraria.html":
+        after = after.replace("</body>", f'  <script src="assets/js/livraria.js?v={ASSET_VERSION}" defer></script>\n</body>')
     return before + main_html + after
 
 

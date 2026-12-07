@@ -105,6 +105,12 @@ PAGES = {
         "title": "Produtos e acessórios",
         "sub": "Carregadores, fones, pen drives e itens para o dia a dia.",
     },
+    "livraria": {
+        "bg": "assets/img/services/apostilas-1440.webp",
+        "eyebrow": "LIVRARIA",
+        "title": "Livros físicos selecionados",
+        "sub": "Psicologia, espiritualidade, desenvolvimento, finanças e filosofia.",
+    },
     "calculadora": {
         "bg": "assets/img/services/lanhouse-1440.webp",
         "eyebrow": "ORÇAMENTO",

@@ -6,7 +6,7 @@ e cada categoria tem uma **página própria** com todos os seus serviços.
 
 ## O que tem no site
 
-- Catálogo com **6 categorias** e **20 serviços**, com descrição, preço e itens necessários.
+- Catálogo com **6 categorias de serviços**, **38 serviços** e **56 livros físicos** na livraria.
 - Cards de serviço, de categoria e do modal com **imagens reais** (WebP 800×500), ícones SVG em faixa dourada e verdes do tema premium.
 - **6 páginas de categoria** com hero, busca, ordenação e cards visuais de cada serviço.
 - Busca, filtro por categoria e ordenação por preço/nome.
@@ -154,10 +154,10 @@ As páginas públicas rodam em qualquer servidor estático, mas `/conta`, `/admi
 
 ### Catálogo e preços — `assets/js/services.js`
 
-- `CATEGORIES`: as 6 categorias (`id`, `name`, `short`, `icon`, `page` e `desc`).
+- `CATEGORIES`: as 6 categorias públicas (`id`, `name`, `short`, `icon`, `page` e `desc`) + a categoria oculta `livros`, usada apenas no admin e na livraria.
   - `page`: arquivo da página da categoria.
   - `desc`: texto completo usado no hero e na meta description.
-- `SERVICES`: os 20 serviços.
+- `SERVICES`: os 38 serviços + os 56 livros físicos carregados de `assets/js/livraria-data.js`.
   - `price: 17` → exibe **R$ 17,00** e permite adicionar ao carrinho.
   - `price: null` → exibe **Consultar** e o botão vira **Orçamento** no WhatsApp.
   - `details`: lista de documentos/itens necessários, mostrada no modal.
@@ -246,6 +246,22 @@ Requer **Upstash Redis** + variáveis na Vercel: `KV_REST_API_URL`/`KV_REST_API_
 - **Tabela de preços editável** na própria calculadora do admin (seção recolhível): papel/gramatura P&B e colorido, frente e verso, acabamentos, descontos por volume e pedido mínimo. “Salvar tabela” persiste em `koura:print-prices:v1` via `PUT /api/print-orders?prices=1`; “Restaurar padrão” remove a customização. A loja pública lê os preços salvos e faz fallback para `PRINT_PRICES`.
 - Fallback padrão em `assets/js/calculadora.js` (`PRINT_PRICES`); o valor final é confirmado no atendimento.
 - Página com canonical, Open Graph próprio e link no menu/rodapé.
+
+### Livraria física (`/livraria`)
+
+- **56 títulos** organizados em 7 categorias: psicologia, espiritualidade, desenvolvimento pessoal, finanças, filosofia, saúde e literatura.
+- Fonte única do estoque: `biblioteca/estoque.csv` (preço, custo, condição, quantidade, SKU e localização).
+- Capas ilustrativas próprias, geradas por `tools/build_biblioteca.py` — sem uso de arte de editora.
+- A página `/livraria` tem busca, filtro por categoria, ordenação e botão de consulta no WhatsApp. Quando o preço e o estoque estão preenchidos, o livro entra no carrinho normal.
+- `biblioteca/referencias/` e arquivos PDF são **ignorados pelo Git** e não são publicados nem entregues ao cliente.
+- Para publicar mudanças no estoque:
+
+```bash
+python3 tools/build_biblioteca.py
+python3 tools/build_catalog_base.py
+```
+
+- O admin edita preço, condição, estoque, SKU, localização, descrição e disponibilidade em **Produtos & Serviços**. O CSV continua sendo a fonte para importação em massa e capas.
 
 ### Planilhas internas e referências do HD
 - **Produção:** `planilhas/` contém cinco modelos próprios (estoque, ordens de serviço, contas a receber, fluxo de caixa e DRE), gerados por `python3 tools/build_planilhas.py`.
