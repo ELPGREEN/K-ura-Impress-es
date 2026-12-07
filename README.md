@@ -240,9 +240,10 @@ Requer **Upstash Redis** + variáveis na Vercel: `KV_REST_API_URL`/`KV_REST_API_
 - Estima papel, cor, frente/verso, páginas, cópias e acabamento; mostra total, valor por página/cópia e leva o resumo para o WhatsApp.
 - A mesma memória de cálculo aparece no **pedido manual do `/admin`** (“Calculadora rápida de impressão”): “Usar no pedido” preenche itens, descrição técnica, valor do serviço, resumo completo em observações e, quando o pagamento é Pago, o sinal pago — mantendo `paidAmount` e `payments[]` coerentes.
 - **Pedido direto na calculadora pública**: o cliente preenche nome/WhatsApp/e-mail e recebe um protocolo `KOU-...`; o valor é recalculado no servidor por `POST /api/print-orders`, sem aceitar preço manipulado.
+- **Imagens de catálogo e novidades**: o admin aceita colar um caminho/URL ou **enviar JPG, PNG ou WebP**; o navegador comprime para até 1600 px, `POST /api/images` guarda no Redis (`koura:image:*`) e a loja usa `/api/images?id=…`. A remoção exige `catalog:write`/`news:write` e fica na auditoria.
 - **Pix local**: `assets/js/pix.js` gera o BR Code (QR + copia-e-cola) com a `pixKey` configurada; o botão **Pagar com Pix** aparece no `/conta` e a confirmação é manual no admin. Sem PSP/API externa.
-- **Tabela de preços editável** na própria calculadora do admin (seção recolhível): papel/gramatura P&B e colorido, frente e verso, acabamentos, descontos por volume e pedido mínimo. “Aplicar” recalcula o orçamento; “Salvar” persiste em `koura:print-prices:v1` via `PUT /api/print-orders?prices=1`; “Restaurar padrão” remove a customização. A loja pública lê os preços salvos e faz fallback para `PRINT_PRICES`.
-- Tabela de preços editável em `assets/js/calculadora.js` (`PRINT_PRICES`); o valor final é confirmado no atendimento.
+- **Tabela de preços editável** na própria calculadora do admin (seção recolhível): papel/gramatura P&B e colorido, frente e verso, acabamentos, descontos por volume e pedido mínimo. “Salvar tabela” persiste em `koura:print-prices:v1` via `PUT /api/print-orders?prices=1`; “Restaurar padrão” remove a customização. A loja pública lê os preços salvos e faz fallback para `PRINT_PRICES`.
+- Fallback padrão em `assets/js/calculadora.js` (`PRINT_PRICES`); o valor final é confirmado no atendimento.
 - Página com canonical, Open Graph próprio e link no menu/rodapé.
 
 ### Planilhas internas e referências do HD
