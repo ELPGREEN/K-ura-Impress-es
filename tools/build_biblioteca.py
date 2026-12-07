@@ -190,6 +190,8 @@ def main() -> None:
         featured = yes(row.get("destaque"))
         pages = integer(row.get("paginas"))
         cover_path = str(row.get("capa") or "").strip() or f"biblioteca/capas/{book_id}.jpg"
+        cover_url = str(row.get("capa_url") or "").strip()
+        cover_source = str(row.get("capa_fonte") or "").strip()
 
         book = {
             "id": book_id,
@@ -210,6 +212,8 @@ def main() -> None:
             "sku": str(row.get("sku") or "").strip(),
             "localizacao": str(row.get("localizacao") or "").strip(),
             "capa": cover_path,
+            "capaUrl": cover_url,
+            "capaFonte": cover_source,
             "descricao": str(row.get("descricao") or "").strip(),
             "ativo": active,
             "destaque": featured,
@@ -237,7 +241,8 @@ def main() -> None:
                 "price": price,
                 "unit": "por exemplar",
                 "icon": "book",
-                "image": cover_path,
+                "image": cover_url or cover_path,
+                "imageFallback": cover_path,
                 "details": details,
                 "book": True,
                 "bookCategory": cat_id,

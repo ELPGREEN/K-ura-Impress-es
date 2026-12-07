@@ -3317,7 +3317,7 @@
         const condition = book.condition === 'novo' ? 'Novo' : book.condition === 'usado' ? 'Usado' : 'A confirmar';
         return `
           <article class="library-admin__row">
-            <img src="${escapeHtml(book.image || '')}" alt="" width="52" height="74" loading="lazy" />
+            <img src="${escapeHtml(book.image || '')}" data-fallback="${escapeHtml(book.imageFallback || book.image || '')}" alt="" width="52" height="74" loading="lazy" onerror="this.onerror=null;this.src=this.dataset.fallback;" />
             <div class="library-admin__info">
               <strong>${escapeHtml(book.name)}</strong>
               <span>${escapeHtml(book.author || '')} · ${escapeHtml(libraryCategoryName(book.bookCategory))}</span>

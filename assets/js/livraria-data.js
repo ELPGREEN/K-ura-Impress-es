@@ -55,6 +55,7 @@ window.LIVRARIA_BOOKS = [
     "unit": "por exemplar",
     "icon": "book",
     "image": "biblioteca/capas/livro-os-arquetipos-e-o-inconsciente-coletivo.jpg",
+    "imageFallback": "biblioteca/capas/livro-os-arquetipos-e-o-inconsciente-coletivo.jpg",
     "details": [
       "Autor: C. G. Jung",
       "Editora: Editora Vozes",
@@ -88,6 +89,7 @@ window.LIVRARIA_BOOKS = [
     "unit": "por exemplar",
     "icon": "book",
     "image": "biblioteca/capas/livro-a-chave-do-segredo.jpg",
+    "imageFallback": "biblioteca/capas/livro-a-chave-do-segredo.jpg",
     "details": [
       "Autor: Abraham Hicks",
       "Editora: Ediouro",
@@ -120,6 +122,7 @@ window.LIVRARIA_BOOKS = [
     "unit": "por exemplar",
     "icon": "book",
     "image": "biblioteca/capas/livro-a-cura-atraves-da-terapia-de-vidas-passadas.jpg",
+    "imageFallback": "biblioteca/capas/livro-a-cura-atraves-da-terapia-de-vidas-passadas.jpg",
     "details": [
       "Autor: Brian L. Weiss",
       "Editora: Editora Salamandra",
@@ -152,6 +155,7 @@ window.LIVRARIA_BOOKS = [
     "unit": "por exemplar",
     "icon": "book",
     "image": "biblioteca/capas/livro-a-ciencia-de-ficar-rico.jpg",
+    "imageFallback": "biblioteca/capas/livro-a-ciencia-de-ficar-rico.jpg",
     "details": [
       "Autor: Wallace D. Wattles",
       "73 páginas",
@@ -183,6 +187,7 @@ window.LIVRARIA_BOOKS = [
     "unit": "por exemplar",
     "icon": "book",
     "image": "biblioteca/capas/livro-a-escola-dos-deuses.jpg",
+    "imageFallback": "biblioteca/capas/livro-a-escola-dos-deuses.jpg",
     "details": [
       "Autor: Elio D'Anna",
       "Editora: Barany Editora",
@@ -215,7 +220,8 @@ window.LIVRARIA_BOOKS = [
     "price": null,
     "unit": "por exemplar",
     "icon": "book",
-    "image": "biblioteca/capas/livro-a-magia.jpg",
+    "image": "https://covers.openlibrary.org/b/id/13850898-L.jpg",
+    "imageFallback": "biblioteca/capas/livro-a-magia.jpg",
     "details": [
       "Autor: Rhonda Byrne",
       "Editora: Sextante",
@@ -249,6 +255,7 @@ window.LIVRARIA_BOOKS = [
     "unit": "por exemplar",
     "icon": "book",
     "image": "biblioteca/capas/livro-o-antigo-segredo-da-flor-da-vida.jpg",
+    "imageFallback": "biblioteca/capas/livro-o-antigo-segredo-da-flor-da-vida.jpg",
     "details": [
       "Autor: Drunvalo Melchizedek",
       "Editora: Editora Pensamento",
@@ -280,7 +287,8 @@ window.LIVRARIA_BOOKS = [
     "price": null,
     "unit": "por exemplar",
     "icon": "book",
-    "image": "biblioteca/capas/livro-as-48-leis-do-poder.jpg",
+    "image": "https://covers.openlibrary.org/b/id/12369503-L.jpg",
+    "imageFallback": "biblioteca/capas/livro-as-48-leis-do-poder.jpg",
     "details": [
       "Autor: Robert Greene",
       "Editora: Rocco",
@@ -314,6 +322,7 @@ window.LIVRARIA_BOOKS = [
     "unit": "por exemplar",
     "icon": "book",
     "image": "biblioteca/capas/livro-basta-sentir.jpg",
+    "imageFallback": "biblioteca/capas/livro-basta-sentir.jpg",
     "details": [
       "Autor: Mariana Rios",
       "Editora: Planeta",
@@ -347,6 +356,7 @@ window.LIVRARIA_BOOKS = [
     "unit": "por exemplar",
     "icon": "book",
     "image": "biblioteca/capas/livro-carl-jung-introducao-e-conceitos.jpg",
+    "imageFallback": "biblioteca/capas/livro-carl-jung-introducao-e-conceitos.jpg",
     "details": [
       "Autor: Kellen Vicensi",
       "22 páginas",
@@ -378,6 +388,7 @@ window.LIVRARIA_BOOKS = [
     "unit": "por exemplar",
     "icon": "book",
     "image": "biblioteca/capas/livro-como-se-tornar-sobrenatural.jpg",
+    "imageFallback": "biblioteca/capas/livro-como-se-tornar-sobrenatural.jpg",
     "details": [
       "Autor: Joe Dispenza",
       "414 páginas",
@@ -409,6 +420,7 @@ window.LIVRARIA_BOOKS = [
     "unit": "por exemplar",
     "icon": "book",
     "image": "biblioteca/capas/livro-como-se-tornar-dinheiro.jpg",
+    "imageFallback": "biblioteca/capas/livro-como-se-tornar-dinheiro.jpg",
     "details": [
       "Autor: Gary M. Douglas",
       "Editora: Access Consciousness Publishing",
@@ -442,6 +454,7 @@ window.LIVRARIA_BOOKS = [
     "unit": "por exemplar",
     "icon": "book",
     "image": "biblioteca/capas/livro-dinheiro-nao-e-o-problema-voce-e.jpg",
+    "imageFallback": "biblioteca/capas/livro-dinheiro-nao-e-o-problema-voce-e.jpg",
     "details": [
       "Autor: Gary M. Douglas e Dain Heer",
       "Editora: Access Consciousness Publishing",
@@ -475,6 +488,7 @@ window.LIVRARIA_BOOKS = [
     "unit": "por exemplar",
     "icon": "book",
     "image": "biblioteca/capas/livro-dinheiro-e-a-lei-da-atracao.jpg",
+    "imageFallback": "biblioteca/capas/livro-dinheiro-e-a-lei-da-atracao.jpg",
     "details": [
       "Autor: Esther Hicks",
       "129 páginas",
@@ -506,6 +520,7 @@ window.LIVRARIA_BOOKS = [
     "unit": "por exemplar",
     "icon": "book",
     "image": "biblioteca/capas/livro-fala-a-eterna-validade-da-alma.jpg",
+    "imageFallback": "biblioteca/capas/livro-fala-a-eterna-validade-da-alma.jpg",
     "details": [
       "Autor: Jane Roberts",
       "159 páginas",
@@ -537,6 +552,7 @@ window.LIVRARIA_BOOKS = [
     "unit": "por exemplar",
     "icon": "book",
     "image": "biblioteca/capas/livro-gratidao.jpg",
+    "imageFallback": "biblioteca/capas/livro-gratidao.jpg",
     "details": [
       "Autor: Gary Vaynerchuk",
       "Editora: Texto Editores / LeYa",
@@ -570,6 +586,7 @@ window.LIVRARIA_BOOKS = [
     "unit": "por exemplar",
     "icon": "book",
     "image": "biblioteca/capas/livro-quebrando-o-habito-de-ser-voce-mesmo.jpg",
+    "imageFallback": "biblioteca/capas/livro-quebrando-o-habito-de-ser-voce-mesmo.jpg",
     "details": [
       "Autor: Joe Dispenza",
       "446 páginas",
@@ -601,6 +618,7 @@ window.LIVRARIA_BOOKS = [
     "unit": "por exemplar",
     "icon": "book",
     "image": "biblioteca/capas/livro-a-cabala-tradicao-secreta-do-ocidente.jpg",
+    "imageFallback": "biblioteca/capas/livro-a-cabala-tradicao-secreta-do-ocidente.jpg",
     "details": [
       "Autor: Papus",
       "330 páginas",
@@ -632,6 +650,7 @@ window.LIVRARIA_BOOKS = [
     "unit": "por exemplar",
     "icon": "book",
     "image": "biblioteca/capas/livro-a-lei-do-uno-livro-i.jpg",
+    "imageFallback": "biblioteca/capas/livro-a-lei-do-uno-livro-i.jpg",
     "details": [
       "Autor: Ra (Carla Rueckert)",
       "302 páginas",
@@ -663,6 +682,7 @@ window.LIVRARIA_BOOKS = [
     "unit": "por exemplar",
     "icon": "book",
     "image": "biblioteca/capas/livro-a-lei-do-uno-livro-ii.jpg",
+    "imageFallback": "biblioteca/capas/livro-a-lei-do-uno-livro-ii.jpg",
     "details": [
       "Autor: Ra (Carla Rueckert)",
       "176 páginas",
@@ -694,6 +714,7 @@ window.LIVRARIA_BOOKS = [
     "unit": "por exemplar",
     "icon": "book",
     "image": "biblioteca/capas/livro-a-lei-do-uno-livro-iii.jpg",
+    "imageFallback": "biblioteca/capas/livro-a-lei-do-uno-livro-iii.jpg",
     "details": [
       "Autor: Ra (Carla Rueckert)",
       "229 páginas",
@@ -725,6 +746,7 @@ window.LIVRARIA_BOOKS = [
     "unit": "por exemplar",
     "icon": "book",
     "image": "biblioteca/capas/livro-a-lei-do-uno-livro-iv.jpg",
+    "imageFallback": "biblioteca/capas/livro-a-lei-do-uno-livro-iv.jpg",
     "details": [
       "Autor: Ra (Carla Rueckert)",
       "318 páginas",
@@ -756,6 +778,7 @@ window.LIVRARIA_BOOKS = [
     "unit": "por exemplar",
     "icon": "book",
     "image": "biblioteca/capas/livro-a-lei-do-uno-livro-v.jpg",
+    "imageFallback": "biblioteca/capas/livro-a-lei-do-uno-livro-v.jpg",
     "details": [
       "Autor: Ra (Carla Rueckert)",
       "260 páginas",
@@ -787,6 +810,7 @@ window.LIVRARIA_BOOKS = [
     "unit": "por exemplar",
     "icon": "book",
     "image": "biblioteca/capas/livro-limite-zero.jpg",
+    "imageFallback": "biblioteca/capas/livro-limite-zero.jpg",
     "details": [
       "Autor: Joe Vitale e Ihaleakala Hew Len",
       "277 páginas",
@@ -818,6 +842,7 @@ window.LIVRARIA_BOOKS = [
     "unit": "por exemplar",
     "icon": "book",
     "image": "biblioteca/capas/livro-mentes-in-formadas.jpg",
+    "imageFallback": "biblioteca/capas/livro-mentes-in-formadas.jpg",
     "details": [
       "Autor: Kellen Vicensi",
       "459 páginas",
@@ -849,6 +874,7 @@ window.LIVRARIA_BOOKS = [
     "unit": "por exemplar",
     "icon": "book",
     "image": "biblioteca/capas/livro-mais-esperto-que-o-diabo.jpg",
+    "imageFallback": "biblioteca/capas/livro-mais-esperto-que-o-diabo.jpg",
     "details": [
       "Autor: Napoleon Hill",
       "162 páginas",
@@ -880,6 +906,7 @@ window.LIVRARIA_BOOKS = [
     "unit": "por exemplar",
     "icon": "book",
     "image": "biblioteca/capas/livro-nacao-dopamina.jpg",
+    "imageFallback": "biblioteca/capas/livro-nacao-dopamina.jpg",
     "details": [
       "Autor: Anna Lembke",
       "Editora: Vestígio",
@@ -912,6 +939,7 @@ window.LIVRARIA_BOOKS = [
     "unit": "por exemplar",
     "icon": "book",
     "image": "biblioteca/capas/livro-neville-goddard-a-colecao-completa.jpg",
+    "imageFallback": "biblioteca/capas/livro-neville-goddard-a-colecao-completa.jpg",
     "details": [
       "Autor: Neville Goddard",
       "991 páginas",
@@ -943,6 +971,7 @@ window.LIVRARIA_BOOKS = [
     "unit": "por exemplar",
     "icon": "book",
     "image": "biblioteca/capas/livro-o-despertar-da-consciencia.jpg",
+    "imageFallback": "biblioteca/capas/livro-o-despertar-da-consciencia.jpg",
     "details": [
       "Autor: Neville Goddard",
       "723 páginas",
@@ -974,6 +1003,7 @@ window.LIVRARIA_BOOKS = [
     "unit": "por exemplar",
     "icon": "book",
     "image": "biblioteca/capas/livro-o-homem-e-seus-simbolos.jpg",
+    "imageFallback": "biblioteca/capas/livro-o-homem-e-seus-simbolos.jpg",
     "details": [
       "Autor: Carl Gustav Jung",
       "Editora: Editora Vozes",
@@ -1006,6 +1036,7 @@ window.LIVRARIA_BOOKS = [
     "unit": "por exemplar",
     "icon": "book",
     "image": "biblioteca/capas/livro-o-livro-de-ouro-de-saint-germain.jpg",
+    "imageFallback": "biblioteca/capas/livro-o-livro-de-ouro-de-saint-germain.jpg",
     "details": [
       "Autor: Conde de Saint Germain",
       "270 páginas",
@@ -1037,6 +1068,7 @@ window.LIVRARIA_BOOKS = [
     "unit": "por exemplar",
     "icon": "book",
     "image": "biblioteca/capas/livro-o-poder-da-consciencia.jpg",
+    "imageFallback": "biblioteca/capas/livro-o-poder-da-consciencia.jpg",
     "details": [
       "Autor: Neville Goddard",
       "48 páginas",
@@ -1068,6 +1100,7 @@ window.LIVRARIA_BOOKS = [
     "unit": "por exemplar",
     "icon": "book",
     "image": "biblioteca/capas/livro-o-poder-do-agora.jpg",
+    "imageFallback": "biblioteca/capas/livro-o-poder-do-agora.jpg",
     "details": [
       "Autor: Eckhart Tolle",
       "Editora: Sextante",
@@ -1100,6 +1133,7 @@ window.LIVRARIA_BOOKS = [
     "unit": "por exemplar",
     "icon": "book",
     "image": "biblioteca/capas/livro-o-verdadeiro-ho-oponopono.jpg",
+    "imageFallback": "biblioteca/capas/livro-o-verdadeiro-ho-oponopono.jpg",
     "details": [
       "Autor: Amanda Dreher",
       "Editora: Luz da Serra",
@@ -1132,6 +1166,7 @@ window.LIVRARIA_BOOKS = [
     "unit": "por exemplar",
     "icon": "book",
     "image": "biblioteca/capas/livro-o-milagre-da-manha-para-transformar-seu-relacionamen.jpg",
+    "imageFallback": "biblioteca/capas/livro-o-milagre-da-manha-para-transformar-seu-relacionamen.jpg",
     "details": [
       "Autor: Hal Elrod e Stacey Martino",
       "313 páginas",
@@ -1163,6 +1198,7 @@ window.LIVRARIA_BOOKS = [
     "unit": "por exemplar",
     "icon": "book",
     "image": "biblioteca/capas/livro-os-7-niveis-da-consciencia.jpg",
+    "imageFallback": "biblioteca/capas/livro-os-7-niveis-da-consciencia.jpg",
     "details": [
       "Autor: Rodrigo Duprat",
       "340 páginas",
@@ -1194,6 +1230,7 @@ window.LIVRARIA_BOOKS = [
     "unit": "por exemplar",
     "icon": "book",
     "image": "biblioteca/capas/livro-pnl-programacao-neurolinguistica.jpg",
+    "imageFallback": "biblioteca/capas/livro-pnl-programacao-neurolinguistica.jpg",
     "details": [
       "Autor: Hélio Couto",
       "24 páginas",
@@ -1225,6 +1262,7 @@ window.LIVRARIA_BOOKS = [
     "unit": "por exemplar",
     "icon": "book",
     "image": "biblioteca/capas/livro-a-mente-que-atrai-fortuna.jpg",
+    "imageFallback": "biblioteca/capas/livro-a-mente-que-atrai-fortuna.jpg",
     "details": [
       "Autor: Guilherme Esteves",
       "238 páginas",
@@ -1256,6 +1294,7 @@ window.LIVRARIA_BOOKS = [
     "unit": "por exemplar",
     "icon": "book",
     "image": "biblioteca/capas/livro-eu-minhas-lutas-internas-e-deus.jpg",
+    "imageFallback": "biblioteca/capas/livro-eu-minhas-lutas-internas-e-deus.jpg",
     "details": [
       "Autor: Estela Costa",
       "106 páginas",
@@ -1287,6 +1326,7 @@ window.LIVRARIA_BOOKS = [
     "unit": "por exemplar",
     "icon": "book",
     "image": "biblioteca/capas/livro-liberte-o-poder-do-seu-subconsciente.jpg",
+    "imageFallback": "biblioteca/capas/livro-liberte-o-poder-do-seu-subconsciente.jpg",
     "details": [
       "Autor: Joseph Murphy",
       "225 páginas",
@@ -1318,6 +1358,7 @@ window.LIVRARIA_BOOKS = [
     "unit": "por exemplar",
     "icon": "book",
     "image": "biblioteca/capas/livro-mentes-dispersas.jpg",
+    "imageFallback": "biblioteca/capas/livro-mentes-dispersas.jpg",
     "details": [
       "Autor: Gabor Maté",
       "333 páginas",
@@ -1349,6 +1390,7 @@ window.LIVRARIA_BOOKS = [
     "unit": "por exemplar",
     "icon": "book",
     "image": "biblioteca/capas/livro-perdas-necessarias.jpg",
+    "imageFallback": "biblioteca/capas/livro-perdas-necessarias.jpg",
     "details": [
       "Autor: Judith Viorst",
       "315 páginas",
@@ -1380,6 +1422,7 @@ window.LIVRARIA_BOOKS = [
     "unit": "por exemplar",
     "icon": "book",
     "image": "biblioteca/capas/livro-seth-a-natureza-da-realidade-pessoal.jpg",
+    "imageFallback": "biblioteca/capas/livro-seth-a-natureza-da-realidade-pessoal.jpg",
     "details": [
       "Autor: Jane Roberts",
       "581 páginas",
@@ -1411,6 +1454,7 @@ window.LIVRARIA_BOOKS = [
     "unit": "por exemplar",
     "icon": "book",
     "image": "biblioteca/capas/livro-transurfing-4-dirigindo-a-realidade.jpg",
+    "imageFallback": "biblioteca/capas/livro-transurfing-4-dirigindo-a-realidade.jpg",
     "details": [
       "Autor: Vadim Zeland",
       "79 páginas",
@@ -1442,6 +1486,7 @@ window.LIVRARIA_BOOKS = [
     "unit": "por exemplar",
     "icon": "book",
     "image": "biblioteca/capas/livro-transurfing-5-macas-caem-no-ceu.jpg",
+    "imageFallback": "biblioteca/capas/livro-transurfing-5-macas-caem-no-ceu.jpg",
     "details": [
       "Autor: Vadim Zeland",
       "68 páginas",
@@ -1473,6 +1518,7 @@ window.LIVRARIA_BOOKS = [
     "unit": "por exemplar",
     "icon": "book",
     "image": "biblioteca/capas/livro-transurfing-2-murmurio-das-estrelas-matutinas.jpg",
+    "imageFallback": "biblioteca/capas/livro-transurfing-2-murmurio-das-estrelas-matutinas.jpg",
     "details": [
       "Autor: Vadim Zeland",
       "223 páginas",
@@ -1503,7 +1549,8 @@ window.LIVRARIA_BOOKS = [
     "price": null,
     "unit": "por exemplar",
     "icon": "book",
-    "image": "biblioteca/capas/livro-voce-pode-curar-sua-vida.jpg",
+    "image": "https://covers.openlibrary.org/b/id/12372708-L.jpg",
+    "imageFallback": "biblioteca/capas/livro-voce-pode-curar-sua-vida.jpg",
     "details": [
       "Autor: Louise Hay",
       "81 páginas",
@@ -1535,6 +1582,7 @@ window.LIVRARIA_BOOKS = [
     "unit": "por exemplar",
     "icon": "book",
     "image": "biblioteca/capas/livro-a-arte-de-meditar.jpg",
+    "imageFallback": "biblioteca/capas/livro-a-arte-de-meditar.jpg",
     "details": [
       "Autor: Joel S. Goldsmith",
       "77 páginas",
@@ -1565,7 +1613,8 @@ window.LIVRARIA_BOOKS = [
     "price": null,
     "unit": "por exemplar",
     "icon": "book",
-    "image": "biblioteca/capas/livro-a-matriz-divina.jpg",
+    "image": "https://covers.openlibrary.org/b/id/12919196-L.jpg",
+    "imageFallback": "biblioteca/capas/livro-a-matriz-divina.jpg",
     "details": [
       "Autor: Gregg Braden",
       "Editora: Cultrix",
@@ -1599,6 +1648,7 @@ window.LIVRARIA_BOOKS = [
     "unit": "por exemplar",
     "icon": "book",
     "image": "biblioteca/capas/livro-conversando-com-deus.jpg",
+    "imageFallback": "biblioteca/capas/livro-conversando-com-deus.jpg",
     "details": [
       "Autor: Joseph Murphy",
       "Editora: Nova Era",
@@ -1631,6 +1681,7 @@ window.LIVRARIA_BOOKS = [
     "unit": "por exemplar",
     "icon": "book",
     "image": "biblioteca/capas/livro-o-despertar-de-uma-nova-consciencia.jpg",
+    "imageFallback": "biblioteca/capas/livro-o-despertar-de-uma-nova-consciencia.jpg",
     "details": [
       "Autor: Eckhart Tolle",
       "205 páginas",
@@ -1662,6 +1713,7 @@ window.LIVRARIA_BOOKS = [
     "unit": "por exemplar",
     "icon": "book",
     "image": "biblioteca/capas/livro-o-codigo-de-salomao.jpg",
+    "imageFallback": "biblioteca/capas/livro-o-codigo-de-salomao.jpg",
     "details": [
       "Autor: Richard D. Weber",
       "556 páginas",
@@ -1693,6 +1745,7 @@ window.LIVRARIA_BOOKS = [
     "unit": "por exemplar",
     "icon": "book",
     "image": "biblioteca/capas/livro-ondas-de-vida-ondas-de-morte.jpg",
+    "imageFallback": "biblioteca/capas/livro-ondas-de-vida-ondas-de-morte.jpg",
     "details": [
       "Autor: Jean de la Foye",
       "170 páginas",
@@ -1724,6 +1777,7 @@ window.LIVRARIA_BOOKS = [
     "unit": "por exemplar",
     "icon": "book",
     "image": "biblioteca/capas/livro-telepsiquismo.jpg",
+    "imageFallback": "biblioteca/capas/livro-telepsiquismo.jpg",
     "details": [
       "Autor: Joseph Murphy",
       "201 páginas",
@@ -1755,6 +1809,7 @@ window.LIVRARIA_BOOKS = [
     "unit": "por exemplar",
     "icon": "book",
     "image": "biblioteca/capas/livro-transurfing-3-avante-para-o-passado.jpg",
+    "imageFallback": "biblioteca/capas/livro-transurfing-3-avante-para-o-passado.jpg",
     "details": [
       "Autor: Vadim Zeland",
       "215 páginas",
@@ -1786,6 +1841,7 @@ window.LIVRARIA_BOOKS = [
     "unit": "por exemplar",
     "icon": "book",
     "image": "biblioteca/capas/livro-um-curso-em-milagres.jpg",
+    "imageFallback": "biblioteca/capas/livro-um-curso-em-milagres.jpg",
     "details": [
       "Autor: Fundação para a Paz Interior",
       "720 páginas",

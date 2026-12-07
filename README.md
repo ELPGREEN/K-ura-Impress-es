@@ -251,7 +251,7 @@ Requer **Upstash Redis** + variáveis na Vercel: `KV_REST_API_URL`/`KV_REST_API_
 
 - **56 títulos** organizados em 7 categorias: psicologia, espiritualidade, desenvolvimento pessoal, finanças, filosofia, saúde e literatura.
 - Fonte única do estoque: `biblioteca/estoque.csv` (preço, custo, condição, quantidade, SKU e localização).
-- Capas ilustrativas próprias, geradas por `tools/build_biblioteca.py` — sem uso de arte de editora.
+- Capas ilustrativas próprias, geradas por `tools/build_biblioteca.py`, com suporte a **URL de capa oficial** (`capa_url`) no CSV. Quando a URL falha, a capa própria aparece como fallback.
 - A página `/livraria` tem busca, filtro por categoria, ordenação e botão de consulta no WhatsApp. Quando o preço e o estoque estão preenchidos, o livro entra no carrinho normal.
 - **A livraria começa oculta.** Ative em `/admin` → **Livraria** → “Ativar página /livraria e exibição na loja”. Só então a página responde, aparece na grade de categorias, no menu, no rodapé e na home. Desativada, `/livraria` redireciona para a home.
 - Enquanto desativada, `/livraria` mostra apenas “Livraria em preparação”, com `noindex`, e não entra no sitemap.
