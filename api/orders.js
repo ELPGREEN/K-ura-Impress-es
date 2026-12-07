@@ -147,6 +147,9 @@ function publicOrder(order, { includeContact = true, admin = false } = {}) {
     paidAmount: order.paidAmount != null ? order.paidAmount : null,
     payments: Array.isArray(order.payments) ? order.payments.slice(-50) : [],
     archived: Boolean(order.archived),
+    canceledAt: order.canceledAt || null,
+    cancelReason: order.cancelReason || '',
+    canceledBy: admin ? (order.canceledBy || '') : undefined,
     notifications: Array.isArray(order.notifications) ? order.notifications.slice(-20) : [],
     lastNotification: Array.isArray(order.notifications) && order.notifications.length
       ? order.notifications[order.notifications.length - 1]
@@ -403,6 +406,7 @@ module.exports = async function handler(req, res) {
         order.status = 'cancelado';
         order.canceledAt = nowIso();
         order.canceledBy = 'customer';
+        order.cancelReason = cleanStr(body.reason, 300);
         order.updatedAt = nowIso();
         await saveOrder(order);
         return sendJson(res, 200, { ok: true, order: publicOrder(order) });
@@ -485,11 +489,29 @@ module.exports = async function handler(req, res) {
         const status = cleanStr(body.status, 40);
         if (!ORDER_STATUSES.includes(status)) return sendJson(res, 400, { error: 'Status inválido.' });
         order.status = status;
+        if (status === 'cancelado') {
+          order.canceledAt = nowIso();
+          order.canceledBy = 'admin';
+          if (body.reason !== undefined) order.cancelReason = cleanStr(body.reason, 300);
+        } else {
+          order.canceledAt = null;
+          order.canceledBy = '';
+          order.cancelReason = '';
+        }
       }
       if (body.stage) {
         const stage = cleanStr(body.stage, 40);
         if (!STAGE_TO_STATUS[stage]) return sendJson(res, 400, { error: 'Etapa inválida.' });
         order.status = STAGE_TO_STATUS[stage];
+        if (order.status === 'cancelado') {
+          order.canceledAt = nowIso();
+          order.canceledBy = 'admin';
+          if (body.reason !== undefined) order.cancelReason = cleanStr(body.reason, 300);
+        } else {
+          order.canceledAt = null;
+          order.canceledBy = '';
+          order.cancelReason = '';
+        }
       }
       if (body.amount !== undefined && body.serviceValue === undefined) {
         const v = parseMoney(body.amount);

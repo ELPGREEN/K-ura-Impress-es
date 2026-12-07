@@ -246,9 +246,25 @@
     </div>
   </footer>
 
-  <script src="assets/js/config.js?v=20261223"></script>
-  <script src="assets/js/icons.js?v=20261223"></script>
-  <script src="assets/js/services.js?v=20261223"></script>
-  <script src="conta.js?v=20261223"></script>
+  <dialog id="cancelOrderDialog" class="cancel-dialog" aria-labelledby="cancelOrderTitle">
+    <form id="cancelOrderForm" class="cancel-dialog__form" novalidate>
+      <h2 id="cancelOrderTitle">Cancelar pedido</h2>
+      <p class="account-muted">Pedido <strong id="cancelOrderProtocol">—</strong></p>
+      <label class="field">
+        <span>Motivo do cancelamento (opcional)</span>
+        <textarea name="reason" rows="3" maxlength="300" placeholder="Ex.: mudei de ideia, prazo, pedido duplicado…"></textarea>
+      </label>
+      <p class="account-muted cancel-dialog__hint">O cancelamento é definitivo. Se já houver pagamento ou o pedido estiver em produção, fale com a gente pelo WhatsApp.</p>
+      <div class="account-form__actions">
+        <button type="button" class="btn btn--ghost btn--sm" id="cancelOrderDismiss">Voltar</button>
+        <button type="submit" class="btn btn--danger-ghost btn--sm" id="cancelOrderConfirm">Confirmar cancelamento</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="assets/js/config.js?v=20261224"></script>
+  <script src="assets/js/icons.js?v=20261224"></script>
+  <script src="assets/js/services.js?v=20261224"></script>
+  <script src="conta.js?v=20261224"></script>
 </body>
 </html>

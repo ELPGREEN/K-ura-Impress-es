@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parent.parent
 INDEX = ROOT / "index.html"
 OUT = ROOT / "novidades.html"
 SITE = "https://koura-impressoes.vercel.app"
-VERSION = "20261223"
+VERSION = "20261224"
 
 MAIN = r'''<main id="inicio" tabindex="-1">
     <section class="news-hero" id="newsBanner" aria-labelledby="newsBannerTitle">

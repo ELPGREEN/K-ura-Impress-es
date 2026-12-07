@@ -9,6 +9,8 @@
   const authPanel = $('#authPanel');
   const dashPanel = $('#dashboardPanel');
   const ordersList = $('#ordersList');
+  const cancelOrderDialog = $('#cancelOrderDialog');
+  const cancelOrderForm = $('#cancelOrderForm');
   const portalSession = $('#portalSession');
   const portalCustomerName = $('#portalCustomerName');
   const portalCustomerEmail = $('#portalCustomerEmail');
@@ -115,6 +117,65 @@
     if (!order) return false;
     if (!CANCELABLE_STATUSES.includes(order.status || 'recebido')) return false;
     return !PAID_STATUSES.includes(String(order.paymentStatus || 'unpaid'));
+  }
+
+  let cancelTarget = '';
+
+  async function performCancel(protocol, reason) {
+    try {
+      await api('/api/orders', {
+        method: 'PATCH',
+        body: JSON.stringify({ protocol, action: 'cancel', reason: String(reason || '').slice(0, 300) }),
+      });
+      showAlert(`Pedido ${protocol} cancelado com sucesso.`, 'success');
+      await loadOrders();
+    } catch (err) {
+      showAlert(err.message || 'Não foi possível cancelar o pedido.', 'error');
+    }
+  }
+
+  function openCancelDialog(protocol) {
+    cancelTarget = protocol;
+    const protoEl = $('#cancelOrderProtocol');
+    if (protoEl) protoEl.textContent = protocol;
+    if (cancelOrderForm) cancelOrderForm.reset();
+    if (cancelOrderDialog && typeof cancelOrderDialog.showModal === 'function') {
+      cancelOrderDialog.showModal();
+      return;
+    }
+    // Fallback para navegadores sem <dialog>
+    if (!window.confirm(`Cancelar o pedido ${protocol}? Essa ação não pode ser desfeita.`)) {
+      cancelTarget = '';
+      return;
+    }
+    const reason = window.prompt('Motivo do cancelamento (opcional):', '') || '';
+    const target = cancelTarget;
+    cancelTarget = '';
+    performCancel(target, reason);
+  }
+
+  function bindCancelDialog() {
+    if (!cancelOrderDialog) return;
+    const dismiss = $('#cancelOrderDismiss');
+    if (dismiss) dismiss.addEventListener('click', () => cancelOrderDialog.close());
+    cancelOrderDialog.addEventListener('close', () => { cancelTarget = ''; });
+    cancelOrderDialog.addEventListener('click', (e) => {
+      if (e.target === cancelOrderDialog) cancelOrderDialog.close();
+    });
+    if (cancelOrderForm) {
+      cancelOrderForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!cancelTarget) return;
+        const protocol = cancelTarget;
+        const reason = String(new FormData(cancelOrderForm).get('reason') || '').trim().slice(0, 300);
+        const confirmBtn = $('#cancelOrderConfirm');
+        if (confirmBtn) confirmBtn.disabled = true;
+        cancelOrderDialog.close();
+        cancelTarget = '';
+        await performCancel(protocol, reason);
+        if (confirmBtn) confirmBtn.disabled = false;
+      });
+    }
   }
 
   async function api(url, options = {}) {
@@ -274,19 +335,9 @@
         });
       });
       $$('.js-cancel-order', ordersList).forEach((btn) => {
-        btn.addEventListener('click', async () => {
+        btn.addEventListener('click', () => {
           const proto = btn.getAttribute('data-protocol');
-          if (!proto) return;
-          if (!window.confirm(`Cancelar o pedido ${proto}? Essa ação não pode ser desfeita.`)) return;
-          btn.disabled = true;
-          try {
-            await api('/api/orders', { method: 'PATCH', body: JSON.stringify({ protocol: proto, action: 'cancel' }) });
-            showAlert(`Pedido ${proto} cancelado com sucesso.`, 'success');
-            await loadOrders();
-          } catch (err) {
-            btn.disabled = false;
-            showAlert(err.message || 'Não foi possível cancelar o pedido.', 'error');
-          }
+          if (proto) openCancelDialog(proto);
         });
       });
     } catch (err) {
@@ -326,6 +377,7 @@
           · Entrega: ${escapeHtml(DELIVERY_LABELS[order.deliveryMethod] || 'WhatsApp')}
           ${order.deliveryNotes ? ' · ' + escapeHtml(order.deliveryNotes) : ''}
         </p>
+        ${order.status === 'cancelado' && (order.canceledAt || order.cancelReason) ? `<p class="order-card__meta order-card__meta--cancel"><strong>Cancelado:</strong> ${fmtDate(order.canceledAt)}${order.cancelReason ? ' · Motivo: ' + escapeHtml(order.cancelReason) : ''}</p>` : ''}
         ${order.deliverable ? `<div class="order-card__deliverable">
           <div>
             <strong>Documento entregue:</strong> ${escapeHtml(order.deliverable.title)}
@@ -688,6 +740,7 @@
     bindPasswordToggles();
     bindMenu();
     bindForms();
+    bindCancelDialog();
     bindAccountTabs();
     bindAccountCart();
     renderAccountCart();

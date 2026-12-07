@@ -556,11 +556,31 @@
       sel.addEventListener('change', async () => {
         const protocol = sel.getAttribute('data-protocol');
         const status = sel.value;
+        const current = allOrders.find((x) => x.protocol === protocol);
+        let reason = '';
+        if (status === 'cancelado') {
+          const input = window.prompt('Motivo do cancelamento (opcional):', '');
+          if (input === null) {
+            sel.value = (current && current.status) || 'recebido';
+            return;
+          }
+          reason = String(input).slice(0, 300);
+        }
         sel.disabled = true;
         try {
-          await api('/api/orders', { method: 'PATCH', body: JSON.stringify({ protocol, status }) });
-          const o = allOrders.find((x) => x.protocol === protocol);
-          if (o) o.status = status;
+          await api('/api/orders', { method: 'PATCH', body: JSON.stringify({ protocol, status, reason }) });
+          if (current) {
+            current.status = status;
+            if (status === 'cancelado') {
+              current.canceledAt = new Date().toISOString();
+              current.canceledBy = 'admin';
+              current.cancelReason = reason;
+            } else {
+              current.canceledAt = null;
+              current.canceledBy = '';
+              current.cancelReason = '';
+            }
+          }
           renderStats(allOrders);
           renderFinance();
           showAlert(`Pedido ${protocol} atualizado para "${statusLabel(status)}".`, 'success');
@@ -711,12 +731,14 @@
           <span><strong>E-mail:</strong> ${escapeHtml(order.email || '—')}</span>
           <span><strong>Pagamento pref.:</strong> ${escapeHtml(PREF_LABELS[order.paymentPreference] || 'A combinar')}</span>
           <span><strong>Entrega:</strong> ${escapeHtml(DELIVERY_LABELS[order.deliveryMethod] || 'WhatsApp')}${order.deliveryNotes ? ' · ' + escapeHtml(order.deliveryNotes) : ''}</span>
+          ${order.status === 'cancelado' && order.canceledAt ? `<span><strong>Cancelado:</strong> ${fmtDate(order.canceledAt)}${order.canceledBy ? ' · ' + (order.canceledBy === 'customer' ? 'pelo cliente' : 'pelo admin') : ''}</span>` : ''}
           ${Array.isArray(order.financeAudit) && order.financeAudit.length ? `<span><strong>Auditoria fin.:</strong> ${order.financeAudit.length} alteração(ões)</span>` : ''}
           ${phone ? `<button type="button" class="btn btn--ghost btn--xs js-history" data-phone="${escapeHtml(phone)}">Histórico (${hist})</button>` : ''}
         </div>
 
         ${order.notes ? `<p class="admin-order-notes"><strong>Obs. do cliente:</strong> ${escapeHtml(order.notes)}</p>` : ''}
         ${order.adminNote ? `<p class="admin-order-notes"><strong>Nota interna:</strong> ${escapeHtml(order.adminNote)}</p>` : ''}
+        ${order.cancelReason ? `<p class="admin-order-notes"><strong>Motivo do cancelamento:</strong> ${escapeHtml(order.cancelReason)}</p>` : ''}
         ${order.deliverable ? `<p class="admin-order-notes"><strong>Entregável:</strong> ${escapeHtml(order.deliverable.title)} (${order.deliverable.published ? 'publicado' : 'oculto'})</p>` : ''}
 
         <ul class="order-card__items">${items || '<li><span>—</span></li>'}</ul>

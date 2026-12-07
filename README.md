@@ -205,7 +205,7 @@ Requer **Upstash Redis** + variáveis na Vercel: `KV_REST_API_URL`/`KV_REST_API_
 ### Compatibilidade de API (para o CRM alternativo)
 - `PATCH /api/orders/:id` (rewrite para `?id=`) e `PATCH /api/orders` aceitam `id`/`protocol`.
 - Campos aceitos: `paymentStatus` (`unpaid`/`partial`/`paid` ou os granulares), `stage` (`new`/`waiting_info`/`in_progress`/`ready`/`completed`/`canceled`), `amount`, `internalNote`, `lastWhatsAppAction`, `archived`, `paidAmount`.
-- **Cancelamento pelo cliente**: `PATCH /api/orders` com sessão de cliente e `{ protocol, action: "cancel" }` cancela apenas pedidos `recebido`/`aguardando_documentos` e sem pagamento; outros casos orientam falar no WhatsApp. O admin mantém o cancelamento manual por `status`/`stage`.
+- **Cancelamento pelo cliente**: `PATCH /api/orders` com sessão de cliente e `{ protocol, action: "cancel", reason? }` cancela apenas pedidos `recebido`/`aguardando_documentos` e sem pagamento; outros casos orientam falar no WhatsApp. O motivo (até 300 caracteres) e a data ficam visíveis no `/admin`, junto de quem cancelou. O admin mantém o cancelamento manual por `status`/`stage` e também pode registrar motivo.
 - Resposta inclui aliases: `id`, `customerPhone`, `customerEmail`, `amount`, `stage`, `serviceSummary`, `internalNote`, `lastWhatsAppAction`, `paymentStatusSimple` (unpaid/partial/paid) e `paymentMethod`.
 - `DELETE /api/auth` encerra a sessão do administrador (além do `POST {action:"logout"}`).
 

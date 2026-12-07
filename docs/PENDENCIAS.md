@@ -45,6 +45,7 @@
 
 ## Catálogo — produtos e serviços
 - [x] Cliente pode cancelar o próprio pedido em `/conta` enquanto estiver `recebido`/`aguardando_documentos` e sem pagamento; pagos ou em produção são direcionados ao WhatsApp.
+- [x] Cancelamento registra motivo opcional (até 300 caracteres), data e autor (`customer`/`admin`), exibidos no `/admin`.
 - [x] `api/_lib/catalog-base.json` gerado de `services.js` por `tools/build_catalog_base.py` (30 serviços) e conferido no QA.
 - [x] POST/PATCH/PUT em item base sem override faz upsert automático mesclando base + alteração; nunca retorna 404 para item existente.
 - [x] `GET /api/catalog` admin devolve catálogo unificado (`catalog`) + overrides; loja usa `cache: "no-store"`.
