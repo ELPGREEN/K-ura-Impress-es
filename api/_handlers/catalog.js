@@ -82,8 +82,8 @@ function normalizeItem(body) {
   const price = priceNumber === null ? null : Math.round(priceNumber * 100) / 100;
 
   const image = cleanStr(body.image, 300);
-  if (image && !/^(https?:\/\/|\/?assets\/|\/?api\/images)/i.test(image)) {
-    return { error: 'Imagem inválida: use assets/…, URL https ou uma imagem enviada.' };
+  if (image && !/^(https?:\/\/|\/?assets\/|\/?api\/images|\/?biblioteca\/capas\/)/i.test(image)) {
+    return { error: 'Imagem inválida: use assets/…, biblioteca/capas/…, URL https ou uma imagem enviada.' };
   }
 
   const iconRaw = cleanStr(body.icon, 40);
