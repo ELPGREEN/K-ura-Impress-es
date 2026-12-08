@@ -246,6 +246,27 @@ function mlApiBase() {
 }
 
 async function mlFetchJson(path) {
+  if (String(process.env.MERCADOLIVRE_IMPORT_FIXTURE || '') === 'true') {
+    if (path.includes('/description')) {
+      return { plain_text: 'Descrição de teste do anúncio importado. Produto sob encomenda para validação.' };
+    }
+    return {
+      id: 'MLB1234567890',
+      title: 'Produto Teste Importado',
+      price: 39.92,
+      currency_id: 'BRL',
+      available_quantity: 3,
+      condition: 'new',
+      status: 'active',
+      permalink: 'https://produto.mercadolivre.com.br/MLB-1234567890',
+      thumbnail: 'https://http2.mlstatic.com/D_NQ_NP_2X/teste.webp',
+      pictures: [{ secure_url: 'https://http2.mlstatic.com/D_NQ_NP_2X/teste.webp' }],
+      attributes: [
+        { name: 'Marca', value_name: 'Kōura Teste' },
+        { name: 'Modelo', value_name: 'QA' },
+      ],
+    };
+  }
   const token = String(process.env.MERCADOLIVRE_ACCESS_TOKEN || '').trim();
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 12000);
