@@ -225,22 +225,46 @@ def main():
     story.append(PageBreak())
 
     story += section(
-        "7. Pagamentos online (Mercado Pago)",
+        "7. Mercado Livre (importador de anúncios)",
+        "Importe anúncios do Mercado Livre como rascunho para vender na loja da Kōura, sem publicar automaticamente no Mercado Livre.",
+        [
+            "<b>Antes de conectar:</b> crie/solicite uma aplicação no DevCenter do Mercado Livre. A aprovação do OpenPlatform pode levar até 10 dias.",
+            "Em <b>Permissões</b>, habilite <b>Publicação e sincronização</b> com escopo de <b>leitura</b> para importar anúncios. Use leitura e escrita somente se for enviar dados de volta ao Mercado Livre.",
+            "Cadastre a redirect URI <code>https://kouradigital.com/api/mercadolivre/oauth/callback</code> na aplicação ML.",
+            "Na Vercel, configure <code>MERCADOLIVRE_CLIENT_ID</code> e <code>MERCADOLIVRE_CLIENT_SECRET</code>. A aplicação do Mercado Livre é separada da aplicação do Mercado Pago.",
+            "Faça o deploy e abra <b>Catálogo → Mercado Livre → Conectar Mercado Livre</b>. Autorize a conta uma vez; o token é renovado automaticamente.",
+            "<b>Importar:</b> em Catálogo ou Livraria, clique em <b>Importar do Mercado Livre</b>, cole o link/ID MLB..., escolha destino, margem, estoque, prazo e retirada, e clique em <b>Importar rascunho</b>.",
+            "O item nasce <b>active:false</b> e não aparece na loja. Revise título, fotos, descrição, preço, condição e estoque. Publique em <b>Editar → Status na loja → Ativo</b>.",
+            "<b>Margem:</b> percentual (padrão 25%) ou valor fixo; o preço sugerido termina em <b>.90</b> e pode ser editado antes de publicar.",
+            "<b>Estoque:</b> sob encomenda aceita quantidade livre; em estoque usa a quantidade do anúncio. O servidor valida o estoque e recalcula preço × quantidade no pedido.",
+            "<b>Custo do fornecedor:</b> quando o pedido é pago, o custo previsto é lançado em <b>Gastos &amp; Lucro → Custo de Fornecedor</b>, vinculado ao KOU-... e ao item. Ajuste o custo real; estorno/desfazer pagamento remove o lançamento.",
+            "<b>Bastidores:</b> no card do pedido, Administrador/Financeiro/Produção veem quantidade, total vendido, custo previsto, lucro estimado, link do anúncio, status do repasse, pedido no fornecedor, custo real e rastreio. Tudo na Auditoria.",
+            "<b>Re-sincronizar:</b> no item importado, compare custo, preço sugerido e estoque antes de aplicar.",
+            "<b>403 PolicyAgent:</b> use uma aplicação do Mercado Livre separada da do Mercado Pago e habilite a permissão “Publicação e sincronização” com leitura.",
+        ],
+        image="05-catalogo.png",
+    )
+    story.append(PageBreak())
+
+    story += section(
+        "8. Pagamentos online (Mercado Pago)",
         "A loja recebe pagamentos pela conta Mercado Pago do próprio lojista, conectada por OAuth. O dinheiro cai direto na conta recebedora; a plataforma não guarda cartão nem senha.",
         [
+            "<b>Antes de conectar:</b> no painel do Mercado Pago, use a aplicação de produção, cadastre a redirect URI <code>https://kouradigital.com/api/mercadopago/oauth/callback</code> e o webhook <code>https://kouradigital.com/api/mercadopago/webhook</code>.",
+            "Na Vercel, configure <code>MERCADOPAGO_CLIENT_ID</code>, <code>MERCADOPAGO_CLIENT_SECRET</code>, <code>MERCADOPAGO_REDIRECT_URI</code>, <code>MERCADOPAGO_WEBHOOK_URL</code>, <code>MERCADOPAGO_WEBHOOK_SECRET</code> e <code>MERCADOPAGO_TOKEN_ENCRYPTION_KEY</code>.",
             "Somente o <b>Administrador</b> conecta, reconecta ou desconecta a conta em <b>Pagamentos</b>.",
             "Clique em <b>Conectar minha conta Mercado Pago</b>, faça login na conta que recebe os pagamentos e autorize. O retorno é automático para o painel.",
             "O status mostra <b>Conectado (produção)</b>, o <b>user_id</b> e a validade do token. Tokens nunca aparecem na tela.",
-            "Para cobrar, abra <b>Pagamentos</b>, informe o protocolo <b>KOU-...</b> e clique em <b>Gerar link</b>.",
+            "Para cobrar, abra <b>Pagamentos</b>, informe o protocolo <b>KOU-...</b> e clique em <b>Gerar link</b>; ou use <b>Cobrar no Mercado Pago</b> no card do pedido.",
             "O valor é recalculado no servidor pelo saldo real do pedido. O link pode ser copiado ou enviado no WhatsApp do cliente.",
-            "No card do pedido, o botão <b>Cobrar no Mercado Pago</b> faz o mesmo para Administrador e Financeiro.",
             "O cliente também pode pagar em <b>/conta</b> pelo botão <b>Pagar online</b>, quando houver saldo e a conexão estiver ativa.",
+            "O checkout aceita <b>cartão de crédito/débito</b> e <b>Pix</b>. No Pix transparente, o cliente vê QR Code e código copia-e-cola no carrinho e em /conta.",
             "Se o cliente escolheu <b>Pagar direto na loja</b>, o pedido fica <b>Não pago</b>. Administrador ou Financeiro confirmam a baixa manual no card, com registro na Auditoria e em Gastos &amp; Lucro.",
-            "Itens da <b>Livraria</b> mostram título, categoria, condição, preço e estoque. Livros sem preço entram como orçamento para confirmação.",
-            "No carrinho, o cliente escolhe entre <b>Pagar online (cartão/Pix)</b> e <b>Pagar direto na loja (retirada/balcão)</b>.",
-            "O webhook confirma o pagamento e atualiza o pedido automaticamente: <b>Pago</b>, valor pago, forma, data e histórico financeiro em <b>Gastos &amp; Lucro</b>.",
-            "A confirmação manual continua disponível no pedido. Use-a apenas para Pix/dinheiro ou conferência excepcional.",
-            "Se o token expirar ou a conta for trocada, use <b>Reconectar</b>. Para encerrar, use <b>Desconectar</b>.",
+            "O <b>webhook</b> confirma o pagamento e atualiza o pedido automaticamente: <b>Pago</b>, valor pago, forma, data e histórico financeiro. Eventos repetidos não duplicam.",
+            "A confirmação manual continua disponível para Pix/dinheiro ou contingência do webhook.",
+            "<b>Teste interno:</b> no card do pedido, <b>Testes de pagamento (não cobra)</b> → Simular aprovado/pendente/estorno. Usa o mesmo fluxo do webhook, sem chamar o Mercado Pago. Exige <code>MERCADOPAGO_SIMULATION_ENABLED=true</code>.",
+            "<b>Sandbox oficial:</b> com <code>MERCADOPAGO_TEST_MODE=true</code> e <code>MERCADOPAGO_TEST_ACCESS_TOKEN</code> (TEST-...), o botão <b>Gerar cobrança sandbox</b> abre o checkout de teste. Use comprador e cartão de teste; o checkout público continua live.",
+            "Se o token expirar ou a conta for trocada, use <b>Desconectar → Conectar</b> com a conta correta.",
         ],
         image="09-pagamentos.png",
     )
@@ -251,7 +275,7 @@ def main():
     story.append(PageBreak())
 
     story += section(
-        "8. Gerador de documentos A4",
+        "9. Gerador de documentos A4",
         "Crie currículos, declarações, recibos, contratos, procurações, NDA, LOI, notificações, ofícios e representação.",
         [
             "Abra a aba <b>Gerador de Documentos</b>.",
@@ -269,7 +293,7 @@ def main():
     story.append(PageBreak())
 
     story += section(
-        "9. Equipe, auditoria e segurança",
+        "10. Equipe, auditoria e segurança",
         "O acesso deve ser individual.",
         [
             "Em <b>Equipe</b>, crie um usuário por pessoa e escolha o papel: Administrador, Financeiro, Produção/Arte ou Atendimento.",
@@ -283,7 +307,7 @@ def main():
     story.append(PageBreak())
 
     story += section(
-        "10. Rotina recomendada",
+        "11. Rotina recomendada",
         "Um caminho simples para o dia a dia.",
         [
             "<b>Manhã:</b> abra Pedidos & CRM, veja pedidos novos e aguardando dados, responda no WhatsApp.",

@@ -1435,17 +1435,53 @@
               <p><b>Pix local:</b> no /conta o cliente vê <b>Pagar com Pix</b> com QR e código copia-e-cola. Confira o comprovante e marque <b>Pago</b> no pedido.</p>
             </div>
 
-            <div class="help-guide" id="helpGuidePagamentos" data-help-guide-panel="pagamentos" data-help-keywords="mercado pago oauth cobranca link cartao pix pagamento online" hidden>
+            <div class="help-guide" id="helpGuidePagamentos" data-help-guide-panel="pagamentos" data-help-keywords="mercado pago oauth cobranca link cartao pix pagamento online sandbox teste" hidden>
+              <h3>Antes de conectar: aplicação no Mercado Pago</h3>
+              <ol>
+                <li>No painel de desenvolvedores do Mercado Pago, use a aplicação da Kōura em <b>produção</b>.</li>
+                <li>Cadastre a <b>redirect URI</b>: <code>https://kouradigital.com/api/mercadopago/oauth/callback</code>.</li>
+                <li>Cadastre o <b>webhook</b>: <code>https://kouradigital.com/api/mercadopago/webhook</code>.</li>
+                <li>Na Vercel, configure <code>MERCADOPAGO_CLIENT_ID</code>, <code>MERCADOPAGO_CLIENT_SECRET</code>, <code>MERCADOPAGO_REDIRECT_URI</code>, <code>MERCADOPAGO_WEBHOOK_URL</code>, <code>MERCADOPAGO_WEBHOOK_SECRET</code> e <code>MERCADOPAGO_TOKEN_ENCRYPTION_KEY</code>.</li>
+                <li>Faça o deploy e volte em <b>Pagamentos</b>.</li>
+              </ol>
+
               <h3>Conectar a conta que recebe</h3>
-              <ol><li>Abra <button type="button" class="help-inline" data-help-tab="mercadopago">Pagamentos</button>.</li><li>Clique em <b>Conectar minha conta Mercado Pago</b>.</li><li>Faça login na conta que recebe os pagamentos e autorize.</li><li>Confira o status <b>Conectado (produção)</b> e o <b>user_id</b>.</li></ol>
-              <h3>Gerar e enviar cobrança</h3>
-              <ol><li>No card do pedido, clique em <b>Cobrar no Mercado Pago</b>; ou abra Pagamentos e informe o protocolo <b>KOU-...</b>.</li><li>O servidor recalcula o saldo e gera o link.</li><li>Copie o link ou envie no WhatsApp do cliente.</li><li>O cliente também pode pagar em <b>/conta</b> pelo botão <b>Pagar online</b>.</li></ol>
-              <p><b>Confirmação:</b> o webhook atualiza o pedido automaticamente para <b>Pago</b>, com valor, forma e histórico financeiro em <b>Gastos &amp; Lucro</b>. Se necessário, a confirmação manual continua no pedido.</p>
-              <p><b>Pagar na loja:</b> o pedido fica <b>Não pago</b>; Administrador ou Financeiro confirmam a baixa manual no card, com registro na Auditoria. O cliente ainda pode pagar online pelo <b>/conta</b> enquanto houver saldo.</p>
+              <ol>
+                <li>Abra <button type="button" class="help-inline" data-help-tab="mercadopago">Pagamentos</button>.</li>
+                <li>Clique em <b>Conectar minha conta Mercado Pago</b>.</li>
+                <li>Faça login na conta que recebe os pagamentos e autorize.</li>
+                <li>Confira o status <b>Conectado (produção)</b> e o <b>user_id</b>.</li>
+              </ol>
+              <p class="account-muted">Somente o Administrador conecta, reconecta ou desconecta. O Financeiro pode gerar cobranças no card do pedido, mas não abre a configuração.</p>
+
+              <h3>Gerar e enviar cobrança online</h3>
+              <ol>
+                <li>No card do pedido, clique em <b>Cobrar no Mercado Pago</b>; ou abra <b>Pagamentos</b> e informe o protocolo <b>KOU-...</b>.</li>
+                <li>O servidor recalcula o saldo real do pedido e gera o checkout.</li>
+                <li>Copie o link ou envie no WhatsApp do cliente.</li>
+                <li>O cliente também pode pagar em <b>/conta</b> pelo botão <b>Pagar online</b>.</li>
+              </ol>
+              <p>O checkout aceita <b>cartão de crédito/débito</b> e <b>Pix</b>. Quando o Pix transparente é gerado, o cliente vê o QR Code e o código copia-e-cola no carrinho e em <b>/conta</b>.</p>
+
+              <h3>Pagar direto na loja</h3>
+              <p>Se o cliente escolher <b>Pagar direto na loja</b>, o pedido fica <b>Não pago</b>. Administrador ou Financeiro confirmam a baixa manual no card, com registro na Auditoria e em <b>Gastos &amp; Lucro</b>. O cliente ainda pode pagar online pelo <b>/conta</b> enquanto houver saldo.</p>
+
+              <h3>Confirmação automática</h3>
+              <p>O <b>webhook</b> do Mercado Pago atualiza o pedido automaticamente para <b>Pago</b>, com valor, forma, data e histórico financeiro. A confirmação é idempotente: evento repetido não duplica o pagamento. Se o webhook falhar, use a confirmação manual no card como contingência.</p>
+
               <h3>Teste sem cobrança (Administrador)</h3>
               <p>No card do pedido, abra <b>Testes de pagamento (não cobra)</b> e use <b>Simular aprovado</b>, <b>pendente</b> ou <b>estorno</b>. O backend aplica o <b>mesmo fluxo do webhook</b> — status, pagamentos, custo de fornecedor e Auditoria — sem chamar o Mercado Pago e sem movimentar dinheiro. Exige <code>MERCADOPAGO_SIMULATION_ENABLED=true</code> na Vercel.</p>
               <p><b>Sandbox oficial:</b> com <code>MERCADOPAGO_TEST_MODE=true</code> e <code>MERCADOPAGO_TEST_ACCESS_TOKEN</code> (<code>TEST-...</code>), o botão <b>Gerar cobrança sandbox</b> abre o checkout de teste do Mercado Pago. Use uma conta de comprador de teste e um cartão de teste. O checkout público continua usando a conta live.</p>
-              <p><b>Permissões:</b> somente o Administrador abre esta aba e conecta/reconecta/desconecta a conta. O Financeiro gera cobranças pelo botão <b>Cobrar no Mercado Pago</b> no card do pedido, sem acessar a configuração.</p>
+
+              <h3>Problemas comuns</h3>
+              <ul>
+                <li><b>“Pagar online” não aparece:</b> a conexão Mercado Pago está inativa, o pedido não tem saldo ou falta e-mail no pedido.</li>
+                <li><b>Pagamento aprovado e pedido não mudou:</b> confira se o webhook está configurado e se o <code>external_reference</code> é o <b>KOU-...</b>. Use a simulação para testar o fluxo.</li>
+                <li><b>Webhook retorna 401:</b> confira <code>MERCADOPAGO_WEBHOOK_SECRET</code> e a assinatura do Mercado Pago.</li>
+                <li><b>Conta errada:</b> o Administrador deve <b>Desconectar</b> e <b>Conectar</b> novamente com a conta correta.</li>
+              </ul>
+
+              <p><b>Permissões:</b> somente o Administrador abre a configuração de pagamento e conecta/reconecta/desconecta a conta. O Financeiro gera cobranças e dá baixa em pagamentos, sem acessar a configuração.</p>
               <p><b>Segurança:</b> nunca copie Access Token, Client Secret ou Public Key. A conexão é feita pelo botão OAuth e os tokens ficam criptografados no servidor.</p>
             </div>
 
@@ -1459,8 +1495,20 @@
 
 
             <div class="help-guide" id="helpGuideMercadoLivre" data-help-guide-panel="mercadolivre" data-help-keywords="mercado livre mlb importar anuncio rascunho margem custo fornecedor re-sincronizar estoque prazo oauth conectar" hidden>
+              <h3>Antes de conectar: aplicação no Mercado Livre</h3>
+              <ol>
+                <li>Acesse o <b>DevCenter do Mercado Livre</b> e solicite/crie uma aplicação. A aprovação do OpenPlatform pode levar até <b>10 dias</b>.</li>
+                <li>Em <b>Permissões</b>, habilite <b>“Publicação e sincronização”</b> com escopo de <b>leitura</b> para importar anúncios. Use leitura e escrita somente se for enviar dados de volta ao Mercado Livre.</li>
+                <li>Cadastre a <b>redirect URI</b>: <code>https://kouradigital.com/api/mercadolivre/oauth/callback</code>.</li>
+                <li>Copie o <b>Client ID</b> e o <b>Client Secret</b> da aplicação.</li>
+                <li>Na Vercel, cadastre <code>MERCADOLIVRE_CLIENT_ID</code> e <code>MERCADOLIVRE_CLIENT_SECRET</code>. Se usar outra URL de retorno, cadastre também <code>MERCADOLIVRE_REDIRECT_URI</code>.</li>
+                <li>Faça o deploy e volte em <b>Catálogo → Mercado Livre</b>.</li>
+              </ol>
+              <p class="account-muted">A aplicação do Mercado Livre é separada da aplicação do Mercado Pago. Não use as credenciais do Mercado Pago nas variáveis <code>MERCADOLIVRE_*</code>.</p>
+
               <h3>Conectar a conta do Mercado Livre</h3>
-              <p>Em <button type="button" class="help-inline" data-help-tab="catalog">Catálogo</button>, use o card <b>Mercado Livre → Conectar Mercado Livre</b>. Você autoriza a conta uma vez; o sistema guarda o token criptografado e renova sozinho. A aplicação do Mercado Livre precisa estar aprovada e com a permissão <b>“Publicação e sincronização” (leitura)</b>. Use <b>Desconectar</b> ou <b>Renovar token</b> quando precisar.</p>
+              <p>Em <button type="button" class="help-inline" data-help-tab="catalog">Catálogo</button>, use o card <b>Mercado Livre → Conectar Mercado Livre</b>. Você autoriza a conta uma vez; o sistema guarda o token criptografado e renova sozinho. Use <b>Desconectar</b> ou <b>Renovar token</b> quando precisar.</p>
+              <p class="account-muted">O botão <b>Conectar Mercado Livre</b> só aparece quando as credenciais da aplicação ML estão configuradas na Vercel.</p>
 
               <h3>Importar um anúncio do Mercado Livre</h3>
               <ol>
@@ -1470,9 +1518,11 @@
                 <li>Escolha o destino, a margem (percentual ou valor fixo), o estoque e o prazo.</li>
                 <li>Clique em <b>Importar rascunho</b>.</li>
               </ol>
+              <p><b>Destino:</b> define se o item vai para Produtos, Livraria ou outra categoria. <b>Estoque:</b> “sob encomenda” aceita quantidade livre; “em estoque” usa a quantidade disponível no anúncio. <b>Margem:</b> percentual (padrão 25%) ou valor fixo; o preço sugerido é arredondado para terminar em <b>.90</b>. <b>Prazo:</b> texto exibido na loja. <b>Retirada:</b> permite retirar na loja.</p>
 
               <h3>Rascunho e publicação</h3>
               <p>O item nasce com <b>active: false</b> e não aparece na loja. Revise título, foto, descrição, preço, condição e estoque. Para publicar, abra <b>Editar → Status na loja → Ativo</b> e salve. A publicação é permitida ao <b>Administrador</b> e a <b>Produção/Arte</b>.</p>
+              <p>Antes de publicar, confira a <b>galeria de fotos</b>, a <b>descrição</b>, o <b>preço</b>, o <b>estoque</b> e o <b>prazo</b>. O cliente final não vê ID MLB, link do fornecedor nem custo.</p>
 
               <h3>Margem e preço</h3>
               <p>Escolha <b>percentual</b> (padrão 25%) ou <b>valor fixo em R$</b>. O preço sugerido é arredondado para terminar em <b>.90</b> e pode ser editado antes de publicar.</p>
@@ -1491,6 +1541,15 @@
 
               <h3>Re-sincronizar custo/preço</h3>
               <p>No item importado, clique em <b>Re-sincronizar custo/preço</b>. O sistema mostra a variação de custo, o preço sugerido e o estoque antes de aplicar. Confirme somente se quiser atualizar.</p>
+
+              <h3>Problemas comuns</h3>
+              <ul>
+                <li><b>O botão “Conectar Mercado Livre” não aparece:</b> faltam <code>MERCADOLIVRE_CLIENT_ID</code>/<code>MERCADOLIVRE_CLIENT_SECRET</code> na Vercel ou o deploy não foi feito.</li>
+                <li><b>Erro 403 PolicyAgent:</b> a aplicação não é do Mercado Livre, está usando o app do Mercado Pago ou falta a permissão <b>“Publicação e sincronização” (leitura)</b>. Use uma aplicação ML separada.</li>
+                <li><b>“Importação não configurada”:</b> conecte a conta no card <b>Mercado Livre</b>.</li>
+                <li><b>Token expirado:</b> clique em <b>Renovar token</b>; se continuar, <b>Desconectar → Conectar</b>.</li>
+                <li><b>Anúncio já importado:</b> use <b>Re-sincronizar</b> no item existente.</li>
+              </ul>
 
               <p><b>Segurança:</b> custo do fornecedor, margem, ID MLB, link original e descrição bruta ficam visíveis apenas no <b>/admin</b>. O catálogo público remove esses campos. O token OAuth do Mercado Pago é exclusivo para pagamentos; o importador do Mercado Livre é separado.</p>
 
