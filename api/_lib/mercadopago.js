@@ -205,12 +205,14 @@ async function mpFetch(path, options = {}) {
 // configurações/apps respondem invalid_client/invalid_request. Tentamos JSON,
 // form-urlencoded e, por fim, form-urlencoded com HTTP Basic.
 async function tokenRequest(body) {
+  // O endpoint histórico do Mercado Pago espera form-urlencoded; o JSON fica
+  // como fallback para compatibilidade com a documentação mais recente.
   try {
-    return await mpFetch('/oauth/token', { method: 'POST', body });
+    return await mpFetch('/oauth/token', { method: 'POST', body, form: true });
   } catch (err1) {
     if (!err1 || ![400, 401, 415].includes(err1.status)) throw err1;
     try {
-      return await mpFetch('/oauth/token', { method: 'POST', body, form: true });
+      return await mpFetch('/oauth/token', { method: 'POST', body });
     } catch (err2) {
       if (err2 && err2.code === 'invalid_client') {
         const basic = Buffer.from(`${clientId()}:${clientSecret()}`, 'utf8').toString('base64');
