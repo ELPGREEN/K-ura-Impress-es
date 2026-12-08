@@ -39,6 +39,10 @@
       "destination": "/novidades.html"
     },
     {
+      "source": "/indicacoes",
+      "destination": "/indicacoes.html"
+    },
+    {
       "source": "/categorias",
       "destination": "/categorias.html"
     },

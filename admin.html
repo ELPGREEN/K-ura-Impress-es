@@ -6,8 +6,8 @@
   <title>Admin | Kōura Impressões</title>
   <meta name="robots" content="noindex, nofollow" />
   <meta name="theme-color" content="#0e4b45" />
-  <link rel="icon" href="favicon.png?v=20261208b" type="image/png" sizes="64x64" />
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261208b" />
+  <link rel="icon" href="favicon.png?v=20261209a" type="image/png" sizes="64x64" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261209a" />
 </head>
 <body class="admin-body">
   <a class="skip-link" href="#admin-main">Ir para o conteúdo principal</a>
@@ -112,6 +112,9 @@
               </button>
               <button class="admin-nav__item" id="tabBtnNews" type="button" role="tab" aria-selected="false" aria-controls="tabNews" tabindex="-1">
                 <span data-icon="spark"></span><span>Novidades &amp; Banners</span><span class="admin-nav__badge" id="navBadgeNews">0</span>
+              </button>
+              <button class="admin-nav__item" id="tabBtnAffiliates" type="button" role="tab" aria-selected="false" aria-controls="tabAffiliates" tabindex="-1">
+                <span data-icon="star"></span><span>Indicações</span><span class="admin-nav__badge" id="navBadgeAffiliates">0</span>
               </button>
               <button class="admin-nav__item" id="tabBtnDocs" type="button" role="tab" aria-selected="false" aria-controls="tabDocs" tabindex="-1">
                 <span data-icon="doc"></span><span>Gerador de Documentos</span>
@@ -748,6 +751,29 @@
             <button type="button" class="admin-scope" data-news-filter="archived">Arquivados</button>
           </div>
           <div id="newsList" class="admin-catalog" aria-live="polite"></div>
+        </div>
+
+        <div id="tabAffiliates" role="tabpanel" aria-labelledby="tabBtnAffiliates" tabindex="0" hidden>
+          <div class="admin-crm__head">
+            <div>
+              <span class="eyebrow"><span data-icon="star"></span> Indicações</span>
+              <h1>Ofertas Parceiras</h1>
+              <p class="account-muted">Links oficiais de afiliado do Mercado Livre. A compra é finalizada no site parceiro, fora do carrinho e do checkout da Kōura.</p>
+            </div>
+            <div class="admin-order-actions">
+              <button type="button" class="btn btn--primary btn--sm" id="newAffiliateBtn">+ Nova indicação</button>
+              <button type="button" class="btn btn--ghost btn--sm" id="refreshAffiliatesBtn">Atualizar</button>
+            </div>
+          </div>
+          <p class="account-muted">Os links são usados exatamente como cadastrados, abrem em nova aba e não passam pelo checkout da Kōura. A página pública é <a href="/indicacoes" target="_blank" rel="noopener">/indicacoes</a>.</p>
+          <div id="affiliateAdminList" class="admin-catalog" aria-live="polite"></div>
+          <section class="account-card" style="margin-top:16px">
+            <div class="docgen__head">
+              <h2>Cliques recentes</h2>
+              <p class="account-muted">A conclusão do pedido e a comissão são acompanhadas no <b>Painel de Afiliados do Mercado Livre</b>. O Mercado Livre não envia retorno de compra externa para a Kōura.</p>
+            </div>
+            <div id="affiliateClickHistory" class="affiliate-click-history" aria-live="polite"></div>
+          </section>
         </div>
 
         <div id="tabDocs" role="tabpanel" aria-labelledby="tabBtnDocs" tabindex="0" hidden>
@@ -1395,6 +1421,10 @@
                 <span data-icon="layers"></span>
                 <div><h3>Mercado Livre</h3><p>Importar anúncios como rascunho e controlar custo/margem.</p><button type="button" data-help-tab="catalog">Abrir Catálogo</button></div>
               </article>
+              <article class="help-module" data-help-roles="admin,production" data-help-keywords="indicacoes ofertas parceiras afiliado link comissao mercado livre">
+                <span data-icon="star"></span>
+                <div><h3>Indicações / Ofertas Parceiras</h3><p>Links de afiliado fora do carrinho, com aviso de site parceiro.</p><button type="button" data-help-tab="affiliates">Abrir Indicações</button></div>
+              </article>
               <article class="help-module" data-help-roles="admin,finance" data-help-keywords="gastos lucro despesas financeiro">
                 <span data-icon="chart"></span>
                 <div><h3>Gastos &amp; Lucro</h3><p>Despesas, entradas realizadas e lucro do mês.</p><button type="button" data-help-tab="finance">Abrir Financeiro</button></div>
@@ -1421,6 +1451,7 @@
               <button type="button" data-help-guide="pagamentos" role="tab" aria-selected="false">Pagamentos online</button>
               <button type="button" data-help-guide="docs" role="tab" aria-selected="false">Documentos &amp; Calculadora</button>
               <button type="button" data-help-guide="mercadolivre" role="tab" aria-selected="false" data-help-roles="admin,production">Mercado Livre</button>
+              <button type="button" data-help-guide="indicacoes" role="tab" aria-selected="false" data-help-roles="admin,production">Indicações</button>
               <button type="button" data-help-guide="catalogo" role="tab" aria-selected="false">Catálogo &amp; Preços</button>
               <button type="button" data-help-guide="seguranca" role="tab" aria-selected="false">Segurança &amp; Equipe</button>
             </div>
@@ -1554,6 +1585,44 @@
               <p><b>Segurança:</b> custo do fornecedor, margem, ID MLB, link original e descrição bruta ficam visíveis apenas no <b>/admin</b>. O catálogo público remove esses campos. O token OAuth do Mercado Pago é exclusivo para pagamentos; o importador do Mercado Livre é separado.</p>
 
               <p><b>API do Mercado Livre:</b> a conexão principal é o <b>OAuth da conta</b> (botão <b>Conectar Mercado Livre</b>). O access token é renovado automaticamente pelo refresh token guardado em <code>koura:ml:connection:koura</code>. <code>MERCADOLIVRE_CLIENT_ID</code>/<code>MERCADOLIVRE_CLIENT_SECRET</code> são as credenciais da aplicação ML; <code>MERCADOLIVRE_ACCESS_TOKEN</code> continua opcional. Se aparecer <b>403 PolicyAgent</b>, a aplicação precisa ser <b>do Mercado Livre</b> (separada da do Mercado Pago) e ter a permissão funcional <b>“Publicação e sincronização”</b> com escopo de leitura.</p>
+            </div>
+
+            <div class="help-guide" id="helpGuideIndicacoes" data-help-guide-panel="indicacoes" data-help-keywords="indicacoes ofertas parceiras afiliado mercado livre link comissao" hidden>
+              <h3>O que é a seção Indicações</h3>
+              <p>É uma área separada da loja para divulgar <b>links oficiais de afiliado do Mercado Livre</b>. Ela não usa o carrinho nem o checkout da Kōura: o cliente clica, abre o link em nova aba e finaliza a compra no site do parceiro.</p>
+
+              <h3>Cadastrar uma indicação</h3>
+              <ol>
+                <li>Abra <button type="button" class="help-inline" data-help-tab="affiliates">Indicações</button>.</li>
+                <li>Clique em <b>+ Nova indicação</b>.</li>
+                <li>Preencha título, link de afiliado, imagem, descrição, preço/observação, selo e ordem.</li>
+                <li>Marque <b>Ativo</b> e salve.</li>
+              </ol>
+              <p>O link é salvo e usado <b>exatamente como informado</b>. Não adicionamos parâmetros, não encurtamos e não mascaramos a URL. A página pública é <a href="/indicacoes" target="_blank" rel="noopener">/indicacoes</a>.</p>
+
+              <h3>Fotos e preenchimento automático</h3>
+              <p>No cadastro, você pode:</p>
+              <ul>
+                <li>colar um <b>MLB...</b> ou link de produto em <b>Buscar dados do anúncio</b> e clicar em <b>Buscar título e fotos</b> (quando a conta ML estiver conectada);</li>
+                <li>informar as fotos manualmente, uma URL por linha (a primeira é a principal);</li>
+                <li>enviar uma imagem do computador pelo botão de upload.</li>
+              </ul>
+              <p>A busca preenche título e fotos, mas <b>nunca altera o link de afiliado</b>. O card público exibe a foto principal, miniaturas clicáveis quando houver mais de uma e um fallback elegante quando não houver foto.</p>
+
+              <h3>Cliques e acompanhamento</h3>
+              <p>Cada clique na foto, no título ou no botão <b>Comprar no Mercado Livre</b> registra um evento em <code>koura:ml:affiliate_clicks</code> com oferta, data/hora e cliente (ou “Visitante anônimo”). O painel mostra o total por oferta e os cliques recentes.</p>
+              <p><b>Importante:</b> a conclusão do pedido e a comissão são acompanhadas no <b>Painel de Afiliados do Mercado Livre</b>. O ML não envia retorno de compra externa para a Kōura; o clique aqui mede interesse, não a venda concluída.</p>
+
+              <h3>Regras importantes</h3>
+              <ul>
+                <li>Use apenas links <b>https</b> de domínios oficiais do Mercado Livre.</li>
+                <li>O cliente vê o aviso de que a compra é finalizada no site parceiro.</li>
+                <li>O link abre com <code>target="_blank"</code> e <code>rel="sponsored noopener noreferrer"</code>.</li>
+                <li>Não coloque links de afiliado no catálogo, na livraria ou no carrinho da Kōura.</li>
+              </ul>
+
+              <h3>Permissões</h3>
+              <p>Administrador e Produção/Arte podem cadastrar/editar/remover. As alterações ficam na <b>Auditoria</b>. A página pública mostra apenas as indicações ativas.</p>
             </div>
 
             <div class="help-guide" id="helpGuideCatalogo" data-help-guide-panel="catalogo" data-help-keywords="catalogo produto preco tabela destaque imagem upload foto" hidden>
@@ -1708,6 +1777,52 @@
     <div id="newsContent"></div>
   </dialog>
 
+  <dialog id="affiliateDialog" class="admin-profile-dialog" aria-labelledby="affiliateDialogTitle">
+    <div class="admin-profile">
+      <div class="admin-profile__head">
+        <div>
+          <span class="eyebrow">Indicações</span>
+          <h2 id="affiliateDialogTitle">Nova indicação</h2>
+          <p class="account-muted">Link oficial de afiliado do Mercado Livre. A compra é finalizada no site parceiro.</p>
+        </div>
+        <button type="button" class="js-close-affiliate" aria-label="Fechar">×</button>
+      </div>
+      <form id="affiliateForm" class="account-form">
+        <input type="hidden" name="id" />
+        <label class="field"><span>Título</span><input type="text" name="title" maxlength="120" required /></label>
+        <label class="field"><span>Link de afiliado (URL exata)</span><input type="url" name="affiliateUrl" maxlength="1000" required placeholder="https://mercadolivre.com/sec/..." /></label>
+        <div class="docgen__row">
+          <label class="field"><span>Buscar dados do anúncio (MLB... ou URL)</span><input type="text" id="affiliateMlLookup" placeholder="MLB1234567890 ou link do produto" /></label>
+          <div class="admin-order-actions" style="align-self:end">
+            <button type="button" class="btn btn--ghost btn--sm" id="affiliateMlLookupBtn">Buscar título e fotos</button>
+          </div>
+        </div>
+        <p class="account-muted" id="affiliateMlLookupStatus" role="status" aria-live="polite"></p>
+        <label class="field"><span>Fotos (uma URL por linha; a primeira é a principal)</span><textarea name="imagesText" rows="3" placeholder="https://http2.mlstatic.com/...&#10;https://http2.mlstatic.com/..."></textarea></label>
+        <div class="upload-row">
+          <input type="file" id="affiliateImageFile" accept="image/jpeg,image/png,image/webp" />
+          <span class="upload-status" id="affiliateImageStatus" role="status" aria-live="polite"></span>
+        </div>
+        <p class="account-muted">A busca preenche título e fotos a partir do anúncio. O <b>link de afiliado</b> acima não é alterado.</p>
+        <label class="field"><span>Descrição</span><textarea name="description" rows="3" maxlength="300"></textarea></label>
+        <div class="docgen__row">
+          <label class="field"><span>Categoria / tag</span><input type="text" name="category" maxlength="40" placeholder="Eletrônicos, Casa, Livros…" /></label>
+          <label class="field"><span>Selo</span><input type="text" name="badge" maxlength="40" placeholder="Oferta, Novidade…" /></label>
+        </div>
+        <div class="docgen__row">
+          <label class="field"><span>Preço de referência (opcional)</span><input type="text" name="priceNote" maxlength="60" placeholder="R$ 89,90 ou a partir de…" /></label>
+          <label class="field"><span>Ordem</span><input type="number" name="order" min="0" max="999" step="1" placeholder="0" /></label>
+        </div>
+        <label class="checkout-check"><input type="checkbox" name="active" checked /> Ativo na página pública</label>
+        <p class="account-muted">O link é salvo e usado exatamente como informado. Não adicionamos parâmetros nem mascaramos a URL.</p>
+        <div class="account-form__actions">
+          <button type="submit" class="btn btn--primary btn--sm">Salvar indicação</button>
+          <button type="button" class="btn btn--ghost btn--sm js-close-affiliate">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
   <dialog id="deliverableDialog" class="admin-profile-dialog" aria-labelledby="deliverableTitle">
     <div id="deliverableContent"></div>
   </dialog>
@@ -1747,11 +1862,11 @@
   <!-- Área de impressão: só o documento sai no PDF -->
   <div id="printRoot" aria-hidden="true"></div>
 
-  <script src="assets/js/config.js?v=20261208b"></script>
-  <script src="assets/js/icons.js?v=20261208b"></script>
-  <script src="assets/js/livraria-data.js?v=20261208b"></script>
-  <script src="assets/js/services.js?v=20261208b"></script>
-  <script src="assets/js/calculadora.js?v=20261208b"></script>
-  <script src="admin.js?v=20261208b"></script>
+  <script src="assets/js/config.js?v=20261209a"></script>
+  <script src="assets/js/icons.js?v=20261209a"></script>
+  <script src="assets/js/livraria-data.js?v=20261209a"></script>
+  <script src="assets/js/services.js?v=20261209a"></script>
+  <script src="assets/js/calculadora.js?v=20261209a"></script>
+  <script src="admin.js?v=20261209a"></script>
 </body>
 </html>

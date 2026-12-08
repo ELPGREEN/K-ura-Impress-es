@@ -247,7 +247,27 @@ def main():
     story.append(PageBreak())
 
     story += section(
-        "8. Pagamentos online (Mercado Pago)",
+        "8. Indicações / Ofertas Parceiras (afiliados)",
+        "Uma vitrine separada para links oficiais de afiliado do Mercado Livre. Fica fora do carrinho e do checkout da Kōura: o cliente é levado ao site parceiro.",
+        [
+            "Abra <b>Admin → Indicações</b> (Administrador ou Produção/Arte). Clique em <b>+ Nova indicação</b>.",
+            "Preencha título, <b>link de afiliado</b> oficial, fotos, categoria/tag, preço de referência opcional, selo e ordem. Marque <b>Ativo</b> e salve.",
+            "O link é validado no servidor: apenas <b>https</b> de <code>mercadolivre.com.br</code>, <code>mercadolivre.com</code> ou <code>meli.la</code>. A URL é preservada exatamente como informada.",
+            "Para preencher título e fotos automaticamente, cole um <b>MLB...</b> ou link em <b>Buscar título e fotos</b> (quando a conta ML estiver conectada). O link de afiliado não é alterado.",
+            "Também é possível informar as fotos manualmente (uma URL por linha; a primeira é a principal) ou enviar uma imagem do computador.",
+            "A página pública é <b>/indicacoes</b>. Cada card mostra foto principal, miniaturas clicáveis, título, categoria/tag, preço de referência e o botão <b>Comprar no Mercado Livre</b>.",
+            "O botão abre em nova aba com <code>rel=\"noopener noreferrer nofollow sponsored\"</code>. O cliente vê o aviso de que a compra e a entrega são finalizadas no Mercado Livre.",
+            "Cada clique na foto, título ou botão registra um evento em <code>koura:ml:affiliate_clicks</code>, com oferta, data/hora e cliente (ou “Visitante anônimo”). Há rate limit contra spam.",
+            "No <b>/admin</b>, acompanhe o total de cliques por oferta e o histórico recente. A venda e a comissão são acompanhadas no <b>Painel de Afiliados do Mercado Livre</b>; o ML não envia retorno de compra externa.",
+            "Não há carrinho, pedido <b>KOU-...</b> nem lançamento em <b>Gastos &amp; Lucro</b> para estas ofertas. O catálogo/livraria nativo continua 100% separado.",
+            "Alterações de cadastro ficam na <b>Auditoria</b>.",
+        ],
+        image="05-catalogo.png",
+    )
+    story.append(PageBreak())
+
+    story += section(
+        "9. Pagamentos online (Mercado Pago)",
         "A loja recebe pagamentos pela conta Mercado Pago do próprio lojista, conectada por OAuth. O dinheiro cai direto na conta recebedora; a plataforma não guarda cartão nem senha.",
         [
             "<b>Antes de conectar:</b> no painel do Mercado Pago, use a aplicação de produção, cadastre a redirect URI <code>https://kouradigital.com/api/mercadopago/oauth/callback</code> e o webhook <code>https://kouradigital.com/api/mercadopago/webhook</code>.",
@@ -275,7 +295,7 @@ def main():
     story.append(PageBreak())
 
     story += section(
-        "9. Gerador de documentos A4",
+        "10. Gerador de documentos A4",
         "Crie currículos, declarações, recibos, contratos, procurações, NDA, LOI, notificações, ofícios e representação.",
         [
             "Abra a aba <b>Gerador de Documentos</b>.",
@@ -293,7 +313,7 @@ def main():
     story.append(PageBreak())
 
     story += section(
-        "10. Equipe, auditoria e segurança",
+        "11. Equipe, auditoria e segurança",
         "O acesso deve ser individual.",
         [
             "Em <b>Equipe</b>, crie um usuário por pessoa e escolha o papel: Administrador, Financeiro, Produção/Arte ou Atendimento.",
@@ -307,7 +327,7 @@ def main():
     story.append(PageBreak())
 
     story += section(
-        "11. Rotina recomendada",
+        "12. Rotina recomendada",
         "Um caminho simples para o dia a dia.",
         [
             "<b>Manhã:</b> abra Pedidos & CRM, veja pedidos novos e aguardando dados, responda no WhatsApp.",

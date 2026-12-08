@@ -12,7 +12,7 @@ const ROLE_CAPS = {
   // Admin enxerga tudo (inclusive Equipe e Auditoria).
   admin: ['*'],
   finance: ['orders:read', 'finance:read', 'finance:write', 'customers:read'],
-  production: ['orders:read', 'orders:write', 'catalog:read', 'catalog:write', 'customers:read', 'docs'],
+  production: ['orders:read', 'orders:write', 'catalog:read', 'catalog:write', 'affiliates:read', 'affiliates:write', 'customers:read', 'docs'],
   support: ['orders:read', 'orders:write', 'customers:read', 'customers:write'],
 };
 

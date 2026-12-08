@@ -50,6 +50,7 @@
     orders: 'orders:read',
     contacts: 'customers:read',
     catalog: 'catalog:read',
+    affiliates: 'affiliates:read',
     mercadopago: '*',
     news: 'news:read',
     docs: 'docs',
@@ -375,6 +376,7 @@
     if (canCap('finance:read')) loadExpenses();
     if (canCap('customers:read')) loadClients();
     loadCatalogAdmin();
+    if (canCap('affiliates:read')) loadAffiliatesAdmin();
     if (window.__kouraLoadClients) window.__kouraLoadClients();
     updateHoursWarning();
     if (!healthTimer) healthTimer = setInterval(checkHealth, 30000);
@@ -665,6 +667,7 @@
     const isPrices = which === 'prices';
     const isLibrary = which === 'library';
     const isMercadopago = which === 'mercadopago';
+    const isAffiliates = which === 'affiliates';
     const btnOverview = $('#tabBtnOverview');
     const btnFinance = $('#tabBtnFinance');
     const btnOrders = $('#tabBtnOrders');
@@ -678,6 +681,7 @@
     const btnPrices = $('#tabBtnPrices');
     const btnLibrary = $('#tabBtnLibrary');
     const btnMercadopago = $('#tabBtnMercadopago');
+    const btnAffiliates = $('#tabBtnAffiliates');
     const panelOverview = $('#tabOverview');
     const panelFinance = $('#tabFinance');
     const panelOrders = $('#tabOrders');
@@ -691,6 +695,7 @@
     const panelPrices = $('#tabPrices');
     const panelLibrary = $('#tabLibrary');
     const panelMercadopago = $('#tabMercadopago');
+    const panelAffiliates = $('#tabAffiliates');
     if (!btnOrders || !btnDocs) return;
     if (btnOverview) btnOverview.classList.toggle('is-active', isOverview);
     if (btnFinance) btnFinance.classList.toggle('is-active', isFinance);
@@ -705,6 +710,7 @@
     if (btnPrices) btnPrices.classList.toggle('is-active', isPrices);
     if (btnLibrary) btnLibrary.classList.toggle('is-active', isLibrary);
     if (btnMercadopago) btnMercadopago.classList.toggle('is-active', isMercadopago);
+    if (btnAffiliates) btnAffiliates.classList.toggle('is-active', isAffiliates);
     if (btnOverview) btnOverview.setAttribute('aria-selected', isOverview ? 'true' : 'false');
     if (btnFinance) btnFinance.setAttribute('aria-selected', isFinance ? 'true' : 'false');
     btnOrders.setAttribute('aria-selected', isOrders ? 'true' : 'false');
@@ -718,6 +724,7 @@
     if (btnPrices) btnPrices.setAttribute('aria-selected', isPrices ? 'true' : 'false');
     if (btnLibrary) btnLibrary.setAttribute('aria-selected', isLibrary ? 'true' : 'false');
     if (btnMercadopago) btnMercadopago.setAttribute('aria-selected', isMercadopago ? 'true' : 'false');
+    if (btnAffiliates) btnAffiliates.setAttribute('aria-selected', isAffiliates ? 'true' : 'false');
     if (panelOverview) panelOverview.hidden = !isOverview;
     if (panelFinance) panelFinance.hidden = !isFinance;
     panelOrders.hidden = !isOrders;
@@ -731,7 +738,8 @@
     if (panelPrices) panelPrices.hidden = !isPrices;
     if (panelLibrary) panelLibrary.hidden = !isLibrary;
     if (panelMercadopago) panelMercadopago.hidden = !isMercadopago;
-    [btnOverview, btnFinance, btnOrders, btnDocs, btnContacts, btnCatalog, btnNews, btnAudit, btnTeam, btnHelp, btnPrices, btnLibrary, btnMercadopago].forEach((btn) => {
+    if (panelAffiliates) panelAffiliates.hidden = !isAffiliates;
+    [btnOverview, btnFinance, btnOrders, btnDocs, btnContacts, btnCatalog, btnNews, btnAudit, btnTeam, btnHelp, btnPrices, btnLibrary, btnMercadopago, btnAffiliates].forEach((btn) => {
       if (btn) btn.tabIndex = btn.classList.contains('is-active') ? 0 : -1;
     });
     if (isOverview) renderDashboard();
@@ -740,11 +748,12 @@
     if (isCatalog) { loadCatalogAdmin(); loadMercadoLivreStatus(); }
     if (isLibrary) { loadCatalogAdmin(); }
     if (isMercadopago) loadMercadoPago();
+    if (isAffiliates) loadAffiliatesAdmin();
     if (isNews) loadNewsAdmin();
     if (isAudit && !auditLoaded) loadAudit();
     if (isTeam && !teamLoaded) loadUsers();
     if (isDocs && window.__kouraLoadClients) window.__kouraLoadClients();
-    const activeBtn = [btnOverview, btnFinance, btnOrders, btnContacts, btnCatalog, btnNews, btnDocs, btnAudit, btnTeam, btnHelp, btnPrices, btnLibrary, btnMercadopago]
+    const activeBtn = [btnOverview, btnFinance, btnOrders, btnContacts, btnCatalog, btnNews, btnDocs, btnAudit, btnTeam, btnHelp, btnPrices, btnLibrary, btnMercadopago, btnAffiliates]
       .find((b) => b && b.classList.contains('is-active'));
     if (activeBtn && window.matchMedia('(max-width: 1100px)').matches) {
       activeBtn.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
@@ -2676,6 +2685,183 @@
     }
   }
 
+  /* ---------------- Indicações / Ofertas Parceiras ---------------- */
+
+  let affiliatesAdmin = [];
+  let affiliateClicksAdmin = [];
+
+  function renderAffiliatesAdmin() {
+    const wrap = document.getElementById('affiliateAdminList');
+    const badge = document.getElementById('navBadgeAffiliates');
+    if (badge) {
+      badge.textContent = String(affiliatesAdmin.filter((item) => item.active !== false).length);
+      badge.hidden = false;
+    }
+    if (!wrap) return;
+    if (!affiliatesAdmin.length) {
+      wrap.innerHTML = '<p class="account-muted">Nenhuma indicação cadastrada. Clique em <b>+ Nova indicação</b>.</p>';
+      return;
+    }
+    wrap.innerHTML = affiliatesAdmin.map((item) => {
+      const images = Array.isArray(item.images) && item.images.length ? item.images : (item.image ? [item.image] : []);
+      const main = images[0] || '';
+      return `
+      <article class="affiliate-admin-card ${item.active === false ? 'is-hidden' : ''}">
+        <div class="affiliate-admin-card__media">
+          ${main ? `<img src="${escapeHtml(main)}" alt="" loading="lazy" referrerpolicy="no-referrer" />` : '<span class="affiliate-admin-card__placeholder">Sem foto</span>'}
+          ${images.length > 1 ? `<span class="affiliate-admin-card__photos">${images.length} fotos</span>` : ''}
+        </div>
+        <div class="affiliate-admin-card__body">
+          <div class="affiliate-admin-card__head">
+            <strong>${escapeHtml(item.title || '')}</strong>
+            <span class="affiliate-status ${item.active === false ? 'is-hidden' : ''}">${item.active === false ? 'Oculto' : 'Ativo'}</span>
+          </div>
+          <p class="account-muted">${escapeHtml(item.description || '')}</p>
+          <p class="affiliate-admin-card__meta">
+            ${item.category ? `<span class="affiliate-chip">${escapeHtml(item.category)}</span>` : ''}
+            <span class="affiliate-clicks"><span data-icon="chart"></span> ${Number(item.clickCount) || 0} clique(s)</span>
+          </p>
+          ${item.priceNote ? `<p class="affiliate-admin-card__price">${escapeHtml(item.priceNote)}</p>` : ''}
+          <p class="affiliate-admin-card__url"><a href="${escapeHtml(item.affiliateUrl || '#')}" target="_blank" rel="sponsored noopener noreferrer">${escapeHtml(item.affiliateUrl || '')}</a></p>
+          <div class="admin-order-actions">
+            <button type="button" class="btn btn--ghost btn--xs js-edit-affiliate" data-id="${escapeHtml(item.id)}">Editar</button>
+            <button type="button" class="btn btn--ghost btn--xs js-delete-affiliate" data-id="${escapeHtml(item.id)}">Excluir</button>
+          </div>
+        </div>
+      </article>`;
+    }).join('');
+
+    wrap.querySelectorAll('.js-edit-affiliate').forEach((btn) => {
+      btn.addEventListener('click', () => openAffiliateDialog(btn.getAttribute('data-id')));
+    });
+    wrap.querySelectorAll('.js-delete-affiliate').forEach((btn) => {
+      btn.addEventListener('click', () => deleteAffiliate(btn.getAttribute('data-id')));
+    });
+  }
+
+  function renderAffiliateClicks() {
+    const wrap = document.getElementById('affiliateClickHistory');
+    if (!wrap) return;
+    if (!affiliateClicksAdmin.length) {
+      wrap.innerHTML = '<p class="account-muted">Nenhum clique registrado ainda.</p>';
+      return;
+    }
+    wrap.innerHTML = `
+      <div class="affiliate-click-list">
+        ${affiliateClicksAdmin.map((click) => `
+          <div class="affiliate-click-row">
+            <div>
+              <strong>${escapeHtml(click.title || click.id || 'Oferta')}</strong>
+              <span class="account-muted">${escapeHtml(click.customerName || 'Visitante anônimo')}${click.customerEmail ? ' · ' + escapeHtml(click.customerEmail) : ''}</span>
+            </div>
+            <time datetime="${escapeHtml(click.at || '')}">${click.at ? new Date(click.at).toLocaleString('pt-BR') : '—'}</time>
+          </div>`).join('')}
+      </div>`;
+  }
+
+  async function loadAffiliatesAdmin() {
+    try {
+      const data = await api('/api/affiliates');
+      affiliatesAdmin = Array.isArray(data.items) ? data.items : [];
+      affiliateClicksAdmin = Array.isArray(data.clicks) ? data.clicks : [];
+    } catch (err) {
+      affiliatesAdmin = [];
+      affiliateClicksAdmin = [];
+      showAlert(err.message, 'error');
+    }
+    renderAffiliatesAdmin();
+    renderAffiliateClicks();
+  }
+
+  function closeAffiliateDialog() {
+    const dialog = document.getElementById('affiliateDialog');
+    if (dialog && typeof dialog.close === 'function' && dialog.open) dialog.close();
+    else if (dialog) dialog.removeAttribute('open');
+  }
+
+  function openAffiliateDialog(id) {
+    const dialog = document.getElementById('affiliateDialog');
+    const form = document.getElementById('affiliateForm');
+    const title = document.getElementById('affiliateDialogTitle');
+    if (!dialog || !form) return;
+    const item = id ? affiliatesAdmin.find((entry) => entry.id === id) : null;
+    form.reset();
+    form.id.value = item ? item.id : '';
+    form.title.value = item ? item.title || '' : '';
+    form.affiliateUrl.value = item ? item.affiliateUrl || item.url || '' : '';
+    form.imagesText.value = item
+      ? (Array.isArray(item.images) && item.images.length ? item.images : (item.image ? [item.image] : [])).join('\n')
+      : '';
+    form.description.value = item ? item.description || '' : '';
+    form.category.value = item ? item.category || '' : '';
+    form.priceNote.value = item ? item.priceNote || '' : '';
+    form.badge.value = item ? item.badge || '' : '';
+    form.order.value = item && item.order != null ? item.order : '';
+    form.active.checked = item ? item.active !== false : true;
+    const lookup = document.getElementById('affiliateMlLookup');
+    if (lookup) lookup.value = '';
+    const lookupStatus = document.getElementById('affiliateMlLookupStatus');
+    if (lookupStatus) lookupStatus.textContent = '';
+    const imageStatus = document.getElementById('affiliateImageStatus');
+    if (imageStatus) imageStatus.textContent = '';
+    if (title) title.textContent = item ? 'Editar indicação' : 'Nova indicação';
+    if (typeof dialog.showModal === 'function') dialog.showModal();
+    else dialog.setAttribute('open', '');
+    form.title.focus();
+  }
+
+  async function submitAffiliate(ev) {
+    ev.preventDefault();
+    const form = document.getElementById('affiliateForm');
+    if (!form) return;
+    const id = String(form.id.value || '').trim();
+    const payload = {
+      id: id || undefined,
+      title: form.title.value.trim(),
+      affiliateUrl: form.affiliateUrl.value.trim(),
+      imagesText: form.imagesText ? form.imagesText.value : '',
+      description: form.description.value.trim(),
+      category: form.category.value.trim(),
+      priceNote: form.priceNote.value.trim(),
+      badge: form.badge.value.trim(),
+      order: form.order.value === '' ? null : Number(form.order.value),
+      active: form.active.checked,
+    };
+    if (!payload.title || payload.title.length < 2) {
+      showAlert('Informe um título para a indicação.', 'error');
+      return;
+    }
+    if (!/^https:\/\//i.test(payload.affiliateUrl)) {
+      showAlert('Informe um link https oficial do Mercado Livre.', 'error');
+      return;
+    }
+    const btn = form.querySelector('button[type="submit"]');
+    if (btn) btn.disabled = true;
+    try {
+      await api('/api/affiliates', { method: 'POST', body: JSON.stringify(payload) });
+      closeAffiliateDialog();
+      showAlert(id ? 'Indicação atualizada.' : 'Indicação criada.', 'success');
+      await loadAffiliatesAdmin();
+    } catch (err) {
+      showAlert(err.message, 'error');
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+
+  async function deleteAffiliate(id) {
+    const item = affiliatesAdmin.find((entry) => entry.id === id);
+    if (!item) return;
+    if (!window.confirm(`Excluir a indicação “${item.title}”?`)) return;
+    try {
+      await api('/api/affiliates?id=' + encodeURIComponent(id), { method: 'DELETE' });
+      showAlert('Indicação removida.', 'success');
+      await loadAffiliatesAdmin();
+    } catch (err) {
+      showAlert(err.message, 'error');
+    }
+  }
+
   function mergedCatalog() {
     // O GET /api/catalog do admin já devolve base + overrides normalizados.
     if (catalogSnapshot.length) {
@@ -3556,6 +3742,8 @@
     if (btnPrices) btnPrices.addEventListener('click', () => showTab('prices'));
     if (btnLibrary) btnLibrary.addEventListener('click', () => showTab('library'));
     if (btnMercadopago) btnMercadopago.addEventListener('click', () => showTab('mercadopago'));
+    const btnAffiliatesTab = document.getElementById('tabBtnAffiliates');
+    if (btnAffiliatesTab) btnAffiliatesTab.addEventListener('click', () => showTab('affiliates'));
 
     const mpRefreshBtn = document.getElementById('mpRefreshBtn');
     if (mpRefreshBtn) mpRefreshBtn.addEventListener('click', () => loadMercadoPago());
@@ -3712,6 +3900,7 @@
       tabBtnLibrary: ['library', 'Livraria', 'Ative a livraria na loja e acompanhe preço, estoque e condição dos livros físicos.'],
       tabBtnMercadopago: ['mercadopago', 'Pagamentos', 'Conecte a conta do Mercado Pago via OAuth e acompanhe a comissão da plataforma.'],
       tabBtnNews: ['news', 'Novidades & Banners', 'Publique novidades, promoções e o banner principal.'],
+      tabBtnAffiliates: ['affiliates', 'Indicações', 'Cadastre links oficiais de afiliado do Mercado Livre, fora do carrinho. Acompanhe cliques no painel.'],
       tabBtnDocs: ['docs', 'Gerador de Documentos', 'Escolha o cliente, o modelo A4, preencha, imprima e anexe ao pedido.'],
       tabBtnAudit: ['audit', 'Auditoria', 'Veja quem alterou pedidos, catálogo, clientes, gastos e usuários.'],
       tabBtnTeam: ['team', 'Equipe', 'Crie acessos individuais e defina papéis.'],
@@ -3944,6 +4133,68 @@
     if (mlDisconnectBtn) mlDisconnectBtn.addEventListener('click', disconnectMercadoLivre);
     const mlRefreshBtn = document.getElementById('mlRefreshBtn');
     if (mlRefreshBtn) mlRefreshBtn.addEventListener('click', refreshMercadoLivre);
+    const newAffiliateBtn = document.getElementById('newAffiliateBtn');
+    if (newAffiliateBtn) newAffiliateBtn.addEventListener('click', () => openAffiliateDialog(null));
+    const refreshAffiliatesBtn = document.getElementById('refreshAffiliatesBtn');
+    if (refreshAffiliatesBtn) refreshAffiliatesBtn.addEventListener('click', loadAffiliatesAdmin);
+    document.querySelectorAll('.js-close-affiliate').forEach((btn) => btn.addEventListener('click', closeAffiliateDialog));
+    const affiliateForm = document.getElementById('affiliateForm');
+    if (affiliateForm) affiliateForm.addEventListener('submit', submitAffiliate);
+    const affiliateMlLookupBtn = document.getElementById('affiliateMlLookupBtn');
+    if (affiliateMlLookupBtn) affiliateMlLookupBtn.addEventListener('click', async () => {
+      const form = document.getElementById('affiliateForm');
+      const input = document.getElementById('affiliateMlLookup');
+      const status = document.getElementById('affiliateMlLookupStatus');
+      const query = input ? input.value.trim() : '';
+      if (!form || !query) {
+        if (status) status.textContent = 'Informe um MLB... ou o link do produto.';
+        return;
+      }
+      affiliateMlLookupBtn.disabled = true;
+      if (status) status.textContent = 'Consultando o Mercado Livre…';
+      try {
+        const data = await api('/api/affiliates?action=ml-preview', {
+          method: 'POST',
+          body: JSON.stringify({ query }),
+        });
+        if (data.title && (!form.title.value.trim() || window.confirm('Substituir o título atual pelo título do anúncio?'))) {
+          form.title.value = data.title;
+        }
+        if (Array.isArray(data.images) && data.images.length) {
+          const current = form.imagesText.value.split(/\r?\n/).map((value) => value.trim()).filter(Boolean);
+          const merged = [...new Set([...data.images, ...current])].slice(0, 6);
+          form.imagesText.value = merged.join('\n');
+        }
+        if (data.price != null && form.priceNote && !form.priceNote.value.trim()) {
+          form.priceNote.value = Number(data.price).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        }
+        if (status) status.textContent = `Dados carregados${data.title ? ': ' + data.title : ''}. O link de afiliado não foi alterado.`;
+      } catch (err) {
+        if (status) status.textContent = err.message;
+      } finally {
+        affiliateMlLookupBtn.disabled = false;
+      }
+    });
+    const affiliateImageFile = document.getElementById('affiliateImageFile');
+    if (affiliateImageFile) affiliateImageFile.addEventListener('change', async () => {
+      const file = affiliateImageFile.files && affiliateImageFile.files[0];
+      const status = document.getElementById('affiliateImageStatus');
+      const form = document.getElementById('affiliateForm');
+      if (!file || !form) return;
+      affiliateImageFile.disabled = true;
+      try {
+        const url = await uploadImageFile(file, status);
+        const current = form.imagesText.value.split(/\r?\n/).map((value) => value.trim()).filter(Boolean);
+        if (!current.includes(url)) current.push(url);
+        form.imagesText.value = current.slice(0, 6).join('\n');
+        if (status) status.textContent = 'Foto enviada. Clique em Salvar indicação.';
+      } catch (err) {
+        if (status) status.textContent = err.message;
+      } finally {
+        affiliateImageFile.disabled = false;
+        affiliateImageFile.value = '';
+      }
+    });
 
     /* ---------- Livraria: ativação e resumo ---------- */
     const libraryEnabled = document.getElementById('libraryEnabled');

@@ -18,11 +18,12 @@ os.chdir(ROOT)
 
 VOID = {"area","base","br","col","embed","hr","img","input","link","meta","param","source","track","wbr"}
 JS_FILES = [
-    "assets/js/app.js","assets/js/calculadora.js","assets/js/pix.js","assets/js/config.js","assets/js/icons.js","assets/js/services.js","assets/js/novidades.js",
+    "assets/js/app.js","assets/js/affiliates.js","assets/js/calculadora.js","assets/js/pix.js","assets/js/config.js","assets/js/icons.js","assets/js/services.js","assets/js/novidades.js",
     "conta.js","admin.js","assets/js/livraria.js",
     "api/_lib/redis.js","api/_lib/auth.js","api/_lib/orders-store.js","api/_lib/order-pricing.js",
     "api/_lib/mercadolivre.js","api/_lib/ml-store.js","api/_lib/supplier-costs.js",
     "api/[...path].js",
+    "api/_handlers/affiliates.js",
     "api/_handlers/audit.js",
     "api/_handlers/auth.js",
     "api/_handlers/catalog.js",
@@ -43,6 +44,7 @@ JS_FILES = [
 REQUIRED = [
     "index.html","conta.html","admin.html","novidades.html","livraria-page.html","privacidade.html","termos.html","sitemap.xml","robots.txt","vercel.json",
     "api/[...path].js",
+    "api/_handlers/affiliates.js",
     "api/_handlers/audit.js",
     "api/_handlers/auth.js",
     "api/_handlers/catalog.js",

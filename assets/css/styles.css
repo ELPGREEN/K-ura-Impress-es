@@ -5295,3 +5295,108 @@ body.is-auth-screen .portal-actions { margin-left: auto; }
 .admin-payment-sim summary { cursor: pointer; font-weight: 700; color: #145342; }
 .admin-payment-sim .account-muted { margin: 6px 0 0; font-size: 0.78rem; }
 .admin-payment-sim .admin-order-actions { margin-top: 8px; }
+
+/* ---------- Indicações / Ofertas Parceiras ---------- */
+.affiliate-admin-card {
+  display: flex;
+  gap: 14px;
+  padding: 12px;
+  border: 1px solid #e2ece8;
+  border-radius: 14px;
+  background: #fff;
+  margin-bottom: 12px;
+}
+.affiliate-admin-card.is-hidden { opacity: 0.65; }
+.affiliate-admin-card__media {
+  flex: 0 0 140px;
+  height: 105px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #eef4f2;
+  display: grid;
+  place-items: center;
+}
+.affiliate-admin-card__media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.affiliate-admin-card__placeholder { font-size: 0.72rem; color: #7b8b86; }
+.affiliate-admin-card__body { flex: 1; min-width: 0; display: grid; gap: 6px; }
+.affiliate-admin-card__head { display: flex; justify-content: space-between; gap: 10px; align-items: center; }
+.affiliate-admin-card__head strong { color: #0a3d35; }
+.affiliate-status { font-size: 0.68rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; padding: 3px 8px; border-radius: 999px; background: #dff3e9; color: #137a55; }
+.affiliate-status.is-hidden { background: #f1f1f1; color: #777; }
+.affiliate-admin-card__price { font-weight: 800; color: #0e4b45; margin: 0; }
+.affiliate-admin-card__url { margin: 0; font-size: 0.74rem; word-break: break-all; }
+.affiliate-admin-card__url a { color: #1f5f92; }
+@media (max-width: 700px) { .affiliate-admin-card { flex-direction: column; } .affiliate-admin-card__media { flex-basis: auto; width: 100%; height: 160px; } }
+
+.affiliate-hero { padding: 56px 0 30px; background: linear-gradient(135deg, #0e4b45, #146356); color: #fff; }
+.affiliate-hero h1 { margin: 8px 0 10px; font-size: clamp(1.7rem, 4vw, 2.6rem); }
+.affiliate-hero p { max-width: 780px; margin: 0 auto; color: rgba(255,255,255,0.86); }
+.affiliate-notice { margin: 18px auto 0; max-width: 900px; padding: 12px 16px; border-radius: 12px; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.22); font-size: 0.84rem; line-height: 1.55; }
+.affiliate-section { padding: 42px 0 70px; }
+.affiliate-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 18px; }
+.affiliate-card { display: flex; flex-direction: column; border: 1px solid #e2ece8; border-radius: 16px; background: #fff; overflow: hidden; box-shadow: 0 8px 24px rgba(10,61,53,0.06); }
+.affiliate-card__media { aspect-ratio: 16 / 10; background: #eef4f2; overflow: hidden; }
+.affiliate-card__media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.affiliate-card__body { padding: 14px 15px 16px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+.affiliate-card__badge { align-self: flex-start; padding: 3px 9px; border-radius: 999px; background: #fff3d6; color: #6b4a12; font-size: 0.68rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; }
+.affiliate-card h3 { margin: 0; font-size: 1rem; color: #0a3d35; line-height: 1.3; }
+.affiliate-card p { margin: 0; font-size: 0.84rem; color: #5e6e6a; line-height: 1.5; }
+.affiliate-card__price { font-weight: 800; color: #0e4b45; }
+.affiliate-card__actions { margin-top: auto; padding-top: 6px; }
+.affiliate-card__partner { font-size: 0.7rem; color: #8a9a95; }
+.affiliate-empty { padding: 30px; border: 1px dashed #cbdad5; border-radius: 14px; text-align: center; color: #6b7b76; }
+
+/* Ofertas Parceiras — galeria e cliques */
+.affiliate-card__media { position: relative; }
+.affiliate-card__main { display: block; width: 100%; height: 100%; }
+.affiliate-card__img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.affiliate-card__placeholder {
+  width: 100%; height: 100%; min-height: 150px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  color: #7b8b86; font-size: 0.78rem; background: #eef4f2;
+}
+.affiliate-card__placeholder .icon { width: 26px; height: 26px; color: #1f7a67; }
+.affiliate-card__thumbs {
+  display: flex; gap: 6px; padding: 8px; overflow-x: auto;
+  background: #f7faf9; border-top: 1px solid #e2ece8;
+}
+.affiliate-card__thumb {
+  flex: 0 0 48px; width: 48px; height: 48px; padding: 0;
+  border: 2px solid transparent; border-radius: 8px; overflow: hidden;
+  background: #eef4f2; cursor: pointer;
+}
+.affiliate-card__thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.affiliate-card__thumb.is-active { border-color: #0e4b45; }
+.affiliate-card__title {
+  color: #0a3d35; font-weight: 800; font-size: 1rem; line-height: 1.35;
+  text-decoration: none;
+}
+.affiliate-card__title:hover { text-decoration: underline; }
+.affiliate-card__cat {
+  align-self: flex-start; padding: 3px 9px; border-radius: 999px;
+  background: #e8f3ef; color: #1f6f5e; font-size: 0.68rem; font-weight: 800;
+  text-transform: uppercase; letter-spacing: 0.03em;
+}
+.affiliate-admin-card__photos {
+  position: absolute; right: 6px; bottom: 6px; padding: 2px 7px;
+  border-radius: 999px; background: rgba(10,20,17,0.75); color: #fff;
+  font-size: 0.64rem; font-weight: 700;
+}
+.affiliate-admin-card__media { position: relative; }
+.affiliate-admin-card__meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0; font-size: 0.78rem; }
+.affiliate-chip { padding: 2px 8px; border-radius: 999px; background: #e8f3ef; color: #1f6f5e; font-weight: 700; }
+.affiliate-clicks { display: inline-flex; align-items: center; gap: 4px; color: #0e4b45; font-weight: 700; }
+.affiliate-clicks .icon { width: 14px; height: 14px; }
+.affiliate-click-list { display: grid; gap: 8px; }
+.affiliate-click-row {
+  display: flex; justify-content: space-between; gap: 12px; align-items: center;
+  padding: 9px 11px; border: 1px solid #e2ece8; border-radius: 10px; background: #f7faf9;
+}
+.affiliate-click-row div { display: grid; gap: 2px; min-width: 0; }
+.affiliate-click-row strong { font-size: 0.85rem; color: #0a3d35; }
+.affiliate-click-row span { font-size: 0.75rem; }
+.affiliate-click-row time { font-size: 0.72rem; color: #6b7b76; white-space: nowrap; }
+@media (max-width: 560px) {
+  .affiliate-click-row { flex-direction: column; align-items: flex-start; }
+  .affiliate-card__thumb { flex-basis: 42px; width: 42px; height: 42px; }
+}

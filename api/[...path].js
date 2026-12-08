@@ -5,6 +5,7 @@ const { sendJson } = require('./_lib/auth');
 
 // Requires estáticos: a Vercel precisa enxergar os arquivos para incluí-los no bundle.
 const ROUTES = {
+  affiliates: require('./_handlers/affiliates'),
   audit: require('./_handlers/audit'),
   auth: require('./_handlers/auth'),
   catalog: require('./_handlers/catalog'),
