@@ -29,6 +29,9 @@
         active: current.active,
         hidden: current.hidden,
         stock: current.stock == null ? book.stock : current.stock,
+        stockMode: current.stockMode || book.stockMode,
+        leadTime: current.leadTime || book.leadTime,
+        pickup: current.pickup == null ? book.pickup : current.pickup,
         image: current.image || book.image,
         imageFallback: book.imageFallback || book.capa || book.image,
         featured: current.featured == null ? book.featured : current.featured
@@ -61,6 +64,7 @@
   }
 
   function stockLabel(book) {
+    if (book.stockMode === "on_demand") return "Sob encomenda";
     if (Number(book.stock) > 0) return `${book.stock} em estoque`;
     if (book.price == null) return "Disponibilidade a confirmar";
     return "Esgotado";
@@ -94,7 +98,7 @@
   }
 
   function card(book) {
-    const canBuy = book.active !== false && (book.price == null || Number(book.stock) > 0);
+    const canBuy = book.active !== false && (book.price == null || book.stockMode === "on_demand" || Number(book.stock) > 0);
     const action = canBuy
       ? `<button class="btn btn--primary btn--sm book-card__add" type="button" data-add="${esc(book.id)}">${book.price == null ? "Orçamento" : "Adicionar"}</button>`
       : `<a class="btn btn--ghost btn--sm" href="${waLink(book)}" target="_blank" rel="noopener">Consultar</a>`;
@@ -110,7 +114,7 @@
           <h3>${esc(book.name)}</h3>
           <p class="book-card__author">${esc(book.author)}</p>
           <p class="book-card__meta">${book.pages ? `${book.pages} páginas` : "Páginas não informadas"}${book.publisher ? ` · ${esc(book.publisher)}` : ""}</p>
-          <p class="book-card__meta book-card__logistics">Retirada na loja ou entrega a combinar.</p>
+          <p class="book-card__meta book-card__logistics">${book.stockMode === "on_demand" ? `Sob encomenda · ${esc(book.leadTime || "3 a 7 dias úteis após confirmação do pagamento")}` : "Retirada na loja ou entrega a combinar."}</p>
           <div class="book-card__foot">
             <div>
               <strong>${priceLabel(book)}</strong>

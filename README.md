@@ -424,6 +424,16 @@ MERCADOPAGO_USE_PKCE=false
 
 Os tokens são renovados automaticamente antes de expirar e nunca são devolvidos ao navegador. O painel **Admin → Pagamentos** permite gerar/copiar o link, enviar no WhatsApp do cliente e acompanhar o status; a confirmação manual continua disponível no pedido e é registrada na Auditoria.
 
+### Importador de anúncios do Mercado Livre (rascunho)
+
+- **Catálogo / Livraria → Importar do Mercado Livre**: cole um link ou `MLB...`.
+- O item é criado como **rascunho inativo** (`active: false`), com `supplierCost`, margem, preço sugerido terminando em `.90`, prazo e estoque (sob encomenda ou em estoque).
+- `mlItemId` e o link original ficam **somente no admin**; a API pública do catálogo remove custo, margem e identificadores do fornecedor.
+- A publicação continua manual em **Catálogo/Livraria → Editar → Status na loja → Ativo** (Administrador ou Produção/Arte).
+- **Re-sincronizar custo/preço** compara o custo atual do anúncio e permite aplicar o novo valor antes de vender.
+- Quando um pedido com item importado é pago, o custo previsto é lançado em **Gastos & Lucro** na categoria **Custo de Fornecedor** e pode ser ajustado para o custo real pago.
+- A API pública do Mercado Livre pode responder `401/403`; nesse caso configure `MERCADOLIVRE_ACCESS_TOKEN` na Vercel. `MERCADOLIVRE_API_BASE` existe para testes/staging.
+
 ### Automação de cobrança e liquidação
 
 - Pedidos da **calculadora pública** geram automaticamente Checkout Pro + Pix transparente (quando há e-mail), com `checkoutUrl`, `pixCopiaECola`, QR Code e validade salvos no pedido.

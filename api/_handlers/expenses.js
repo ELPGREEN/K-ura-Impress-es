@@ -13,6 +13,7 @@ const MAX_EXPENSES = 2000;
 
 const CATEGORIES = [
   'Insumos & Impressão',
+  'Custo de Fornecedor',
   'Taxas & Repasses',
   'Ferramentas & Assinaturas',
   'Divulgação',
@@ -123,6 +124,11 @@ function normalizeExpense(body, base = {}) {
       date,
       paymentMethod: normalizePaymentMethod(merged.paymentMethod),
       notes: cleanStr(merged.notes, 500),
+      orderProtocol: cleanStr(merged.orderProtocol, 40),
+      supplierItemId: cleanStr(merged.supplierItemId, 80),
+      supplierCost: toNumber(merged.supplierCost) == null ? null : round2(merged.supplierCost),
+      source: cleanStr(merged.source, 20),
+      auto: merged.auto === true,
     },
   };
 }
@@ -143,6 +149,11 @@ function normalizeStored(item) {
     date: validDate(date) ? date : todayISO(),
     paymentMethod: normalizePaymentMethod(item.paymentMethod),
     notes: cleanStr(item.notes, 500),
+    orderProtocol: cleanStr(item.orderProtocol, 40),
+    supplierItemId: cleanStr(item.supplierItemId, 80),
+    supplierCost: toNumber(item.supplierCost) == null ? null : round2(item.supplierCost),
+    source: cleanStr(item.source, 20),
+    auto: item.auto === true,
     createdAt: cleanStr(item.createdAt, 40) || new Date().toISOString(),
     updatedAt: cleanStr(item.updatedAt, 40) || cleanStr(item.createdAt, 40) || new Date().toISOString(),
   };
@@ -239,7 +250,7 @@ function sortDesc(list) {
 }
 
 function expenseAuditSnapshot(expense) {
-  return pick(expense, ['id', 'date', 'title', 'amount', 'category', 'paymentMethod', 'notes']);
+  return pick(expense, ['id', 'date', 'title', 'amount', 'category', 'paymentMethod', 'notes', 'orderProtocol', 'supplierItemId', 'supplierCost', 'source', 'auto']);
 }
 
 module.exports = async function handler(req, res) {

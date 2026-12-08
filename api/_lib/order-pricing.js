@@ -37,6 +37,9 @@ async function priceItems(items) {
       qty: item.qty,
       unitPrice: entry.price == null ? null : Number(entry.price),
       unit: entry.unit || item.unit || '',
+      supplierCost: entry.supplierCost == null ? null : Number(entry.supplierCost),
+      supplierSource: entry.supplierSource || '',
+      mlItemId: entry.mlItemId || '',
     });
   }
   return { items: priced };

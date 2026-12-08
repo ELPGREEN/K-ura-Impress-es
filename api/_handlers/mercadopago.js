@@ -17,6 +17,7 @@ const mp = require('../_lib/mercadopago');
 const store = require('../_lib/mp-store');
 const charge = require('../_lib/mp-charge');
 const telegram = require('../_lib/telegram');
+const supplierCosts = require('../_lib/supplier-costs');
 
 const DEFAULT_SITE = 'https://kouradigital.com';
 
@@ -137,6 +138,11 @@ async function simulate(req, res) {
   try {
     result = charge.applyPaymentToOrder(order, payment, { liveMode: false });
     await saveOrder(order);
+    if (paymentStatus === 'approved' && String(order.paymentStatus || '') === 'paid') {
+      await supplierCosts.recordForOrder(order);
+    } else if (['refunded', 'charged_back', 'cancelled'].includes(paymentStatus)) {
+      await supplierCosts.removeForOrder(order.protocol);
+    }
   } catch (err) {
     await redisCommand(['DEL', eventKey]).catch(() => {});
     throw err;
@@ -565,6 +571,16 @@ async function webhook(req, res) {
     await redisCommand(['DEL', eventKey]).catch(() => {});
     throw err;
   }
+  try {
+    if (paymentStatus === 'approved' && String(order.paymentStatus || '') === 'paid') {
+      await supplierCosts.recordForOrder(order);
+    } else if (['refunded', 'charged_back', 'cancelled'].includes(paymentStatus)) {
+      await supplierCosts.removeForOrder(order.protocol);
+    }
+  } catch (err) {
+    console.error('supplier cost webhook sync error', err && err.message);
+  }
+
   await recordAudit(req, {
     actor: 'mercadopago',
     actorEmail: order.email || '',

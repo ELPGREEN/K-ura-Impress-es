@@ -5121,3 +5121,6 @@ body.is-auth-screen .portal-actions { margin-left: auto; }
 .cart-pix h3 { margin: 0; color: #145342; font-size: 1rem; }
 .cart-pix textarea { width: 100%; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .72rem; line-height: 1.4; }
 .cart-pix__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.catalog-supplier { margin: 10px 0; padding: 10px 12px; border: 1px solid #dbe7e3; border-radius: 10px; background: #f7faf9; }
+.catalog-supplier summary { cursor: pointer; font-weight: 700; color: #145342; }
+.catalog-supplier .docgen__row { margin-top: 10px; }

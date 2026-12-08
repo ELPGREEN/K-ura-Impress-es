@@ -107,6 +107,27 @@ function normalizeItem(body) {
   // Sem destaque ativo a ordem não tem efeito — evita valores "fantasma" na loja.
   const featuredOrder = !featured || featuredOrderNumber === null ? null : Math.round(featuredOrderNumber);
 
+  const supplierCostNumber = toNumber(body.supplierCost);
+  if (supplierCostNumber !== null && (!Number.isFinite(supplierCostNumber) || supplierCostNumber < 0 || supplierCostNumber > 1000000)) {
+    return { error: 'Custo do fornecedor inválido.' };
+  }
+  const supplierCost = supplierCostNumber === null ? null : Math.round(supplierCostNumber * 100) / 100;
+  const marginMode = body.marginMode === 'fixed' ? 'fixed' : 'percent';
+  const marginValueNumber = toNumber(body.marginValue);
+  const marginValue = marginValueNumber !== null && Number.isFinite(marginValueNumber)
+    ? Math.max(0, Math.min(100000, Math.round(marginValueNumber * 100) / 100))
+    : 25;
+  const mlItemId = cleanStr(body.mlItemId, 40).toUpperCase();
+  if (mlItemId && !/^MLB\d{5,20}$/.test(mlItemId)) return { error: 'ID do Mercado Livre inválido.' };
+  const stockMode = body.stockMode === 'in_stock' ? 'in_stock' : 'on_demand';
+  const leadTime = cleanStr(body.leadTime, 120) || '3 a 7 dias úteis após confirmação do pagamento';
+  const pickup = body.pickup === undefined ? true : toBool(body.pickup);
+  const supplierSource = cleanStr(body.supplierSource, 30) || (mlItemId ? 'mercadolivre' : '');
+  const mlUrl = cleanStr(body.mlUrl, 500);
+  const mlDescription = String(body.mlDescription || '').slice(0, 5000);
+  const mlSyncedAt = cleanStr(body.mlSyncedAt, 40);
+  const mlStatus = cleanStr(body.mlStatus, 30);
+
   return {
     item: {
       name,
@@ -130,6 +151,18 @@ function normalizeItem(body) {
       condition,
       sku: cleanStr(body.sku, 40),
       location: cleanStr(body.location, 80),
+      supplierCost,
+      marginMode,
+      marginValue,
+      supplierSource,
+      mlItemId,
+      mlUrl,
+      mlDescription,
+      mlSyncedAt,
+      mlStatus,
+      leadTime,
+      stockMode,
+      pickup,
       updatedAt: new Date().toISOString(),
     },
   };
@@ -179,16 +212,280 @@ function isPubliclyVisible(item) {
   return Boolean(item && item.active !== false && item.hidden !== true && item.archived !== true);
 }
 
+const PUBLIC_CATALOG_FIELDS = [
+  'id', 'name', 'category', 'price', 'unit', 'short', 'desc', 'details',
+  'image', 'icon', 'badge', 'featured', 'featuredOrder', 'active', 'hidden',
+  'archived', 'base', 'book', 'stock', 'condition', 'sku', 'location',
+  'leadTime', 'stockMode', 'pickup', 'author', 'publisher', 'isbn', 'pages',
+];
+
+function publicCatalogItem(item) {
+  const out = {};
+  PUBLIC_CATALOG_FIELDS.forEach((field) => {
+    if (item && item[field] !== undefined) out[field] = item[field];
+  });
+  return out;
+}
+
 function catalogAuditSnapshot(item) {
   return pick(item, [
     'id', 'name', 'category', 'price', 'unit', 'active', 'hidden',
     'archived', 'featured', 'featuredOrder', 'image', 'icon', 'badge', 'base',
     'book', 'stock', 'condition', 'sku', 'author', 'publisher', 'isbn', 'pages',
+    'supplierCost', 'marginMode', 'marginValue', 'mlItemId', 'stockMode', 'leadTime',
   ]);
 }
 
 function isWritableMethod(method) {
   return method === 'POST' || method === 'PATCH' || method === 'PUT' || method === 'DELETE';
+}
+
+
+function mlApiBase() {
+  return String(process.env.MERCADOLIVRE_API_BASE || 'https://api.mercadolibre.com').replace(/\/+$/, '');
+}
+
+async function mlFetchJson(path) {
+  const token = String(process.env.MERCADOLIVRE_ACCESS_TOKEN || '').trim();
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 12000);
+  try {
+    const res = await fetch(`${mlApiBase()}${path}`, {
+      headers: {
+        Accept: 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      signal: controller.signal,
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      const err = new Error(
+        res.status === 401 || res.status === 403
+          ? 'A API do Mercado Livre exigiu autenticação. Configure MERCADOLIVRE_ACCESS_TOKEN.'
+          : res.status === 404
+            ? 'Anúncio não encontrado no Mercado Livre.'
+            : res.status === 429
+              ? 'Limite de consultas do Mercado Livre. Tente novamente em instantes.'
+              : (data && (data.message || data.error)) || `Mercado Livre respondeu ${res.status}.`
+      );
+      err.status = res.status;
+      throw err;
+    }
+    return data;
+  } catch (err) {
+    if (err && err.name === 'AbortError') {
+      const timeout = new Error('Tempo esgotado ao consultar o Mercado Livre.');
+      timeout.status = 504;
+      throw timeout;
+    }
+    throw err;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function parseMlItemId(value) {
+  const match = String(value || '').match(/MLB\d{5,20}/i);
+  return match ? match[0].toUpperCase() : '';
+}
+
+function commercialPrice(cost, mode, value) {
+  const base = Math.max(0, Number(cost) || 0);
+  const margin = Math.max(0, Number(value) || 0);
+  const target = mode === 'fixed' ? base + margin : base * (1 + margin / 100);
+  if (!Number.isFinite(target) || target <= 0) return 0;
+  const targetCents = Math.round(target * 100);
+  const cents = (Math.ceil((targetCents - 90) / 100) * 100) + 90;
+  return Math.max(0, cents / 100);
+}
+
+async function fetchMlItem(itemId) {
+  const item = await mlFetchJson(`/items/${encodeURIComponent(itemId)}`);
+  let description = '';
+  try {
+    const desc = await mlFetchJson(`/items/${encodeURIComponent(itemId)}/description`);
+    description = String((desc && (desc.plain_text || desc.text)) || '').trim();
+  } catch {
+    description = '';
+  }
+  return { item, description };
+}
+
+function mlDraft(item, description, body, pricing) {
+  const now = new Date().toISOString();
+  const stockMode = body.stockMode === 'in_stock' ? 'in_stock' : 'on_demand';
+  const category = body.book === true || body.category === 'livros'
+    ? 'livros'
+    : (CATEGORIES.includes(body.category) ? body.category : 'produtos');
+  const title = cleanStr(item.title, 120);
+  const plain = String(description || '').replace(/\r/g, '');
+  const attrs = Array.isArray(item.attributes)
+    ? item.attributes
+      .filter((a) => a && (a.value_name || a.value_id))
+      .slice(0, 12)
+      .map((a) => `${cleanStr(a.name, 80)}: ${cleanStr(a.value_name || a.value_id, 160)}`)
+    : [];
+  const detailLines = attrs.length
+    ? attrs
+    : plain.split('\n').map((l) => l.trim()).filter(Boolean).slice(0, 8).map((l) => cleanStr(l, 160));
+  const availableQty = Math.max(0, Number(item.available_quantity) || 0);
+  const image = (item.pictures && item.pictures[0] && (item.pictures[0].secure_url || item.pictures[0].url)) || item.thumbnail || '';
+  return {
+    name: title,
+    category,
+    price: pricing.price,
+    supplierCost: pricing.cost,
+    marginMode: pricing.mode,
+    marginValue: pricing.margin,
+    unit: 'unidade',
+    short: cleanStr(plain || 'Produto sob encomenda no Mercado Livre.', 160),
+    desc: cleanStr(plain, 600),
+    mlDescription: plain.slice(0, 5000),
+    details: detailLines,
+    image,
+    icon: category === 'livros' ? 'book' : 'star',
+    badge: stockMode === 'on_demand' ? 'Sob encomenda' : '',
+    featured: false,
+    featuredOrder: null,
+    active: false,
+    hidden: false,
+    archived: false,
+    base: false,
+    book: category === 'livros',
+    stock: stockMode === 'in_stock' ? (item.status === 'active' ? availableQty : 0) : 1,
+    condition: item.condition === 'new' ? 'novo' : item.condition === 'used' ? 'usado' : 'a-confirmar',
+    sku: cleanStr(item.id, 40),
+    location: '',
+    supplierSource: 'mercadolivre',
+    mlItemId: cleanStr(item.id, 40).toUpperCase(),
+    mlUrl: cleanStr(item.permalink, 500),
+    mlDescription: plain.slice(0, 5000),
+    mlSyncedAt: now,
+    mlStatus: cleanStr(item.status, 30),
+    leadTime: cleanStr(body.leadTime, 120) || '3 a 7 dias úteis após confirmação do pagamento',
+    stockMode,
+    pickup: body.pickup === undefined ? true : toBool(body.pickup),
+  };
+}
+
+async function importMlItem(body, staff, req, res) {
+  const mlItemId = parseMlItemId(body.url || body.mlUrl || body.mlItemId || body.query);
+  if (!mlItemId) return sendJson(res, 400, { error: 'Informe um link ou ID MLB válido do Mercado Livre.' });
+  let fetched;
+  try {
+    fetched = await fetchMlItem(mlItemId);
+  } catch (err) {
+    return sendJson(res, err.status || 502, { error: err.message || 'Não foi possível consultar o Mercado Livre.' });
+  }
+  const item = fetched.item || {};
+  if (!item.id || !item.title || !Number.isFinite(Number(item.price)) || Number(item.price) <= 0) {
+    return sendJson(res, 400, { error: 'Anúncio sem título/preço válido para importação.' });
+  }
+  if (item.currency_id && item.currency_id !== 'BRL') {
+    return sendJson(res, 400, { error: 'O anúncio não está em BRL; não é possível converter automaticamente.' });
+  }
+
+  const items = await readItems();
+  const already = items.find((i) => String(i.mlItemId || '').toUpperCase() === mlItemId);
+  if (already) {
+    return sendJson(res, 409, {
+      error: 'Este anúncio já foi importado. Use Re-sincronizar no item existente.',
+      itemId: already.id,
+    });
+  }
+
+  const mode = body.marginMode === 'fixed' ? 'fixed' : 'percent';
+  const margin = body.marginValue == null || body.marginValue === '' ? 25 : Math.max(0, Number(String(body.marginValue).replace(',', '.')) || 0);
+  const cost = Math.round(Number(item.price) * 100) / 100;
+  const price = commercialPrice(cost, mode, margin);
+  const draft = mlDraft(item, fetched.description, body, { mode, margin, cost, price });
+
+  const root = slugify(draft.name) || `ml-${mlItemId.toLowerCase()}`;
+  const used = new Set([...items.map((i) => i.id), ...BASE_BY_ID.keys()]);
+  let id = root;
+  let n = 1;
+  while (used.has(id)) {
+    n += 1;
+    id = `${root}-${n}`;
+  }
+
+  const normalized = normalizeFor(id, null, draft);
+  if (normalized.error) return sendJson(res, 400, { error: normalized.error });
+  const saved = { ...normalized.item, id, base: false };
+  items.push(saved);
+  await writeItems(items);
+  await recordAudit(req, {
+    actor: 'staff',
+    actorEmail: staff.email,
+    role: staff.role,
+    action: 'catalog.import',
+    entity: 'catalog',
+    entityId: id,
+    summary: `Anúncio ${mlItemId} importado como rascunho (custo R$ ${cost.toFixed(2)}; preço sugerido R$ ${price.toFixed(2)}).`,
+    after: catalogAuditSnapshot(saved),
+    meta: { mlItemId, mlUrl: draft.mlUrl, supplierCost: cost, price, marginMode: mode, marginValue: margin },
+  });
+  return sendJson(res, 201, { ok: true, item: saved, mlItemId, mlUrl: draft.mlUrl });
+}
+
+async function syncMlItem(body, staff, req, res) {
+  const items = await readItems();
+  const id = cleanStr(body.id, 60);
+  const item = items.find((i) => i.id === id)
+    || items.find((i) => String(i.mlItemId || '').toUpperCase() === parseMlItemId(body.mlItemId || body.url));
+  if (!item) return sendJson(res, 404, { error: 'Item importado não encontrado.' });
+  const mlItemId = parseMlItemId(item.mlItemId || body.mlItemId || body.url);
+  if (!mlItemId) return sendJson(res, 400, { error: 'Item sem mlItemId válido.' });
+  let fetched;
+  try {
+    fetched = await fetchMlItem(mlItemId);
+  } catch (err) {
+    return sendJson(res, err.status || 502, { error: err.message || 'Não foi possível consultar o Mercado Livre.' });
+  }
+  const remote = fetched.item || {};
+  if (!Number.isFinite(Number(remote.price)) || Number(remote.price) <= 0) {
+    return sendJson(res, 400, { error: 'Anúncio sem preço válido no Mercado Livre.' });
+  }
+  const mode = item.marginMode === 'fixed' ? 'fixed' : 'percent';
+  const margin = Number(item.marginValue) || 0;
+  const newCost = Math.round(Number(remote.price) * 100) / 100;
+  const suggestedPrice = commercialPrice(newCost, mode, margin);
+  const newStock = item.stockMode === 'in_stock'
+    ? (remote.status === 'active' ? Math.max(0, Number(remote.available_quantity) || 0) : 0)
+    : 1;
+  const comparison = {
+    cost: { from: item.supplierCost != null ? Number(item.supplierCost) : null, to: newCost },
+    price: { from: item.price != null ? Number(item.price) : null, suggested: suggestedPrice },
+    stock: { from: Number(item.stock) || 0, to: newStock },
+    status: { from: item.mlStatus || '', to: remote.status || '' },
+    syncedAt: new Date().toISOString(),
+  };
+  if (body.apply !== true) {
+    return sendJson(res, 200, { ok: true, comparison, applied: false });
+  }
+  item.supplierCost = newCost;
+  item.price = suggestedPrice;
+  item.stock = newStock;
+  item.mlStatus = cleanStr(remote.status, 30);
+  item.mlSyncedAt = comparison.syncedAt;
+  item.mlDescription = String(fetched.description || item.mlDescription || '').slice(0, 5000);
+  item.updatedAt = new Date().toISOString();
+  const idx = items.findIndex((i) => i.id === item.id);
+  if (idx !== -1) items[idx] = item;
+  await writeItems(items);
+  await recordAudit(req, {
+    actor: 'staff',
+    actorEmail: staff.email,
+    role: staff.role,
+    action: 'catalog.ml_sync',
+    entity: 'catalog',
+    entityId: item.id,
+    summary: `Custo/preço do anúncio ${mlItemId} re-sincronizados.`,
+    before: { supplierCost: comparison.cost.from, price: comparison.price.from, stock: comparison.stock.from },
+    after: { supplierCost: item.supplierCost, price: item.price, stock: item.stock },
+    meta: { mlItemId, comparison },
+  });
+  return sendJson(res, 200, { ok: true, item, comparison, applied: true });
 }
 
 module.exports = async function handler(req, res) {
@@ -214,10 +511,10 @@ module.exports = async function handler(req, res) {
       const disabled = catalog.filter((i) => !isPubliclyVisible(i)).map((i) => i.id).filter(Boolean);
       return sendJson(res, 200, {
         ok: true,
-        items: overrides.filter(isPubliclyVisible),
-        overrides: overrides.filter(isPubliclyVisible),
+        items: overrides.filter(isPubliclyVisible).map(publicCatalogItem),
+        overrides: overrides.filter(isPubliclyVisible).map(publicCatalogItem),
         disabled,
-        catalog: visible,
+        catalog: visible.map(publicCatalogItem),
       });
     }
 
@@ -232,6 +529,8 @@ module.exports = async function handler(req, res) {
 
     if (req.method === 'POST') {
       const body = await readJsonBody(req);
+      if (body.action === 'import') return importMlItem(body, staff, req, res);
+      if (body.action === 'ml-sync') return syncMlItem(body, staff, req, res);
       const items = await readItems();
 
       let id = cleanStr(body.id, 60);

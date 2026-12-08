@@ -6,8 +6,8 @@
   <title>Admin | Kōura Impressões</title>
   <meta name="robots" content="noindex, nofollow" />
   <meta name="theme-color" content="#0e4b45" />
-  <link rel="icon" href="favicon.png?v=20261295" type="image/png" sizes="64x64" />
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261295" />
+  <link rel="icon" href="favicon.png?v=20261296" type="image/png" sizes="64x64" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261296" />
 </head>
 <body class="admin-body">
   <a class="skip-link" href="#admin-main">Ir para o conteúdo principal</a>
@@ -255,6 +255,7 @@
                   <label class="field"><span>Categoria</span>
                     <select id="expenseCategory">
                       <option>Insumos &amp; Impressão</option>
+                      <option>Custo de Fornecedor</option>
                       <option>Taxas &amp; Repasses</option>
                       <option>Ferramentas &amp; Assinaturas</option>
                       <option>Divulgação</option>
@@ -527,6 +528,7 @@
             </div>
             <div class="admin-order-actions">
               <button type="button" class="btn btn--primary btn--sm" id="newCatalogItem">+ Novo item</button>
+              <button type="button" class="btn btn--ghost btn--sm" id="importMlBtn">Importar do Mercado Livre</button>
               <button type="button" class="btn btn--ghost btn--sm" id="refreshCatalogBtn">Atualizar</button>
             </div>
           </div>
@@ -558,6 +560,7 @@
             </div>
             <div class="admin-order-actions">
               <a class="btn btn--ghost btn--sm" href="/livraria" target="_blank" rel="noopener">Abrir livraria</a>
+              <button type="button" class="btn btn--ghost btn--sm" id="importMlLibraryBtn">Importar do Mercado Livre</button>
               <button type="button" class="btn btn--ghost btn--sm" id="refreshLibraryBtn">Atualizar</button>
             </div>
           </div>
@@ -1523,6 +1526,59 @@
     <div id="catalogContent"></div>
   </dialog>
 
+
+  <dialog id="mlImportDialog" class="admin-profile-dialog" aria-labelledby="mlImportTitle">
+    <div class="admin-profile">
+      <div class="admin-profile__head">
+        <div>
+          <span class="eyebrow">Catálogo</span>
+          <h2 id="mlImportTitle">Importar do Mercado Livre</h2>
+          <p class="account-muted">O anúncio vira rascunho inativo. Revise e publique depois.</p>
+        </div>
+        <button type="button" class="js-close-ml-import" aria-label="Fechar">×</button>
+      </div>
+      <form id="mlImportForm" class="account-form">
+        <label class="field"><span>Link ou ID do anúncio (MLB...)</span><input type="text" id="mlImportUrl" required placeholder="https://produto.mercadolivre.com.br/MLB-... ou MLB1234567890" /></label>
+        <div class="docgen__row">
+          <label class="field"><span>Destino</span>
+            <select id="mlImportCategory">
+              <option value="produtos">Produtos</option>
+              <option value="livros">Livraria</option>
+              <option value="digital">Serviços digitais</option>
+              <option value="impressao">Impressão</option>
+              <option value="docs">Documentos</option>
+              <option value="gov">Governo</option>
+              <option value="emp">Empresarial</option>
+            </select>
+          </label>
+          <label class="field"><span>Estoque</span>
+            <select id="mlImportStockMode">
+              <option value="on_demand">Sob encomenda</option>
+              <option value="in_stock">Em estoque (quantidade do ML)</option>
+            </select>
+          </label>
+        </div>
+        <div class="docgen__row">
+          <label class="field"><span>Margem</span>
+            <select id="mlImportMarginMode">
+              <option value="percent">Percentual (%)</option>
+              <option value="fixed">Valor fixo (R$)</option>
+            </select>
+          </label>
+          <label class="field"><span>Valor da margem</span><input type="number" id="mlImportMarginValue" min="0" step="0.01" value="25" /></label>
+        </div>
+        <label class="field"><span>Prazo estimado</span><input type="text" id="mlImportLeadTime" maxlength="120" value="3 a 7 dias úteis após confirmação do pagamento" /></label>
+        <label class="checkout-check"><input type="checkbox" id="mlImportPickup" checked /> Permite retirada na loja</label>
+        <p class="account-muted">O custo do fornecedor e o link original ficam visíveis apenas no admin. O preço sugerido termina em <b>.90</b> e pode ser editado antes de publicar.</p>
+        <div class="account-form__actions">
+          <button type="submit" class="btn btn--primary btn--sm" id="mlImportSubmit">Importar rascunho</button>
+          <button type="button" class="btn btn--ghost btn--sm" id="mlImportCancel">Cancelar</button>
+          <span id="mlImportStatus" class="account-muted" role="status" aria-live="polite"></span>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
   <dialog id="newsDialog" class="admin-profile-dialog" aria-labelledby="newsItemTitle">
     <div id="newsContent"></div>
   </dialog>
@@ -1566,11 +1622,11 @@
   <!-- Área de impressão: só o documento sai no PDF -->
   <div id="printRoot" aria-hidden="true"></div>
 
-  <script src="assets/js/config.js?v=20261295"></script>
-  <script src="assets/js/icons.js?v=20261295"></script>
-  <script src="assets/js/livraria-data.js?v=20261295"></script>
-  <script src="assets/js/services.js?v=20261295"></script>
-  <script src="assets/js/calculadora.js?v=20261295"></script>
-  <script src="admin.js?v=20261295"></script>
+  <script src="assets/js/config.js?v=20261296"></script>
+  <script src="assets/js/icons.js?v=20261296"></script>
+  <script src="assets/js/livraria-data.js?v=20261296"></script>
+  <script src="assets/js/services.js?v=20261296"></script>
+  <script src="assets/js/calculadora.js?v=20261296"></script>
+  <script src="admin.js?v=20261296"></script>
 </body>
 </html>

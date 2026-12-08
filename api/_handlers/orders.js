@@ -12,6 +12,7 @@ const { redisGet, redisCommand, rateLimit, getClientIp, hasRedis } = require('..
 const { listOrders, getOrder, createOrder, saveOrder } = require('../_lib/orders-store');
 const { priceItems } = require('../_lib/order-pricing');
 const charge = require('../_lib/mp-charge');
+const supplierCosts = require('../_lib/supplier-costs');
 const { recordAudit } = require('../_lib/audit');
 const { hasCap, touchesFinance, touchesOperations } = require('../_lib/rbac');
 
@@ -199,7 +200,17 @@ function publicOrder(order, { includeContact = true, admin = false } = {}) {
     email: includeContact ? (order.email || '') : undefined,
     whatsapp: includeContact ? (order.whatsapp || '') : undefined,
     notes: order.notes || '',
-    items: order.items || [],
+    items: (order.items || []).map((item) => (
+      admin
+        ? { ...item }
+        : {
+            id: item.id,
+            name: item.name,
+            qty: item.qty,
+            unitPrice: item.unitPrice,
+            unit: item.unit,
+          }
+    )),
     total: order.total || 0,
     finalPrice: order.finalPrice != null ? order.finalPrice : null,
     serviceValue: order.serviceValue != null ? order.serviceValue : null,
@@ -912,6 +923,15 @@ module.exports = async function handler(req, res) {
 
       order.updatedAt = nowIso();
       await saveOrder(order);
+      try {
+        if (String(order.paymentStatus || '') === 'paid') {
+          await supplierCosts.recordForOrder(order);
+        } else if (String(beforeAudit.paymentStatus || '') === 'paid') {
+          await supplierCosts.removeForOrder(order.protocol);
+        }
+      } catch (err) {
+        console.error('supplier cost sync error', err && err.message);
+      }
       const afterAudit = orderAuditSnapshot(order);
       const changed = Object.keys(afterAudit).filter((key) => JSON.stringify(beforeAudit[key]) !== JSON.stringify(afterAudit[key]));
       const manualPayment = Boolean(

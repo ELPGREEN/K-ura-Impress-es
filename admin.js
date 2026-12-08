@@ -251,6 +251,7 @@
     if (!res.ok) {
       const err = new Error(data.error || 'Erro na solicitação.');
       err.status = res.status;
+      err.data = data;
       throw err;
     }
     return data;
@@ -2468,6 +2469,79 @@
     wrap.innerHTML = options.map((c) => `<button type="button" class="admin-scope${catalogCategory === c.id ? ' is-active' : ''}" data-catalog-category="${escapeHtml(c.id)}">${escapeHtml(c.name)} <span>${c.count}</span></button>`).join('');
   }
 
+
+  function openMlImport(category) {
+    const dialog = document.getElementById('mlImportDialog');
+    const form = document.getElementById('mlImportForm');
+    if (!dialog || !form) return;
+    form.reset();
+    const cat = document.getElementById('mlImportCategory');
+    if (cat) cat.value = category === 'livros' ? 'livros' : 'produtos';
+    const margin = document.getElementById('mlImportMarginValue');
+    if (margin) margin.value = '25';
+    const mode = document.getElementById('mlImportMarginMode');
+    if (mode) mode.value = 'percent';
+    const stock = document.getElementById('mlImportStockMode');
+    if (stock) stock.value = 'on_demand';
+    const lead = document.getElementById('mlImportLeadTime');
+    if (lead) lead.value = '3 a 7 dias úteis após confirmação do pagamento';
+    const pickup = document.getElementById('mlImportPickup');
+    if (pickup) pickup.checked = true;
+    const status = document.getElementById('mlImportStatus');
+    if (status) status.textContent = '';
+    if (typeof dialog.showModal === 'function') dialog.showModal();
+    else dialog.setAttribute('open', '');
+    const input = document.getElementById('mlImportUrl');
+    if (input) input.focus();
+  }
+
+  async function submitMlImport(ev) {
+    ev.preventDefault();
+    const btn = document.getElementById('mlImportSubmit');
+    const status = document.getElementById('mlImportStatus');
+    const url = (document.getElementById('mlImportUrl')?.value || '').trim();
+    if (!url) {
+      if (status) status.textContent = 'Informe o link ou ID MLB.';
+      return;
+    }
+    if (btn) btn.disabled = true;
+    if (status) status.textContent = 'Consultando o Mercado Livre…';
+    try {
+      const data = await api('/api/catalog', {
+        method: 'POST',
+        body: JSON.stringify({
+          action: 'import',
+          url,
+          category: document.getElementById('mlImportCategory')?.value || 'produtos',
+          marginMode: document.getElementById('mlImportMarginMode')?.value || 'percent',
+          marginValue: document.getElementById('mlImportMarginValue')?.value || '25',
+          stockMode: document.getElementById('mlImportStockMode')?.value || 'on_demand',
+          leadTime: document.getElementById('mlImportLeadTime')?.value || '',
+          pickup: Boolean(document.getElementById('mlImportPickup')?.checked),
+        }),
+      });
+      const dialog = document.getElementById('mlImportDialog');
+      if (dialog && typeof dialog.close === 'function' && dialog.open) dialog.close();
+      await loadCatalogAdmin();
+      if (data.item) {
+        showAlert(`Rascunho importado: ${data.item.name} · ${fmtMoney(data.item.price)}. Revise e publique.`, 'success');
+        openCatalogDialog(data.item);
+      } else {
+        showAlert('Rascunho importado. Revise no catálogo antes de publicar.', 'success');
+      }
+    } catch (err) {
+      if (status) status.textContent = err.message || 'Não foi possível importar.';
+      if (err.status === 409 && err.data && err.data.itemId) {
+        const dialog = document.getElementById('mlImportDialog');
+        if (dialog && typeof dialog.close === 'function' && dialog.open) dialog.close();
+        await loadCatalogAdmin();
+        openCatalogDialog(err.data.itemId);
+      }
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+
   function renderCatalogAdmin() {
     const wrap = document.getElementById('catalogList');
     if (!wrap) return;
@@ -2508,6 +2582,9 @@
       const badge = catalogStatusLabel(status);
       const badgeClass = archived ? 'is-archived' : hidden ? 'is-off' : 'is-on';
       const statusHint = archived ? 'fora da loja' : hidden ? 'fora da vitrine' : 'na loja';
+      const supplierInfo = s.supplierSource === 'mercadolivre'
+        ? `MLB ${escapeHtml(s.mlItemId || '')}${s.supplierCost != null ? ' · custo ' + fmtMoney(s.supplierCost) : ''}${s.active === false ? ' · Rascunho' : ''}`
+        : `${s.base ? 'Base' : 'Novo'}${s.active === false ? ' · Rascunho' : ''}`;
       return `
       <article class="catalog-row ${archived ? 'is-archived' : hidden ? 'is-paused' : ''}">
         <div class="catalog-row__id">
@@ -2515,7 +2592,7 @@
           <span>${escapeHtml(catLabel(s.category))} · ${s.price == null ? 'Sob consulta' : fmtMoney(s.price)} · ${statusHint}</span>
         </div>
         <span class="catalog-badge ${badgeClass}">${badge}</span>
-        <span class="catalog-origin">${s.base ? 'Base' : 'Novo'}${s.featured ? ' · ★ Destaque' : ''}</span>
+        <span class="catalog-origin">${supplierInfo}${s.featured ? ' · ★ Destaque' : ''}</span>
         <div class="catalog-row__actions">
           <button type="button" class="btn btn--ghost btn--xs js-catalog-edit" data-id="${escapeHtml(s.id)}">Editar</button>
           ${archived ? '' : `<button type="button" class="btn btn--ghost btn--xs js-catalog-feature" data-id="${escapeHtml(s.id)}" data-featured="${s.featured ? '1' : '0'}">${s.featured ? 'Remover destaque' : 'Destacar'}</button>`}
@@ -2613,6 +2690,34 @@
               <label class="field"><span>Localização</span><input type="text" name="location" maxlength="80" value="${item ? escapeHtml(item.location || '') : ''}" placeholder="Prateleira A3" /></label>
             </div>
           </div>
+
+          <details class="catalog-supplier" ${item && item.mlItemId ? 'open' : ''}>
+            <summary>Fornecedor / Mercado Livre (visível apenas no admin)</summary>
+            <div class="docgen__row">
+              <label class="field"><span>Custo do fornecedor (R$)</span><input type="text" name="supplierCost" inputmode="decimal" value="${item && item.supplierCost != null ? escapeHtml(String(item.supplierCost).replace('.', ',')) : ''}" placeholder="0,00" /></label>
+              <label class="field"><span>MLB ID</span><input type="text" name="mlItemId" maxlength="40" value="${item ? escapeHtml(item.mlItemId || '') : ''}" ${item && item.mlItemId ? 'readonly' : ''} placeholder="MLB1234567890" /></label>
+            </div>
+            <div class="docgen__row">
+              <label class="field"><span>Margem</span>
+                <select name="marginMode">
+                  <option value="percent" ${!item || item.marginMode !== 'fixed' ? 'selected' : ''}>Percentual (%)</option>
+                  <option value="fixed" ${item && item.marginMode === 'fixed' ? 'selected' : ''}>Valor fixo (R$)</option>
+                </select>
+              </label>
+              <label class="field"><span>Valor da margem</span><input type="number" name="marginValue" min="0" step="0.01" value="${item && item.marginValue != null ? escapeHtml(String(item.marginValue)) : 25}" /></label>
+            </div>
+            <label class="field"><span>Prazo estimado</span><input type="text" name="leadTime" maxlength="120" value="${item ? escapeHtml(item.leadTime || '3 a 7 dias úteis após confirmação do pagamento') : '3 a 7 dias úteis após confirmação do pagamento'}" /></label>
+            <div class="docgen__row">
+              <label class="field"><span>Estoque</span>
+                <select name="stockMode">
+                  <option value="on_demand" ${!item || item.stockMode !== 'in_stock' ? 'selected' : ''}>Sob encomenda</option>
+                  <option value="in_stock" ${item && item.stockMode === 'in_stock' ? 'selected' : ''}>Em estoque</option>
+                </select>
+              </label>
+              <label class="checkout-check"><input type="checkbox" name="pickup" ${!item || item.pickup !== false ? 'checked' : ''} /> Permite retirada na loja</label>
+            </div>
+            ${item && item.mlItemId ? `<p class="account-muted">Anúncio <b>${escapeHtml(item.mlItemId)}</b>${item.mlStatus ? ` · status ${escapeHtml(item.mlStatus)}` : ''}${item.mlSyncedAt ? ` · sincronizado ${fmtDate(item.mlSyncedAt)}` : ''}. <a href="${escapeHtml(item.mlUrl || '#')}" target="_blank" rel="noopener">Abrir anúncio original</a> · <button type="button" class="btn btn--ghost btn--xs" id="mlSyncBtn">Re-sincronizar custo/preço</button></p>` : ''}
+          </details>
           <label class="field"><span>Resumo curto</span><input type="text" name="short" maxlength="160" value="${item ? escapeHtml(item.short || '') : ''}" placeholder="Aparece no card da loja." /></label>
           <label class="field"><span>Descrição</span><textarea name="desc" rows="3" maxlength="600">${item ? escapeHtml(item.desc || '') : ''}</textarea></label>
           <label class="field"><span>Itens necessários (um por linha)</span><textarea name="details" rows="3">${escapeHtml(details)}</textarea></label>
@@ -2717,6 +2822,45 @@
     form.featured.addEventListener('change', syncFeaturedOrder);
     syncFeaturedOrder();
 
+    const mlSyncBtn = document.getElementById('mlSyncBtn');
+    if (mlSyncBtn) mlSyncBtn.addEventListener('click', async () => {
+      if (!item || !item.mlItemId) return;
+      mlSyncBtn.disabled = true;
+      try {
+        const data = await api('/api/catalog', {
+          method: 'POST',
+          body: JSON.stringify({ action: 'ml-sync', id: item.id, apply: false }),
+        });
+        const c = data.comparison || {};
+        const fromCost = c.cost && c.cost.from != null ? fmtMoney(c.cost.from) : '—';
+        const toCost = c.cost && c.cost.to != null ? fmtMoney(c.cost.to) : '—';
+        const fromPrice = c.price && c.price.from != null ? fmtMoney(c.price.from) : '—';
+        const toPrice = c.price && c.price.suggested != null ? fmtMoney(c.price.suggested) : '—';
+        const fromStock = c.stock ? c.stock.from : '—';
+        const toStock = c.stock ? c.stock.to : '—';
+        const ok = window.confirm(
+          'Variação no Mercado Livre:\n\n' +
+          'Custo: ' + fromCost + ' → ' + toCost + '\n' +
+          'Preço sugerido: ' + fromPrice + ' → ' + toPrice + '\n' +
+          'Estoque: ' + fromStock + ' → ' + toStock + '\n\n' +
+          'Aplicar custo e preço sugeridos?'
+        );
+        if (!ok) return;
+        await api('/api/catalog', {
+          method: 'POST',
+          body: JSON.stringify({ action: 'ml-sync', id: item.id, apply: true }),
+        });
+        showAlert('Item re-sincronizado. Revise e salve se necessário.', 'success');
+        if (typeof dialog.close === 'function' && dialog.open) dialog.close();
+        await loadCatalogAdmin();
+        openCatalogDialog(item.id);
+      } catch (err) {
+        showAlert(err.message, 'error');
+      } finally {
+        mlSyncBtn.disabled = false;
+      }
+    });
+
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       const price = parseDecimal(form.price.value);
@@ -2744,6 +2888,13 @@
         hidden: status === 'hidden',
         archived: status === 'archived',
         base: item ? Boolean(item.base) : false,
+        supplierCost: form.supplierCost && form.supplierCost.value.trim() !== '' ? parseDecimal(form.supplierCost.value) : null,
+        marginMode: form.marginMode ? form.marginMode.value : undefined,
+        marginValue: form.marginValue ? Number(form.marginValue.value) : undefined,
+        leadTime: form.leadTime ? form.leadTime.value.trim() : undefined,
+        stockMode: form.stockMode ? form.stockMode.value : undefined,
+        pickup: form.pickup ? form.pickup.checked : undefined,
+        mlItemId: form.mlItemId ? form.mlItemId.value.trim() : undefined,
       };
       if (form.category.value === 'livros') {
         payload.book = true;
@@ -3442,6 +3593,23 @@
 
     const newCatalog = document.getElementById('newCatalogItem');
     if (newCatalog) newCatalog.addEventListener('click', () => openCatalogDialog(null));
+    const importMl = document.getElementById('importMlBtn');
+    if (importMl) importMl.addEventListener('click', () => openMlImport('produtos'));
+    const importMlLibrary = document.getElementById('importMlLibraryBtn');
+    if (importMlLibrary) importMlLibrary.addEventListener('click', () => openMlImport('livros'));
+    const mlImportForm = document.getElementById('mlImportForm');
+    if (mlImportForm) mlImportForm.addEventListener('submit', submitMlImport);
+    const mlImportCancel = document.getElementById('mlImportCancel');
+    if (mlImportCancel) mlImportCancel.addEventListener('click', () => {
+      const dialog = document.getElementById('mlImportDialog');
+      if (dialog && typeof dialog.close === 'function' && dialog.open) dialog.close();
+      else if (dialog) dialog.removeAttribute('open');
+    });
+    document.querySelectorAll('.js-close-ml-import').forEach((btn) => btn.addEventListener('click', () => {
+      const dialog = document.getElementById('mlImportDialog');
+      if (dialog && typeof dialog.close === 'function' && dialog.open) dialog.close();
+      else if (dialog) dialog.removeAttribute('open');
+    }));
     const refreshCatalog = document.getElementById('refreshCatalogBtn');
     if (refreshCatalog) refreshCatalog.addEventListener('click', loadCatalogAdmin);
 
