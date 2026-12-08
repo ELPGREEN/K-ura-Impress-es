@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parent.parent
 INDEX = ROOT / "index.html"
 SITE = "https://kouradigital.com"
 OG_VERSION = "20261258"
-ASSET_VERSION = "20261282"
+ASSET_VERSION = "20261283"
 
 
 def esc(value: str) -> str:

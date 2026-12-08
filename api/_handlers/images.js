@@ -40,7 +40,7 @@ module.exports = async function handler(req, res) {
       res.statusCode = 200;
       res.setHeader('Content-Type', data.mime);
       res.setHeader('Content-Length', String(buffer.length));
-      res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+      res.setHeader('Cache-Control', 'private, max-age=300');
       res.setHeader('X-Content-Type-Options', 'nosniff');
       res.setHeader('Content-Disposition', 'inline; filename="koura-image"');
       if (req.method === 'HEAD') { res.end(); return; }

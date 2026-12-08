@@ -2,5 +2,6 @@ User-agent: *
 Allow: /
 Disallow: /admin
 Disallow: /conta
+Disallow: /api
 
 Sitemap: https://kouradigital.com/sitemap.xml
