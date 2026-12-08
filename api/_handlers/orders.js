@@ -498,10 +498,24 @@ module.exports = async function handler(req, res) {
           console.error('orders auto charge error', err && err.code, err && err.status, err && err.message);
         }
       }
+      let whatsappUrl = '';
+      if (admin && payment && payment.checkoutUrl) {
+        const digits = String(order.whatsapp || '').replace(/\D/g, '');
+        if (digits) {
+          const full = digits.startsWith('55') ? digits : '55' + digits;
+          const message = [
+            `Olá! Segue o link para pagamento do pedido ${order.protocol}:`,
+            payment.checkoutUrl,
+            '',
+            'Qualquer dúvida, estamos à disposição.',
+          ].join('\n');
+          whatsappUrl = `https://wa.me/${full}?text=${encodeURIComponent(message)}`;
+        }
+      }
       return sendJson(res, 201, {
         ok: true,
         order: publicOrder(order, { admin: Boolean(admin) }),
-        payment,
+        payment: payment ? { ...payment, whatsappUrl } : payment,
         ...(paymentError ? { paymentError } : {}),
       });
     }

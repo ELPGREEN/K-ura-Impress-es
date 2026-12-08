@@ -1924,7 +1924,12 @@
       const data = await api('/api/orders', { method: 'POST', body: JSON.stringify(payload) });
       const proto = data.order && data.order.protocol ? data.order.protocol : '';
       if (data.payment && data.payment.checkoutUrl) {
-        showAlert('Pedido ' + proto + ' criado e cobrança Mercado Pago gerada.', 'success');
+        if (data.payment.whatsappUrl) {
+          window.open(data.payment.whatsappUrl, '_blank', 'noopener');
+          showAlert('Pedido ' + proto + ' criado, cobrança gerada e WhatsApp aberto.', 'success');
+        } else {
+          showAlert('Pedido ' + proto + ' criado e cobrança Mercado Pago gerada.', 'success');
+        }
       } else if (data.paymentError) {
         showAlert('Pedido ' + proto + ' criado, mas a cobrança falhou: ' + data.paymentError, 'error');
       } else {
