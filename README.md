@@ -406,17 +406,18 @@ MERCADOPAGO_USE_PKCE=false
 - `MERCADOPAGO_PLATFORM_FEE_PERCENTAGE` aceita decimais e `0` (sem comissão).
 - `MERCADOPAGO_TOKEN_ENCRYPTION_KEY` (32+ caracteres) criptografa access/refresh tokens no Redis. Se ausente, usa `AUTH_SECRET`.
 - Ative `MERCADOPAGO_USE_PKCE=true` somente se o aplicativo estiver configurado com PKCE.
-- `MERCADOPAGO_ACCESS_TOKEN` é um token estático opcional de bootstrap/teste. Não é o caminho recomendado em produção: a conta recebedora deve ser conectada via OAuth e renovada pelo `refresh_token`.
+- **Não configure Access Token de desenvolvedor nem token pessoal.** O `Client ID` e o `Client Secret` são do aplicativo (desenvolvedor); o token que gera cobranças é sempre o da conta recebedora, obtido pelo OAuth e renovado pelo `refresh_token`.
+- O callback OAuth exige a sessão administrativa e o `state` de uso único salvo no Redis.
 - `MERCADOPAGO_ALLOW_TEST_CHECKOUT=true` libera o checkout público com token de teste. Use somente durante a validação e volte para `false` antes de divulgar a loja.
 - Os aliases legados `MP_*` continuam aceitos, mas as variáveis oficiais são `MERCADOPAGO_*`.
 
 ### Rotas
 
-- `GET /api/mercadopago/oauth/connect` — inicia o OAuth (Administrador/Financeiro).
-- `GET /api/mercadopago/oauth/callback` — recebe o `code`, troca por tokens e salva a conexão.
-- `GET /api/mercadopago/status` — status da conexão e configuração (Administrador/Financeiro).
-- `POST /api/mercadopago/oauth/disconnect` — remove a conexão (Administrador/Financeiro).
-- `POST /api/mercadopago/oauth/import` — importação única do token da conta recebedora (somente Administrador; auditada).
+- `GET /api/mercadopago/oauth/url` (alias: `/oauth/connect`) — gera a URL de autorização OAuth com `state` e PKCE (somente Administrador).
+- `GET /api/mercadopago/oauth/callback` — valida sessão administrativa + `state`, troca o `code` por tokens e salva a conexão criptografada.
+- `GET /api/mercadopago/status` — status da conexão e configuração (Administrador/Financeiro; tokens nunca são retornados).
+- `POST /api/mercadopago/oauth/disconnect` — remove a conexão (somente Administrador).
+- `POST /api/mercadopago/oauth/import` — importação única excepcional do token da conta recebedora (somente Administrador; auditada). O fluxo normal é o botão OAuth.
 - `GET /api/mercadopago/config` — disponibilidade pública do pagamento online.
 - `POST /api/mercadopago/checkout` — cria a preferência para um pedido. Cliente paga o próprio pedido; Administrador/Financeiro pode gerar a cobrança de qualquer pedido.
 - `POST /api/mercadopago/webhook` — confirma pagamentos, valida `x-signature` e atualiza o pedido com idempotência.

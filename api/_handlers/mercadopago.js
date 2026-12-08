@@ -142,7 +142,7 @@ async function connect(req, res) {
   if (rejectCrossOrigin(req, res)) return;
   const staff = await getStaffSession(req);
   if (!staff) return sendJson(res, 401, { error: 'Acesso restrito à equipe.' });
-  if (!hasCap(staff, 'finance:write')) return sendJson(res, 403, { error: 'Seu perfil não pode conectar a conta de recebimento.' });
+  if (!hasCap(staff, '*')) return sendJson(res, 403, { error: 'Somente o administrador pode conectar a conta de recebimento.' });
 
   if (!mp.isOAuthConfigured()) {
     return sendJson(res, 503, {
@@ -228,6 +228,12 @@ async function importConnection(req, res) {
 }
 
 async function callback(req, res) {
+  // O callback é uma navegação top-level do administrador; exige a mesma sessão
+  // que iniciou o fluxo, além do state de uso único.
+  const staff = await getStaffSession(req);
+  if (!staff || !hasCap(staff, '*')) {
+    return redirect(res, adminUrl({ mp: 'error', reason: 'session' }));
+  }
   const query = req.query || {};
   if (query.error) {
     return redirect(res, adminUrl({ mp: 'error', reason: cleanStr(query.error, 60) }));
@@ -245,6 +251,9 @@ async function callback(req, res) {
     return redirect(res, adminUrl({ mp: 'error', reason: 'storage' }));
   }
   if (!stateData) return redirect(res, adminUrl({ mp: 'error', reason: 'state' }));
+  if (stateData.adminEmail && normalizeEmail(stateData.adminEmail) !== normalizeEmail(staff.email)) {
+    return redirect(res, adminUrl({ mp: 'error', reason: 'session' }));
+  }
 
   try {
     const tokenData = await mp.exchangeAuthorizationCode({
@@ -311,12 +320,11 @@ async function disconnect(req, res) {
   if (rejectCrossOrigin(req, res)) return;
   const staff = await getStaffSession(req);
   if (!staff) return sendJson(res, 401, { error: 'Acesso restrito à equipe.' });
-  if (!hasCap(staff, 'finance:write')) return sendJson(res, 403, { error: 'Seu perfil não pode desconectar a conta de recebimento.' });
+  if (!hasCap(staff, '*')) return sendJson(res, 403, { error: 'Somente o administrador pode desconectar a conta de recebimento.' });
 
   const body = await readJsonBody(req);
   const sellerId = store.cleanSellerId(body.sellerId) || store.defaultSellerId();
   const removed = await store.deleteConnection(sellerId);
-  const envFallback = Boolean(String(mp.env('MERCADOPAGO_ACCESS_TOKEN', '')).trim());
   await recordAudit(req, {
     actor: 'staff',
     actorEmail: staff.email,
@@ -325,7 +333,7 @@ async function disconnect(req, res) {
     entityId: sellerId,
     summary: removed ? 'Conta do Mercado Pago desconectada.' : 'Desconexão solicitada, mas não havia conexão salva.',
   });
-  return sendJson(res, 200, { ok: true, removed, envFallback: !removed && envFallback });
+  return sendJson(res, 200, { ok: true, removed });
 }
 
 async function publicConfig(req, res) {
@@ -407,7 +415,7 @@ async function checkout(req, res) {
   const sellerId = store.defaultSellerId();
   let connection;
   try {
-    connection = await store.getConnection(sellerId);
+    connection = await store.getValidReceiverToken();
   } catch (err) {
     console.error('mp checkout connection error', err && err.code, err && err.message);
     const reconnect = err && (err.code === 'reconnect_required' || err.code === 'mp_refresh_busy');
@@ -545,27 +553,9 @@ async function checkout(req, res) {
 }
 
 async function findPayment(paymentId) {
-  const candidates = [store.defaultSellerId(), ...(await store.listSellerIds(20))];
-  const seen = new Set();
-  let lastError = null;
-  for (const sellerId of candidates) {
-    if (!sellerId || seen.has(sellerId)) continue;
-    seen.add(sellerId);
-    try {
-      const connection = await store.getConnection(sellerId);
-      if (!connection || !connection.accessToken) continue;
-      const payment = await mp.getPayment(connection.accessToken, paymentId);
-      return { payment, connection };
-    } catch (err) {
-      lastError = err;
-      if (err && (err.status === 401 || err.status === 404 || err.code === 'reconnect_required')) {
-        continue;
-      }
-      // Erro transitório: interrompe para o Mercado Pago reenviar depois.
-      throw err;
-    }
-  }
-  return { payment: null, lastError };
+  const connection = await store.getValidReceiverToken();
+  const payment = await mp.getPayment(connection.accessToken, paymentId);
+  return { payment, connection };
 }
 
 async function webhook(req, res) {
@@ -764,7 +754,7 @@ module.exports = async function handler(req, res) {
       return publicConfig(req, res);
     }
 
-    if (action === 'oauth/connect') {
+    if (action === 'oauth/connect' || action === 'oauth/url') {
       if (req.method !== 'GET') {
         res.setHeader('Allow', 'GET');
         return sendJson(res, 405, { error: 'Método não permitido.' });

@@ -79,30 +79,6 @@ function decryptRecord(record) {
   return base;
 }
 
-// Token estático opcional (somente para testes/legado). OAuth é o caminho oficial;
-// quando existe conexão salva, ela sempre tem prioridade sobre o token de ambiente.
-function envConnection() {
-  const token = String(mp.env('MERCADOPAGO_ACCESS_TOKEN', '')).trim();
-  if (!token) return null;
-  return {
-    sellerId: 'env',
-    mpUserId: String(mp.env('MERCADOPAGO_USER_ID', '')).trim(),
-    publicKey: String(mp.env('MERCADOPAGO_PUBLIC_KEY', '')).trim(),
-    scope: 'env',
-    tokenType: 'bearer',
-    expiresAt: '',
-    liveMode: String(mp.env('MERCADOPAGO_LIVE_MODE', 'false')).toLowerCase() === 'true',
-    connectedAt: '',
-    updatedAt: '',
-    connectedBy: 'env',
-    needsReconnect: false,
-    lastError: '',
-    source: 'env',
-    accessToken: token,
-    refreshToken: '',
-  };
-}
-
 function needsRefresh(connection) {
   if (!connection || !connection.expiresAt) return false;
   const expires = Date.parse(connection.expiresAt);
@@ -279,7 +255,7 @@ async function getConnection(sellerId, options = {}) {
   const id = cleanSellerId(sellerId);
   if (!id) throw new Error('Vendedor inválido.');
 
-  const connection = decryptRecord(await readRecord(id)) || envConnection();
+  const connection = decryptRecord(await readRecord(id));
   if (!connection) return null;
   if (connection.needsReconnect || !connection.accessToken) {
     const error = new Error(connection.lastError || 'Reconecte a conta do Mercado Pago.');
@@ -296,9 +272,19 @@ async function getConnection(sellerId, options = {}) {
 
 async function peekConnection(sellerId) {
   const record = await readRecord(sellerId);
-  if (record) return publicStatus(record);
-  const fallback = envConnection();
-  return fallback ? publicStatus(fallback) : null;
+  return record ? publicStatus(record) : null;
+}
+
+// Utilitário único para cobranças: sempre usa o token da conta recebedora conectada.
+// Nunca cai para token de aplicação/desenvolvedor vindo de variável de ambiente.
+async function getValidReceiverToken(options = {}) {
+  const connection = await getConnection(defaultSellerId(), options);
+  if (!connection || !connection.accessToken) {
+    const error = new Error('Nenhuma conta recebedora conectada. Peça ao administrador para conectar o Mercado Pago.');
+    error.code = 'reconnect_required';
+    throw error;
+  }
+  return connection;
 }
 
 async function deleteConnection(sellerId) {
@@ -383,6 +369,7 @@ module.exports = {
   peekConnection,
   saveConnection,
   getConnection,
+  getValidReceiverToken,
   deleteConnection,
   markNeedsReconnect,
   findSellerByMpUser,

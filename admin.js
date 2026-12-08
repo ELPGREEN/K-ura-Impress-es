@@ -4380,14 +4380,15 @@
       }
       const connectBtn = document.getElementById('mpConnectBtn');
       const disconnectBtn = document.getElementById('mpDisconnectBtn');
-      const needsOAuth = connected && (connection.source === 'imported' || connection.source === 'env');
+      const isOwner = canCap('*');
+      const needsOAuth = connected && connection.source === 'imported';
       if (connectBtn) {
-        connectBtn.hidden = connected && !needsOAuth;
-        connectBtn.textContent = needsOAuth ? 'Reconectar via OAuth' : 'Conectar Mercado Pago';
+        connectBtn.hidden = !isOwner || (connected && !needsOAuth);
+        connectBtn.textContent = needsOAuth ? 'Reconectar minha conta Mercado Pago' : 'Conectar minha conta Mercado Pago';
         connectBtn.disabled = !config.oauth;
         connectBtn.title = config.oauth ? '' : 'Configure MERCADOPAGO_CLIENT_ID, MERCADOPAGO_CLIENT_SECRET e MERCADOPAGO_TOKEN_ENCRYPTION_KEY na Vercel.';
       }
-      if (disconnectBtn) disconnectBtn.hidden = !connection.connected;
+      if (disconnectBtn) disconnectBtn.hidden = !isOwner || !connection.connected;
 
       const redirectEl = document.getElementById('mpRedirectUri');
       if (redirectEl) redirectEl.textContent = config.redirectUri || '—';
@@ -4400,14 +4401,16 @@
         envEl.textContent = `OAuth ${config.oauth ? 'configurado' : 'pendente'} · webhook ${config.webhook ? 'configurado' : 'pendente'}.`;
       }
       mpAlert(
-        config.oauth
-          ? (connected
-            ? (connection.source === 'imported'
-              ? 'Pagamento online ativo. A conexão foi importada; reconecte via OAuth para renovação automática.'
-              : 'Pagamento online ativo para novos checkouts.')
-            : 'Aplicativo configurado. Conecte a conta do vendedor para ativar o pagamento online.')
-          : 'Antes de conectar, configure MERCADOPAGO_CLIENT_ID, MERCADOPAGO_CLIENT_SECRET e MERCADOPAGO_TOKEN_ENCRYPTION_KEY na Vercel.',
-        config.oauth ? 'info' : 'error'
+        !isOwner
+          ? 'Somente o administrador pode conectar, reconectar ou desconectar a conta recebedora.'
+          : config.oauth
+            ? (connected
+              ? (connection.source === 'imported'
+                ? 'Pagamento online ativo. A conexão foi importada; reconecte via OAuth para renovação automática.'
+                : 'Pagamento online ativo para novos checkouts.')
+              : 'Aplicativo configurado. Conecte a conta do vendedor para ativar o pagamento online.')
+            : 'Antes de conectar, configure MERCADOPAGO_CLIENT_ID, MERCADOPAGO_CLIENT_SECRET e MERCADOPAGO_TOKEN_ENCRYPTION_KEY na Vercel.',
+        !isOwner ? 'info' : (config.oauth ? 'info' : 'error')
       );
     } catch (err) {
       if (stateEl) stateEl.textContent = 'Erro ao carregar';
@@ -4419,7 +4422,7 @@
     const btn = document.getElementById('mpConnectBtn');
     if (btn) btn.disabled = true;
     try {
-      const data = await api('/api/mercadopago/oauth/connect', { method: 'GET' });
+      const data = await api('/api/mercadopago/oauth/url', { method: 'GET' });
       if (!data.url) throw new Error('O Mercado Pago não retornou a URL de autorização.');
       window.location.assign(data.url);
     } catch (err) {
@@ -4433,14 +4436,9 @@
     const btn = document.getElementById('mpDisconnectBtn');
     if (btn) btn.disabled = true;
     try {
-      const data = await api('/api/mercadopago/oauth/disconnect', { method: 'POST', body: JSON.stringify({}) });
+      await api('/api/mercadopago/oauth/disconnect', { method: 'POST', body: JSON.stringify({}) });
       await loadMercadoPago();
-      showAlert(
-        data.envFallback
-          ? 'O token de ambiente (MP_ACCESS_TOKEN) continua ativo. Remova essa variável na Vercel para desativar o pagamento online.'
-          : 'Conta do Mercado Pago desconectada.',
-        'info'
-      );
+      showAlert('Conta do Mercado Pago desconectada.', 'info');
     } catch (err) {
       mpAlert(err.message || 'Não foi possível desconectar.', 'error');
     } finally {
