@@ -609,6 +609,10 @@
         ? 'Escaneie o QR ou copie o código no app do banco. Depois envie o comprovante pelo WhatsApp.'
         : 'Chave Pix ainda não configurada. Fale com a gente pelo WhatsApp para pagar.';
     }
+    if (pixCheckoutLink) {
+      pixCheckoutLink.href = '#';
+      pixCheckoutLink.hidden = true;
+    }
     if (typeof pixDialog.showModal === 'function') pixDialog.showModal();
     else pixDialog.setAttribute('open', '');
   }
