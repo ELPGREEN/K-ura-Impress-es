@@ -70,6 +70,7 @@ CAPTIONS = {
     "06-financeiro.png": "Gastos e lucro",
     "07-documentos.png": "Prévia A4 com controles de zoom",
     "08-precos.png": "Calculadora & Preços",
+    "09-pagamentos.png": "Pagamentos online com Mercado Pago",
 }
 
 def picture(name, max_h=125 * mm):
@@ -109,9 +110,9 @@ def main():
     logo = ROOT / "assets/img/koura-logo-oficial.png"
     story.append(Image(str(logo), width=95 * mm, height=95 * mm * 643 / 1121))
     story.append(Paragraph("Manual do painel administrativo", cover_title))
-    story.append(Paragraph("Pedidos, clientes, catálogo, financeiro e documentos A4", cover_sub))
+    story.append(Paragraph("Pedidos, clientes, catálogo, financeiro, pagamentos online e documentos A4", cover_sub))
     story.append(Spacer(1, 8 * mm))
-    story.append(Paragraph("Versão de 07/12/2026 · kouradigital.com/admin", cover_sub))
+    story.append(Paragraph("Versão de 08/12/2026 · kouradigital.com/admin", cover_sub))
     story.append(Spacer(1, 12 * mm))
     box = Table([[Paragraph(
         "<b>Atendimento oficial</b><br/>WhatsApp +55 11 99542-5863<br/>09:00 às 13:00 · exclusivo via WhatsApp<br/><br/>"
@@ -217,7 +218,30 @@ def main():
     story.append(PageBreak())
 
     story += section(
-        "7. Gerador de documentos A4",
+        "7. Pagamentos online (Mercado Pago)",
+        "A loja recebe pagamentos pela conta Mercado Pago do próprio lojista, conectada por OAuth. O dinheiro cai direto na conta recebedora; a plataforma não guarda cartão nem senha.",
+        [
+            "Somente o <b>Administrador</b> conecta, reconecta ou desconecta a conta em <b>Pagamentos</b>.",
+            "Clique em <b>Conectar minha conta Mercado Pago</b>, faça login na conta que recebe os pagamentos e autorize. O retorno é automático para o painel.",
+            "O status mostra <b>Conectado (produção)</b>, o <b>user_id</b> e a validade do token. Tokens nunca aparecem na tela.",
+            "Para cobrar, abra <b>Pagamentos</b>, informe o protocolo <b>KOU-...</b> e clique em <b>Gerar link</b>.",
+            "O valor é recalculado no servidor pelo saldo real do pedido. O link pode ser copiado ou enviado no WhatsApp do cliente.",
+            "No card do pedido, o botão <b>Cobrar no Mercado Pago</b> faz o mesmo para Administrador e Financeiro.",
+            "O cliente também pode pagar em <b>/conta</b> pelo botão <b>Pagar online</b>, quando houver saldo e a conexão estiver ativa.",
+            "O webhook confirma o pagamento e atualiza o pedido automaticamente: <b>Pago</b>, valor pago, forma, data e histórico financeiro em <b>Gastos &amp; Lucro</b>.",
+            "A confirmação manual continua disponível no pedido. Use-a apenas para Pix/dinheiro ou conferência excepcional.",
+            "Se o token expirar ou a conta for trocada, use <b>Reconectar</b>. Para encerrar, use <b>Desconectar</b>.",
+        ],
+        image="09-pagamentos.png",
+    )
+    story.append(Paragraph(
+        "<b>Segurança:</b> nunca copie Access Token, Client Secret ou Public Key para o WhatsApp, e-mail ou caderno. A conexão é feita pelo botão OAuth e os tokens ficam criptografados no servidor. O Financeiro pode gerar cobranças, mas não pode conectar/desconectar a conta.",
+        body,
+    ))
+    story.append(PageBreak())
+
+    story += section(
+        "8. Gerador de documentos A4",
         "Crie currículos, declarações, recibos, contratos, procurações, NDA, LOI, notificações, ofícios e representação.",
         [
             "Abra a aba <b>Gerador de Documentos</b>.",
@@ -235,7 +259,7 @@ def main():
     story.append(PageBreak())
 
     story += section(
-        "8. Equipe, auditoria e segurança",
+        "9. Equipe, auditoria e segurança",
         "O acesso deve ser individual.",
         [
             "Em <b>Equipe</b>, crie um usuário por pessoa e escolha o papel: Administrador, Financeiro, Produção/Arte ou Atendimento.",
@@ -249,12 +273,12 @@ def main():
     story.append(PageBreak())
 
     story += section(
-        "9. Rotina recomendada",
+        "10. Rotina recomendada",
         "Um caminho simples para o dia a dia.",
         [
             "<b>Manhã:</b> abra Pedidos & CRM, veja pedidos novos e aguardando dados, responda no WhatsApp.",
             "<b>Produção:</b> atualize status para Em Andamento, Pronto e Concluído; anexe documentos.",
-            "<b>Financeiro:</b> marque pagamentos, lance gastos do mês e confira o lucro.",
+            "<b>Financeiro:</b> confira cobranças online e pagamentos, lance gastos do mês e confira o lucro.",
             "<b>Fim do dia:</b> arquive pedidos encerrados e confira a fila do dia seguinte.",
         ],
         numbered_items=True,
@@ -265,6 +289,9 @@ def main():
         ("O pedido sumiu.", "Confira os filtros Ativos/Pagos/Não pagos/Arquivados e limpe a busca."),
         ("O documento não aparece no /conta.", "Verifique se está publicado e anexado ao pedido correto."),
         ("O valor da calculadora está errado.", "Ajuste a tabela de preços e clique em Salvar tabela."),
+        ("A cobrança online não aparece no /conta.", "Confira em Pagamentos se a conexão está ativa e se o pedido tem saldo. O botão só aparece com conexão Mercado Pago disponível."),
+        ("O pagamento foi aprovado, mas o pedido não mudou.", "O webhook pode levar alguns instantes. Atualize o painel; se persistir, confira a Auditoria e fale no WhatsApp oficial."),
+        ("Preciso trocar a conta que recebe.", "O Administrador deve clicar em Desconectar e depois em Conectar minha conta Mercado Pago, autorizando a nova conta."),
         ("A tela está apertada.", "Recolha o menu e use o zoom da prévia A4; no celular, use o botão Menu."),
     ]
     for q, a in faq:

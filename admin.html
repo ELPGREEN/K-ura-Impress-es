@@ -1327,13 +1327,14 @@
           <section class="account-card help-checklist">
             <div class="help-section-head">
               <div><h2>Comece por aqui</h2><p class="account-muted">Marque o que já fez. O progresso fica salvo neste navegador.</p></div>
-              <span class="help-progress" id="helpProgress">0 de 4</span>
+              <span class="help-progress" id="helpProgress">0 de 5</span>
             </div>
             <div class="help-checks">
               <label class="help-check" data-help-roles="all"><input type="checkbox" data-help-check="pedidos" /> Abrir <button type="button" class="help-inline" data-help-tab="orders">Pedidos &amp; CRM</button> e conferir a fila</label>
               <label class="help-check" data-help-roles="all"><input type="checkbox" data-help-check="precos" /> Revisar a <button type="button" class="help-inline" data-help-tab="prices">tabela de preços</button></label>
               <label class="help-check" data-help-roles="all"><input type="checkbox" data-help-check="documento" /> Gerar um <button type="button" class="help-inline" data-help-tab="docs">documento A4</button> de teste</label>
               <label class="help-check" data-help-roles="admin"><input type="checkbox" data-help-check="backup" /> Conferir <button type="button" class="help-inline" data-help-tab="team">equipe</button> e <button type="button" class="help-inline" data-help-tab="audit">auditoria</button></label>
+              <label class="help-check" data-help-roles="admin"><input type="checkbox" data-help-check="pagamentos" /> Conferir a conexão em <button type="button" class="help-inline" data-help-tab="mercadopago">Pagamentos online</button></label>
             </div>
           </section>
 
@@ -1368,6 +1369,10 @@
                 <span data-icon="chart"></span>
                 <div><h3>Gastos &amp; Lucro</h3><p>Despesas, entradas realizadas e lucro do mês.</p><button type="button" data-help-tab="finance">Abrir Financeiro</button></div>
               </article>
+              <article class="help-module" data-help-roles="admin,finance" data-help-keywords="mercado pago pagamento online oauth cobranca link cartao pix checkout">
+                <span data-icon="receipt"></span>
+                <div><h3>Pagamentos online</h3><p>Mercado Pago, OAuth, cobranças e confirmação.</p><button type="button" data-help-tab="mercadopago">Abrir Pagamentos</button></div>
+              </article>
               <article class="help-module" data-help-roles="admin" data-help-keywords="equipe usuarios papeis senha acesso">
                 <span data-icon="shieldcheck"></span>
                 <div><h3>Equipe</h3><p>Acessos individuais e papéis do painel.</p><button type="button" data-help-tab="team">Abrir Equipe</button></div>
@@ -1383,6 +1388,7 @@
             <div class="help-section-head"><div><h2>Guias por fluxo</h2><p class="account-muted">Escolha o assunto. Cada guia abre em uma aba.</p></div></div>
             <div class="help-tabs" id="helpGuides" role="tablist" aria-label="Guias de ajuda">
               <button type="button" class="is-active" data-help-guide="pedidos" role="tab" aria-selected="true">Pedidos &amp; Pix</button>
+              <button type="button" data-help-guide="pagamentos" role="tab" aria-selected="false">Pagamentos online</button>
               <button type="button" data-help-guide="docs" role="tab" aria-selected="false">Documentos &amp; Calculadora</button>
               <button type="button" data-help-guide="catalogo" role="tab" aria-selected="false">Catálogo &amp; Preços</button>
               <button type="button" data-help-guide="seguranca" role="tab" aria-selected="false">Segurança &amp; Equipe</button>
@@ -1394,6 +1400,16 @@
               <div class="help-steps"><span>Novo</span><i>→</i><span>Aguardando Dados</span><i>→</i><span>Em Andamento</span><i>→</i><span>Pronto</span><i>→</i><span>Concluído</span></div>
               <p><b>Pagamento:</b> Não pago · Parcial/Sinal · Pago. <b>Cancelado</b> fica separado. A nota interna não aparece no /conta.</p>
               <p><b>Pix local:</b> no /conta o cliente vê <b>Pagar com Pix</b> com QR e código copia-e-cola. Confira o comprovante e marque <b>Pago</b> no pedido.</p>
+            </div>
+
+            <div class="help-guide" id="helpGuidePagamentos" data-help-guide-panel="pagamentos" data-help-keywords="mercado pago oauth cobranca link cartao pix pagamento online" hidden>
+              <h3>Conectar a conta que recebe</h3>
+              <ol><li>Abra <button type="button" class="help-inline" data-help-tab="mercadopago">Pagamentos</button>.</li><li>Clique em <b>Conectar minha conta Mercado Pago</b>.</li><li>Faça login na conta que recebe os pagamentos e autorize.</li><li>Confira o status <b>Conectado (produção)</b> e o <b>user_id</b>.</li></ol>
+              <h3>Gerar e enviar cobrança</h3>
+              <ol><li>No card do pedido, clique em <b>Cobrar no Mercado Pago</b>; ou abra Pagamentos e informe o protocolo <b>KOU-...</b>.</li><li>O servidor recalcula o saldo e gera o link.</li><li>Copie o link ou envie no WhatsApp do cliente.</li><li>O cliente também pode pagar em <b>/conta</b> pelo botão <b>Pagar online</b>.</li></ol>
+              <p><b>Confirmação:</b> o webhook atualiza o pedido automaticamente para <b>Pago</b>, com valor, forma e histórico financeiro em <b>Gastos &amp; Lucro</b>. Se necessário, a confirmação manual continua no pedido.</p>
+              <p><b>Permissões:</b> somente o Administrador conecta, reconecta ou desconecta. Administrador e Financeiro geram cobranças.</p>
+              <p><b>Segurança:</b> nunca copie Access Token, Client Secret ou Public Key. A conexão é feita pelo botão OAuth e os tokens ficam criptografados no servidor.</p>
             </div>
 
             <div class="help-guide" id="helpGuideDocs" data-help-guide-panel="docs" data-help-keywords="documento pdf zoom calculadora curriculo contrato" hidden>
@@ -1425,6 +1441,9 @@
               <details class="help-faq-item" data-help-keywords="documento conta publicado entrega"><summary>O documento não apareceu no /conta.</summary><p>Veja se ele está <b>publicado</b> e anexado ao pedido certo. Rascunhos não aparecem para o cliente.</p></details>
               <details class="help-faq-item" data-help-keywords="calculadora valor preco tabela"><summary>O valor da calculadora está errado.</summary><p>Abra <button type="button" class="help-inline" data-help-tab="prices">Calculadora &amp; Preços</button>, ajuste a tabela e clique em <b>Salvar tabela</b>.</p></details>
               <details class="help-faq-item" data-help-keywords="senha acesso login admin"><summary>Esqueci a senha.</summary><p>A senha fica em <code>ADMIN_PASSWORD</code> na Vercel. Troque o valor e faça redeploy. Se você tem acesso de Equipe, outro administrador pode redefinir.</p></details>
+              <details class="help-faq-item" data-help-keywords="mercado pago cobranca online link nao aparece pagamento"><summary>A cobrança online não aparece no /conta.</summary><p>Confira em <button type="button" class="help-inline" data-help-tab="mercadopago">Pagamentos</button> se a conexão está ativa e se o pedido tem saldo. O botão só aparece com a conexão Mercado Pago disponível.</p></details>
+              <details class="help-faq-item" data-help-keywords="pagamento aprovado pedido nao atualizou webhook"><summary>O pagamento foi aprovado, mas o pedido não mudou.</summary><p>O webhook pode levar alguns instantes. Atualize o painel; se persistir, confira a <button type="button" class="help-inline" data-help-tab="audit">Auditoria</button> e fale no WhatsApp oficial.</p></details>
+              <details class="help-faq-item" data-help-keywords="trocar conta recebedora desconectar reconectar mercado pago"><summary>Preciso trocar a conta que recebe.</summary><p>O Administrador deve abrir <button type="button" class="help-inline" data-help-tab="mercadopago">Pagamentos</button>, clicar em <b>Desconectar</b> e depois em <b>Conectar minha conta Mercado Pago</b> com a nova conta.</p></details>
               <details class="help-faq-item" data-help-keywords="tela apertada menu zoom mobile"><summary>A tela está apertada.</summary><p>Recolha o menu e use o zoom da prévia A4. No celular, o menu abre/fecha no botão <b>Menu</b>.</p></details>
             </div>
             <p class="help-empty" id="helpEmpty" hidden>Nenhum resultado. Tente outra palavra ou fale no WhatsApp.</p>

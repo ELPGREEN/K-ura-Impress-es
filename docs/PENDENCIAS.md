@@ -24,6 +24,19 @@
 - [ ] Alertas de falha (Redis, backup atrasado, pico de erros) para e-mail/WhatsApp.
 - [ ] 2FA para o Administrador e política de expiração de senha.
 
+## Mercado Pago — pagamentos online
+- [x] OAuth do recebedor em produção (`mpUserId 319205099`, modo live) com `access_token`/`refresh_token` criptografados no Redis.
+- [x] Separação de credenciais: `Client ID`/`Client Secret` do aplicativo somente na Vercel; recebedor conecta pelo painel.
+- [x] Botão **Conectar minha conta Mercado Pago** restrito ao Administrador; Financeiro apenas visualiza status e gera cobranças.
+- [x] Cobrança por protocolo `KOU-...` no `/admin`, botão **Cobrar no Mercado Pago** no pedido e **Pagar online** no `/conta`.
+- [x] Webhook com validação `x-signature`, idempotência por `payment_id + status` e atualização de `paymentStatus`, `paidAmount`, `payments[]`, `paidAt` e `method`.
+- [x] Teste oficial de produção do webhook: `200 OK`; requisição sem assinatura: `401`.
+- [x] Manual do painel e Ajuda atualizados com o fluxo OAuth, cobrança, permissões e segurança.
+- [ ] Acompanhar o primeiro pagamento real de ponta a ponta (pedido, Gastos & Lucro e Auditoria).
+- [ ] Validar estorno/reembolso e contestação (`refunded`/`charged_back`) com um pagamento real controlado.
+- [ ] Monitorar a renovação automática do token antes de 06/06/2027.
+- [ ] Definir com o lojista a comissão da plataforma (`MERCADOPAGO_PLATFORM_FEE_PERCENTAGE`); hoje está em `0`.
+
 ## P1 — regras de negócio
 - [x] Histórico de pagamentos (`payments[]`) e `paidAt` atualizado no último pagamento.
 - [x] CSV sem injeção de fórmula (prefixo `'` em `= + - @`).
