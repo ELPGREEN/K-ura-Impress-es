@@ -20,7 +20,7 @@ const COUNTS_KEY = 'koura:ml:affiliate_clicks:counts';
 const MAX_ITEMS = 100;
 const MAX_CLICKS = 5000;
 const PARTNER = 'mercadolivre';
-const PUBLIC_NOTICE = 'Estas ofertas são recomendadas pelos Parceiros Kōura Digital. Ao clicar, você sai da Kōura Impressões e a compra é finalizada no site do parceiro.';
+const PUBLIC_NOTICE = 'Ofertas selecionadas pela Kōura Impressões. Ao clicar, você é direcionado ao site do parceiro para finalizar a compra.';
 
 function cleanStr(value, max) {
   return String(value == null ? '' : value).trim().slice(0, max);

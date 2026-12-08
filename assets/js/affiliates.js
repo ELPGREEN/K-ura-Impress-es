@@ -49,8 +49,8 @@
           ${item.description ? `<p>${esc(item.description)}</p>` : ""}
           ${item.priceNote ? `<p class="affiliate-card__price">${esc(item.priceNote)}</p>` : ""}
           <div class="affiliate-card__actions">
-            <a class="btn btn--primary btn--sm" ${linkAttrs}>Comprar no Parceiro</a>
-            <p class="affiliate-card__partner">Oferta recomendada pelos Parceiros Kōura Digital. A compra e a entrega são finalizadas no site do parceiro.</p>
+            <a class="btn btn--primary btn--sm" ${linkAttrs}>Ver oferta no parceiro</a>
+            <p class="affiliate-card__partner">Oferta selecionada pela Kōura Impressões. A compra é finalizada no site do parceiro.</p>
           </div>
         </div>
       </article>`;
