@@ -29,7 +29,12 @@
 - [x] Separação de credenciais: `Client ID`/`Client Secret` do aplicativo somente na Vercel; recebedor conecta pelo painel.
 - [x] Botão **Conectar minha conta Mercado Pago** restrito ao Administrador; Financeiro apenas visualiza status e gera cobranças.
 - [x] Cobrança por protocolo `KOU-...` no `/admin`, botão **Cobrar no Mercado Pago** no pedido e **Pagar online** no `/conta`.
-- [x] Webhook com validação `x-signature`, idempotência por `payment_id + status` e atualização de `paymentStatus`, `paidAmount`, `payments[]`, `paidAt` e `method`.
+- [x] Cobrança automática na calculadora pública (Checkout Pro + Pix transparente com QR/copia-e-cola) e opção **Gerar cobrança ao salvar** no pedido manual.
+- [x] Bloco **Pagar com Pix agora** no `/conta`, com QR, código copia-e-cola, validade e polling de status a cada 20s.
+- [x] Webhook com validação `x-signature`, idempotência por `payment_id + status` e atualização de `paymentStatus`, `paidAmount`, `payments[]`, `paidAt`, `paymentMethod` e avanço para **Em Andamento**.
+- [x] Estorno/contestação gera alerta no card e na Auditoria; tentativas pendentes não entram em Gastos & Lucro.
+- [x] Notificação opcional no Telegram com protocolo e link do `/conta` (sem invoices nativas).
+- [x] Ferramenta interna de simulação (`MERCADOPAGO_SIMULATION_SECRET`, Administrador) validada e desativada por padrão.
 - [x] Teste oficial de produção do webhook: `200 OK`; requisição sem assinatura: `401`.
 - [x] Manual do painel e Ajuda atualizados com o fluxo OAuth, cobrança, permissões e segurança.
 - [x] Checklist operacional em [checklist-pagamentos.md](checklist-pagamentos.md) para abertura do dia, cobrança, estorno e segurança.
