@@ -43,6 +43,15 @@
 - [ ] Monitorar a renovação automática do token antes de 06/06/2027.
 - [ ] Definir com o lojista a comissão da plataforma (`MERCADOPAGO_PLATFORM_FEE_PERCENTAGE`); hoje está em `0`.
 
+## Mercado Livre — importador de catálogo
+- [x] Botão **Importar do Mercado Livre** em Catálogo/Livraria, com link/ID `MLB...`, margem percentual ou fixa, arredondamento `.90`, prazo e estoque sob encomenda/em estoque.
+- [x] Item importado nasce `active:false` (rascunho) e só aparece na loja após revisão e publicação por Administrador/Produção-Arte.
+- [x] `supplierCost`, `mlItemId`, `mlUrl` e descrição original ficam somente no admin; catálogo público é sanitizado.
+- [x] Botão **Re-sincronizar custo/preço** compara a variação do anúncio antes de aplicar.
+- [x] Custo previsto do fornecedor é lançado automaticamente em **Gastos & Lucro** (`Custo de Fornecedor`) quando o pedido é pago, com ajuste manual do valor real.
+- [ ] A API pública do Mercado Livre está retornando `403`; configurar `MERCADOLIVRE_ACCESS_TOKEN` na Vercel para importar anúncios reais.
+- [ ] Revisar termos de uso de imagens/descrição do anúncio original antes de publicar em escala.
+
 ## P1 — regras de negócio
 - [x] Histórico de pagamentos (`payments[]`) e `paidAt` atualizado no último pagamento.
 - [x] CSV sem injeção de fórmula (prefixo `'` em `= + - @`).

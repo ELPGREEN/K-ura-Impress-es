@@ -201,6 +201,8 @@ def main():
             "Preço vazio significa “sob consulta”.",
             "<b>Destacar</b> coloca o item na home; <b>Ocultar</b> tira da loja sem apagar.",
             "<b>Arquivar</b> preserva o histórico.",
+            "<b>Importar do Mercado Livre</b>: cole o link/ID MLB... e o sistema cria um <b>rascunho inativo</b> com custo, margem, preço sugerido .90, prazo e estoque. Revise e publique manualmente.",
+            "O custo do fornecedor fica visível apenas no admin e é lançado em <b>Gastos &amp; Lucro</b> quando o pedido é pago; ajuste o valor para o custo real se necessário.",
         ],
         image="05-catalogo.png",
     )

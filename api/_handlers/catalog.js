@@ -329,7 +329,8 @@ function mlDraft(item, description, body, pricing) {
     ? attrs
     : plain.split('\n').map((l) => l.trim()).filter(Boolean).slice(0, 8).map((l) => cleanStr(l, 160));
   const availableQty = Math.max(0, Number(item.available_quantity) || 0);
-  const image = (item.pictures && item.pictures[0] && (item.pictures[0].secure_url || item.pictures[0].url)) || item.thumbnail || '';
+  let image = (item.pictures && item.pictures[0] && (item.pictures[0].secure_url || item.pictures[0].url)) || item.thumbnail || '';
+  if (/^http:\/\//i.test(image)) image = image.replace(/^http:\/\//i, 'https://');
   return {
     name: title,
     category,
@@ -340,7 +341,6 @@ function mlDraft(item, description, body, pricing) {
     unit: 'unidade',
     short: cleanStr(plain || 'Produto sob encomenda no Mercado Livre.', 160),
     desc: cleanStr(plain, 600),
-    mlDescription: plain.slice(0, 5000),
     details: detailLines,
     image,
     icon: category === 'livros' ? 'book' : 'star',
