@@ -3148,6 +3148,7 @@
       tabBtnPrices: ['prices', 'Calculadora & Preços', 'Simule impressões e edite a tabela usada pela loja. Salve para aplicar.'],
       tabBtnCatalog: ['catalog', 'Produtos & Serviços', 'Crie, edite, pause, destaque ou arquive itens do catálogo.'],
       tabBtnLibrary: ['library', 'Livraria', 'Ative a livraria na loja e acompanhe preço, estoque e condição dos livros físicos.'],
+      tabBtnMercadopago: ['mercadopago', 'Pagamentos', 'Conecte a conta do Mercado Pago via OAuth e acompanhe a comissão da plataforma.'],
       tabBtnNews: ['news', 'Novidades & Banners', 'Publique novidades, promoções e o banner principal.'],
       tabBtnDocs: ['docs', 'Gerador de Documentos', 'Escolha o cliente, o modelo A4, preencha, imprima e anexe ao pedido.'],
       tabBtnAudit: ['audit', 'Auditoria', 'Veja quem alterou pedidos, catálogo, clientes, gastos e usuários.'],

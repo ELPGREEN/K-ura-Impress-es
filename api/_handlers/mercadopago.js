@@ -9,7 +9,7 @@ const {
   sendJson,
   rejectCrossOrigin,
 } = require('../_lib/auth');
-const { rateLimit, getClientIp, hasRedis } = require('../_lib/redis');
+const { rateLimit, getClientIp, hasRedis, redisGet } = require('../_lib/redis');
 const { getOrder, saveOrder } = require('../_lib/orders-store');
 const { recordAudit } = require('../_lib/audit');
 const { hasCap } = require('../_lib/rbac');
@@ -96,6 +96,11 @@ function payerPhone(raw) {
 function prefersJson(req) {
   const accept = String((req.headers && req.headers.accept) || '');
   return accept.includes('application/json');
+}
+
+function allowTestCheckout() {
+  const value = String(process.env.MP_ALLOW_TEST_CHECKOUT || '').toLowerCase();
+  return value === '1' || value === 'true' || value === 'yes';
 }
 
 function webhookDataId(req, body) {
@@ -250,7 +255,12 @@ async function publicConfig(req, res) {
   let available = false;
   try {
     const connection = await store.peekConnection(sellerId);
-    available = Boolean(connection && connection.connected && !connection.needsReconnect);
+    available = Boolean(
+      connection &&
+      connection.connected &&
+      !connection.needsReconnect &&
+      (connection.liveMode === true || allowTestCheckout())
+    );
   } catch (err) {
     console.error('mp config error', err && err.message);
   }
@@ -258,14 +268,26 @@ async function publicConfig(req, res) {
   return sendJson(res, 200, { ok: true, available });
 }
 
-function ownsOrder(order, customer, body) {
-  if (customer && customer.email && normalizeEmail(order.email) === normalizeEmail(customer.email)) {
-    return true;
-  }
-  const providedEmail = normalizeEmail(body.email);
-  if (providedEmail && normalizeEmail(order.email) === providedEmail) return true;
-
+async function ownsOrder(order, customer, body) {
+  const orderEmail = normalizeEmail(order.email);
   const orderPhone = String(order.whatsapp || '').replace(/\D/g, '').replace(/^55/, '');
+
+  if (customer && customer.email) {
+    const email = normalizeEmail(customer.email);
+    if (orderEmail && orderEmail === email) return true;
+    try {
+      const raw = await redisGet(`koura:customer:${email}`);
+      const profile = raw ? (typeof raw === 'string' ? JSON.parse(raw) : raw) : null;
+      const profilePhone = String((profile && profile.whatsapp) || '').replace(/\D/g, '').replace(/^55/, '');
+      if (profilePhone && orderPhone && profilePhone === orderPhone) return true;
+    } catch {
+      // Sem o perfil, ainda tenta e-mail/telefone informados no pedido.
+    }
+  }
+
+  const providedEmail = normalizeEmail(body.email);
+  if (providedEmail && orderEmail === providedEmail) return true;
+
   const providedPhone = String(body.whatsapp || '').replace(/\D/g, '').replace(/^55/, '');
   if (orderPhone && providedPhone && orderPhone === providedPhone) return true;
   return false;
@@ -293,7 +315,7 @@ async function checkout(req, res) {
   }
 
   const customer = await getCustomerSessionVerified(req);
-  if (!ownsOrder(order, customer, body)) {
+  if (!(await ownsOrder(order, customer, body))) {
     return sendJson(res, 403, { error: 'Informe o e-mail ou WhatsApp usado no pedido para pagar online.' });
   }
 
@@ -318,6 +340,11 @@ async function checkout(req, res) {
   if (!connection || !connection.accessToken) {
     return sendJson(res, 409, {
       error: 'O pagamento online ainda não está ativado. Fale com a gente pelo WhatsApp.',
+    });
+  }
+  if (connection.liveMode !== true && !allowTestCheckout()) {
+    return sendJson(res, 409, {
+      error: 'O pagamento online está em modo de teste desativado. Fale com a gente pelo WhatsApp.',
     });
   }
 

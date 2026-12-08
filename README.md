@@ -406,6 +406,7 @@ MP_USE_PKCE=false
 - `MP_TOKEN_ENCRYPTION_KEY` (32+ caracteres) criptografa access/refresh tokens no Redis. Se ausente, usa `AUTH_SECRET`.
 - Ative `MP_USE_PKCE=true` somente se o aplicativo estiver configurado com PKCE.
 - `MP_ACCESS_TOKEN` é um fallback estático **apenas para testes**. Ele não renova sozinho; quando uma conexão OAuth é salva, ela tem prioridade. Em produção, prefira conectar via OAuth.
+- `MP_ALLOW_TEST_CHECKOUT=true` libera o checkout público com token de teste. Use somente durante a validação e volte para `false` antes de divulgar a loja.
 
 ### Rotas
 
