@@ -681,7 +681,9 @@
     const quotePending = Boolean(order.quote) && !hasFinal;
     const modeLabel = PAYMENT_MODE_LABELS[order.paymentMode] || 'A combinar';
     const valueLine = quotePending
-      ? `<span class="order-card__total">Valor sob consulta: <strong>a confirmar</strong></span>`
+      ? (Number(order.total) > 0
+        ? `<span class="order-card__total">Total estimado: <strong>${fmtMoney(order.total)}</strong> + itens sob consulta</span>`
+        : `<span class="order-card__total">Valor sob consulta: <strong>a confirmar</strong></span>`)
       : hasFinal
         ? `<span class="order-card__total is-final">Valor fechado: <strong>${fmtMoney(order.finalPrice)}</strong></span>`
         : `<span class="order-card__total">Total estimado: <strong>${fmtMoney(order.total)}</strong></span>`;
