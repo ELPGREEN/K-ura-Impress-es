@@ -255,6 +255,22 @@ async function refreshAccessToken(refreshToken) {
   });
 }
 
+// Diagnóstico administrativo: valida client_id/client_secret sem devolver o token.
+async function checkClientCredentials() {
+  const data = await mpFetch('/oauth/token', {
+    method: 'POST',
+    body: {
+      client_id: clientId(),
+      client_secret: clientSecret(),
+      grant_type: 'client_credentials',
+    },
+  });
+  return {
+    userId: data && data.user_id != null ? String(data.user_id) : '',
+    expiresIn: Number(data && data.expires_in) || null,
+  };
+}
+
 async function createPreference(token, preference, idempotencyKey = '') {
   if (!token) throw new Error('Access token do vendedor ausente.');
   const headers = idempotencyKey ? { 'X-Idempotency-Key': idempotencyKey } : {};
@@ -347,6 +363,7 @@ module.exports = {
   buildAuthorizationUrl,
   exchangeAuthorizationCode,
   refreshAccessToken,
+  checkClientCredentials,
   createPreference,
   createPayment,
   getPayment,

@@ -758,6 +758,33 @@ module.exports = async function handler(req, res) {
       return publicConfig(req, res);
     }
 
+    if (action === 'diag') {
+      const staff = await getStaffSession(req);
+      if (!staff) return sendJson(res, 401, { error: 'Acesso restrito à equipe.' });
+      if (!hasCap(staff, '*')) return sendJson(res, 403, { error: 'Somente o administrador.' });
+      const clientId = mp.env('MERCADOPAGO_CLIENT_ID', '');
+      const secret = mp.env('MERCADOPAGO_CLIENT_SECRET', '');
+      const result = {
+        clientId,
+        secretLen: secret.length,
+        secretHash: crypto.createHash('sha256').update(secret, 'utf8').digest('hex'),
+        redirectUri: mp.redirectUri(),
+        pkce: mp.usePkce(),
+        credentials: 'unknown',
+        errorCode: '',
+      };
+      try {
+        const check = await mp.checkClientCredentials();
+        result.credentials = 'ok';
+        result.userId = check.userId;
+      } catch (err) {
+        result.credentials = 'error';
+        result.errorCode = (err && (err.code || (err.status ? `http_${err.status}` : err.message))) || 'unknown';
+      }
+      res.setHeader('Cache-Control', 'no-store');
+      return sendJson(res, 200, { ok: true, ...result });
+    }
+
     if (action === 'oauth/connect' || action === 'oauth/url') {
       if (req.method !== 'GET') {
         res.setHeader('Allow', 'GET');
