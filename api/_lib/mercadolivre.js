@@ -26,6 +26,11 @@ function configured() {
   return Boolean(manualToken() || clientCredentials());
 }
 
+function sameAsPaymentApp(clientId) {
+  const mpId = String(process.env.MERCADOPAGO_CLIENT_ID || '').trim();
+  return Boolean(mpId && clientId && mpId === clientId);
+}
+
 function parseCache(raw) {
   if (!raw) return null;
   try {
@@ -120,6 +125,14 @@ async function getAccessToken() {
       'Importação do Mercado Livre não configurada. Defina MERCADOLIVRE_CLIENT_ID e MERCADOLIVRE_CLIENT_SECRET na Vercel (ou, opcionalmente, MERCADOLIVRE_ACCESS_TOKEN).'
     );
     err.status = 401;
+    throw err;
+  }
+
+  if (sameAsPaymentApp(creds.id)) {
+    const err = new Error(
+      'As credenciais MERCADOLIVRE_CLIENT_ID/SECRET estão iguais às do Mercado Pago. O importador precisa de uma aplicação do Mercado Livre separada — o app de pagamentos não tem permissão para ler anúncios.'
+    );
+    err.status = 409;
     throw err;
   }
 

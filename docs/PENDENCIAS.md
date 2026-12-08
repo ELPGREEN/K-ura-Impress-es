@@ -51,8 +51,8 @@
 - [x] Custo previsto do fornecedor é lançado automaticamente em **Gastos & Lucro** (`Custo de Fornecedor`) quando o pedido é pago, com ajuste manual do valor real.
 - [x] Token de leitura via **`MERCADOLIVRE_CLIENT_ID` + `MERCADOLIVRE_CLIENT_SECRET`** (`client_credentials`), cacheado em `koura:ml:app_token` com renovação automática e margem de 5 min; `MERCADOLIVRE_ACCESS_TOKEN` permanece opcional.
 - [x] Credencial de leitura do Mercado Livre separada do OAuth de pagamentos do Mercado Pago (`koura:mp:seller:koura`).
-- [x] Credenciais `MERCADOLIVRE_CLIENT_ID`/`MERCADOLIVRE_CLIENT_SECRET` cadastradas na Vercel (Production); token `client_credentials` em cache com TTL de ~6 h.
-- [ ] A API do Mercado Livre está retornando `403 PolicyAgent` ao ler anúncios: a aplicação usada é a mesma do Mercado Pago. Criar uma aplicação **do Mercado Livre** separada, habilitar a permissão funcional **“Publicação e sincronização” (leitura)** e, se necessário, autorizar via OAuth para obter `MERCADOLIVRE_ACCESS_TOKEN`.
+- [x] Credenciais `MERCADOLIVRE_CLIENT_ID`/`MERCADOLIVRE_CLIENT_SECRET` do app do Mercado Pago removidas da Vercel; o código agora recusa credenciais iguais às do MP.
+- [ ] Importador aguardando a aprovação do OpenPlatform para criar uma aplicação **do Mercado Livre** dedicada, com a permissão funcional **“Publicação e sincronização” (leitura)**. Depois cadastrar o novo Client ID/Secret e testar.
 - [ ] Revisar termos de uso de imagens/descrição do anúncio original antes de publicar em escala.
 
 ## P1 — regras de negócio
