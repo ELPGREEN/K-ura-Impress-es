@@ -372,6 +372,7 @@
     if (adminRefreshAllBtn) adminRefreshAllBtn.hidden = false;
     if (adminLoginBack) adminLoginBack.hidden = true;
     showTab('overview');
+    if (typeof window.__kouraApplyHelpFilters === 'function') window.__kouraApplyHelpFilters();
     checkHealth();
     if (canCap('finance:read')) loadExpenses();
     if (canCap('customers:read')) loadClients();
@@ -753,6 +754,7 @@
     if (isAudit && !auditLoaded) loadAudit();
     if (isTeam && !teamLoaded) loadUsers();
     if (isDocs && window.__kouraLoadClients) window.__kouraLoadClients();
+    if (isHelp && typeof window.__kouraApplyHelpFilters === 'function') window.__kouraApplyHelpFilters();
     const activeBtn = [btnOverview, btnFinance, btnOrders, btnContacts, btnCatalog, btnNews, btnDocs, btnAudit, btnTeam, btnHelp, btnPrices, btnLibrary, btnMercadopago, btnAffiliates]
       .find((b) => b && b.classList.contains('is-active'));
     if (activeBtn && window.matchMedia('(max-width: 1100px)').matches) {
@@ -3875,7 +3877,11 @@
     helpGuideButtons.forEach((btn) => btn.addEventListener('click', () => showHelpGuide(btn.getAttribute('data-help-guide'))));
     $$('[data-help-guide]').forEach((btn) => {
       if (helpGuideButtons.includes(btn)) return;
-      btn.addEventListener('click', () => showHelpGuide(btn.getAttribute('data-help-guide')));
+      btn.addEventListener('click', () => {
+        showHelpGuide(btn.getAttribute('data-help-guide'));
+        const guides = document.getElementById('helpGuides');
+        if (guides) guides.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
     });
 
     const HELP_CHECK_KEY = 'koura-help-checklist';
