@@ -92,7 +92,7 @@ async function createPixPayment(order, connection, balance, sellerId) {
   const payment = await mp.createPayment(
     connection.accessToken,
     body,
-    `mp-pix-${order.protocol}-${Math.round(balance * 100)}`
+    `mp-pix-${order.protocol}-${Math.round(balance * 100)}-${Date.now()}`
   );
   const tx = (payment && payment.point_of_interaction && payment.point_of_interaction.transaction_data) || {};
   return {
@@ -246,7 +246,7 @@ async function createCharge(order, options = {}) {
     created = await mp.createPreference(
       connection.accessToken,
       preference,
-      `mp-${order.protocol}-${Math.round(balance * 100)}`
+      `mp-${order.protocol}-${Math.round(balance * 100)}-${Date.now()}`
     );
   } catch (err) {
     console.error('mp preference error', err && err.code, err && err.message);
@@ -371,19 +371,27 @@ function applyPaymentToOrder(order, payment, connection = {}) {
   };
 
   if (status === 'approved') {
+    const total = order.finalPrice != null
+      ? Number(order.finalPrice) || 0
+      : (order.serviceValue != null || order.officialFee != null)
+        ? (Number(order.serviceValue) || 0) + (Number(order.officialFee) || 0)
+        : Number(order.total) || 0;
+    const previousPaid = Number(order.paidAmount) || 0;
     const balance = orderBalance(order);
     const paid = balance > 0 ? Math.min(amount, balance) : amount;
     const full = balance <= 0 || amount + 0.01 >= balance;
     order.paymentStatus = full ? 'paid' : 'partial';
-    order.paidAmount = full ? (balance > 0 ? balance : amount) : paid;
+    order.paidAmount = full
+      ? Math.min(total, round2(previousPaid + amount))
+      : round2(previousPaid + paid);
     order.paidAt = (payment && payment.date_approved) || nowIso();
     if (method) order.paymentMethod = method;
     order.payments = Array.isArray(order.payments) ? order.payments : [];
     order.payments.push({
       at: order.paidAt,
-      amount: order.paidAmount,
+      amount: round2(amount),
       method: method || order.paymentMethod || '',
-      status: order.paymentStatus,
+      status: full ? 'paid' : 'partial',
       provider: 'mercadopago',
       paymentId,
     });
