@@ -274,7 +274,11 @@ async function callback(req, res) {
     });
     return redirect(res, adminUrl({ mp: 'connected' }));
   } catch (err) {
-    console.error('mp callback error', err && err.message);
+    console.error('mp callback error', err && err.code, err && err.status, err && err.message);
+    const detail = cleanStr(
+      (err && (err.code || (err.status ? `http_${err.status}` : err.message))) || 'token',
+      60
+    );
     await recordAudit(req, {
       actor: 'staff',
       actorEmail: stateData.adminEmail || '',
@@ -284,7 +288,7 @@ async function callback(req, res) {
       summary: 'Falha ao concluir a conexão com o Mercado Pago.',
       meta: { code: err && err.code, status: err && err.status },
     });
-    return redirect(res, adminUrl({ mp: 'error', reason: 'token' }));
+    return redirect(res, adminUrl({ mp: 'error', reason: 'token', detail }));
   }
 }
 

@@ -4456,8 +4456,11 @@
       showAlert('Mercado Pago conectado com sucesso.', 'success');
     } else if (state === 'error') {
       const reason = params.get('reason') || '';
+      const detail = params.get('detail') || '';
       showAlert(
-        'Não foi possível conectar o Mercado Pago' + (reason ? ` (${reason})` : '') + '. Confira a URL de redirecionamento e as credenciais do aplicativo.',
+        'Não foi possível conectar o Mercado Pago' +
+        (reason || detail ? ` (${[reason, detail].filter(Boolean).join(': ')})` : '') +
+        '. Confira a URL de redirecionamento e as credenciais do aplicativo.',
         'error'
       );
     }
@@ -4465,6 +4468,7 @@
       const url = new URL(window.location.href);
       url.searchParams.delete('mp');
       url.searchParams.delete('reason');
+      url.searchParams.delete('detail');
       history.replaceState({}, '', url.pathname + (url.searchParams.toString() ? '?' + url.searchParams.toString() : ''));
     } catch { /* ignore */ }
   }

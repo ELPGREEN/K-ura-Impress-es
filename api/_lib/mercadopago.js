@@ -135,6 +135,7 @@ async function mpFetch(path, options = {}) {
     body = null,
     query = null,
     headers = {},
+    form = false,
     timeoutMs = Number(env('MP_HTTP_TIMEOUT_MS', '15000')) || 15000,
   } = options;
 
@@ -156,11 +157,13 @@ async function mpFetch(path, options = {}) {
       method,
       headers: {
         Accept: 'application/json',
-        'Content-Type': 'application/json',
+        'Content-Type': form ? 'application/x-www-form-urlencoded' : 'application/json',
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
         ...headers,
       },
-      body: body == null ? undefined : JSON.stringify(body),
+      body: body == null
+        ? undefined
+        : (form ? new URLSearchParams(body).toString() : JSON.stringify(body)),
       signal: controller.signal,
     });
     raw = await response.text();
@@ -198,6 +201,31 @@ async function mpFetch(path, options = {}) {
   return data;
 }
 
+// O endpoint de token do Mercado Pago aceita JSON na documentação, mas algumas
+// configurações/apps respondem invalid_client/invalid_request. Tentamos JSON,
+// form-urlencoded e, por fim, form-urlencoded com HTTP Basic.
+async function tokenRequest(body) {
+  try {
+    return await mpFetch('/oauth/token', { method: 'POST', body });
+  } catch (err1) {
+    if (!err1 || ![400, 401, 415].includes(err1.status)) throw err1;
+    try {
+      return await mpFetch('/oauth/token', { method: 'POST', body, form: true });
+    } catch (err2) {
+      if (err2 && err2.code === 'invalid_client') {
+        const basic = Buffer.from(`${clientId()}:${clientSecret()}`, 'utf8').toString('base64');
+        return mpFetch('/oauth/token', {
+          method: 'POST',
+          body,
+          form: true,
+          headers: { Authorization: `Basic ${basic}` },
+        });
+      }
+      throw err2;
+    }
+  }
+}
+
 async function exchangeAuthorizationCode({ code, codeVerifier = '' }) {
   if (!code) throw new Error('Código de autorização ausente.');
   const body = {
@@ -208,7 +236,7 @@ async function exchangeAuthorizationCode({ code, codeVerifier = '' }) {
     redirect_uri: redirectUri(),
   };
   if (codeVerifier) body.code_verifier = codeVerifier;
-  return mpFetch('/oauth/token', { method: 'POST', body });
+  return tokenRequest(body);
 }
 
 async function refreshAccessToken(refreshToken) {
@@ -217,14 +245,11 @@ async function refreshAccessToken(refreshToken) {
     error.code = 'reconnect_required';
     throw error;
   }
-  return mpFetch('/oauth/token', {
-    method: 'POST',
-    body: {
-      client_id: clientId(),
-      client_secret: clientSecret(),
-      grant_type: 'refresh_token',
-      refresh_token: String(refreshToken),
-    },
+  return tokenRequest({
+    client_id: clientId(),
+    client_secret: clientSecret(),
+    grant_type: 'refresh_token',
+    refresh_token: String(refreshToken),
   });
 }
 
