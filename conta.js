@@ -27,11 +27,14 @@
   const pixProtocol = $('#pixProtocol');
   const pixHint = $('#pixHint');
   const pixCopy = $('#pixCopy');
+  const pixCheckoutLink = $('#pixCheckoutLink');
   const pixDismiss = $('#pixDismiss');
 
   const IMAGE_BY_ID = new Map();
   let catalogImagesLoaded = false;
   let mercadoPagoAvailable = false;
+  let statusTimer = null;
+  const lastPaymentState = new Map();
   const TRACK_STEPS = [
     { key: 'recebido', label: 'Recebido' },
     { key: 'aguardando_documentos', label: 'Documentos' },
@@ -373,6 +376,14 @@
         return;
       }
       if (accountOrdersBadge) { accountOrdersBadge.textContent = String(orders.length); accountOrdersBadge.hidden = orders.length === 0; }
+      let justPaid = '';
+      orders.forEach((o) => {
+        const prev = lastPaymentState.get(o.protocol);
+        const now = String(o.paymentStatus || o.paymentGroup || '').toLowerCase();
+        if (prev && prev !== 'paid' && now === 'paid') justPaid = o.protocol;
+        lastPaymentState.set(o.protocol, now);
+      });
+      if (justPaid) showAlert(`Pagamento confirmado no pedido ${justPaid}. Obrigado!`, 'success');
       orders.map((o) => { if (o.deliverable) DELIVERABLES[o.protocol] = o.deliverable; return o; });
       ordersList.innerHTML = orders.map(renderOrder).join('');
       $$('.js-open-deliverable', ordersList).forEach((btn) => {
@@ -409,6 +420,29 @@
       $$('.js-mp', ordersList).forEach((btn) => {
         btn.addEventListener('click', () => payWithMercadoPago(btn.getAttribute('data-protocol'), btn));
       });
+      $$('.js-mp-pix', ordersList).forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const proto = btn.getAttribute('data-protocol');
+          const ord = orders.find((o) => o.protocol === proto);
+          if (ord) openOrderPix(ord);
+        });
+      });
+      $$('.js-copy-mp-pix', ordersList).forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const proto = btn.getAttribute('data-protocol');
+          const ord = orders.find((o) => o.protocol === proto);
+          const code = ord && ord.pix && ord.pix.copyPaste;
+          if (!code) return;
+          try {
+            await navigator.clipboard.writeText(code);
+            btn.textContent = 'Copiado!';
+            setTimeout(() => { btn.textContent = 'Copiar código Pix'; }, 1600);
+          } catch {
+            window.prompt('Copie o código Pix:', code);
+          }
+        });
+      });
+      startStatusPolling(orders);
     } catch (err) {
       ordersList.innerHTML = `<p class="account-muted">Erro ao carregar pedidos: ${escapeHtml(err.message)}</p>`;
     }
@@ -533,8 +567,24 @@
         method: 'POST',
         body: JSON.stringify({ protocol }),
       });
-      if (!data.initPoint) throw new Error('O Mercado Pago não retornou o link de pagamento.');
-      window.location.assign(data.initPoint);
+      const checkoutUrl = data.checkoutUrl || data.initPoint;
+      if (data.pixCopiaECola) {
+        openOrderPix({
+          protocol: data.protocol || protocol,
+          checkoutUrl,
+          finalPrice: data.balance,
+          pix: {
+            copyPaste: data.pixCopiaECola,
+            qrCodeBase64: data.pixQrCodeBase64 || '',
+            expiresAt: data.expiresAt || '',
+          },
+        });
+        await loadOrders();
+        if (btn) btn.disabled = false;
+        return;
+      }
+      if (!checkoutUrl) throw new Error('O Mercado Pago não retornou o link de pagamento.');
+      window.location.assign(checkoutUrl);
     } catch (err) {
       showAlert(err.message || 'Não foi possível abrir o pagamento online.', 'error');
       if (btn) btn.disabled = false;
@@ -561,6 +611,59 @@
     }
     if (typeof pixDialog.showModal === 'function') pixDialog.showModal();
     else pixDialog.setAttribute('open', '');
+  }
+
+  function openOrderPix(order) {
+    if (!pixDialog || !order || !order.pix || !order.pix.copyPaste) return;
+    const code = order.pix.copyPaste;
+    if (pixProtocol) pixProtocol.textContent = order.protocol;
+    if (pixAmount) pixAmount.textContent = fmtMoney(pixBalance(order));
+    if (pixQr) {
+      if (order.pix.qrCodeBase64) {
+        pixQr.innerHTML = `<img class="pix-qr__img" src="data:image/png;base64,${order.pix.qrCodeBase64}" alt="QR Code Pix do pedido ${escapeHtml(order.protocol)}" width="220" height="220" />`;
+      } else if (window.KouraPix && window.KouraPix.qrSvg) {
+        pixQr.innerHTML = window.KouraPix.qrSvg(code);
+      } else {
+        pixQr.innerHTML = '';
+      }
+    }
+    if (pixCode) pixCode.value = code;
+    if (pixHint) {
+      pixHint.textContent = order.pix.expiresAt
+        ? `Escaneie o QR ou copie o código. Expira em ${fmtDate(order.pix.expiresAt)}.`
+        : 'Escaneie o QR ou copie o código no app do banco. A confirmação é automática.';
+    }
+    if (pixCheckoutLink) {
+      const url = order.checkoutUrl || '';
+      pixCheckoutLink.href = url || '#';
+      pixCheckoutLink.hidden = !url;
+    }
+    if (typeof pixDialog.showModal === 'function') pixDialog.showModal();
+    else pixDialog.setAttribute('open', '');
+  }
+
+  function stopStatusPolling() {
+    if (statusTimer) {
+      clearInterval(statusTimer);
+      statusTimer = null;
+    }
+  }
+
+  function startStatusPolling(orders) {
+    const pending = (orders || []).some((o) => (
+      String(o.status || '') !== 'cancelado' &&
+      pixBalance(o) > 0.009 &&
+      (o.checkoutUrl || (o.pix && o.pix.copyPaste))
+    ));
+    if (!pending) {
+      stopStatusPolling();
+      return;
+    }
+    if (statusTimer) return;
+    statusTimer = setInterval(async () => {
+      if (document.hidden) return;
+      try { await loadOrders(); } catch { /* próxima rodada tenta de novo */ }
+    }, 20000);
   }
 
   function renderOrder(order) {
@@ -590,6 +693,20 @@
           ${renderTracking(order)}
         </div>
         <ul class="order-card__items">${items || '<li><span>—</span></li>'}</ul>
+        ${order.pix && order.pix.copyPaste && pixBalance(order) > 0.009 ? `<details class="order-pix-inline">
+          <summary>Pagar com Pix agora</summary>
+          <div class="order-pix-inline__body">
+            ${order.pix.qrCodeBase64 ? `<img src="data:image/png;base64,${order.pix.qrCodeBase64}" alt="QR Code Pix do pedido ${escapeHtml(order.protocol)}" width="190" height="190" loading="lazy" />` : ''}
+            <div>
+              <p class="account-muted">Escaneie o QR ou copie o código no app do banco.${order.pix.expiresAt ? ' Expira em ' + fmtDate(order.pix.expiresAt) + '.' : ''} A confirmação é automática.</p>
+              <textarea readonly rows="3" aria-label="Código Pix copia e cola">${escapeHtml(order.pix.copyPaste)}</textarea>
+              <div class="order-card__actions">
+                <button type="button" class="btn btn--primary btn--sm js-copy-mp-pix" data-protocol="${escapeHtml(order.protocol)}">Copiar código Pix</button>
+                <button type="button" class="btn btn--ghost btn--sm js-mp-pix" data-protocol="${escapeHtml(order.protocol)}">Abrir QR</button>
+              </div>
+            </div>
+          </div>
+        </details>` : ''}
         <p class="order-card__meta">
           Pagamento: ${escapeHtml(PREF_LABELS[order.paymentPreference] || 'A combinar')}
           · Entrega: ${escapeHtml(DELIVERY_LABELS[order.deliveryMethod] || 'WhatsApp')}
@@ -742,6 +859,8 @@
       try {
         await api('/api/customer-auth', { method: 'POST', body: JSON.stringify({ action: 'logout' }) });
       } catch { /* ignore */ }
+      stopStatusPolling();
+      lastPaymentState.clear();
       hideRecoveryBox();
       showAuth();
       showAlert('Você saiu da conta.', 'info');

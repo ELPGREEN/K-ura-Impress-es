@@ -85,11 +85,11 @@ async function rateLimit(identifier, limit, windowSeconds) {
 }
 
 function getClientIp(req) {
-  const fwd = req.headers['x-forwarded-for'];
+  const fwd = req && req.headers && req.headers['x-forwarded-for'];
   if (typeof fwd === 'string' && fwd.length > 0) {
     return fwd.split(',')[0].trim();
   }
-  return req.socket?.remoteAddress || 'unknown';
+  return (req && req.socket && req.socket.remoteAddress) || 'unknown';
 }
 
 module.exports = {

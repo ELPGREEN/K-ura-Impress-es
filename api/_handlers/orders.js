@@ -11,6 +11,7 @@ const {
 const { redisGet, redisCommand, rateLimit, getClientIp, hasRedis } = require('../_lib/redis');
 const { listOrders, getOrder, createOrder, saveOrder } = require('../_lib/orders-store');
 const { priceItems } = require('../_lib/order-pricing');
+const charge = require('../_lib/mp-charge');
 const { recordAudit } = require('../_lib/audit');
 const { hasCap, touchesFinance, touchesOperations } = require('../_lib/rbac');
 
@@ -206,6 +207,18 @@ function publicOrder(order, { includeContact = true, admin = false } = {}) {
     paidAt: order.paidAt || null,
     paidAmount: order.paidAmount != null ? order.paidAmount : null,
     payments: Array.isArray(order.payments) ? order.payments.slice(-50) : [],
+    checkoutUrl: order.checkoutUrl || (order.mp && order.mp.checkoutUrl) || '',
+    mpPreferenceId: order.mpPreferenceId || (order.mp && order.mp.preferenceId) || '',
+    mpPaymentId: order.mpPaymentId || (order.mpPayment && order.mpPayment.id) || '',
+    pix: order.pixCopiaECola
+      ? {
+          copyPaste: order.pixCopiaECola,
+          qrCodeBase64: order.pixQrCodeBase64 || '',
+          expiresAt: order.paymentExpiresAt || (order.mp && order.mp.expiresAt) || '',
+        }
+      : null,
+    paymentAlert: admin && order.paymentAlert ? { ...order.paymentAlert } : undefined,
+    telegramChatId: admin ? (order.telegramChatId || '') : undefined,
     mpPayment: order.mpPayment
       ? {
           id: String(order.mpPayment.id || ''),
@@ -367,6 +380,15 @@ module.exports = async function handler(req, res) {
       const paymentPreference = PAYMENT_PREFERENCES.includes(body.paymentPreference) ? body.paymentPreference : 'a_combinar';
       const deliveryMethod = DELIVERY_METHODS.includes(body.deliveryMethod) ? body.deliveryMethod : 'whatsapp';
       const deliveryNotes = cleanStr(body.deliveryNotes, 500);
+      const autoCharge = Boolean(body.autoCharge) && Boolean(admin) && hasCap(admin, 'finance:write');
+      let telegramChatId = '';
+      if (admin && body.telegramChatId !== undefined) {
+        const raw = cleanStr(body.telegramChatId, 40);
+        if (raw && !/^-?\d{5,20}$/.test(raw)) {
+          return sendJson(res, 400, { error: 'Telegram chat ID inválido.' });
+        }
+        telegramChatId = raw;
+      }
       let createdAtIn = nowIso();
       if (body.createdAt && !Number.isNaN(Date.parse(body.createdAt))) {
         createdAtIn = new Date(body.createdAt).toISOString();
@@ -423,6 +445,7 @@ module.exports = async function handler(req, res) {
         paymentPreference,
         deliveryMethod,
         deliveryNotes,
+        telegramChatId,
       };
       pushHistory(order, { at: order.createdAt, type: 'created', by: customer && customer.email ? 'customer' : 'guest', to: reqStatus });
 
@@ -456,9 +479,31 @@ module.exports = async function handler(req, res) {
           source: order.source,
           deliveryMethod: order.deliveryMethod,
           paymentPreference: order.paymentPreference,
+          autoCharge,
         },
       });
-      return sendJson(res, 201, { ok: true, order: publicOrder(order) });
+
+      let payment = null;
+      let paymentError = '';
+      if (autoCharge && charge.orderBalance(order) > 0.009) {
+        try {
+          payment = await charge.createCharge(order, {
+            req,
+            actor: 'staff',
+            actorEmail: admin.email,
+            includePix: true,
+          });
+        } catch (err) {
+          paymentError = err.message || 'Não foi possível gerar a cobrança automática.';
+          console.error('orders auto charge error', err && err.code, err && err.status, err && err.message);
+        }
+      }
+      return sendJson(res, 201, {
+        ok: true,
+        order: publicOrder(order, { admin: Boolean(admin) }),
+        payment,
+        ...(paymentError ? { paymentError } : {}),
+      });
     }
 
     if (req.method === 'PATCH') {
@@ -639,6 +684,13 @@ module.exports = async function handler(req, res) {
         const e = normalizeEmail(body.email);
         if (e && !isValidEmail(e)) return sendJson(res, 400, { error: 'E-mail inválido.' });
         order.email = e;
+      }
+      if (body.telegramChatId !== undefined) {
+        const raw = cleanStr(body.telegramChatId, 40);
+        if (raw && !/^-?\d{5,20}$/.test(raw)) {
+          return sendJson(res, 400, { error: 'Telegram chat ID inválido.' });
+        }
+        order.telegramChatId = raw;
       }
       if (body.status) {
         const status = cleanStr(body.status, 40);

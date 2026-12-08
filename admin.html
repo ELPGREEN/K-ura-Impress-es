@@ -6,8 +6,8 @@
   <title>Admin | Kōura Impressões</title>
   <meta name="robots" content="noindex, nofollow" />
   <meta name="theme-color" content="#0e4b45" />
-  <link rel="icon" href="favicon.png?v=20261285" type="image/png" sizes="64x64" />
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261285" />
+  <link rel="icon" href="favicon.png?v=20261287" type="image/png" sizes="64x64" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261287" />
 </head>
 <body class="admin-body">
   <a class="skip-link" href="#admin-main">Ir para o conteúdo principal</a>
@@ -413,6 +413,8 @@
               </select>
             </label>
             <label class="field"><span>Sinal pago (R$)</span><input type="number" id="moPaidAmount" min="0" step="0.01" placeholder="0,00" /></label>
+            <label class="field"><span>Telegram chat ID (opcional)</span><input type="text" id="moTelegramChatId" inputmode="numeric" placeholder="-1001234567890" /></label>
+            <label class="checkout-check admin-manual__items"><input type="checkbox" id="moAutoCharge" checked /> Gerar cobrança Mercado Pago ao salvar (se houver saldo)</label>
             <label class="field admin-manual__items"><span>Observações</span><textarea id="moNotes" rows="2"></textarea></label>
           </div>
           <div class="admin-manual__actions">
@@ -1552,11 +1554,11 @@
   <!-- Área de impressão: só o documento sai no PDF -->
   <div id="printRoot" aria-hidden="true"></div>
 
-  <script src="assets/js/config.js?v=20261285"></script>
-  <script src="assets/js/icons.js?v=20261285"></script>
-  <script src="assets/js/livraria-data.js?v=20261285"></script>
-  <script src="assets/js/services.js?v=20261285"></script>
-  <script src="assets/js/calculadora.js?v=20261285"></script>
-  <script src="admin.js?v=20261286"></script>
+  <script src="assets/js/config.js?v=20261287"></script>
+  <script src="assets/js/icons.js?v=20261287"></script>
+  <script src="assets/js/livraria-data.js?v=20261287"></script>
+  <script src="assets/js/services.js?v=20261287"></script>
+  <script src="assets/js/calculadora.js?v=20261287"></script>
+  <script src="admin.js?v=20261287"></script>
 </body>
 </html>

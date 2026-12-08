@@ -15,18 +15,10 @@ const { recordAudit } = require('../_lib/audit');
 const { hasCap } = require('../_lib/rbac');
 const mp = require('../_lib/mercadopago');
 const store = require('../_lib/mp-store');
+const charge = require('../_lib/mp-charge');
+const telegram = require('../_lib/telegram');
 
 const DEFAULT_SITE = 'https://kouradigital.com';
-
-function nowIso() {
-  return new Date().toISOString();
-}
-
-function round2(value) {
-  const n = Number(value);
-  if (!Number.isFinite(n)) return 0;
-  return Math.round((n + Number.EPSILON) * 100) / 100;
-}
 
 function cleanStr(value, max) {
   return String(value || '').trim().slice(0, max);
@@ -61,38 +53,6 @@ function adminUrl(params = {}) {
   return url.toString();
 }
 
-function orderBalance(order) {
-  const total = order.finalPrice != null
-    ? Number(order.finalPrice) || 0
-    : (order.serviceValue != null || order.officialFee != null)
-      ? (Number(order.serviceValue) || 0) + (Number(order.officialFee) || 0)
-      : Number(order.total) || 0;
-  const status = String(order.paymentStatus || 'unpaid').toLowerCase();
-  if (status === 'paid') return 0;
-  if (status === 'partial') return Math.max(0, round2(total - (Number(order.paidAmount) || 0)));
-  return round2(total);
-}
-
-function methodFromPayment(payment) {
-  const type = String((payment && payment.payment_type_id) || '').toLowerCase();
-  if (type === 'credit_card' || type === 'debit_card') return 'cartao';
-  if (type === 'pix' || type === 'bank_transfer') return 'pix';
-  return '';
-}
-
-function pushHistory(order, entry) {
-  if (!order || typeof order !== 'object') return;
-  order.history = Array.isArray(order.history) ? order.history : [];
-  order.history.push({ at: entry.at || nowIso(), ...entry });
-  if (order.history.length > 60) order.history = order.history.slice(-60);
-}
-
-function payerPhone(raw) {
-  const digits = String(raw || '').replace(/\D/g, '').replace(/^55/, '');
-  if (digits.length < 10) return null;
-  return { area_code: digits.slice(0, 2), number: digits.slice(2) };
-}
-
 function whatsappChargeUrl(phone, protocol, link) {
   const digits = String(phone || '').replace(/\D/g, '');
   if (!digits) return '';
@@ -106,25 +66,6 @@ function whatsappChargeUrl(phone, protocol, link) {
   return `https://wa.me/${full}?text=${encodeURIComponent(message)}`;
 }
 
-function checkoutResponse(order, data, adminCharge) {
-  const payload = {
-    ok: true,
-    protocol: order.protocol,
-    initPoint: data.initPoint,
-    preferenceId: data.preferenceId || '',
-    fee: Number(data.fee) || 0,
-    feePercentage: Number(data.feePercentage) || 0,
-  };
-  if (data.reused) payload.reused = true;
-  if (adminCharge) {
-    payload.balance = Number(data.balance) || 0;
-    payload.customerName = order.customerName || '';
-    payload.customerWhatsapp = order.whatsapp || '';
-    payload.whatsappUrl = whatsappChargeUrl(order.whatsapp, order.protocol, data.initPoint);
-  }
-  return payload;
-}
-
 function prefersJson(req) {
   const accept = String((req.headers && req.headers.accept) || '');
   return accept.includes('application/json');
@@ -136,6 +77,75 @@ function webhookDataId(req, body) {
   if (fromQuery) return String(fromQuery);
   if (body && body.data && body.data.id) return String(body.data.id);
   return '';
+}
+
+function safeEqualStrings(a, b) {
+  const left = Buffer.from(String(a || ''), 'utf8');
+  const right = Buffer.from(String(b || ''), 'utf8');
+  if (left.length !== right.length) return false;
+  return crypto.timingSafeEqual(left, right);
+}
+
+// Ferramenta interna de teste: aplica um pagamento sintético ao pedido,
+// usando o mesmo caminho de atualização do webhook. Exige segredo próprio
+// (sem ele, a rota responde 404) e sessão de Administrador.
+async function simulate(req, res) {
+  const secret = mp.env('MERCADOPAGO_SIMULATION_SECRET', '');
+  if (!secret) return sendJson(res, 404, { error: 'Rota não encontrada.' });
+  if (req.method !== 'POST') {
+    res.setHeader('Allow', 'POST');
+    return sendJson(res, 405, { error: 'Método não permitido.' });
+  }
+  const staff = await getStaffSession(req);
+  if (!staff) return sendJson(res, 401, { error: 'Acesso restrito à equipe.' });
+  if (!hasCap(staff, '*')) return sendJson(res, 403, { error: 'Somente o administrador.' });
+  if (!safeEqualStrings(req.headers['x-simulation-secret'], secret)) {
+    return sendJson(res, 401, { error: 'Segredo de simulação inválido.' });
+  }
+
+  const body = await readJsonBody(req);
+  const protocol = cleanStr(body.protocol, 40);
+  if (!protocol) return sendJson(res, 400, { error: 'Protocolo obrigatório.' });
+  const order = await getOrder(protocol);
+  if (!order) return sendJson(res, 404, { error: 'Pedido não encontrado.' });
+  const payment = body.payment && typeof body.payment === 'object' ? body.payment : null;
+  if (!payment || !payment.id || !payment.status) {
+    return sendJson(res, 400, { error: 'Pagamento de simulação inválido.' });
+  }
+
+  const paymentId = cleanStr(payment.id, 80);
+  const paymentStatus = cleanStr(payment.status, 30).toLowerCase();
+  const eventKey = `koura:mp:event:${paymentId}:${paymentStatus || 'unknown'}`;
+  const claimed = await redisCommand(['SET', eventKey, '1', 'NX', 'EX', '604800']);
+  if (claimed !== 'OK') return sendJson(res, 200, { ok: true, idempotent: true, duplicate: true });
+
+  let result;
+  try {
+    result = charge.applyPaymentToOrder(order, payment, { liveMode: false });
+    await saveOrder(order);
+  } catch (err) {
+    await redisCommand(['DEL', eventKey]).catch(() => {});
+    throw err;
+  }
+  await recordAudit(req, {
+    actor: 'simulation',
+    actorEmail: staff.email,
+    action: 'mercadopago.payment.simulated',
+    entity: 'order',
+    entityId: order.protocol,
+    summary: `Simulação de pagamento ${paymentStatus} (${paymentId}) aplicada ao pedido.`,
+    before: result.before,
+    after: result.after,
+    meta: { paymentId, paymentStatus },
+  });
+  return sendJson(res, 200, {
+    ok: true,
+    protocol: order.protocol,
+    status: order.status,
+    paymentStatus: order.paymentStatus,
+    paidAmount: order.paidAmount,
+    paymentAlert: order.paymentAlert || null,
+  });
 }
 
 async function connect(req, res) {
@@ -411,149 +421,28 @@ async function checkout(req, res) {
     return sendJson(res, 403, { error: 'Informe o e-mail ou WhatsApp usado no pedido para pagar online.' });
   }
 
-  const balance = orderBalance(order);
-  if (balance <= 0.009) {
-    return sendJson(res, 409, { error: 'Este pedido já está quitado.' });
-  }
-
-  const sellerId = store.defaultSellerId();
-  let connection;
+  const actor = adminCharge ? 'staff' : (customer && customer.email ? 'customer' : 'guest');
+  const actorEmail = adminCharge ? staff.email : (order.email || (customer && customer.email) || '');
   try {
-    connection = await store.getValidReceiverToken();
+    const result = await charge.createCharge(order, {
+      req,
+      actor,
+      actorEmail,
+      includePix: true,
+    });
+    const payload = { ok: true, ...result };
+    if (adminCharge) {
+      payload.whatsappUrl = whatsappChargeUrl(order.whatsapp, order.protocol, result.checkoutUrl);
+      payload.customerName = order.customerName || '';
+      payload.customerWhatsapp = order.whatsapp || '';
+    }
+    return sendJson(res, result.reused ? 200 : 201, payload);
   } catch (err) {
-    console.error('mp checkout connection error', err && err.code, err && err.message);
-    const reconnect = err && (err.code === 'reconnect_required' || err.code === 'mp_refresh_busy');
-    return sendJson(res, reconnect ? 409 : 503, {
-      error: reconnect
-        ? 'O recebimento online está temporariamente indisponível. Fale com a gente pelo WhatsApp.'
-        : 'Não foi possível iniciar o pagamento online agora. Tente novamente ou fale pelo WhatsApp.',
+    console.error('mp checkout error', err && err.code, err && err.status, err && err.message);
+    return sendJson(res, err.status || 502, {
+      error: err.message || 'O Mercado Pago não conseguiu gerar o pagamento agora.',
     });
   }
-  if (!connection || !connection.accessToken) {
-    return sendJson(res, 409, {
-      error: 'O pagamento online ainda não está ativado. Fale com a gente pelo WhatsApp.',
-    });
-  }
-  if (connection.liveMode !== true && !mp.allowTestCheckout()) {
-    return sendJson(res, 409, {
-      error: 'O pagamento online está em modo de teste desativado. Fale com a gente pelo WhatsApp.',
-    });
-  }
-
-  // Reaproveita a preferência enquanto o valor e o vendedor forem os mesmos.
-  if (
-    order.mp &&
-    order.mp.initPoint &&
-    order.mp.sellerId === sellerId &&
-    Number(order.mp.balance) === balance
-  ) {
-    return sendJson(res, 200, checkoutResponse(order, {
-      initPoint: order.mp.initPoint,
-      preferenceId: order.mp.preferenceId || '',
-      fee: Number(order.mp.feeAmount) || 0,
-      feePercentage: Number(order.mp.feePercentage) || 0,
-      balance,
-      reused: true,
-    }, adminCharge));
-  }
-
-  const fee = mp.platformFee(balance);
-  const summary = (order.items || [])
-    .map((item) => `${item.qty}x ${item.name}`)
-    .join(', ')
-    .slice(0, 240);
-  const backBase = `${mp.siteUrl() || DEFAULT_SITE}/conta`;
-  const preference = {
-    items: [{
-      id: order.protocol,
-      title: `Pedido ${order.protocol} — Kōura Impressões`,
-      description: summary || 'Serviços gráficos e digitais',
-      quantity: 1,
-      currency_id: 'BRL',
-      unit_price: balance,
-    }],
-    external_reference: order.protocol,
-    notification_url: mp.webhookUrl(),
-    back_urls: {
-      success: `${backBase}?mp=success&pedido=${encodeURIComponent(order.protocol)}`,
-      pending: `${backBase}?mp=pending&pedido=${encodeURIComponent(order.protocol)}`,
-      failure: `${backBase}?mp=failure&pedido=${encodeURIComponent(order.protocol)}`,
-    },
-    auto_return: 'approved',
-    statement_descriptor: 'KOURA IMPRESSOES',
-    metadata: {
-      protocol: order.protocol,
-      seller_id: sellerId,
-      platform_fee: fee.amount,
-    },
-  };
-  const phone = payerPhone(order.whatsapp);
-  if (order.email && normalizeEmail(order.email).includes('@')) {
-    preference.payer = {
-      name: order.customerName || '',
-      email: normalizeEmail(order.email),
-      ...(phone ? { phone } : {}),
-    };
-  }
-  if (fee.amount > 0) preference.marketplace_fee = fee.amount;
-
-  let created;
-  try {
-    created = await mp.createPreference(
-      connection.accessToken,
-      preference,
-      `mp-${order.protocol}-${Math.round(balance * 100)}`
-    );
-  } catch (err) {
-    console.error('mp preference error', err && err.code, err && err.message);
-    return sendJson(res, 502, {
-      error: 'O Mercado Pago não conseguiu gerar o pagamento agora. Tente novamente em instantes.',
-    });
-  }
-
-  const preferSandbox = connection.liveMode !== true && Boolean(created.sandbox_init_point);
-  const initPoint = preferSandbox
-    ? created.sandbox_init_point
-    : (created.init_point || created.sandbox_init_point || '');
-  if (!initPoint) {
-    return sendJson(res, 502, { error: 'O Mercado Pago não retornou o link de pagamento.' });
-  }
-
-  order.mp = {
-    preferenceId: created.id || '',
-    initPoint,
-    sandboxInitPoint: created.sandbox_init_point || '',
-    sellerId,
-    feePercentage: fee.percentage,
-    feeAmount: fee.amount,
-    balance,
-    liveMode: connection.liveMode === true,
-    createdAt: nowIso(),
-  };
-  order.updatedAt = nowIso();
-  pushHistory(order, {
-    type: 'payment',
-    by: adminCharge ? 'admin' : (customer && customer.email ? 'customer' : 'guest'),
-    note: 'Link de pagamento do Mercado Pago gerado.',
-  });
-  await saveOrder(order);
-  await recordAudit(req, {
-    actor: adminCharge ? 'staff' : (customer && customer.email ? 'customer' : 'guest'),
-    actorEmail: adminCharge ? staff.email : (order.email || (customer && customer.email) || ''),
-    action: 'mercadopago.checkout',
-    entity: 'order',
-    entityId: order.protocol,
-    summary: `Preferência de pagamento criada (R$ ${balance.toFixed(2)}; comissão R$ ${fee.amount.toFixed(2)}).`,
-    meta: { preferenceId: created.id || '', sellerId, feePercentage: fee.percentage, adminCharge },
-  });
-
-  return sendJson(res, 201, checkoutResponse(order, {
-    initPoint,
-    preferenceId: created.id || '',
-    fee: fee.amount,
-    feePercentage: fee.percentage,
-    balance,
-  }, adminCharge));
 }
 
 async function findPayment(paymentId) {
@@ -641,85 +530,14 @@ async function webhook(req, res) {
     return sendJson(res, 200, { ok: true, idempotent: true, duplicate: true });
   }
 
-  const amount = round2(payment.transaction_amount);
-  const method = methodFromPayment(payment);
-  const before = {
-    paymentStatus: order.paymentStatus || 'unpaid',
-    paidAmount: order.paidAmount != null ? order.paidAmount : null,
-    paymentMethod: order.paymentMethod || '',
-    mpPaymentStatus: order.mpPayment ? order.mpPayment.status : '',
-  };
-
-  order.mpPayment = {
-    id: paymentId,
-    status: paymentStatus,
-    statusDetail,
-    method,
-    amount,
-    fee: round2((payment.fee_details || []).reduce((sum, f) => sum + (Number(f.amount) || 0), 0)),
-    liveMode: connection.liveMode === true,
-    externalReference: protocol,
-    at: payment.date_approved || payment.date_created || nowIso(),
-    updatedAt: nowIso(),
-  };
-
-  if (paymentStatus === 'approved') {
-    const balance = orderBalance(order);
-    const paid = balance > 0 ? Math.min(amount, balance) : amount;
-    const full = balance <= 0 || amount + 0.01 >= balance;
-    order.paymentStatus = full ? 'paid' : 'partial';
-    order.paidAmount = full ? (balance > 0 ? balance : amount) : paid;
-    order.paidAt = payment.date_approved || nowIso();
-    if (method) order.paymentMethod = method;
-    order.payments = Array.isArray(order.payments) ? order.payments : [];
-    order.payments.push({
-      at: order.paidAt,
-      amount: order.paidAmount,
-      method: method || order.paymentMethod || '',
-      status: order.paymentStatus,
-      provider: 'mercadopago',
-      paymentId,
-    });
-    if (order.payments.length > 50) order.payments = order.payments.slice(-50);
-    pushHistory(order, {
-      type: 'payment',
-      by: 'mercadopago',
-      from: before.paymentStatus,
-      to: order.paymentStatus,
-      note: `Pagamento ${paymentId} aprovado via Mercado Pago.`,
-    });
-  } else if (['refunded', 'charged_back', 'cancelled'].includes(paymentStatus)) {
-    const wasMercadoPago = Array.isArray(order.payments) &&
-      order.payments.some((p) => p && String(p.paymentId) === paymentId);
-    if (wasMercadoPago) {
-      order.paymentStatus = 'unpaid';
-      order.paidAmount = null;
-      order.paidAt = null;
-      order.payments = [{
-        at: nowIso(),
-        amount: 0,
-        method: method || order.paymentMethod || '',
-        status: paymentStatus,
-        provider: 'mercadopago',
-        paymentId,
-      }];
-      pushHistory(order, {
-        type: 'payment',
-        by: 'mercadopago',
-        from: before.paymentStatus,
-        to: 'unpaid',
-        note: `Pagamento ${paymentId} ${paymentStatus === 'refunded' ? 'reembolsado' : 'cancelado/estornado'} no Mercado Pago.`,
-      });
-    }
-  } else {
-    pushHistory(order, {
-      type: 'payment',
-      by: 'mercadopago',
-      note: `Pagamento ${paymentId} atualizado para ${paymentStatus || 'sem status'}${statusDetail ? ` (${statusDetail})` : ''}.`,
-    });
+  let result;
+  try {
+    result = charge.applyPaymentToOrder(order, payment, connection);
+  } catch (err) {
+    await redisCommand(['DEL', eventKey]).catch(() => {});
+    throw err;
   }
 
-  order.updatedAt = nowIso();
   try {
     await saveOrder(order);
   } catch (err) {
@@ -733,15 +551,22 @@ async function webhook(req, res) {
     entity: 'order',
     entityId: order.protocol,
     summary: `Webhook do Mercado Pago: ${paymentId} ${paymentStatus || 'sem status'}.`,
-    before,
-    after: {
-      paymentStatus: order.paymentStatus || 'unpaid',
-      paidAmount: order.paidAmount != null ? order.paidAmount : null,
-      paymentMethod: order.paymentMethod || '',
-      mpPaymentStatus: paymentStatus,
+    before: result.before,
+    after: result.after,
+    meta: {
+      statusDetail,
+      amount: Number(payment.transaction_amount) || 0,
+      method: charge.methodFromPayment(payment),
     },
-    meta: { statusDetail, amount, method },
   });
+
+  if (paymentStatus === 'approved' && order.telegramChatId) {
+    const link = `https://kouradigital.com/conta?pedido=${encodeURIComponent(order.protocol)}`;
+    await telegram.sendMessage(
+      order.telegramChatId,
+      `Pagamento confirmado ✅\nPedido <b>${order.protocol}</b> na Kōura Impressões.\nAcompanhe em ${link}`
+    ).catch((err) => console.error('telegram notify error', err && err.message));
+  }
 
   return sendJson(res, 200, { ok: true, order: order.protocol, paymentStatus });
 }
@@ -756,6 +581,10 @@ module.exports = async function handler(req, res) {
         return sendJson(res, 405, { error: 'Método não permitido.' });
       }
       return publicConfig(req, res);
+    }
+
+    if (action === 'simulate') {
+      return simulate(req, res);
     }
 
     if (action === 'oauth/connect' || action === 'oauth/url') {

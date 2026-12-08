@@ -1022,6 +1022,7 @@
           showAlert('Repasse/taxa inválido.', 'error');
           return;
         }
+        const autoCharge = Boolean(card.querySelector('.js-auto-charge')?.checked);
         btn.disabled = true;
         try {
           const data = await api('/api/orders', {
@@ -1043,6 +1044,9 @@
           renderFinance();
           showAlert('Valores financeiros salvos.', 'success');
           applyFilters();
+          if (autoCharge && paymentStatus !== 'paid') {
+            await chargeWithMercadoPago(protocol);
+          }
         } catch (err) {
           showAlert(err.message, 'error');
         } finally {
@@ -1174,6 +1178,7 @@
           <span><strong>Cliente:</strong> ${name ? `<button type="button" class="admin-client-link js-client" data-email="${escapeHtml(order.email || '')}" data-phone="${escapeHtml(phone)}" data-name="${escapeHtml(name)}">${escapeHtml(name)}</button>` : '—'}</span>
           <span><strong>WhatsApp:</strong> ${phone ? `<a href="${linkData}" target="_blank" rel="noopener">${escapeHtml(formatPhoneBR(phone))}</a>` : '—'}</span>
           <span><strong>E-mail:</strong> ${escapeHtml(order.email || '—')}</span>
+          ${order.telegramChatId ? `<span><strong>Telegram:</strong> ${escapeHtml(order.telegramChatId)}</span>` : ''}
           <span><strong>Pagamento pref.:</strong> ${escapeHtml(PREF_LABELS[order.paymentPreference] || 'A combinar')}</span>
           <span><strong>Entrega:</strong> ${escapeHtml(DELIVERY_LABELS[order.deliveryMethod] || 'WhatsApp')}${order.deliveryNotes ? ' · ' + escapeHtml(order.deliveryNotes) : ''}</span>
           ${order.expectedAt ? `<span><strong>Previsão:</strong> ${escapeHtml(new Date(order.expectedAt + 'T12:00:00').toLocaleDateString('pt-BR'))}</span>` : ''}
@@ -1184,6 +1189,7 @@
         </div>
 
         ${order.notes ? `<p class="admin-order-notes"><strong>Obs. do cliente:</strong> ${escapeHtml(order.notes)}</p>` : ''}
+        ${order.paymentAlert ? `<p class="admin-order-notes order-alert"><strong>Alerta financeiro:</strong> ${escapeHtml(order.paymentAlert.message || order.paymentAlert.type)} ${order.paymentAlert.at ? '(' + fmtDate(order.paymentAlert.at) + ')' : ''}</p>` : ''}
         ${order.adminNote ? `<p class="admin-order-notes"><strong>Nota interna:</strong> ${escapeHtml(order.adminNote)}</p>` : ''}
         ${order.cancelReason ? `<p class="admin-order-notes"><strong>Motivo do cancelamento:</strong> ${escapeHtml(order.cancelReason)}</p>` : ''}
         ${order.deliverable ? `<p class="admin-order-notes"><strong>Entregável:</strong> ${escapeHtml(order.deliverable.title)} (${order.deliverable.published ? 'publicado' : 'oculto'})</p>` : ''}
@@ -1250,6 +1256,7 @@
             ${canMpCharge ? `<button type="button" class="btn btn--primary btn--xs js-mp-charge" data-protocol="${escapeHtml(order.protocol)}">Cobrar no Mercado Pago</button>` : ''}
             <button type="button" class="btn btn--ghost btn--xs js-edit-order" data-protocol="${escapeHtml(order.protocol)}" ${ordersWrite ? '' : 'hidden'}>Editar</button>
             <button type="button" class="btn btn--ghost btn--xs js-archive" data-protocol="${escapeHtml(order.protocol)}" data-archived="${order.archived ? '1' : '0'}" data-group="${paymentGroupOf(order)}" ${ordersWrite ? '' : 'hidden'}>${order.archived ? 'Desarquivar' : 'Arquivar'}</button>
+            <label class="checkout-check admin-auto-charge"><input type="checkbox" class="js-auto-charge" /> Cobrar ao salvar</label>
             <button type="button" class="btn btn--primary btn--xs js-save-finance" data-protocol="${escapeHtml(order.protocol)}" ${finWrite ? '' : 'hidden'}>Salvar valores</button>
           </div>
         </div>
@@ -1908,12 +1915,21 @@
       paidAmount: document.getElementById('moPaidAmount').value || null,
       status: document.getElementById('moStatus').value,
       source: 'manual',
+      autoCharge: Boolean(document.getElementById('moAutoCharge') && document.getElementById('moAutoCharge').checked),
+      telegramChatId: (document.getElementById('moTelegramChatId')?.value || '').trim(),
     };
     if (!payload.name || payload.name.length < 2) return showAlert('Informe o nome do cliente.', 'error');
     if (digits(payload.whatsapp).length < 10) return showAlert('Informe o WhatsApp com DDD.', 'error');
     try {
       const data = await api('/api/orders', { method: 'POST', body: JSON.stringify(payload) });
-      showAlert('Pedido manual criado: ' + (data.order && data.order.protocol ? data.order.protocol : ''), 'success');
+      const proto = data.order && data.order.protocol ? data.order.protocol : '';
+      if (data.payment && data.payment.checkoutUrl) {
+        showAlert('Pedido ' + proto + ' criado e cobrança Mercado Pago gerada.', 'success');
+      } else if (data.paymentError) {
+        showAlert('Pedido ' + proto + ' criado, mas a cobrança falhou: ' + data.paymentError, 'error');
+      } else {
+        showAlert('Pedido manual criado: ' + proto, 'success');
+      }
       document.getElementById('manualOrderForm').reset();
       document.getElementById('manualOrderForm').hidden = true;
       await loadOrders();

@@ -424,6 +424,16 @@ MERCADOPAGO_USE_PKCE=false
 
 Os tokens são renovados automaticamente antes de expirar e nunca são devolvidos ao navegador. O painel **Admin → Pagamentos** permite gerar/copiar o link, enviar no WhatsApp do cliente e acompanhar o status; a confirmação manual continua disponível no pedido e é registrada na Auditoria.
 
+### Automação de cobrança e liquidação
+
+- Pedidos da **calculadora pública** geram automaticamente Checkout Pro + Pix transparente (quando há e-mail), com `checkoutUrl`, `pixCopiaECola`, QR Code e validade salvos no pedido.
+- No **/admin**, o pedido manual tem a opção **“Gerar cobrança Mercado Pago ao salvar”**; no card, use **“Cobrar ao salvar”**.
+- O **/conta** exibe **Pagar online** e o bloco **Pagar com Pix agora** (QR + copiar código) e atualiza o status a cada 20 segundos enquanto houver saldo.
+- O webhook aprovado atualiza `paymentStatus`, `paidAmount`, `paidAt`, `payments[]`, `paymentMethod` e avança o pedido para **Em Andamento** (`MERCADOPAGO_AUTO_ADVANCE_STATUS=true`).
+- Pendentes não entram em **Gastos & Lucro**; estornos/contestações geram alerta no card e na Auditoria.
+- Se o pedido tiver `telegramChatId` e `TELEGRAM_BOT_TOKEN`, o Telegram recebe uma confirmação com o protocolo e o link do `/conta`. Bens digitais **não** usam invoices nativas do Telegram; o pagamento ocorre no navegador.
+- `POST /api/mercadopago/simulate` é uma ferramenta interna de teste, exige `MERCADOPAGO_SIMULATION_SECRET` + Administrador e fica **404** quando o segredo não está configurado.
+
 ## Publicar
 
 Por ser um site estático, pode ir para qualquer hospedagem:

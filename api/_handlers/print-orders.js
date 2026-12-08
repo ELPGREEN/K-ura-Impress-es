@@ -8,7 +8,8 @@ const {
   rejectCrossOrigin,
 } = require('../_lib/auth');
 const { rateLimit, getClientIp, hasRedis, redisGet, redisCommand } = require('../_lib/redis');
-const { createOrder } = require('../_lib/orders-store');
+const { createOrder, getOrder } = require('../_lib/orders-store');
+const charge = require('../_lib/mp-charge');
 const { getPrices, savePrices, resetPrices, normalize, calculateQuote } = require('../_lib/print-prices');
 const { recordAudit, pick } = require('../_lib/audit');
 const { authorize } = require('../_lib/rbac');
@@ -118,7 +119,16 @@ module.exports = async function handler(req, res) {
     if (requestId) {
       try {
         const saved = await redisGet('koura:idem:' + requestId);
-        if (saved) return sendJson(res, 200, { ok: true, protocol: saved, duplicate: true });
+        if (saved) {
+          const existing = await getOrder(saved);
+          return sendJson(res, 200, {
+            ok: true,
+            protocol: saved,
+            duplicate: true,
+            total: existing ? Number(existing.finalPrice || existing.total || 0) : null,
+            payment: existing ? charge.publicCharge(existing) : null,
+          });
+        }
       } catch (err) {
         console.error('print order idempotency read error', err);
       }
@@ -216,10 +226,27 @@ module.exports = async function handler(req, res) {
       meta: { source: 'site', calculator: true },
     });
 
+    let payment = null;
+    let paymentError = '';
+    const actor = customer && customer.email ? 'customer' : 'guest';
+    try {
+      payment = await charge.createCharge(order, {
+        req,
+        actor,
+        actorEmail: ownerEmail || '',
+        includePix: true,
+      });
+    } catch (err) {
+      paymentError = err.message || 'Não foi possível gerar a cobrança online agora.';
+      console.error('print order charge error', err && err.code, err && err.status, err && err.message);
+    }
+
     return sendJson(res, 201, {
       ok: true,
       protocol: order.protocol,
       total: quote.total,
+      payment,
+      ...(paymentError ? { paymentError } : {}),
       quote: {
         paper: quote.paperLabel,
         color: quote.color ? 'colorido' : 'P&B',

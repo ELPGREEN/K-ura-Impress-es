@@ -2985,6 +2985,7 @@ body.is-expanding { overflow: hidden; }
 .admin-order-meta { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-bottom: 10px; font-size: 0.9rem; color: #35514d; }
 .admin-order-meta a { color: #1e6b5a; font-weight: 700; }
 .admin-order-notes { margin: 0 0 10px; font-size: 0.9rem; color: #425a57; background: #f3f8f7; padding: 10px 12px; border-radius: 8px; }
+.admin-order-notes.order-alert { color: #b42318; background: #fdf2f2; border: 1px solid rgba(180,35,24,.18); }
 .admin-order-foot { align-items: flex-end; }
 .admin-order-actions { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; }
 .admin-status-label { display: grid; gap: 4px; font-size: 0.78rem; font-weight: 700; color: #516b67; }
@@ -4876,11 +4877,27 @@ body.is-auth-screen .portal-actions { margin-left: auto; }
 .calc-order__form .field span { color: #cfe3dd; font-size: .76rem; font-weight: 700; }
 .calc-order__form input { width: 100%; min-height: 40px; padding: 8px 10px; border-radius: 9px; border: 1px solid rgba(255,255,255,.25); background: rgba(255,255,255,.96); color: #0b1b33; font: inherit; }
 .calc-order__status { margin: 0; color: #ffd98d; font-size: .82rem; font-weight: 700; min-height: 18px; }
+.calc-pix { margin: 12px 0; padding: 12px; border-radius: 12px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.16); display: grid; gap: 8px; justify-items: start; }
+.calc-pix strong { color: #fff; }
+.calc-pix img { width: 180px; height: 180px; border-radius: 10px; background: #fff; }
+.calc-pix .field { width: 100%; }
+.calc-pix textarea { width: 100%; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .72rem; line-height: 1.4; }
+.calc-pix .calc-order__hint { margin: 0; }
 .calc-order .account-form__actions { margin-top: 4px; }
 
 /* ---------- Pix local (/conta) ---------- */
 .pix-qr { display: flex; justify-content: center; padding: 12px; margin: 8px 0 10px; background: #fff; border: 1px solid #dbe7e3; border-radius: 14px; }
 .pix-qr svg { width: 220px; height: 220px; max-width: 100%; display: block; }
+.pix-qr img { width: 220px; height: 220px; max-width: 100%; display: block; }
+.order-pix-inline { margin: 0 0 12px; padding: 10px 12px; border: 1px solid #dbe7e3; border-radius: 12px; background: #f7faf9; }
+.order-pix-inline summary { cursor: pointer; font-weight: 700; color: #145342; }
+.order-pix-inline__body { display: grid; grid-template-columns: 190px 1fr; gap: 12px; margin-top: 10px; align-items: start; }
+.order-pix-inline__body img { width: 190px; height: 190px; border-radius: 10px; background: #fff; }
+.order-pix-inline textarea { width: 100%; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .72rem; line-height: 1.4; }
+@media (max-width: 560px) {
+  .order-pix-inline__body { grid-template-columns: 1fr; }
+  .order-pix-inline__body img { width: 160px; height: 160px; }
+}
 .pix-dialog textarea { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .74rem; line-height: 1.4; }
 
 /* ---------- Admin: aba Calculadora & Preços ---------- */

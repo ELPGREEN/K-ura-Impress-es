@@ -184,13 +184,46 @@ Vou enviar o arquivo por aqui.`;
         const data = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(data.error || "Não foi possível gerar o pedido.");
         const wa = `https://wa.me/${(window.SITE_CONFIG && window.SITE_CONFIG.whatsapp) || "5511995425863"}?text=${encodeURIComponent(`Olá! Gerei o pedido ${data.protocol} pela calculadora. Vou enviar o arquivo por aqui.`)}`;
+        const pay = data.payment || null;
+        const checkout = pay && (pay.checkoutUrl || pay.initPoint);
+        const pixCode = pay && pay.pixCopiaECola;
+        const pixQr = pay && pay.pixQrCodeBase64;
+        const payError = data.paymentError
+          ? `<p class="calc-order__status">Cobrança online indisponível agora: ${String(data.paymentError).replace(/[<>&"]/g, "")}. Você pode pagar em Minha conta ou combinar pelo WhatsApp.</p>`
+          : "";
+        const pixBlock = pixCode
+          ? `<div class="calc-pix">
+              <strong>Pague com Pix agora</strong>
+              ${pixQr ? `<img src="data:image/png;base64,${pixQr}" alt="QR Code Pix do pedido ${data.protocol}" width="180" height="180" loading="lazy" />` : ""}
+              <label class="field"><span>Código Pix copia-e-cola</span><textarea id="calcPixCode" rows="3" readonly></textarea></label>
+              <button type="button" class="btn btn--ghost btn--sm" id="calcPixCopy">Copiar código Pix</button>
+              <p class="calc-order__hint">Escaneie o QR ou copie o código no app do banco. A confirmação é automática.</p>
+            </div>`
+          : "";
         orderBox.innerHTML = `<h3>Pedido criado</h3>
           <p class="calc-order__hint">Protocolo <strong>${data.protocol}</strong> · Total estimado <strong>${money(data.total)}</strong>.</p>
           <p class="calc-order__status">Guarde o protocolo. O valor final é confirmado após conferir o arquivo.</p>
+          ${payError}
+          ${pixBlock}
           <div class="account-form__actions">
-            <a class="btn btn--primary btn--sm" href="/conta">Acompanhar em Minha conta</a>
+            ${checkout ? `<a class="btn btn--primary btn--sm" href="${checkout}" target="_blank" rel="noopener">Pagar online</a>` : ""}
+            <a class="btn btn--ghost btn--sm" href="/conta">Acompanhar em Minha conta</a>
             <a class="btn btn--whatsapp btn--sm" href="${wa}" target="_blank" rel="noopener">Enviar arquivo no WhatsApp</a>
           </div>`;
+        if (pixCode) {
+          const codeEl = document.getElementById("calcPixCode");
+          if (codeEl) codeEl.value = pixCode;
+          const copyBtn = document.getElementById("calcPixCopy");
+          if (copyBtn) copyBtn.addEventListener("click", async () => {
+            try {
+              await navigator.clipboard.writeText(pixCode);
+              copyBtn.textContent = "Copiado!";
+              setTimeout(() => { copyBtn.textContent = "Copiar código Pix"; }, 1600);
+            } catch {
+              if (codeEl) { codeEl.focus(); codeEl.select(); }
+            }
+          });
+        }
       } catch (err) {
         orderStatus.textContent = err.message || "Erro ao gerar o pedido.";
         btn.disabled = false;
