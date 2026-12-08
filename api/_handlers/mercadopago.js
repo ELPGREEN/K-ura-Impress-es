@@ -391,7 +391,10 @@ async function checkout(req, res) {
     });
   }
 
-  const initPoint = created.init_point || created.sandbox_init_point || '';
+  const preferSandbox = connection.liveMode !== true && Boolean(created.sandbox_init_point);
+  const initPoint = preferSandbox
+    ? created.sandbox_init_point
+    : (created.init_point || created.sandbox_init_point || '');
   if (!initPoint) {
     return sendJson(res, 502, { error: 'O Mercado Pago não retornou o link de pagamento.' });
   }

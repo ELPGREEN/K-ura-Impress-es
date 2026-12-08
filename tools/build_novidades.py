@@ -21,7 +21,7 @@ OG_VERSION = "20261258"
 MAIN = r'''<main id="inicio" tabindex="-1">
     <section class="news-hero" id="newsBanner" aria-labelledby="newsBannerTitle">
       <div class="news-hero__media" aria-hidden="true">
-        <img id="newsBannerImage" src="assets/img/hero-woman.webp" alt="" width="1200" height="800" fetchpriority="high" />
+        <img id="newsBannerImage" src="assets/img/hero-woman.webp" alt="Atendimento da Kōura Impressões" width="1200" height="800" fetchpriority="high" />
       </div>
       <div class="container news-hero__inner">
         <div class="news-hero__copy">
@@ -55,7 +55,7 @@ MAIN = r'''<main id="inicio" tabindex="-1">
             </div>
             <div class="news-grid">
               <article class="news-card">
-                <div class="news-card__media"><img src="assets/img/services/curriculo.webp" alt="" width="800" height="500" loading="lazy" decoding="async" /></div>
+                <div class="news-card__media"><img src="assets/img/services/curriculo.webp" alt="Currículo profissional" width="800" height="500" loading="lazy" decoding="async" /></div>
                 <div class="news-card__body">
                   <div class="news-card__meta"><span class="news-badge news-badge--promo">Promoção</span></div>
                   <h4>Currículo Objetivo com condição especial</h4>
@@ -72,7 +72,7 @@ MAIN = r'''<main id="inicio" tabindex="-1">
             </div>
             <div class="news-grid">
               <article class="news-card">
-                <div class="news-card__media"><img src="assets/img/services/senha-gov.webp" alt="" width="800" height="500" loading="lazy" decoding="async" /></div>
+                <div class="news-card__media"><img src="assets/img/services/senha-gov.webp" alt="Acesso ao Gov.br" width="800" height="500" loading="lazy" decoding="async" /></div>
                 <div class="news-card__body">
                   <div class="news-card__meta"><span class="news-badge news-badge--news">Novidade</span></div>
                   <h4>Suporte Gov.br sem sair de casa</h4>
@@ -89,7 +89,7 @@ MAIN = r'''<main id="inicio" tabindex="-1">
             </div>
             <div class="news-grid">
               <article class="news-card">
-                <div class="news-card__media"><img src="assets/img/services/acessorios.webp" alt="" width="800" height="500" loading="lazy" decoding="async" /></div>
+                <div class="news-card__media"><img src="assets/img/services/acessorios.webp" alt="Impressão e papelaria" width="800" height="500" loading="lazy" decoding="async" /></div>
                 <div class="news-card__body">
                   <div class="news-card__meta"><span class="news-badge news-badge--ad">Propaganda</span></div>
                   <h4>Impressão e papelaria no mesmo lugar</h4>
