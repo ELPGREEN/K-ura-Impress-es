@@ -21,6 +21,7 @@ JS_FILES = [
     "assets/js/app.js","assets/js/calculadora.js","assets/js/pix.js","assets/js/config.js","assets/js/icons.js","assets/js/services.js","assets/js/novidades.js",
     "conta.js","admin.js","assets/js/livraria.js",
     "api/_lib/redis.js","api/_lib/auth.js","api/_lib/orders-store.js","api/_lib/order-pricing.js",
+    "api/_lib/mercadolivre.js","api/_lib/supplier-costs.js",
     "api/[...path].js",
     "api/_handlers/audit.js",
     "api/_handlers/auth.js",

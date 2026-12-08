@@ -432,7 +432,7 @@ Os tokens são renovados automaticamente antes de expirar e nunca são devolvido
 - A publicação continua manual em **Catálogo/Livraria → Editar → Status na loja → Ativo** (Administrador ou Produção/Arte).
 - **Re-sincronizar custo/preço** compara o custo atual do anúncio e permite aplicar o novo valor antes de vender.
 - Quando um pedido com item importado é pago, o custo previsto é lançado em **Gastos & Lucro** na categoria **Custo de Fornecedor** e pode ser ajustado para o custo real pago.
-- A API pública do Mercado Livre pode responder `401/403`; nesse caso configure `MERCADOLIVRE_ACCESS_TOKEN` na Vercel. `MERCADOLIVRE_API_BASE` existe para testes/staging.
+- A API pública do Mercado Livre pode responder `401/403`. O importador usa **`MERCADOLIVRE_CLIENT_ID` + `MERCADOLIVRE_CLIENT_SECRET`** (`grant_type=client_credentials`) como credencial principal, com cache do token de leitura em `koura:ml:app_token` e renovação automática (margem de 5 min). `MERCADOLIVRE_ACCESS_TOKEN` continua opcional para token manual de curta duração. `MERCADOLIVRE_API_BASE` existe para testes/staging. Essa credencial é separada do OAuth de pagamentos do Mercado Pago.
 
 ### Automação de cobrança e liquidação
 

@@ -33,6 +33,7 @@
         leadTime: current.leadTime || book.leadTime,
         pickup: current.pickup == null ? book.pickup : current.pickup,
         image: current.image || book.image,
+        images: Array.isArray(current.images) && current.images.length ? current.images : (book.images || []),
         imageFallback: book.imageFallback || book.capa || book.image,
         featured: current.featured == null ? book.featured : current.featured
       };
@@ -103,12 +104,15 @@
       ? `<button class="btn btn--primary btn--sm book-card__add" type="button" data-add="${esc(book.id)}">${book.price == null ? "Orçamento" : "Adicionar"}</button>`
       : `<a class="btn btn--ghost btn--sm" href="${waLink(book)}" target="_blank" rel="noopener">Consultar</a>`;
     const condition = book.condition === "novo" ? "Novo" : book.condition === "usado" ? "Usado" : "Condição a confirmar";
+    const photos = (Array.isArray(book.images) ? book.images : []).filter(Boolean);
+    const detailsBtn = `<button class="btn btn--ghost btn--sm" type="button" data-book-details="${esc(book.id)}">Detalhes</button>`;
     return `
       <article class="book-card">
         <div class="book-card__cover">
           <img src="${esc(book.image)}" data-fallback="${esc(book.imageFallback || book.image)}" alt="Capa de ${esc(book.name)}" width="700" height="1000" loading="eager" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=this.dataset.fallback;" />
           <span class="book-card__cat">${esc(categoryName(book.bookCategory))}</span>
           <span class="book-card__condition">${esc(condition)}</span>
+          ${photos.length > 1 ? `<span class="book-card__photos">${photos.length} fotos</span>` : ""}
         </div>
         <div class="book-card__body">
           <h3>${esc(book.name)}</h3>
@@ -120,7 +124,10 @@
               <strong>${priceLabel(book)}</strong>
               <small>${stockLabel(book)}</small>
             </div>
-            ${action}
+            <div class="book-card__actions">
+              ${detailsBtn}
+              ${action}
+            </div>
           </div>
         </div>
       </article>`;
@@ -168,6 +175,14 @@
     state.category = button.getAttribute("data-book-category") || "all";
     state.limit = 36;
     render();
+  });
+
+  grid.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-book-details]");
+    if (!button) return;
+    const id = button.getAttribute("data-book-details");
+    if (!id) return;
+    window.dispatchEvent(new CustomEvent("koura-open-item", { detail: { id, trigger: button } }));
   });
 
   if (search) search.addEventListener("input", () => {

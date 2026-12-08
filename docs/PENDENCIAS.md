@@ -49,7 +49,9 @@
 - [x] `supplierCost`, `mlItemId`, `mlUrl` e descrição original ficam somente no admin; catálogo público é sanitizado.
 - [x] Botão **Re-sincronizar custo/preço** compara a variação do anúncio antes de aplicar.
 - [x] Custo previsto do fornecedor é lançado automaticamente em **Gastos & Lucro** (`Custo de Fornecedor`) quando o pedido é pago, com ajuste manual do valor real.
-- [ ] A API pública do Mercado Livre está retornando `403`; configurar `MERCADOLIVRE_ACCESS_TOKEN` na Vercel para importar anúncios reais.
+- [x] Token de leitura via **`MERCADOLIVRE_CLIENT_ID` + `MERCADOLIVRE_CLIENT_SECRET`** (`client_credentials`), cacheado em `koura:ml:app_token` com renovação automática e margem de 5 min; `MERCADOLIVRE_ACCESS_TOKEN` permanece opcional.
+- [x] Credencial de leitura do Mercado Livre separada do OAuth de pagamentos do Mercado Pago (`koura:mp:seller:koura`).
+- [ ] Cadastrar `MERCADOLIVRE_CLIENT_ID`/`MERCADOLIVRE_CLIENT_SECRET` na Vercel para importar anúncios reais (a API pública sem credencial retorna `401/403`).
 - [ ] Revisar termos de uso de imagens/descrição do anúncio original antes de publicar em escala.
 
 ## P1 — regras de negócio

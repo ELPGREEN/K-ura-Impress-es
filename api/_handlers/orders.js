@@ -63,6 +63,7 @@ const STATUS_TO_STAGE = Object.fromEntries(Object.entries(STAGE_TO_STATUS).map((
 STATUS_TO_STAGE.aguardando_pagamento = 'ready';
 
 const ORDER_STATUSES = ['recebido', 'aguardando_documentos', 'em_andamento', 'pronto', 'aguardando_pagamento', 'concluido', 'cancelado'];
+const SUPPLIER_STATUSES = ['Aguardando compra', 'Comprado no fornecedor', 'Em trânsito', 'Recebido / Concluído'];
 
 function cleanStr(v, max) {
   return String(v || '').trim().slice(0, max);
@@ -74,6 +75,10 @@ function cleanPhone(v) {
 
 function nowIso() {
   return new Date().toISOString();
+}
+
+function canSeeSupplier(staff) {
+  return Boolean(staff) && (hasCap(staff, 'catalog:write') || hasCap(staff, 'finance:write'));
 }
 
 function pushHistory(order, entry) {
@@ -93,8 +98,9 @@ const HISTORY_LABELS = {
   deliverable: 'Documento publicado',
 };
 
-function publicHistory(order) {
-  const list = Array.isArray(order.history) ? order.history : [];
+function publicHistory(order, includeSupplier = false) {
+  let list = Array.isArray(order.history) ? order.history.slice() : [];
+  if (!includeSupplier) list = list.filter((entry) => entry && entry.type !== 'supplier');
   if (list.length) return list.slice(-40);
   const fallback = [];
   if (order.createdAt) fallback.push({ at: order.createdAt, type: 'created', by: 'system' });
@@ -119,10 +125,11 @@ function normalizeItems(items) {
     .map((it) => {
       const id = cleanStr(it.id, 80);
       const name = cleanStr(it.name, 160);
-      const qty = Math.max(1, Math.min(99, Number(it.qty) || 1));
+      const qty = Math.max(1, Math.min(999, Math.round(Number(it.qty) || 1)));
       const unitPrice = it.unitPrice == null || it.unitPrice === '' ? null : Number(it.unitPrice);
       const unit = cleanStr(it.unit || '', 60);
-      return { id, name, qty, unitPrice: Number.isFinite(unitPrice) ? unitPrice : null, unit };
+      const image = cleanStr(it.image || '', 300);
+      return { id, name, qty, unitPrice: Number.isFinite(unitPrice) ? unitPrice : null, unit, image };
     })
     .filter((it) => it.id && it.name);
 }
@@ -151,6 +158,9 @@ function orderAuditSnapshot(order) {
     expectedAt: order.expectedAt || null,
     trackingCode: order.trackingCode || '',
     trackingUrl: order.trackingUrl || '',
+    supplierStatus: order.supplierStatus || '',
+    supplierOrderRef: order.supplierOrderRef || '',
+    supplierRealCost: order.supplierRealCost != null ? order.supplierRealCost : null,
     items: (order.items || []).map((it) => ({ id: it.id, name: it.name, qty: it.qty, unitPrice: it.unitPrice })),
     deliverable: order.deliverable
       ? {
@@ -163,7 +173,16 @@ function orderAuditSnapshot(order) {
   };
 }
 
-function publicOrder(order, { includeContact = true, admin = false } = {}) {
+function adminItem(item, includeSupplier) {
+  const out = { ...item };
+  if (!includeSupplier) {
+    ['supplierCost', 'supplierSource', 'mlItemId', 'mlUrl', 'mlDescription', 'mlStatus', 'mlSyncedAt', 'supplierRealCost']
+      .forEach((field) => { delete out[field]; });
+  }
+  return out;
+}
+
+function publicOrder(order, { includeContact = true, admin = false, supplier = admin } = {}) {
   const status = order.status || 'recebido';
   const rawPay = String(order.paymentStatus || 'unpaid').toLowerCase();
   const normalizedPay = LEGACY_PAYMENT[rawPay] || { status: ['unpaid', 'partial', 'paid'].includes(rawPay) ? rawPay : 'unpaid', method: '' };
@@ -202,13 +221,14 @@ function publicOrder(order, { includeContact = true, admin = false } = {}) {
     notes: order.notes || '',
     items: (order.items || []).map((item) => (
       admin
-        ? { ...item }
+        ? adminItem(item, supplier)
         : {
             id: item.id,
             name: item.name,
             qty: item.qty,
             unitPrice: item.unitPrice,
             unit: item.unit,
+            image: item.image || '',
           }
     )),
     total: order.total || 0,
@@ -265,7 +285,10 @@ function publicOrder(order, { includeContact = true, admin = false } = {}) {
     expectedAt: order.expectedAt || null,
     trackingCode: order.trackingCode || '',
     trackingUrl: order.trackingUrl || '',
-    history: publicHistory(order),
+    supplierStatus: supplier ? (order.supplierStatus || '') : undefined,
+    supplierOrderRef: supplier ? (order.supplierOrderRef || '') : undefined,
+    supplierRealCost: supplier && order.supplierRealCost != null ? Number(order.supplierRealCost) : undefined,
+    history: publicHistory(order, admin),
     deliverable: order.deliverable && (admin || order.deliverable.published)
       ? { ...order.deliverable }
       : null,
@@ -304,7 +327,7 @@ module.exports = async function handler(req, res) {
             return hay.includes(q);
           });
         }
-        return sendJson(res, 200, { ok: true, orders: list.map((o) => publicOrder(o, { admin: true })) });
+        return sendJson(res, 200, { ok: true, orders: list.map((o) => publicOrder(o, { admin: true, supplier: canSeeSupplier(admin) })) });
       }
 
       if (customer && customer.email) {
@@ -363,8 +386,9 @@ module.exports = async function handler(req, res) {
         }
       }
 
-      // Preço canônico: só confia no servidor (site). Admin manual/legado mantém o informado.
-      if (source === 'site') {
+      // Preço canônico: o cliente público nunca define preço. Só o admin pode
+      // lançar um pedido manual com valores próprios (ex.: serviço fechado).
+      if (source === 'site' || !admin) {
         const priced = await priceItems(items);
         if (priced.error) return sendJson(res, 400, { error: priced.error });
         items = priced.items;
@@ -468,6 +492,9 @@ module.exports = async function handler(req, res) {
         deliveryMethod,
         deliveryNotes,
         telegramChatId,
+        supplierStatus: items.some((it) => Number(it.supplierCost) > 0 || it.mlItemId) ? 'Aguardando compra' : '',
+        supplierOrderRef: '',
+        supplierRealCost: null,
       };
       pushHistory(order, { at: order.createdAt, type: 'created', by: customer && customer.email ? 'customer' : 'guest', to: reqStatus });
 
@@ -540,7 +567,7 @@ module.exports = async function handler(req, res) {
       }
       return sendJson(res, 201, {
         ok: true,
-        order: publicOrder(order, { admin: Boolean(admin) }),
+        order: publicOrder(order, { admin: Boolean(admin), supplier: canSeeSupplier(admin) }),
         payment: payment ? { ...payment, whatsappUrl } : payment,
         ...(paymentError ? { paymentError } : {}),
       });
@@ -616,6 +643,9 @@ module.exports = async function handler(req, res) {
         return sendJson(res, 200, { ok: true, order: publicOrder(order) });
       }
 
+      if (['supplierStatus', 'supplierOrderRef', 'supplierRealCost'].some((field) => body[field] !== undefined) && !canSeeSupplier(admin)) {
+        return sendJson(res, 403, { error: 'Seu perfil não pode alterar os bastidores do fornecedor.' });
+      }
       if (touchesFinance(body) && !hasCap(admin, 'finance:write')) {
         return sendJson(res, 403, { error: 'Seu perfil não pode alterar valores ou pagamentos.' });
       }
@@ -637,6 +667,7 @@ module.exports = async function handler(req, res) {
       const beforePayStatus = String(order.paymentStatus || '');
       const beforeExpectedAt = order.expectedAt || null;
       const beforeTracking = `${order.trackingCode || ''}|${order.trackingUrl || ''}`;
+      const beforeSupplier = `${order.supplierStatus || ''}|${order.supplierOrderRef || ''}|${order.supplierRealCost == null ? '' : order.supplierRealCost}`;
       const beforeDeliverablePublished = Boolean(order.deliverable && order.deliverable.published);
 
       if (body.paymentPreference !== undefined) {
@@ -789,6 +820,24 @@ module.exports = async function handler(req, res) {
         return Number.isFinite(n) && n >= 0 && n <= 1000000 ? round2(n) : NaN;
       };
 
+      let supplierCostChanged = false;
+      if (body.supplierStatus !== undefined) {
+        const st = cleanStr(body.supplierStatus, 40);
+        if (st && !SUPPLIER_STATUSES.includes(st)) {
+          return sendJson(res, 400, { error: 'Status de repasse inválido.' });
+        }
+        order.supplierStatus = st;
+      }
+      if (body.supplierOrderRef !== undefined) {
+        order.supplierOrderRef = cleanStr(body.supplierOrderRef, 120);
+      }
+      if (body.supplierRealCost !== undefined) {
+        const v = parseMoney(body.supplierRealCost);
+        if (Number.isNaN(v)) return sendJson(res, 400, { error: 'Custo real do fornecedor inválido.' });
+        order.supplierRealCost = v;
+        supplierCostChanged = true;
+      }
+
       if (body.serviceValue !== undefined) {
         const v = parseMoney(body.serviceValue);
         if (Number.isNaN(v)) return sendJson(res, 400, { error: 'Valor do serviço inválido.' });
@@ -917,6 +966,9 @@ module.exports = async function handler(req, res) {
       if (`${order.trackingCode || ''}|${order.trackingUrl || ''}` !== beforeTracking) {
         pushHistory(order, { type: 'tracking', by: 'admin' });
       }
+      if (`${order.supplierStatus || ''}|${order.supplierOrderRef || ''}|${order.supplierRealCost == null ? '' : order.supplierRealCost}` !== beforeSupplier) {
+        pushHistory(order, { type: 'supplier', by: 'admin' });
+      }
       if (!beforeDeliverablePublished && order.deliverable && order.deliverable.published) {
         pushHistory(order, { type: 'deliverable', by: 'admin', note: order.deliverable.title || '' });
       }
@@ -924,10 +976,17 @@ module.exports = async function handler(req, res) {
       order.updatedAt = nowIso();
       await saveOrder(order);
       try {
-        if (String(order.paymentStatus || '') === 'paid') {
+        const isPaid = String(order.paymentStatus || '') === 'paid';
+        if (isPaid) {
           await supplierCosts.recordForOrder(order);
+          if (supplierCostChanged) {
+            await supplierCosts.updateRealCostForOrder(order.protocol, order.supplierRealCost);
+          }
         } else if (String(beforeAudit.paymentStatus || '') === 'paid') {
           await supplierCosts.removeForOrder(order.protocol);
+        }
+        if (supplierCostChanged && !isPaid) {
+          await supplierCosts.updateRealCostForOrder(order.protocol, order.supplierRealCost);
         }
       } catch (err) {
         console.error('supplier cost sync error', err && err.message);
@@ -966,7 +1025,7 @@ module.exports = async function handler(req, res) {
           manualPayment,
         },
       });
-      return sendJson(res, 200, { ok: true, order: publicOrder(order, { admin: true }) });
+      return sendJson(res, 200, { ok: true, order: publicOrder(order, { admin: true, supplier: canSeeSupplier(admin) }) });
     }
 
     res.setHeader('Allow', 'GET, POST, PATCH');

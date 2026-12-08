@@ -372,7 +372,7 @@
         <span>Total estimado</span>
         <strong id="cartTotal">R$ 0,00</strong>
       </div>
-      <p class="cart-note" id="cartNote">O pagamento é combinado no atendimento. O botão abre o WhatsApp com o resumo do pedido.</p>
+      <p class="cart-note" id="cartNote">Pague online com cartão de crédito/débito ou Pix, ou finalize e pague direto na loja. O pedido fica registrado em Minha conta.</p>
       <div id="cartSuggestions" class="cart-suggest" hidden></div>
       <div class="cart-identify" id="cartIdentify">
         <p class="cart-identify__title">Seus dados para o pedido</p>
@@ -415,6 +415,10 @@
           </select>
         </label>
         <p class="cart-identify__hint" id="checkoutPaymentModeNote">Pagamento online: cartão ou Pix. O link também fica disponível em Minha conta.</p>
+        <div class="pay-methods" aria-label="Formas de pagamento aceitas">
+          <p><span data-icon="receipt"></span> <strong>Pagar online:</strong> cartão de crédito/débito e Pix pelo checkout seguro.</p>
+          <p><span data-icon="pin"></span> <strong>Pagar direto na loja:</strong> retirada/balcão. O pedido é registrado como <em>Não pago</em> e você pode pagar online depois em <a href="/conta">Minha conta</a>.</p>
+        </div>
         <label class="field field--compact">
           <span>Observações / entrega (opcional)</span>
           <textarea id="checkoutNotes" rows="2" placeholder="Ex.: enviar PDF pelo WhatsApp; retirar na loja."></textarea>

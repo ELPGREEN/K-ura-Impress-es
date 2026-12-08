@@ -1,7 +1,10 @@
 // api/_lib/order-pricing.js
 // Preço canônico: base estática + overrides do catálogo no Redis.
+// Toda validação de quantidade e preço unitário acontece aqui, no servidor.
 const base = require('./catalog-base.json');
 const { redisGet } = require('./redis');
+
+const MAX_QTY = 999;
 
 async function effectiveCatalog() {
   const map = new Map(base.map((s) => [s.id, { ...s, active: true }]));
@@ -21,6 +24,12 @@ async function effectiveCatalog() {
   return map;
 }
 
+function toQty(value) {
+  const n = Number(value);
+  if (!Number.isFinite(n)) return 1;
+  return Math.max(1, Math.min(MAX_QTY, Math.round(n)));
+}
+
 // Retorna { items } com nome/preço canônicos ou { error }.
 async function priceItems(items) {
   const catalog = await effectiveCatalog();
@@ -31,18 +40,32 @@ async function priceItems(items) {
     if (entry.active === false || entry.hidden === true || entry.archived === true) {
       return { error: 'Item indisponível no momento: ' + entry.name };
     }
+
+    const qty = toQty(item.qty);
+    if (entry.stockMode === 'in_stock') {
+      const stock = Math.max(0, Math.floor(Number(entry.stock) || 0));
+      if (stock <= 0) return { error: 'Item esgotado no momento: ' + entry.name };
+      if (qty > stock) {
+        return { error: `Quantidade indisponível para ${entry.name}. Estoque atual: ${stock}.` };
+      }
+    }
+
     priced.push({
       id: entry.id,
       name: entry.name,
-      qty: item.qty,
+      qty,
       unitPrice: entry.price == null ? null : Number(entry.price),
       unit: entry.unit || item.unit || '',
+      image: entry.image || (Array.isArray(entry.images) && entry.images[0]) || '',
       supplierCost: entry.supplierCost == null ? null : Number(entry.supplierCost),
       supplierSource: entry.supplierSource || '',
       mlItemId: entry.mlItemId || '',
+      mlUrl: entry.mlUrl || '',
+      stockMode: entry.stockMode || '',
+      stock: entry.stock == null ? null : Number(entry.stock),
     });
   }
   return { items: priced };
 }
 
-module.exports = { effectiveCatalog, priceItems };
+module.exports = { effectiveCatalog, priceItems, MAX_QTY };

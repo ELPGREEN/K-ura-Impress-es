@@ -19,6 +19,7 @@ const ROLE_CAPS = {
 const FINANCE_FIELDS = [
   'serviceValue', 'officialFee', 'paidAmount', 'paymentStatus',
   'paymentMethod', 'paymentMode', 'finalPrice', 'amount', 'payments', 'financeAudit',
+  'supplierRealCost',
 ];
 
 const OPERATION_FIELDS = [
@@ -26,6 +27,7 @@ const OPERATION_FIELDS = [
   'expectedAt', 'trackingCode', 'trackingUrl', 'deliverable', 'archived',
   'notification', 'adminNote', 'internalNote', 'lastWhatsAppAction',
   'deliveryMethod', 'deliveryNotes', 'paymentPreference', 'reason',
+  'supplierStatus', 'supplierOrderRef',
 ];
 
 function normalizeRole(role) {

@@ -82,6 +82,7 @@ async function recordForOrder(order) {
       orderProtocol: order.protocol,
       supplierItemId: item.id,
       supplierCost: cost,
+      qty,
       source: 'supplier_cost',
       auto: true,
       createdAt: nowIso(),
@@ -105,4 +106,55 @@ async function removeForOrder(protocol) {
   return { removed };
 }
 
-module.exports = { recordForOrder, removeForOrder, CATEGORY };
+// Atualiza o custo real pago de um pedido. O valor total informado é
+// distribuído entre os itens do fornecedor proporcionalmente ao custo previsto.
+// `null` volta ao custo previsto (supplierCost × quantidade).
+async function updateRealCostForOrder(protocol, totalRealCost) {
+  const id = cleanStr(protocol, 40);
+  if (!id) return { updated: 0 };
+  const raw = await redisGet(EXPENSES_KEY);
+  const list = parseList(raw);
+  const indexes = [];
+  list.forEach((entry, index) => {
+    if (entry && entry.source === 'supplier_cost' && entry.orderProtocol === id) indexes.push(index);
+  });
+  if (!indexes.length) return { updated: 0 };
+
+  const total = totalRealCost == null ? null : Math.max(0, round2(totalRealCost));
+  const predictedOf = (entry) => {
+    const qty = Math.max(1, Math.min(999, Number(entry.qty) || 1));
+    return round2(Math.max(0, Number(entry.supplierCost) || 0) * qty);
+  };
+  const weights = indexes.map((index) => {
+    const amount = Number(list[index].amount) || 0;
+    return amount > 0 ? amount : predictedOf(list[index]);
+  });
+  const weightSum = weights.reduce((sum, value) => sum + value, 0);
+  let allocated = 0;
+
+  indexes.forEach((index, position) => {
+    const entry = list[index];
+    let amount;
+    if (total == null) {
+      amount = predictedOf(entry);
+    } else if (indexes.length === 1) {
+      amount = total;
+    } else if (position === indexes.length - 1) {
+      amount = round2(total - allocated);
+    } else {
+      const share = weightSum > 0 ? weights[position] / weightSum : 1 / indexes.length;
+      amount = round2(total * share);
+    }
+    amount = Math.max(0.01, round2(amount));
+    allocated = round2(allocated + amount);
+    entry.amount = amount;
+    entry.realCost = total == null ? null : amount;
+    entry.updatedAt = nowIso();
+    entry.notes = `Custo ${total == null ? 'previsto' : 'real'} do fornecedor. Ajuste o valor se necessário.`.slice(0, 500);
+  });
+
+  await writeList(list);
+  return { updated: indexes.length, total };
+}
+
+module.exports = { recordForOrder, removeForOrder, updateRealCostForOrder, CATEGORY };

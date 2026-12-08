@@ -3,6 +3,7 @@ const { getStaffSession, readJsonBody, sendJson, rejectCrossOrigin } = require('
 const { redisGet, redisSet, hasRedis } = require('../_lib/redis');
 const { recordAudit, pick } = require('../_lib/audit');
 const { authorize, hasCap } = require('../_lib/rbac');
+const ml = require('../_lib/mercadolivre');
 const BASE_SERVICES = require('../_lib/catalog-base.json');
 
 const KEY = 'koura:catalog:items';
@@ -86,6 +87,23 @@ function normalizeItem(body) {
     return { error: 'Imagem inválida: use assets/…, biblioteca/capas/…, URL https ou uma imagem enviada.' };
   }
 
+  // Galeria: até 8 fotos. Aceita array (`images`) ou uma por linha (`imagesText`).
+  const hasImagesText = body.imagesText !== undefined && body.imagesText !== null;
+  const imageList = hasImagesText
+    ? String(body.imagesText).split(/\r?\n/)
+    : (Array.isArray(body.images) ? body.images : []);
+  const images = [];
+  for (const raw of imageList) {
+    const src = cleanStr(raw, 300);
+    if (!src) continue;
+    if (!/^(https?:\/\/|\/?assets\/|\/?api\/images|\/?biblioteca\/capas\/)/i.test(src)) {
+      return { error: 'Foto da galeria inválida: use assets/…, biblioteca/capas/…, URL https ou uma imagem enviada.' };
+    }
+    if (!images.includes(src)) images.push(src);
+    if (images.length >= 8) break;
+  }
+  const mainImage = image || images[0] || '';
+
   const iconRaw = cleanStr(body.icon, 40);
   if (iconRaw && !ICON_RE.test(iconRaw)) return { error: 'Ícone inválido.' };
   const icon = iconRaw || 'star';
@@ -137,7 +155,8 @@ function normalizeItem(body) {
       short: cleanStr(body.short, 160),
       desc: cleanStr(body.desc, 600),
       details: Array.isArray(body.details) ? body.details.map((d) => cleanStr(d, 160)).filter(Boolean).slice(0, 12) : [],
-      image,
+      image: mainImage,
+      images,
       icon,
       badge: cleanStr(body.badge, 40),
       featured,
@@ -214,7 +233,7 @@ function isPubliclyVisible(item) {
 
 const PUBLIC_CATALOG_FIELDS = [
   'id', 'name', 'category', 'price', 'unit', 'short', 'desc', 'details',
-  'image', 'icon', 'badge', 'featured', 'featuredOrder', 'active', 'hidden',
+  'image', 'images', 'icon', 'badge', 'featured', 'featuredOrder', 'active', 'hidden',
   'archived', 'base', 'book', 'stock', 'condition', 'sku', 'location',
   'leadTime', 'stockMode', 'pickup', 'author', 'publisher', 'isbn', 'pages',
 ];
@@ -230,7 +249,7 @@ function publicCatalogItem(item) {
 function catalogAuditSnapshot(item) {
   return pick(item, [
     'id', 'name', 'category', 'price', 'unit', 'active', 'hidden',
-    'archived', 'featured', 'featuredOrder', 'image', 'icon', 'badge', 'base',
+    'archived', 'featured', 'featuredOrder', 'image', 'images', 'icon', 'badge', 'base',
     'book', 'stock', 'condition', 'sku', 'author', 'publisher', 'isbn', 'pages',
     'supplierCost', 'marginMode', 'marginValue', 'mlItemId', 'stockMode', 'leadTime',
   ]);
@@ -241,48 +260,29 @@ function isWritableMethod(method) {
 }
 
 
-function mlApiBase() {
-  return String(process.env.MERCADOLIVRE_API_BASE || 'https://api.mercadolibre.com').replace(/\/+$/, '');
-}
-
-async function mlFetchJson(path) {
-  if (String(process.env.MERCADOLIVRE_IMPORT_FIXTURE || '') === 'true') {
-    if (path.includes('/description')) {
-      return { plain_text: 'Descrição de teste do anúncio importado. Produto sob encomenda para validação.' };
-    }
-    return {
-      id: 'MLB1234567890',
-      title: 'Produto Teste Importado',
-      price: 39.92,
-      currency_id: 'BRL',
-      available_quantity: 3,
-      condition: 'new',
-      status: 'active',
-      permalink: 'https://produto.mercadolivre.com.br/MLB-1234567890',
-      thumbnail: 'https://http2.mlstatic.com/D_NQ_NP_2X/teste.webp',
-      pictures: [{ secure_url: 'https://http2.mlstatic.com/D_NQ_NP_2X/teste.webp' }],
-      attributes: [
-        { name: 'Marca', value_name: 'Kōura Teste' },
-        { name: 'Modelo', value_name: 'QA' },
-      ],
-    };
-  }
-  const token = String(process.env.MERCADOLIVRE_ACCESS_TOKEN || '').trim();
+async function mlFetchJson(path, { retry = true } = {}) {
+  const auth = await ml.getAccessToken();
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 12000);
   try {
-    const res = await fetch(`${mlApiBase()}${path}`, {
+    const res = await fetch(`${ml.apiBase()}${path}`, {
       headers: {
         Accept: 'application/json',
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        Authorization: `Bearer ${auth.token}`,
       },
       signal: controller.signal,
     });
+    if ((res.status === 401 || res.status === 403) && retry && auth.source !== 'env') {
+      // Token de aplicativo pode ter sido revogado/expirado antes do TTL.
+      await ml.invalidateToken();
+      clearTimeout(timer);
+      return mlFetchJson(path, { retry: false });
+    }
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
       const err = new Error(
         res.status === 401 || res.status === 403
-          ? 'A API do Mercado Livre exigiu autenticação. Configure MERCADOLIVRE_ACCESS_TOKEN.'
+          ? 'A API do Mercado Livre exigiu autenticação. Configure MERCADOLIVRE_CLIENT_ID e MERCADOLIVRE_CLIENT_SECRET na Vercel (ou, opcionalmente, MERCADOLIVRE_ACCESS_TOKEN).'
           : res.status === 404
             ? 'Anúncio não encontrado no Mercado Livre.'
             : res.status === 429
@@ -308,6 +308,24 @@ async function mlFetchJson(path) {
 function parseMlItemId(value) {
   const match = String(value || '').match(/MLB[-\s]?(\d{5,20})/i);
   return match ? `MLB${match[1]}`.toUpperCase() : '';
+}
+
+function extractMlImages(item) {
+  const images = [];
+  const pictures = Array.isArray(item && item.pictures) ? item.pictures : [];
+  for (const picture of pictures) {
+    let src = (picture && (picture.secure_url || picture.url)) || '';
+    if (!src) continue;
+    if (/^http:\/\//i.test(src)) src = src.replace(/^http:\/\//i, 'https://');
+    if (!images.includes(src)) images.push(src);
+    if (images.length >= 8) break;
+  }
+  if (!images.length && item && item.thumbnail) {
+    let src = String(item.thumbnail);
+    if (/^http:\/\//i.test(src)) src = src.replace(/^http:\/\//i, 'https://');
+    images.push(src);
+  }
+  return images;
 }
 
 function commercialPrice(cost, mode, value) {
@@ -350,8 +368,8 @@ function mlDraft(item, description, body, pricing) {
     ? attrs
     : plain.split('\n').map((l) => l.trim()).filter(Boolean).slice(0, 8).map((l) => cleanStr(l, 160));
   const availableQty = Math.max(0, Number(item.available_quantity) || 0);
-  let image = (item.pictures && item.pictures[0] && (item.pictures[0].secure_url || item.pictures[0].url)) || item.thumbnail || '';
-  if (/^http:\/\//i.test(image)) image = image.replace(/^http:\/\//i, 'https://');
+  const images = extractMlImages(item);
+  const image = images[0] || '';
   return {
     name: title,
     category,
@@ -364,6 +382,7 @@ function mlDraft(item, description, body, pricing) {
     desc: cleanStr(plain, 600),
     details: detailLines,
     image,
+    images,
     icon: category === 'livros' ? 'book' : 'star',
     badge: stockMode === 'on_demand' ? 'Sob encomenda' : '',
     featured: false,
@@ -490,6 +509,11 @@ async function syncMlItem(body, staff, req, res) {
   item.mlStatus = cleanStr(remote.status, 30);
   item.mlSyncedAt = comparison.syncedAt;
   item.mlDescription = String(fetched.description || item.mlDescription || '').slice(0, 5000);
+  const remoteImages = extractMlImages(remote);
+  if (remoteImages.length) {
+    item.images = remoteImages;
+    item.image = remoteImages[0];
+  }
   item.updatedAt = new Date().toISOString();
   const idx = items.findIndex((i) => i.id === item.id);
   if (idx !== -1) items[idx] = item;

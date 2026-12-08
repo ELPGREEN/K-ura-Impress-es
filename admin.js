@@ -139,6 +139,12 @@
   const PREF_LABELS = { a_combinar: 'A combinar', pix: 'Pix', dinheiro: 'Dinheiro', cartao: 'Cartão' };
   const PAYMENT_MODE_LABELS = { online: 'Pagar online', store: 'Pagar na loja' };
   const DELIVERY_LABELS = { whatsapp: 'WhatsApp', email: 'E-mail', retirada: 'Retirada no local' };
+  const SUPPLIER_STATUS = [
+    'Aguardando compra',
+    'Comprado no fornecedor',
+    'Em trânsito',
+    'Recebido / Concluído',
+  ];
 
   function simplePaymentStatus(o) {
     const v = String(o && o.paymentStatus || '').toLowerCase();
@@ -1067,6 +1073,48 @@
       });
     });
 
+    $$('.js-save-supplier', ordersList).forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const protocol = btn.getAttribute('data-protocol');
+        const card = btn.closest('.admin-order-card');
+        const block = card ? card.querySelector('.supplier-backstage') : null;
+        if (!protocol || !block) return;
+
+        const payload = { protocol };
+        const statusSel = block.querySelector('.js-supplier-status');
+        if (statusSel && !statusSel.disabled) payload.supplierStatus = statusSel.value;
+        const refInput = block.querySelector('.js-supplier-ref');
+        if (refInput && !refInput.disabled) payload.supplierOrderRef = refInput.value.trim();
+        const costInput = block.querySelector('.js-supplier-real-cost');
+        if (costInput) {
+          const raw = costInput.value.trim();
+          const value = raw === '' ? null : Number(raw.replace(',', '.'));
+          if (value != null && (!Number.isFinite(value) || value < 0)) {
+            showAlert('Custo real do fornecedor inválido.', 'error');
+            return;
+          }
+          payload.supplierRealCost = value;
+        }
+        const trackInput = block.querySelector('.js-supplier-tracking');
+        if (trackInput && !trackInput.disabled) payload.trackingCode = trackInput.value.trim();
+
+        btn.disabled = true;
+        try {
+          const data = await api('/api/orders', { method: 'PATCH', body: JSON.stringify(payload) });
+          const idx = allOrders.findIndex((o) => o.protocol === protocol);
+          if (idx !== -1 && data.order) allOrders[idx] = data.order;
+          renderStats(allOrders);
+          renderFinance();
+          showAlert('Bastidores do fornecedor atualizados.', 'success');
+          applyFilters();
+        } catch (err) {
+          showAlert(err.message, 'error');
+        } finally {
+          btn.disabled = false;
+        }
+      });
+    });
+
     $$('.js-mp-charge', ordersList).forEach((btn) => {
       btn.addEventListener('click', () => chargeWithMercadoPago(btn.getAttribute('data-protocol'), btn));
     });
@@ -1133,6 +1181,7 @@
     const labels = {
       created: 'Pedido recebido', status: 'Status', payment: 'Pagamento',
       cancel: 'Cancelamento', due: 'Previsão', tracking: 'Rastreio', deliverable: 'Documento',
+      supplier: 'Compra de fornecedor',
     };
     const payLabels = { unpaid: 'Não pago', partial: 'Parcial', paid: 'Pago' };
     const dateOnly = (v) => {
@@ -1165,6 +1214,74 @@
       const total = it.unitPrice != null ? fmtMoney(it.unitPrice * it.qty) : 'Consultar';
       return `<li><span>${it.qty}x ${escapeHtml(it.name)}</span><span>${total}</span></li>`;
     }).join('');
+
+    const supplierItems = (order.items || []).filter((it) =>
+      it && (it.mlItemId || it.mlUrl || Number(it.supplierCost) > 0)
+    );
+    const showSupplier = supplierItems.length > 0 && (canCap('catalog:write') || canCap('finance:write'));
+    let supplierBlock = '';
+    if (showSupplier) {
+      const predictedTotal = supplierItems.reduce((sum, it) => {
+        const qty = Math.max(1, Number(it.qty) || 1);
+        return sum + Math.max(0, Number(it.supplierCost) || 0) * qty;
+      }, 0);
+      const supplierStatus = SUPPLIER_STATUS.includes(order.supplierStatus)
+        ? order.supplierStatus
+        : SUPPLIER_STATUS[0];
+      const statusOpts = SUPPLIER_STATUS
+        .map((s) => `<option value="${escapeHtml(s)}" ${supplierStatus === s ? 'selected' : ''}>${escapeHtml(s)}</option>`)
+        .join('');
+      const rows = supplierItems.map((it) => {
+        const qty = Math.max(1, Number(it.qty) || 1);
+        const sold = it.unitPrice != null ? Number(it.unitPrice) * qty : 0;
+        const predicted = Math.max(0, Number(it.supplierCost) || 0) * qty;
+        const profit = sold - predicted;
+        const link = /^https?:\/\//i.test(String(it.mlUrl || ''))
+          ? `<a class="btn btn--ghost btn--xs" href="${escapeHtml(it.mlUrl)}" target="_blank" rel="noopener">Abrir anúncio do fornecedor</a>`
+          : '';
+        return `<li class="supplier-backstage__item">
+          <div class="supplier-backstage__item-head">
+            <strong>${escapeHtml(it.name)}</strong>
+            <span>${qty}x</span>
+          </div>
+          <div class="supplier-backstage__metrics">
+            <span>Vendido: <strong>${fmtMoney(sold)}</strong></span>
+            <span>Custo previsto: <strong>${fmtMoney(predicted)}</strong></span>
+            <span>Lucro estimado: <strong class="${profit >= 0 ? 'is-positive' : 'is-negative'}">${fmtMoney(profit)}</strong></span>
+          </div>
+          ${link}
+        </li>`;
+      }).join('');
+      supplierBlock = `
+        <div class="supplier-backstage" data-protocol="${escapeHtml(order.protocol)}">
+          <div class="supplier-backstage__head">
+            <div>
+              <h4>Compra de Fornecedor (Bastidores)</h4>
+              <p class="account-muted">Visível apenas para Administrador, Financeiro e Produção/Arte.</p>
+            </div>
+            <span class="supplier-backstage__tag">Interno</span>
+          </div>
+          <ul class="supplier-backstage__items">${rows}</ul>
+          <div class="supplier-backstage__fields">
+            <label class="field"><span>Status do repasse</span>
+              <select class="js-supplier-status" ${ordersWrite ? '' : 'disabled'}>${statusOpts}</select>
+            </label>
+            <label class="field"><span>Pedido no fornecedor</span>
+              <input type="text" class="js-supplier-ref" maxlength="120" value="${escapeHtml(order.supplierOrderRef || '')}" placeholder="Nº do pedido no fornecedor" ${ordersWrite ? '' : 'disabled'} />
+            </label>
+            ${finWrite ? `<label class="field"><span>Custo real pago (total)</span>
+              <input type="number" min="0" step="0.01" inputmode="decimal" class="js-supplier-real-cost" value="${order.supplierRealCost != null ? order.supplierRealCost : ''}" placeholder="${predictedTotal ? predictedTotal.toFixed(2) : '0,00'}" />
+              <small>Atualiza o lançamento vinculado em Gastos &amp; Lucro. Deixe vazio para voltar ao custo previsto.</small>
+            </label>` : ''}
+            ${ordersWrite ? `<label class="field"><span>Código de rastreio</span>
+              <input type="text" class="js-supplier-tracking" maxlength="120" value="${escapeHtml(order.trackingCode || '')}" placeholder="Código dos Correios/transportadora" />
+            </label>` : ''}
+            <div class="supplier-backstage__actions">
+              <button type="button" class="btn btn--primary btn--sm js-save-supplier" data-protocol="${escapeHtml(order.protocol)}">Salvar bastidores</button>
+            </div>
+          </div>
+        </div>`;
+    }
 
     const name = order.customerName || '';
     const phone = order.whatsapp || '';
@@ -1241,6 +1358,8 @@
         ${orderHistoryHtml(order)}
 
         <ul class="order-card__items">${items || '<li><span>—</span></li>'}</ul>
+
+        ${supplierBlock}
 
         <div class="admin-order-finance">
           <div class="admin-field" ${finWrite ? '' : 'hidden'}>
@@ -2736,6 +2855,10 @@
             </div>
             <small>JPG, PNG ou WebP. A imagem é redimensionada para até 1600 px e guardada no banco.</small>
           </label>
+          <label class="field"><span>Galeria de fotos (uma URL por linha, até 8)</span>
+            <textarea name="imagesText" rows="3" placeholder="https://…&#10;https://…">${item && Array.isArray(item.images) ? escapeHtml(item.images.join('\n')) : ''}</textarea>
+            <small>A primeira foto vira a principal se o campo acima estiver vazio. Fotos importadas do anúncio entram aqui automaticamente.</small>
+          </label>
           <div class="docgen__row">
             <label class="field"><span>Ordem em destaque (menor aparece antes)</span><input type="number" name="featuredOrder" min="0" max="999" step="1" value="${item && item.featuredOrder != null ? item.featuredOrder : ''}" placeholder="0" /></label>
             <label class="field"><span>Selo curto (ex.: Carro-Chefe, Mais Pedido)</span><input type="text" name="badge" maxlength="40" value="${item ? escapeHtml(item.badge || '') : ''}" placeholder="Carro-Chefe" /></label>
@@ -2881,6 +3004,7 @@
         desc: form.desc.value.trim(),
         details: form.details.value.split('\n').map((x) => x.trim()).filter(Boolean),
         image: form.image.value.trim(),
+        imagesText: form.imagesText ? form.imagesText.value : '',
         featured,
         featuredOrder: featured && form.featuredOrder.value !== '' ? Number(form.featuredOrder.value) : null,
         badge: form.badge.value.trim(),

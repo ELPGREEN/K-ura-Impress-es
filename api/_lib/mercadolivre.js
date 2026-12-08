@@ -1,0 +1,159 @@
+// api/_lib/mercadolivre.js
+// Credencial de *leitura* do Mercado Livre (importador de anúncios).
+// Totalmente separada da conexão OAuth de pagamentos do Mercado Pago
+// (`koura:mp:seller:*`). Nenhum segredo é enviado ao navegador.
+const { redisGet, redisCommand, redisDel } = require('./redis');
+
+const TOKEN_KEY = 'koura:ml:app_token';
+const SAFETY_MS = 5 * 60 * 1000; // margem de segurança de 5 minutos
+
+function apiBase() {
+  return String(process.env.MERCADOLIVRE_API_BASE || 'https://api.mercadolibre.com').replace(/\/+$/, '');
+}
+
+function manualToken() {
+  return String(process.env.MERCADOLIVRE_ACCESS_TOKEN || '').trim();
+}
+
+function clientCredentials() {
+  const id = String(process.env.MERCADOLIVRE_CLIENT_ID || '').trim();
+  const secret = String(process.env.MERCADOLIVRE_CLIENT_SECRET || '').trim();
+  return id && secret ? { id, secret } : null;
+}
+
+function configured() {
+  return Boolean(manualToken() || clientCredentials());
+}
+
+function parseCache(raw) {
+  if (!raw) return null;
+  try {
+    const data = typeof raw === 'string' ? JSON.parse(raw) : raw;
+    if (!data || !data.accessToken) return null;
+    return {
+      accessToken: String(data.accessToken),
+      expiresAt: Number(data.expiresAt) || 0,
+      obtainedAt: data.obtainedAt || null,
+      source: data.source || 'client_credentials',
+    };
+  } catch {
+    return null;
+  }
+}
+
+async function requestAppToken(creds) {
+  const body = new URLSearchParams({
+    grant_type: 'client_credentials',
+    client_id: creds.id,
+    client_secret: creds.secret,
+  });
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 12000);
+  try {
+    const res = await fetch(`${apiBase()}/oauth/token`, {
+      method: 'POST',
+      headers: {
+        Accept: 'application/json',
+        'Content-Type': 'application/x-www-form-urlencoded',
+      },
+      body: body.toString(),
+      signal: controller.signal,
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.access_token) {
+      const err = new Error(
+        res.status === 400
+          ? 'O Mercado Livre recusou as credenciais do aplicativo. Confira MERCADOLIVRE_CLIENT_ID e MERCADOLIVRE_CLIENT_SECRET.'
+          : 'Não foi possível autenticar no Mercado Livre agora. Tente novamente em instantes.'
+      );
+      err.status = res.status || 502;
+      throw err;
+    }
+    return data;
+  } catch (err) {
+    if (err && err.name === 'AbortError') {
+      const timeout = new Error('Tempo esgotado ao autenticar no Mercado Livre.');
+      timeout.status = 504;
+      throw timeout;
+    }
+    throw err;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function saveToken(data) {
+  const expiresIn = Math.max(30, Number(data.expires_in) || 3600);
+  const safety = Math.min(SAFETY_MS, Math.max(30 * 1000, (expiresIn * 1000) / 4));
+  const ttl = Math.max(30, Math.floor(expiresIn - safety / 1000));
+  const record = {
+    accessToken: String(data.access_token),
+    tokenType: String(data.token_type || 'Bearer'),
+    expiresAt: Date.now() + expiresIn * 1000,
+    obtainedAt: new Date().toISOString(),
+    source: 'client_credentials',
+  };
+  // TTL no Redis é a segurança extra: mesmo sem a checagem em memória o token
+  // expira sozinho. A margem de 5 min evita usar um token quase vencido.
+  await redisCommand(['SET', TOKEN_KEY, JSON.stringify(record), 'EX', String(ttl)]);
+  return record;
+}
+
+async function getAccessToken() {
+  const manual = manualToken();
+  if (manual) {
+    return { token: manual, source: 'env', expiresAt: 0 };
+  }
+
+  const creds = clientCredentials();
+  if (!creds) {
+    const err = new Error(
+      'Importação do Mercado Livre não configurada. Defina MERCADOLIVRE_CLIENT_ID e MERCADOLIVRE_CLIENT_SECRET na Vercel (ou, opcionalmente, MERCADOLIVRE_ACCESS_TOKEN).'
+    );
+    err.status = 401;
+    throw err;
+  }
+
+  const cached = parseCache(await redisGet(TOKEN_KEY));
+  if (cached && cached.expiresAt > Date.now() + SAFETY_MS) {
+    return { token: cached.accessToken, source: 'cache', expiresAt: cached.expiresAt };
+  }
+
+  const data = await requestAppToken(creds);
+  const saved = await saveToken(data);
+  return { token: saved.accessToken, source: 'client_credentials', expiresAt: saved.expiresAt };
+}
+
+async function invalidateToken() {
+  try {
+    await redisDel(TOKEN_KEY);
+  } catch {
+    /* cache é opcional; a próxima chamada tenta de novo */
+  }
+}
+
+async function status() {
+  const manual = Boolean(manualToken());
+  const creds = Boolean(clientCredentials());
+  let cached = null;
+  try {
+    cached = parseCache(await redisGet(TOKEN_KEY));
+  } catch {
+    cached = null;
+  }
+  return {
+    configured: manual || creds,
+    mode: manual ? 'env_token' : creds ? 'client_credentials' : 'none',
+    cached: Boolean(cached && cached.expiresAt > Date.now() + SAFETY_MS),
+    expiresAt: cached ? new Date(cached.expiresAt).toISOString() : null,
+  };
+}
+
+module.exports = {
+  apiBase,
+  configured,
+  getAccessToken,
+  invalidateToken,
+  status,
+  TOKEN_KEY,
+};

@@ -29,6 +29,29 @@
   const isAvailable = (s) => Boolean(s && s.active !== false && s.hidden !== true && s.archived !== true);
   const catById = (id) => CATEGORIES.find((c) => c.id === id) || null;
 
+  /* Estoque: itens "sob encomenda" aceitam quantidade livre; itens "em estoque"
+     respeitam o saldo informado no catálogo. Serviços sem stockMode não têm limite. */
+  function maxQtyFor(s) {
+    if (!s) return 99;
+    if (s.stockMode === "in_stock") {
+      return Math.max(0, Math.floor(Number(s.stock) || 0));
+    }
+    return 999;
+  }
+  const isSoldOut = (s) => Boolean(s && s.stockMode === "in_stock" && maxQtyFor(s) <= 0);
+
+  function serviceImages(s) {
+    const list = [];
+    if (s && s.image) list.push(String(s.image));
+    if (s && Array.isArray(s.images)) {
+      s.images.forEach((src) => {
+        const value = String(src || "");
+        if (value && !list.includes(value)) list.push(value);
+      });
+    }
+    return list;
+  }
+
   // Converte "servicos.html" → "/servicos" e "index.html" → "/".
   function publicHref(page) {
     const raw = String(page || "servicos.html").trim();
@@ -365,22 +388,27 @@
       ? '<span class="service-card__tag">' + esc(customBadge) + "</span>"
       : (s.popular ? '<span class="service-card__tag">Popular</span>' : "");
     const priced = s.price != null;
+    const imgs = serviceImages(s);
+    const mainImage = imgs[0] || "";
+    const soldOut = isSoldOut(s);
 
-    const action = priced
-      ? '<button class="add-btn" type="button" data-add="' +
-        esc(s.id) +
-        '" aria-label="Adicionar ' +
-        esc(s.name) +
-        ' ao carrinho">' +
-        window.icon("cart") +
-        " Adicionar</button>"
-      : '<button class="add-btn add-btn--quote" type="button" data-add="' +
-        esc(s.id) +
-        '" aria-label="Adicionar ' +
-        esc(s.name) +
-        ' como orçamento ao carrinho">' +
-        window.icon("cart") +
-        " Orçamento</button>";
+    const action = soldOut
+      ? '<button class="add-btn" type="button" disabled aria-disabled="true">Esgotado</button>'
+      : priced
+        ? '<button class="add-btn" type="button" data-add="' +
+          esc(s.id) +
+          '" aria-label="Adicionar ' +
+          esc(s.name) +
+          ' ao carrinho">' +
+          window.icon("cart") +
+          " Adicionar</button>"
+        : '<button class="add-btn add-btn--quote" type="button" data-add="' +
+          esc(s.id) +
+          '" aria-label="Adicionar ' +
+          esc(s.name) +
+          ' como orçamento ao carrinho">' +
+          window.icon("cart") +
+          " Orçamento</button>";
 
     return (
       '<article class="service-card cat-' +
@@ -389,12 +417,12 @@
       esc(s.id) +
       '">' +
       '<div class="service-card__art">' +
-      (s.image
+      (mainImage
         ? '<img class="service-card__photo" src="' +
-          esc(s.image) +
+          esc(mainImage) +
           '" srcset="' +
-          esc(imgSet(s.image)) +
-          '" sizes="(max-width: 680px) calc(100vw - 36px), (max-width: 1040px) 46vw, 380px" alt="' + esc(s.name) + '" width="800" height="500" loading="lazy" decoding="async"' + (cat && cat.image && cat.image !== s.image ? ' data-fb="' + esc(cat.image) + '"' : '') +
+          esc(imgSet(mainImage)) +
+          '" sizes="(max-width: 680px) calc(100vw - 36px), (max-width: 1040px) 46vw, 380px" alt="' + esc(s.name) + '" width="800" height="500" loading="lazy" decoding="async" referrerpolicy="no-referrer"' + (cat && cat.image && cat.image !== mainImage ? ' data-fb="' + esc(cat.image) + '"' : '') +
           ' onerror="if(this.dataset.fb){this.removeAttribute(\'srcset\');this.src=this.dataset.fb;this.removeAttribute(\'data-fb\');}else{this.style.display=\'none\';}" />'
         : "") +
       '<span class="service-card__shade" aria-hidden="true"></span>' +
@@ -402,6 +430,9 @@
       esc(CAT_LABEL[s.category] || (cat ? cat.name : "")) +
       "</span>" +
       popular +
+      (imgs.length > 1
+        ? '<span class="service-card__photos" aria-label="' + imgs.length + ' fotos">' + imgs.length + " fotos</span>"
+        : "") +
       '<span class="service-card__icon">' +
       window.icon(s.icon) +
       "</span>" +
@@ -482,9 +513,17 @@
       const parsed = raw ? JSON.parse(raw) : [];
       if (!Array.isArray(parsed)) return [];
       const normalized = parsed
-        .map((item) => ({ id: String(item.id || ""), qty: Math.max(1, Math.min(99, Number(item.qty) || 1)) }))
-        .filter((item) => item.id);
-      const available = normalized.filter((item) => isAvailable(byId(item.id)));
+        .map((item) => {
+          const id = String(item.id || "");
+          const service = byId(id);
+          const max = service ? maxQtyFor(service) : 99;
+          return { id, qty: Math.max(1, Math.min(Math.max(0, max), Number(item.qty) || 1)) };
+        })
+        .filter((item) => item.id && item.qty > 0);
+      const available = normalized.filter((item) => {
+        const service = byId(item.id);
+        return isAvailable(service) && !isSoldOut(service);
+      });
       if (available.length !== normalized.length) {
         // Item apagado/pausado/arquivado: limpa o carrinho salvo e avisa o cliente.
         try { localStorage.setItem(CART_KEY, JSON.stringify(available)); } catch (e) {}
@@ -532,10 +571,21 @@
       toast("Este item está indisponível no momento.");
       return;
     }
-    const q = Math.max(1, Number(qty) || 1);
+    const max = maxQtyFor(service);
+    if (max <= 0) {
+      toast("Este item está esgotado no momento.");
+      return;
+    }
+    const q = Math.max(1, Math.min(max, Math.round(Number(qty) || 1)));
     const found = state.cart.find((item) => item.id === id);
+    const current = found ? found.qty : 0;
+    const next = Math.min(max, current + q);
+    if (next === current) {
+      toast("Limite de estoque atingido para " + service.name + ".");
+      return;
+    }
     if (found) {
-      found.qty = Math.min(99, found.qty + q);
+      found.qty = next;
     } else {
       state.cart.push({ id: id, qty: q });
     }
@@ -548,9 +598,27 @@
   function changeQty(id, delta) {
     const item = state.cart.find((i) => i.id === id);
     if (!item) return;
-    item.qty = Math.max(0, Math.min(99, item.qty + delta));
+    const service = byId(id);
+    const max = service ? maxQtyFor(service) : 99;
+    item.qty = Math.max(0, Math.min(max, item.qty + delta));
     if (item.qty === 0) {
       state.cart = state.cart.filter((i) => i.id !== id);
+    }
+    saveCart();
+    renderCart();
+  }
+
+  function setCartQty(id, value) {
+    const item = state.cart.find((i) => i.id === id);
+    if (!item) return;
+    const service = byId(id);
+    const max = service ? maxQtyFor(service) : 99;
+    const qty = Math.round(Number(value));
+    if (!Number.isFinite(qty) || qty <= 0) {
+      state.cart = state.cart.filter((i) => i.id !== id);
+    } else {
+      item.qty = Math.min(max, Math.max(1, qty));
+      if (qty > max) toast("Quantidade ajustada ao estoque disponível (" + max + ").");
     }
     saveCart();
     renderCart();
@@ -676,9 +744,15 @@
           '">' +
           window.icon("minus") +
           "</button>" +
-          "<span>" +
+          '<input type="number" inputmode="numeric" min="1" max="' +
+          maxQtyFor(s) +
+          '" step="1" value="' +
           item.qty +
-          "</span>" +
+          '" data-cart-qty="' +
+          esc(s.id) +
+          '" aria-label="Quantidade de ' +
+          esc(s.name) +
+          '" />' +
           '<button type="button" data-cart-inc="' +
           esc(s.id) +
           '" aria-label="Aumentar quantidade de ' +
@@ -832,7 +906,11 @@
       body: JSON.stringify(payload),
     });
     const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(data.error || "Não foi possível registrar o pedido.");
+    if (!res.ok) {
+      const err = new Error(data.error || "Não foi possível registrar o pedido.");
+      err.status = res.status;
+      throw err;
+    }
     return data;
   }
 
@@ -984,6 +1062,13 @@
       createdOrder = result.order || null;
       pendingRequestId = null;
     } catch (err) {
+      // Erros de preço/estoque precisam ser corrigidos pelo cliente — não
+      // seguimos para o WhatsApp com um pedido inválido.
+      if (err.status === 400 || err.status === 409 || err.status === 429) {
+        toast(err.message || "Revise os itens do pedido.");
+        finishCheckout(btn);
+        return;
+      }
       // fallback: segue para WhatsApp mesmo sem registro (não perde o pedido)
       console.warn("Falha ao registrar pedido:", err);
       toast("Não foi possível registrar o pedido no sistema, mas vou abrir o WhatsApp.");
@@ -1065,17 +1150,31 @@
     lastDialogTrigger = trigger || document.activeElement;
     const cat = catById(service.category);
     const priced = service.price != null;
+    const imgs = serviceImages(service);
+    const mainImage = imgs[0] || "";
+    const max = maxQtyFor(service);
+    const soldOut = isSoldOut(service);
+    const gallery = imgs.length > 1
+      ? '<div class="dialog__thumbs" role="group" aria-label="Fotos de ' + esc(service.name) + '">' +
+        imgs.map((src, index) =>
+          '<button type="button" class="dialog__thumb' + (index === 0 ? " is-active" : "") +
+          '" data-gallery-src="' + esc(src) + '" aria-label="Ver foto ' + (index + 1) + ' de ' + imgs.length + '">' +
+          '<img src="' + esc(src) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" />' +
+          "</button>"
+        ).join("") +
+        "</div>"
+      : "";
 
     content.innerHTML =
       '<div class="dialog__art cat-' +
       esc(service.category) +
       '">' +
-      (service.image
-        ? '<img class="dialog__photo" src="' +
-          esc(service.image) +
+      (mainImage
+        ? '<img id="dialogMainImg" class="dialog__photo" src="' +
+          esc(mainImage) +
           '" srcset="' +
-          esc(imgSet(service.image)) +
-          '" sizes="(max-width: 620px) 100vw, 620px" alt="' + esc(service.name) + '" width="800" height="500" decoding="async" />'
+          esc(imgSet(mainImage)) +
+          '" sizes="(max-width: 620px) 100vw, 620px" alt="' + esc(service.name) + '" width="800" height="500" decoding="async" referrerpolicy="no-referrer" />'
         : "") +
       '<span class="dialog__shade" aria-hidden="true"></span>' +
       '<button class="dialog__close" type="button" data-close-dialog aria-label="Fechar detalhes">' +
@@ -1086,6 +1185,7 @@
       "</span>" +
       "</div>" +
       '<div class="dialog__body">' +
+      gallery +
       '<span class="dialog__cat">' +
       esc(cat ? cat.name : "") +
       "</span>" +
@@ -1104,17 +1204,27 @@
       '<div class="dialog__price"><strong>' +
       (priced ? money(service.price) : "Sob consulta") +
       "</strong><small>" +
-      esc(service.unit || "") +
+      esc(priced ? (service.unit || "") : "Valor confirmado no atendimento") +
       "</small></div>" +
+      (soldOut
+        ? '<p class="dialog__soldout">Esgotado no momento. Fale com a gente pelo WhatsApp para saber quando chega.</p>'
+        : '<div class="dialog__buy">' +
+          '<div class="qty qty--lg">' +
+          '<button type="button" data-dialog-qty-dec aria-label="Diminuir quantidade">' + window.icon("minus") + "</button>" +
+          '<input id="dialogQty" type="number" inputmode="numeric" min="1" max="' + max + '" step="1" value="1" aria-label="Quantidade" />' +
+          '<button type="button" data-dialog-qty-inc aria-label="Aumentar quantidade">' + window.icon("plus") + "</button>" +
+          "</div>" +
+          '<button class="btn btn--primary btn--sm" type="button" data-dialog-add="' +
+          esc(service.id) +
+          '" aria-label="Adicionar ' +
+          esc(service.name) +
+          ' ao carrinho">' +
+          window.icon("cart") +
+          (priced ? " Adicionar ao carrinho" : " Adicionar orçamento") +
+          "</button>" +
+          "</div>") +
+      '<p class="dialog__pay">Pague online com <strong>cartão de crédito/débito ou Pix</strong>, ou retire e pague direto na loja.</p>' +
       '<div class="dialog__actions">' +
-      '<button class="btn btn--primary btn--sm" type="button" data-dialog-add="' +
-      esc(service.id) +
-      '" aria-label="Adicionar ' +
-      esc(service.name) +
-      ' ao carrinho">' +
-      window.icon("cart") +
-      (priced ? " Adicionar ao carrinho" : " Adicionar orçamento") +
-      "</button>" +
       '<a class="btn btn--ghost btn--sm" href="' +
       esc(waLink("Olá! Tenho uma dúvida sobre: " + service.name + ".")) +
       '" target="_blank" rel="noopener">' +
@@ -1128,8 +1238,39 @@
       dialog.setAttribute("open", "");
     }
 
+    bindDialogEvents();
     const closeBtn = $("[data-close-dialog]", content);
     if (closeBtn) closeBtn.focus({ preventScroll: true });
+  }
+
+  function bindDialogEvents() {
+    const qty = $("#dialogQty");
+    const clamp = () => {
+      if (!qty) return;
+      const min = 1;
+      const max = Math.max(1, Number(qty.max) || 999);
+      const value = Math.round(Number(qty.value) || min);
+      qty.value = String(Math.min(max, Math.max(min, value)));
+    };
+    $$("[data-dialog-qty-dec]").forEach((btn) => btn.addEventListener("click", () => {
+      if (!qty) return;
+      qty.value = String(Math.max(1, (Number(qty.value) || 1) - 1));
+    }));
+    $$("[data-dialog-qty-inc]").forEach((btn) => btn.addEventListener("click", () => {
+      if (!qty) return;
+      const max = Math.max(1, Number(qty.max) || 999);
+      qty.value = String(Math.min(max, (Number(qty.value) || 1) + 1));
+    }));
+    if (qty) qty.addEventListener("change", clamp);
+    $$("[data-gallery-src]").forEach((btn) => btn.addEventListener("click", () => {
+      const src = btn.getAttribute("data-gallery-src") || "";
+      const main = $("#dialogMainImg");
+      if (main && src) {
+        main.removeAttribute("srcset");
+        main.src = src;
+      }
+      $$("[data-gallery-src]").forEach((other) => other.classList.toggle("is-active", other === btn));
+    }));
   }
 
   function closeDialog() {
@@ -1368,7 +1509,9 @@
 
       const dialogAdd = e.target.closest("[data-dialog-add]");
       if (dialogAdd) {
-        addToCart(dialogAdd.getAttribute("data-dialog-add"), 1);
+        const qtyEl = $("#dialogQty");
+        const qty = qtyEl ? Math.max(1, Math.round(Number(qtyEl.value) || 1)) : 1;
+        addToCart(dialogAdd.getAttribute("data-dialog-add"), qty);
         closeDialog();
         openCart();
         return;
@@ -1383,6 +1526,17 @@
         clearFilters();
         return;
       }
+    });
+
+    document.addEventListener("change", (e) => {
+      const qtyInput = e.target.closest("[data-cart-qty]");
+      if (!qtyInput) return;
+      setCartQty(qtyInput.getAttribute("data-cart-qty"), qtyInput.value);
+    });
+
+    window.addEventListener("koura-open-item", (e) => {
+      const detail = e.detail || {};
+      if (detail.id) openDialog(detail.id, detail.trigger || null);
     });
 
     const search = $("#searchInput");

@@ -537,9 +537,9 @@
   }
 
   function itemThumb(item) {
-    const image = IMAGE_BY_ID.get(item.id);
+    const image = (item && item.image) || IMAGE_BY_ID.get(item.id);
     if (image) {
-      return `<img class="order-item__thumb" src="${escapeHtml(image)}" alt="" width="40" height="40" loading="lazy" />`;
+      return `<img class="order-item__thumb" src="${escapeHtml(image)}" alt="" width="40" height="40" loading="lazy" referrerpolicy="no-referrer" />`;
     }
     const initial = String(item.name || '?').trim().slice(0, 1).toUpperCase() || '?';
     return `<span class="order-item__thumb order-item__thumb--fallback" aria-hidden="true">${escapeHtml(initial)}</span>`;
