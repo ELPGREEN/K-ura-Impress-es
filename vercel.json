@@ -7,6 +7,26 @@
       "destination": "/api/orders?id=:id"
     },
     {
+      "source": "/api/mercadolivre/status",
+      "destination": "/api/mercadolivre?action=status"
+    },
+    {
+      "source": "/api/mercadolivre/disconnect",
+      "destination": "/api/mercadolivre?action=disconnect"
+    },
+    {
+      "source": "/api/mercadolivre/refresh",
+      "destination": "/api/mercadolivre?action=refresh"
+    },
+    {
+      "source": "/api/mercadolivre/oauth/start",
+      "destination": "/api/mercadolivre?action=oauth/start"
+    },
+    {
+      "source": "/api/mercadolivre/oauth/callback",
+      "destination": "/api/mercadolivre?action=oauth/callback"
+    },
+    {
       "source": "/admin",
       "destination": "/admin.html"
     },
