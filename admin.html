@@ -1340,7 +1340,7 @@
           <section class="account-card help-checklist">
             <div class="help-section-head">
               <div><h2>Comece por aqui</h2><p class="account-muted">Marque o que já fez. O progresso fica salvo neste navegador.</p></div>
-              <span class="help-progress" id="helpProgress">0 de 5</span>
+              <span class="help-progress" id="helpProgress">0 de 6</span>
             </div>
             <div class="help-checks">
               <label class="help-check" data-help-roles="all"><input type="checkbox" data-help-check="pedidos" /> Abrir <button type="button" class="help-inline" data-help-tab="orders">Pedidos &amp; CRM</button> e conferir a fila</label>
@@ -1348,6 +1348,7 @@
               <label class="help-check" data-help-roles="all"><input type="checkbox" data-help-check="documento" /> Gerar um <button type="button" class="help-inline" data-help-tab="docs">documento A4</button> de teste</label>
               <label class="help-check" data-help-roles="admin"><input type="checkbox" data-help-check="backup" /> Conferir <button type="button" class="help-inline" data-help-tab="team">equipe</button> e <button type="button" class="help-inline" data-help-tab="audit">auditoria</button></label>
               <label class="help-check" data-help-roles="admin"><input type="checkbox" data-help-check="pagamentos" /> Conferir a conexão em <button type="button" class="help-inline" data-help-tab="mercadopago">Pagamentos online</button></label>
+              <label class="help-check" data-help-roles="admin,production"><input type="checkbox" data-help-check="mlimport" /> Testar uma <button type="button" class="help-inline" data-help-tab="catalog">importação do Mercado Livre</button> como rascunho</label>
             </div>
           </section>
 
@@ -1378,6 +1379,10 @@
                 <span data-icon="layers"></span>
                 <div><h3>Produtos &amp; Serviços</h3><p>Criar, editar, pausar, destacar e arquivar.</p><button type="button" data-help-tab="catalog">Abrir Catálogo</button></div>
               </article>
+              <article class="help-module" data-help-roles="admin,production" data-help-keywords="mercado livre mlb importar anuncio rascunho margem custo fornecedor re-sincronizar">
+                <span data-icon="layers"></span>
+                <div><h3>Mercado Livre</h3><p>Importar anúncios como rascunho e controlar custo/margem.</p><button type="button" data-help-tab="catalog">Abrir Catálogo</button></div>
+              </article>
               <article class="help-module" data-help-roles="admin,finance" data-help-keywords="gastos lucro despesas financeiro">
                 <span data-icon="chart"></span>
                 <div><h3>Gastos &amp; Lucro</h3><p>Despesas, entradas realizadas e lucro do mês.</p><button type="button" data-help-tab="finance">Abrir Financeiro</button></div>
@@ -1403,6 +1408,7 @@
               <button type="button" class="is-active" data-help-guide="pedidos" role="tab" aria-selected="true">Pedidos &amp; Pix</button>
               <button type="button" data-help-guide="pagamentos" role="tab" aria-selected="false">Pagamentos online</button>
               <button type="button" data-help-guide="docs" role="tab" aria-selected="false">Documentos &amp; Calculadora</button>
+              <button type="button" data-help-guide="mercadolivre" role="tab" aria-selected="false" data-help-roles="admin,production">Mercado Livre</button>
               <button type="button" data-help-guide="catalogo" role="tab" aria-selected="false">Catálogo &amp; Preços</button>
               <button type="button" data-help-guide="seguranca" role="tab" aria-selected="false">Segurança &amp; Equipe</button>
             </div>
@@ -1436,6 +1442,37 @@
               <p>Para alterar os preços, abra <button type="button" class="help-inline" data-help-tab="prices">Calculadora &amp; Preços</button>, edite a tabela e clique em <b>Salvar tabela</b>.</p>
             </div>
 
+
+            <div class="help-guide" id="helpGuideMercadoLivre" data-help-guide-panel="mercadolivre" data-help-keywords="mercado livre mlb importar anuncio rascunho margem custo fornecedor re-sincronizar estoque prazo" hidden>
+              <h3>Importar um anúncio do Mercado Livre</h3>
+              <ol>
+                <li>Abra <button type="button" class="help-inline" data-help-tab="catalog">Catálogo</button> ou <b>Livraria</b>.</li>
+                <li>Clique em <b>Importar do Mercado Livre</b>.</li>
+                <li>Cole o link ou ID <b>MLB...</b> do anúncio.</li>
+                <li>Escolha o destino, a margem (percentual ou valor fixo), o estoque e o prazo.</li>
+                <li>Clique em <b>Importar rascunho</b>.</li>
+              </ol>
+
+              <h3>Rascunho e publicação</h3>
+              <p>O item nasce com <b>active: false</b> e não aparece na loja. Revise título, foto, descrição, preço, condição e estoque. Para publicar, abra <b>Editar → Status na loja → Ativo</b> e salve. A publicação é permitida ao <b>Administrador</b> e a <b>Produção/Arte</b>.</p>
+
+              <h3>Margem e preço</h3>
+              <p>Escolha <b>percentual</b> (padrão 25%) ou <b>valor fixo em R$</b>. O preço sugerido é arredondado para terminar em <b>.90</b> e pode ser editado antes de publicar.</p>
+
+              <h3>Estoque, prazo e retirada</h3>
+              <p><b>Sob encomenda</b> usa o prazo padrão de <b>3 a 7 dias úteis após a confirmação do pagamento</b> (editável). <b>Em estoque</b> usa a quantidade disponível no anúncio. A opção de <b>retirada na loja</b> fica marcada por padrão.</p>
+
+              <h3>Custo do fornecedor em Gastos &amp; Lucro</h3>
+              <p>Quando um pedido com item importado é pago, o custo previsto é lançado automaticamente em <b>Gastos &amp; Lucro</b> na categoria <b>Custo de Fornecedor</b>, vinculado ao pedido <b>KOU-...</b> e ao item. O lançamento é idempotente: webhook repetido não duplica. Ajuste o valor para o custo real pago; ao desfazer o pagamento/estornar, o custo automático é removido.</p>
+
+              <h3>Re-sincronizar custo/preço</h3>
+              <p>No item importado, clique em <b>Re-sincronizar custo/preço</b>. O sistema mostra a variação de custo, o preço sugerido e o estoque antes de aplicar. Confirme somente se quiser atualizar.</p>
+
+              <p><b>Segurança:</b> custo do fornecedor, margem, ID MLB, link original e descrição bruta ficam visíveis apenas no <b>/admin</b>. O catálogo público remove esses campos. O token OAuth do Mercado Pago é exclusivo para pagamentos; o importador do Mercado Livre é separado.</p>
+
+              <p><b>API do Mercado Livre:</b> se aparecer erro <b>401/403</b> ou “exigiu autenticação”, configure <code>MERCADOLIVRE_ACCESS_TOKEN</code> na Vercel. A API pública pode limitar consultas; o token de app libera a importação.</p>
+            </div>
+
             <div class="help-guide" id="helpGuideCatalogo" data-help-guide-panel="catalogo" data-help-keywords="catalogo produto preco tabela destaque imagem upload foto" hidden>
               <h3>Produtos &amp; Serviços</h3>
               <ul><li><b>+ Novo item</b> cria; <b>Editar</b> altera.</li><li>Preço vazio = “sob consulta”.</li><li><b>Ocultar</b> tira da loja; <b>Arquivar</b> tira da fila ativa.</li><li><b>Destacar</b> coloca na home.</li><li>Na imagem, cole um caminho/URL ou clique em <b>Escolher arquivo</b> (JPG, PNG ou WebP). O envio é comprimido antes de salvar.</li></ul>
@@ -1460,6 +1497,7 @@
               <details class="help-faq-item" data-help-keywords="calculadora valor preco tabela"><summary>O valor da calculadora está errado.</summary><p>Abra <button type="button" class="help-inline" data-help-tab="prices">Calculadora &amp; Preços</button>, ajuste a tabela e clique em <b>Salvar tabela</b>.</p></details>
               <details class="help-faq-item" data-help-keywords="senha acesso login admin"><summary>Esqueci a senha.</summary><p>A senha fica em <code>ADMIN_PASSWORD</code> na Vercel. Troque o valor e faça redeploy. Se você tem acesso de Equipe, outro administrador pode redefinir.</p></details>
               <details class="help-faq-item" data-help-keywords="mercado livre importar mlb anuncio rascunho margem"><summary>Como importar um anúncio do Mercado Livre?</summary><p>Abra <b>Catálogo</b> ou <b>Livraria</b>, clique em <b>Importar do Mercado Livre</b>, cole o link ou ID <b>MLB...</b>, defina margem/estoque e importe. O item fica como rascunho; revise e publique em <b>Editar → Status na loja → Ativo</b>. Se a API do Mercado Livre pedir autenticação, configure <code>MERCADOLIVRE_ACCESS_TOKEN</code> na Vercel.</p></details>
+              <details class="help-faq-item" data-help-keywords="custo fornecedor mercado livre gastos lucro margem"><summary>Onde entra o custo do fornecedor?</summary><p>Quando o pedido com item importado é pago, o custo previsto é lançado em <b>Gastos &amp; Lucro → Custo de Fornecedor</b>, vinculado ao <b>KOU-...</b>. Ajuste o valor para o custo real pago. Reenvio do webhook não duplica; estorno remove o lançamento automático.</p></details>
               <details class="help-faq-item" data-help-keywords="item sob consulta orcamento preco vazio"><summary>O pedido tem item sob consulta.</summary><p>O valor aparece como <b>orçamento</b>. Confirme o valor no card do pedido, clique em <b>Salvar valores</b> e o total oficial passa a valer. O cliente acompanha no <b>/conta</b>.</p></details>
               <details class="help-faq-item" data-help-keywords="mercado pago cobranca online link nao aparece pagamento"><summary>A cobrança online não aparece no /conta.</summary><p>Confira em <button type="button" class="help-inline" data-help-tab="mercadopago">Pagamentos</button> se a conexão está ativa e se o pedido tem saldo. O botão só aparece com a conexão Mercado Pago disponível.</p></details>
               <details class="help-faq-item" data-help-keywords="pagamento aprovado pedido nao atualizou webhook"><summary>O pagamento foi aprovado, mas o pedido não mudou.</summary><p>O webhook pode levar alguns instantes. Atualize o painel; se persistir, confira a <button type="button" class="help-inline" data-help-tab="audit">Auditoria</button> e fale no WhatsApp oficial.</p></details>
