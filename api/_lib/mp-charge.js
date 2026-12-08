@@ -190,6 +190,9 @@ async function createCharge(order, options = {}) {
           order.mp.pixQrCodeBase64 = pix.qrCodeBase64;
           order.mp.paymentId = pix.id;
           order.mp.expiresAt = pix.expiresAt || order.mp.expiresAt;
+          order.lastChargeBy = options.actorEmail || options.actor || '';
+          order.lastChargeAt = nowIso();
+          order.lastChargeRole = options.role || '';
           order.updatedAt = nowIso();
           await saveOrder(order);
         }
@@ -283,7 +286,12 @@ async function createCharge(order, options = {}) {
   order.pixCopiaECola = pix ? pix.copiaECola : '';
   order.pixQrCodeBase64 = pix ? pix.qrCodeBase64 : '';
   order.paymentExpiresAt = expiresAt;
+  order.lastChargeBy = options.actorEmail || options.actor || '';
+  order.lastChargeAt = now;
+  order.lastChargeRole = options.role || '';
   order.mp = {
+    createdBy: order.lastChargeBy,
+    createdByRole: order.lastChargeRole,
     preferenceId: created.id || '',
     checkoutUrl,
     initPoint: checkoutUrl,
@@ -323,11 +331,13 @@ async function createCharge(order, options = {}) {
   await recordAudit(options.req || null, {
     actor: options.actor || 'system',
     actorEmail: options.actorEmail || order.email || '',
-    action: 'mercadopago.checkout',
+    action: 'charge_created',
+    role: options.role || '',
     entity: 'order',
     entityId: order.protocol,
     summary: `Cobrança criada (R$ ${balance.toFixed(2)}; comissão R$ ${fee.amount.toFixed(2)}; Pix ${pix ? 'sim' : 'não'}).`,
     meta: {
+      role: options.role || '',
       preferenceId: created.id || '',
       paymentId: pix && pix.id ? pix.id : '',
       sellerId,

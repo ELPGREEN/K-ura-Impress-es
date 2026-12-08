@@ -234,6 +234,7 @@ module.exports = async function handler(req, res) {
         req,
         actor,
         actorEmail: ownerEmail || '',
+        role: actor,
         includePix: true,
       });
     } catch (err) {

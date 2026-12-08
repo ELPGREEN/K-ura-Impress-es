@@ -219,6 +219,9 @@ function publicOrder(order, { includeContact = true, admin = false } = {}) {
       : null,
     paymentAlert: admin && order.paymentAlert ? { ...order.paymentAlert } : undefined,
     telegramChatId: admin ? (order.telegramChatId || '') : undefined,
+    lastChargeBy: admin ? (order.lastChargeBy || '') : undefined,
+    lastChargeAt: admin ? (order.lastChargeAt || null) : undefined,
+    lastChargeRole: admin ? (order.lastChargeRole || '') : undefined,
     mpPayment: order.mpPayment
       ? {
           id: String(order.mpPayment.id || ''),
@@ -467,9 +470,11 @@ module.exports = async function handler(req, res) {
           console.error('idempotency save error', err);
         }
       }
+      const createdByAdmin = Boolean(admin);
       await recordAudit(req, {
-        actor: customer && customer.email ? 'customer' : 'guest',
-        actorEmail: order.email || (customer && customer.email) || '',
+        actor: createdByAdmin ? 'staff' : (customer && customer.email ? 'customer' : 'guest'),
+        actorEmail: createdByAdmin ? admin.email : (order.email || (customer && customer.email) || ''),
+        role: createdByAdmin ? admin.role : (customer && customer.email ? 'customer' : 'guest'),
         action: 'order.create',
         entity: 'order',
         entityId: order.protocol,
@@ -480,6 +485,7 @@ module.exports = async function handler(req, res) {
           deliveryMethod: order.deliveryMethod,
           paymentPreference: order.paymentPreference,
           autoCharge,
+          role: createdByAdmin ? admin.role : (customer && customer.email ? 'customer' : 'guest'),
         },
       });
 
@@ -491,6 +497,7 @@ module.exports = async function handler(req, res) {
             req,
             actor: 'staff',
             actorEmail: admin.email,
+            role: admin.role,
             includePix: true,
           });
         } catch (err) {
@@ -882,17 +889,37 @@ module.exports = async function handler(req, res) {
       await saveOrder(order);
       const afterAudit = orderAuditSnapshot(order);
       const changed = Object.keys(afterAudit).filter((key) => JSON.stringify(beforeAudit[key]) !== JSON.stringify(afterAudit[key]));
+      const manualPayment = Boolean(
+        admin &&
+        body.paymentStatus !== undefined &&
+        ['paid', 'partial'].includes(String(order.paymentStatus || '')) &&
+        beforeAudit.paymentStatus !== order.paymentStatus
+      );
       await recordAudit(req, {
         actor: 'admin',
         actorEmail: admin.email,
-        action: order.status === 'cancelado' && beforeAudit.status !== 'cancelado' ? 'order.cancel' : 'order.update',
+        role: admin.role,
+        action: order.status === 'cancelado' && beforeAudit.status !== 'cancelado'
+          ? 'order.cancel'
+          : manualPayment
+            ? 'manual_payment_confirmed'
+            : 'order.update',
         entity: 'order',
         entityId: order.protocol,
-        summary: changed.length
-          ? `Pedido atualizado pelo admin (${changed.join(', ')}).`
-          : 'Pedido salvo pelo admin sem alterações detectadas.',
+        summary: manualPayment
+          ? `Pagamento confirmado manualmente (${order.paymentStatus}; R$ ${Number(order.paidAmount || 0).toFixed(2)}).`
+          : changed.length
+            ? `Pedido atualizado pelo admin (${changed.join(', ')}).`
+            : 'Pedido salvo pelo admin sem alterações detectadas.',
         before: beforeAudit,
         after: afterAudit,
+        meta: {
+          role: admin.role,
+          protocol: order.protocol,
+          paymentStatus: order.paymentStatus || '',
+          paidAmount: order.paidAmount != null ? order.paidAmount : null,
+          manualPayment,
+        },
       });
       return sendJson(res, 200, { ok: true, order: publicOrder(order, { admin: true }) });
     }

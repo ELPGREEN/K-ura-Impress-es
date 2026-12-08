@@ -48,6 +48,7 @@ async function recordAudit(req, entry = {}) {
     at: new Date().toISOString(),
     actor: String(entry.actor || 'system').slice(0, 40),
     actorEmail: String(entry.actorEmail || '').slice(0, 160),
+    role: String(entry.role || '').slice(0, 20),
     ip: String(getClientIp(req) || '').slice(0, 80),
     action: String(entry.action || 'unknown').slice(0, 80),
     entity: String(entry.entity || '').slice(0, 40),
@@ -93,7 +94,7 @@ async function listAudit({ limit = 200, action = '', entity = '', q = '' } = {})
     if (actionFilter && !String(item.action || '').toLowerCase().startsWith(actionFilter)) return;
     if (entityFilter && String(item.entity || '').toLowerCase() !== entityFilter) return;
     if (needle) {
-      const hay = `${item.action} ${item.entity} ${item.entityId} ${item.summary} ${item.actorEmail} ${item.ip}`.toLowerCase();
+      const hay = `${item.action} ${item.entity} ${item.entityId} ${item.summary} ${item.actorEmail} ${item.role} ${item.ip}`.toLowerCase();
       if (!hay.includes(needle)) return;
     }
     entries.push(item);
@@ -102,7 +103,7 @@ async function listAudit({ limit = 200, action = '', entity = '', q = '' } = {})
 }
 
 function toCsv(entries) {
-  const HEADER = ['id', 'at', 'actor', 'actorEmail', 'ip', 'action', 'entity', 'entityId', 'summary'];
+  const HEADER = ['id', 'at', 'actor', 'actorEmail', 'role', 'ip', 'action', 'entity', 'entityId', 'summary'];
   const cell = (value) => {
     let text = value == null ? '' : String(value);
     if (/^[=+\-@]/.test(text)) text = `'${text}`;

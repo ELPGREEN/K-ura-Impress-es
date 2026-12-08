@@ -414,7 +414,7 @@
             </label>
             <label class="field"><span>Sinal pago (R$)</span><input type="number" id="moPaidAmount" min="0" step="0.01" placeholder="0,00" /></label>
             <label class="field"><span>Telegram chat ID (opcional)</span><input type="text" id="moTelegramChatId" inputmode="numeric" placeholder="-1001234567890" /></label>
-            <label class="checkout-check admin-manual__items"><input type="checkbox" id="moAutoCharge" checked /> Gerar cobrança Mercado Pago ao salvar (se houver saldo)</label>
+            <label class="checkout-check admin-manual__items" id="moAutoChargeWrap"><input type="checkbox" id="moAutoCharge" checked /> Gerar cobrança Mercado Pago ao salvar (se houver saldo)</label>
             <label class="field admin-manual__items"><span>Observações</span><textarea id="moNotes" rows="2"></textarea></label>
           </div>
           <div class="admin-manual__actions">
@@ -1255,6 +1255,7 @@
                   <option value="catalog">Catálogo</option>
                   <option value="customer">Cliente</option>
                   <option value="expense">Gasto</option>
+                  <option value="payment">Pagamento</option>
                 </select>
               </label>
             </div>
@@ -1559,6 +1560,6 @@
   <script src="assets/js/livraria-data.js?v=20261287"></script>
   <script src="assets/js/services.js?v=20261287"></script>
   <script src="assets/js/calculadora.js?v=20261287"></script>
-  <script src="admin.js?v=20261290"></script>
+  <script src="admin.js?v=20261291"></script>
 </body>
 </html>

@@ -130,13 +130,14 @@ async function simulate(req, res) {
   await recordAudit(req, {
     actor: 'simulation',
     actorEmail: staff.email,
-    action: 'mercadopago.payment.simulated',
+    action: 'payment_status_updated',
+    role: staff.role,
     entity: 'order',
     entityId: order.protocol,
     summary: `Simulação de pagamento ${paymentStatus} (${paymentId}) aplicada ao pedido.`,
     before: result.before,
     after: result.after,
-    meta: { paymentId, paymentStatus },
+    meta: { paymentId, paymentStatus, simulated: true },
   });
   return sendJson(res, 200, {
     ok: true,
@@ -167,6 +168,7 @@ async function connect(req, res) {
   await store.saveOAuthState(state, {
     sellerId,
     adminEmail: staff.email,
+    adminRole: staff.role,
     codeVerifier: pkce ? pkce.verifier : '',
   });
   const url = mp.buildAuthorizationUrl({
@@ -228,7 +230,8 @@ async function importConnection(req, res) {
   await recordAudit(req, {
     actor: 'staff',
     actorEmail: staff.email,
-    action: 'mercadopago.import',
+    action: 'mp_oauth_import',
+    role: staff.role,
     entity: 'payment',
     entityId: sellerId,
     summary: 'Token da conta recebedora importado para o servidor.',
@@ -276,7 +279,8 @@ async function callback(req, res) {
     await recordAudit(req, {
       actor: 'staff',
       actorEmail: stateData.adminEmail || '',
-      action: 'mercadopago.connect',
+      action: 'mp_oauth_connect',
+      role: stateData.adminRole || 'admin',
       entity: 'payment',
       entityId: stateData.sellerId || store.defaultSellerId(),
       summary: 'Conta do Mercado Pago conectada via OAuth.',
@@ -292,7 +296,8 @@ async function callback(req, res) {
     await recordAudit(req, {
       actor: 'staff',
       actorEmail: stateData.adminEmail || '',
-      action: 'mercadopago.connect.failed',
+      action: 'mp_oauth_connect_failed',
+      role: stateData.adminRole || 'admin',
       entity: 'payment',
       entityId: stateData.sellerId || store.defaultSellerId(),
       summary: 'Falha ao concluir a conexão com o Mercado Pago.',
@@ -342,7 +347,8 @@ async function disconnect(req, res) {
   await recordAudit(req, {
     actor: 'staff',
     actorEmail: staff.email,
-    action: 'mercadopago.disconnect',
+    action: 'mp_oauth_disconnect',
+    role: staff.role,
     entity: 'payment',
     entityId: sellerId,
     summary: removed ? 'Conta do Mercado Pago desconectada.' : 'Desconexão solicitada, mas não havia conexão salva.',
@@ -428,6 +434,7 @@ async function checkout(req, res) {
       req,
       actor,
       actorEmail,
+      role: adminCharge ? staff.role : (customer && customer.email ? 'customer' : 'guest'),
       includePix: true,
     });
     const payload = { ok: true, ...result };
@@ -547,7 +554,8 @@ async function webhook(req, res) {
   await recordAudit(req, {
     actor: 'mercadopago',
     actorEmail: order.email || '',
-    action: 'mercadopago.payment',
+    action: 'payment_status_updated',
+    role: 'system',
     entity: 'order',
     entityId: order.protocol,
     summary: `Webhook do Mercado Pago: ${paymentId} ${paymentStatus || 'sem status'}.`,

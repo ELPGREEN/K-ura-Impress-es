@@ -72,6 +72,8 @@
     });
     const roleEl = document.getElementById('adminSessionRole');
     if (roleEl) roleEl.textContent = ROLE_LABELS[staff.role] || 'Equipe';
+    const moAutoWrap = document.getElementById('moAutoChargeWrap');
+    if (moAutoWrap) moAutoWrap.hidden = !canCap('finance:write');
   }
   const AUDIT_LABEL = {
     'admin.login': 'Login',
@@ -86,6 +88,13 @@
     'mercadopago.disconnect': 'Mercado Pago desconectado',
     'mercadopago.checkout': 'Checkout Mercado Pago criado',
     'mercadopago.payment': 'Pagamento Mercado Pago',
+    'mp_oauth_connect': 'Mercado Pago conectado',
+    'mp_oauth_connect_failed': 'Falha ao conectar Mercado Pago',
+    'mp_oauth_disconnect': 'Mercado Pago desconectado',
+    'mp_oauth_import': 'Token do recebedor importado',
+    'charge_created': 'Cobrança criada',
+    'payment_status_updated': 'Pagamento atualizado',
+    'manual_payment_confirmed': 'Pagamento confirmado manualmente',
     'catalog.create': 'Item criado',
     'catalog.update': 'Item atualizado',
     'catalog.delete': 'Item removido',
@@ -754,7 +763,7 @@
           </div>
           <p class="audit-item__summary">${escapeHtml(entry.summary || '—')}</p>
           <p class="audit-item__meta">${details}</p>
-          <p class="audit-item__actor">${escapeHtml(entry.actorEmail || entry.actor || 'sistema')}</p>
+          <p class="audit-item__actor">${escapeHtml(entry.actorEmail || entry.actor || 'sistema')}${entry.role ? ' · ' + escapeHtml(entry.role) : ''}</p>
           ${(before || after) ? `<details class="audit-item__details"><summary>Antes/depois</summary><pre>${escapeHtml(JSON.stringify({ before: entry.before || null, after: entry.after || null }, null, 2))}</pre></details>` : ''}
         </article>`;
     }).join('');
@@ -1059,6 +1068,34 @@
       btn.addEventListener('click', () => chargeWithMercadoPago(btn.getAttribute('data-protocol'), btn));
     });
 
+    $$('.js-copy-checkout', ordersList).forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const value = btn.getAttribute('data-url') || '';
+        if (!value) return;
+        try {
+          await navigator.clipboard.writeText(value);
+          showAlert('Link de pagamento copiado.', 'success');
+        } catch {
+          window.prompt('Copie o link de pagamento:', value);
+        }
+      });
+    });
+
+    $$('.js-copy-order-pix', ordersList).forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const protocol = btn.getAttribute('data-protocol');
+        const order = allOrders.find((x) => x.protocol === protocol);
+        const value = order && order.pix && order.pix.copyPaste;
+        if (!value) return;
+        try {
+          await navigator.clipboard.writeText(value);
+          showAlert('Código Pix copiado.', 'success');
+        } catch {
+          window.prompt('Copie o código Pix:', value);
+        }
+      });
+    });
+
     $$('.js-note', ordersList).forEach((btn) => {
       btn.addEventListener('click', async () => {
         const protocol = btn.getAttribute('data-protocol');
@@ -1144,6 +1181,9 @@
     const linkData = waLink(phone, msgData);
     const linkPix = waLink(phone, msgPix);
     const linkDone = waLink(phone, msgDone);
+    const linkMpCharge = (order.checkoutUrl || (order.pix && order.pix.copyPaste))
+      ? waLink(phone, `Olá${name ? ', ' + name : ''}! Segue a cobrança do pedido ${order.protocol}:\n${order.checkoutUrl || ''}${order.pix && order.pix.copyPaste ? '\nPix copia e cola: ' + order.pix.copyPaste : ''}\nTotal em aberto: ${fmtMoney(balanceOf(order))}. ${hours}`)
+      : '';
     const last = Array.isArray(order.notifications) && order.notifications.length ? order.notifications[order.notifications.length - 1] : null;
     const notifyLabel = { data: 'Dados', charge: 'Cobrança', delivery: 'Entrega' };
 
@@ -1180,6 +1220,7 @@
           <span><strong>E-mail:</strong> ${escapeHtml(order.email || '—')}</span>
           ${order.telegramChatId ? `<span><strong>Telegram:</strong> ${escapeHtml(order.telegramChatId)}</span>` : ''}
           <span><strong>Pagamento pref.:</strong> ${escapeHtml(PREF_LABELS[order.paymentPreference] || 'A combinar')}</span>
+          ${order.lastChargeBy ? `<span><strong>Última cobrança:</strong> ${escapeHtml(order.lastChargeBy)}${order.lastChargeRole ? ' (' + escapeHtml(order.lastChargeRole) + ')' : ''} · ${fmtDate(order.lastChargeAt)}</span>` : ''}
           <span><strong>Entrega:</strong> ${escapeHtml(DELIVERY_LABELS[order.deliveryMethod] || 'WhatsApp')}${order.deliveryNotes ? ' · ' + escapeHtml(order.deliveryNotes) : ''}</span>
           ${order.expectedAt ? `<span><strong>Previsão:</strong> ${escapeHtml(new Date(order.expectedAt + 'T12:00:00').toLocaleDateString('pt-BR'))}</span>` : ''}
           ${order.trackingUrl ? `<span><strong>Rastreio:</strong> <a href="${escapeHtml(order.trackingUrl)}" target="_blank" rel="noopener">abrir link</a></span>` : order.trackingCode ? `<span><strong>Rastreio:</strong> ${escapeHtml(order.trackingCode)}</span>` : ''}
@@ -1254,6 +1295,8 @@
           </span>
           <div class="admin-order-total-actions">
             ${canMpCharge ? `<button type="button" class="btn btn--primary btn--xs js-mp-charge" data-protocol="${escapeHtml(order.protocol)}">Cobrar no Mercado Pago</button>` : ''}
+            ${order.checkoutUrl ? `<button type="button" class="btn btn--ghost btn--xs js-copy-checkout" data-url="${escapeHtml(order.checkoutUrl)}">Copiar link</button>` : ''}
+            ${order.pix && order.pix.copyPaste ? `<button type="button" class="btn btn--ghost btn--xs js-copy-order-pix" data-protocol="${escapeHtml(order.protocol)}">Copiar Pix</button>` : ''}
             <button type="button" class="btn btn--ghost btn--xs js-edit-order" data-protocol="${escapeHtml(order.protocol)}" ${ordersWrite ? '' : 'hidden'}>Editar</button>
             <button type="button" class="btn btn--ghost btn--xs js-archive" data-protocol="${escapeHtml(order.protocol)}" data-archived="${order.archived ? '1' : '0'}" data-group="${paymentGroupOf(order)}" ${ordersWrite ? '' : 'hidden'}>${order.archived ? 'Desarquivar' : 'Arquivar'}</button>
             ${finWrite ? `<label class="checkout-check admin-auto-charge"><input type="checkbox" class="js-auto-charge" /> Cobrar ao salvar</label>` : ''}
@@ -1261,8 +1304,9 @@
           </div>
         </div>
 
-        <div class="admin-wa-row" aria-label="Disparos prontos de WhatsApp" ${ordersWrite ? '' : 'hidden'}>
+        <div class="admin-wa-row" aria-label="Disparos prontos de WhatsApp" ${(ordersWrite || finWrite) ? '' : 'hidden'}>
           ${linkData ? `<a class="btn btn--ghost btn--sm js-notify" data-type="data" data-protocol="${escapeHtml(order.protocol)}" href="${linkData}" target="_blank" rel="noopener">Pedir dados/documentos</a>` : ''}
+          ${linkMpCharge ? `<a class="btn btn--primary btn--sm js-notify" data-type="charge" data-protocol="${escapeHtml(order.protocol)}" href="${linkMpCharge}" target="_blank" rel="noopener">Enviar cobrança online</a>` : ''}
           ${linkPix ? `<a class="btn btn--ghost btn--sm js-notify" data-type="charge" data-protocol="${escapeHtml(order.protocol)}" href="${linkPix}" target="_blank" rel="noopener">Enviar cobrança Pix</a>` : ''}
           ${linkDone ? `<a class="btn btn--whatsapp btn--sm js-notify" data-type="delivery" data-protocol="${escapeHtml(order.protocol)}" href="${linkDone}" target="_blank" rel="noopener">Avisar conclusão/entrega</a>` : ''}
         </div>
