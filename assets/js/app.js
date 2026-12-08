@@ -180,7 +180,7 @@
               esc(cat.image) +
               '" srcset="' +
               esc(imgSet(cat.image)) +
-              '" sizes="(max-width: 680px) calc(100vw - 36px), (max-width: 1040px) 46vw, 380px" alt="" width="800" height="500" loading="lazy" decoding="async" onerror="this.onerror=null;this.style.display=\'none\'" />'
+              '" sizes="(max-width: 680px) calc(100vw - 36px), (max-width: 1040px) 46vw, 380px" alt="' + esc(cat.name) + '" width="800" height="500" loading="lazy" decoding="async" onerror="this.onerror=null;this.style.display=\'none\'" />'
             : "") +
           '<span class="cat-card__shade" aria-hidden="true"></span>' +
           '<span class="cat-card__icon">' +
@@ -578,6 +578,7 @@
     const emptyWrap = $("#cartEmpty");
     const totalEl = $("#cartTotal");
     const checkout = $("#checkoutBtn");
+    const checkoutPay = $("#checkoutPayBtn");
     const clear = $("#clearCart");
     const count = cartCount();
 
@@ -598,6 +599,7 @@
 
     if (totalEl) totalEl.textContent = money(cartTotal());
     if (checkout) checkout.disabled = state.cart.length === 0;
+    if (checkoutPay) checkoutPay.disabled = state.cart.length === 0;
     if (clear) clear.hidden = state.cart.length === 0;
     const identify = $("#cartIdentify");
     if (identify) identify.hidden = state.cart.length === 0;
@@ -822,34 +824,63 @@
     return data;
   }
 
-  async function checkout() {
-    if (!state.cart.length) return;
+  async function payOrderOnline(protocol, identity) {
+    const res = await fetch("/api/mercadopago/checkout", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "same-origin",
+      body: JSON.stringify({
+        protocol,
+        email: identity.email,
+        whatsapp: identity.whatsapp,
+      }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || "Não foi possível iniciar o pagamento online.");
+    return data;
+  }
+
+  let mercadoPagoAvailable = false;
+
+  async function loadMercadoPagoAvailability() {
+    try {
+      const res = await fetch("/api/mercadopago/checkout", { cache: "no-store", credentials: "same-origin" });
+      const data = await res.json().catch(() => ({}));
+      mercadoPagoAvailable = Boolean(res.ok && data.available);
+    } catch {
+      mercadoPagoAvailable = false;
+    }
+    const btn = $("#checkoutPayBtn");
+    if (btn) btn.hidden = !mercadoPagoAvailable;
+  }
+
+  function prepareCheckout() {
+    if (!state.cart.length) return null;
     const unavailable = state.cart.filter((item) => !isAvailable(byId(item.id)));
     if (unavailable.length) {
       state.cart = state.cart.filter((item) => isAvailable(byId(item.id)));
       saveCart();
       renderCart();
       toast("Um item saiu do catálogo e foi removido do carrinho. Revise o pedido.");
-      return;
+      return null;
     }
     const identity = getCheckoutIdentity();
     if (!identity.name || identity.name.length < 2) {
       toast("Informe seu nome para finalizar o pedido.");
       const el = $("#checkoutName"); if (el) el.focus();
-      return;
+      return null;
     }
     const digits = identity.whatsapp.replace(/\D/g, "");
     if (digits.length < 10) {
       toast("Informe um WhatsApp válido (com DDD).");
       const el = $("#checkoutWhatsApp"); if (el) el.focus();
-      return;
+      return null;
     }
     if (identity.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(identity.email)) {
       toast("E-mail inválido. Corrija ou deixe em branco.");
       const el = $("#checkoutEmail"); if (el) el.focus();
-      return;
+      return null;
     }
-
     const items = state.cart.map((item) => {
       const s = byId(item.id);
       return {
@@ -860,10 +891,17 @@
         unit: s.unit || "",
       };
     });
+    return { identity, items };
+  }
+
+  async function checkout(online) {
+    const prepared = prepareCheckout();
+    if (!prepared) return;
+    const { identity, items } = prepared;
 
     saveCheckoutIdentity(identity);
 
-    const btn = $("#checkoutBtn");
+    const btn = online ? $("#checkoutPayBtn") : $("#checkoutBtn");
     if (btn) { btn.disabled = true; btn.setAttribute("aria-busy", "true"); }
 
     if (!pendingRequestId) {
@@ -895,6 +933,18 @@
       toast("Não foi possível registrar o pedido no sistema, mas vou abrir o WhatsApp.");
     }
 
+    if (online && protocol) {
+      try {
+        const payment = await payOrderOnline(protocol, identity);
+        if (!payment.initPoint) throw new Error("O Mercado Pago não retornou o link de pagamento.");
+        toast("Pedido " + protocol + " registrado. Abrindo o Mercado Pago…");
+        window.location.assign(payment.initPoint);
+        return;
+      } catch (err) {
+        toast((err.message || "Pagamento online indisponível.") + " Vou abrir o WhatsApp como alternativa.");
+      }
+    }
+
     const lines = createdOrder && Array.isArray(createdOrder.items) && createdOrder.items.length
       ? createdOrder.items.map((it) => {
           const total = it.unitPrice != null ? " — " + money(Number(it.unitPrice) * it.qty) : "";
@@ -924,7 +974,10 @@
 
     window.open(waLink(msgLines.join("\n")), "_blank", "noopener");
     toast(protocol ? "Pedido " + protocol + " registrado. WhatsApp aberto." : "Pedido aberto no WhatsApp. Confirme com nossa equipe.");
+    finishCheckout(btn);
+  }
 
+  function finishCheckout(btn) {
     if (btn) { btn.disabled = false; btn.removeAttribute("aria-busy"); }
     renderCart();
   }
@@ -1301,7 +1354,9 @@
     }
 
     const checkoutBtn = $("#checkoutBtn");
-    if (checkoutBtn) checkoutBtn.addEventListener("click", checkout);
+    if (checkoutBtn) checkoutBtn.addEventListener("click", () => checkout(false));
+    const checkoutPayBtn = $("#checkoutPayBtn");
+    if (checkoutPayBtn) checkoutPayBtn.addEventListener("click", () => checkout(true));
 
     const clearCartBtn = $("#clearCart");
     if (clearCartBtn) {
@@ -1612,6 +1667,7 @@
     setupCardExpand();
     prefillCheckoutIdentity(false);
     loadCustomerSession();
+    loadMercadoPagoAvailability();
     handleRefazerParam();
   }
 

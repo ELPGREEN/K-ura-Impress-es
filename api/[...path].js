@@ -14,6 +14,7 @@ const ROUTES = {
   health: require('./_handlers/health'),
   images: require('./_handlers/images'),
   'livraria-page': require('./_handlers/livraria-page'),
+  mercadopago: require('./_handlers/mercadopago'),
   news: require('./_handlers/news'),
   orders: require('./_handlers/orders'),
   'print-orders': require('./_handlers/print-orders'),
@@ -53,6 +54,10 @@ module.exports = async function handler(req, res) {
     // /api/orders/KOU-... (sem depender de rewrite)
     if (name === 'orders' && segments.length > 1 && !req.query.id) {
       req.query.id = segments.slice(1).join('/');
+    }
+    // /api/mercadopago/oauth/callback, /api/mercadopago/checkout, /api/mercadopago/webhook
+    if (name === 'mercadopago' && segments.length > 1 && !req.query.action) {
+      req.query.action = segments.slice(1).join('/');
     }
   }
 

@@ -206,6 +206,16 @@ function publicOrder(order, { includeContact = true, admin = false } = {}) {
     paidAt: order.paidAt || null,
     paidAmount: order.paidAmount != null ? order.paidAmount : null,
     payments: Array.isArray(order.payments) ? order.payments.slice(-50) : [],
+    mpPayment: order.mpPayment
+      ? {
+          id: String(order.mpPayment.id || ''),
+          status: String(order.mpPayment.status || ''),
+          statusDetail: String(order.mpPayment.statusDetail || ''),
+          method: String(order.mpPayment.method || ''),
+          amount: order.mpPayment.amount != null ? Number(order.mpPayment.amount) : null,
+          at: order.mpPayment.at || null,
+        }
+      : null,
     archived: Boolean(order.archived),
     canceledAt: order.canceledAt || null,
     cancelReason: order.cancelReason || '',

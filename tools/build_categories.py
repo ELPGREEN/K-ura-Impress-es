@@ -171,7 +171,7 @@ def hero_section(cat: dict, count: int, total: int) -> str:
           </div>
 
           <aside class="cat-hero__panel" aria-label="Resumo da categoria">
-            <img class="cat-hero__panel-img" src="{esc(cat["image"])}" srcset="{esc(srcset(cat["image"]))}" sizes="(max-width: 960px) 90vw, 420px" alt="" width="800" height="500" loading="lazy" decoding="async" />
+            <img class="cat-hero__panel-img" src="{esc(cat["image"])}" srcset="{esc(srcset(cat["image"]))}" sizes="(max-width: 960px) 90vw, 420px" alt="{esc(cat["name"])}" width="800" height="500" loading="lazy" decoding="async" />
             <span class="cat-hero__big-icon" aria-hidden="true"><span data-icon="{esc(cat["icon"])}"></span></span>
             <strong>{count}</strong>
             <span>{count_label}</span>

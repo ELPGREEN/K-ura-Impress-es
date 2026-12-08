@@ -49,6 +49,7 @@
     orders: 'orders:read',
     contacts: 'customers:read',
     catalog: 'catalog:read',
+    mercadopago: '*',
     news: 'news:read',
     docs: 'docs',
     audit: 'audit:read',
@@ -78,6 +79,11 @@
     'order.create': 'Pedido criado',
     'order.update': 'Pedido atualizado',
     'order.cancel': 'Pedido cancelado',
+    'mercadopago.connect': 'Mercado Pago conectado',
+    'mercadopago.connect.failed': 'Falha ao conectar Mercado Pago',
+    'mercadopago.disconnect': 'Mercado Pago desconectado',
+    'mercadopago.checkout': 'Checkout Mercado Pago criado',
+    'mercadopago.payment': 'Pagamento Mercado Pago',
     'catalog.create': 'Item criado',
     'catalog.update': 'Item atualizado',
     'catalog.delete': 'Item removido',
@@ -395,6 +401,7 @@
         setAdminEmail(data.email);
         showCrm();
         await loadOrders();
+        handleMercadoPagoReturn();
       } else {
         showLogin();
       }
@@ -608,6 +615,7 @@
     const isHelp = which === 'help';
     const isPrices = which === 'prices';
     const isLibrary = which === 'library';
+    const isMercadopago = which === 'mercadopago';
     const btnOverview = $('#tabBtnOverview');
     const btnFinance = $('#tabBtnFinance');
     const btnOrders = $('#tabBtnOrders');
@@ -620,6 +628,7 @@
     const btnHelp = $('#tabBtnHelp');
     const btnPrices = $('#tabBtnPrices');
     const btnLibrary = $('#tabBtnLibrary');
+    const btnMercadopago = $('#tabBtnMercadopago');
     const panelOverview = $('#tabOverview');
     const panelFinance = $('#tabFinance');
     const panelOrders = $('#tabOrders');
@@ -632,6 +641,7 @@
     const panelHelp = $('#tabHelp');
     const panelPrices = $('#tabPrices');
     const panelLibrary = $('#tabLibrary');
+    const panelMercadopago = $('#tabMercadopago');
     if (!btnOrders || !btnDocs) return;
     if (btnOverview) btnOverview.classList.toggle('is-active', isOverview);
     if (btnFinance) btnFinance.classList.toggle('is-active', isFinance);
@@ -645,6 +655,7 @@
     if (btnHelp) btnHelp.classList.toggle('is-active', isHelp);
     if (btnPrices) btnPrices.classList.toggle('is-active', isPrices);
     if (btnLibrary) btnLibrary.classList.toggle('is-active', isLibrary);
+    if (btnMercadopago) btnMercadopago.classList.toggle('is-active', isMercadopago);
     if (btnOverview) btnOverview.setAttribute('aria-selected', isOverview ? 'true' : 'false');
     if (btnFinance) btnFinance.setAttribute('aria-selected', isFinance ? 'true' : 'false');
     btnOrders.setAttribute('aria-selected', isOrders ? 'true' : 'false');
@@ -657,6 +668,7 @@
     if (btnHelp) btnHelp.setAttribute('aria-selected', isHelp ? 'true' : 'false');
     if (btnPrices) btnPrices.setAttribute('aria-selected', isPrices ? 'true' : 'false');
     if (btnLibrary) btnLibrary.setAttribute('aria-selected', isLibrary ? 'true' : 'false');
+    if (btnMercadopago) btnMercadopago.setAttribute('aria-selected', isMercadopago ? 'true' : 'false');
     if (panelOverview) panelOverview.hidden = !isOverview;
     if (panelFinance) panelFinance.hidden = !isFinance;
     panelOrders.hidden = !isOrders;
@@ -669,7 +681,8 @@
     if (panelHelp) panelHelp.hidden = !isHelp;
     if (panelPrices) panelPrices.hidden = !isPrices;
     if (panelLibrary) panelLibrary.hidden = !isLibrary;
-    [btnOverview, btnFinance, btnOrders, btnDocs, btnContacts, btnCatalog, btnNews, btnAudit, btnTeam, btnHelp, btnPrices, btnLibrary].forEach((btn) => {
+    if (panelMercadopago) panelMercadopago.hidden = !isMercadopago;
+    [btnOverview, btnFinance, btnOrders, btnDocs, btnContacts, btnCatalog, btnNews, btnAudit, btnTeam, btnHelp, btnPrices, btnLibrary, btnMercadopago].forEach((btn) => {
       if (btn) btn.tabIndex = btn.classList.contains('is-active') ? 0 : -1;
     });
     if (isOverview) renderDashboard();
@@ -677,11 +690,12 @@
     if (isContacts) { if (!clientsLoaded) loadClients(); else { renderContacts(); renderDashboard(); } }
     if (isCatalog) loadCatalogAdmin();
     if (isLibrary) { loadCatalogAdmin(); }
+    if (isMercadopago) loadMercadoPago();
     if (isNews) loadNewsAdmin();
     if (isAudit && !auditLoaded) loadAudit();
     if (isTeam && !teamLoaded) loadUsers();
     if (isDocs && window.__kouraLoadClients) window.__kouraLoadClients();
-    const activeBtn = [btnOverview, btnFinance, btnOrders, btnContacts, btnCatalog, btnNews, btnDocs, btnAudit, btnTeam, btnHelp, btnPrices]
+    const activeBtn = [btnOverview, btnFinance, btnOrders, btnContacts, btnCatalog, btnNews, btnDocs, btnAudit, btnTeam, btnHelp, btnPrices, btnLibrary, btnMercadopago]
       .find((b) => b && b.classList.contains('is-active'));
     if (activeBtn && window.matchMedia('(max-width: 1100px)').matches) {
       activeBtn.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
@@ -2971,6 +2985,7 @@
     const btnHelp = $('#tabBtnHelp');
     const btnPrices = $('#tabBtnPrices');
     const btnLibrary = $('#tabBtnLibrary');
+    const btnMercadopago = $('#tabBtnMercadopago');
     if (btnOverview) btnOverview.addEventListener('click', () => showTab('overview'));
     if (btnFinance) btnFinance.addEventListener('click', () => showTab('finance'));
     if (btnOrders) btnOrders.addEventListener('click', () => showTab('orders'));
@@ -2983,6 +2998,14 @@
     if (btnHelp) btnHelp.addEventListener('click', () => showTab('help'));
     if (btnPrices) btnPrices.addEventListener('click', () => showTab('prices'));
     if (btnLibrary) btnLibrary.addEventListener('click', () => showTab('library'));
+    if (btnMercadopago) btnMercadopago.addEventListener('click', () => showTab('mercadopago'));
+
+    const mpRefreshBtn = document.getElementById('mpRefreshBtn');
+    if (mpRefreshBtn) mpRefreshBtn.addEventListener('click', () => loadMercadoPago());
+    const mpConnectBtn = document.getElementById('mpConnectBtn');
+    if (mpConnectBtn) mpConnectBtn.addEventListener('click', connectMercadoPago);
+    const mpDisconnectBtn = document.getElementById('mpDisconnectBtn');
+    if (mpDisconnectBtn) mpDisconnectBtn.addEventListener('click', disconnectMercadoPago);
     window.__kouraShowTab = showTab;
 
     const openPricesBtn = document.getElementById('openPricesBtn');
@@ -4200,6 +4223,122 @@
         showAlert('Mostrando o histórico de ' + phone + '.', 'info');
       }
     });
+  }
+
+  /* ---------- Mercado Pago (OAuth / split) ---------- */
+  function mpAlert(message, type = 'info') {
+    const el = document.getElementById('mpAlert');
+    if (!el) return;
+    el.textContent = message;
+    el.className = `account-alert is-${type}`;
+    el.hidden = !message;
+  }
+
+  function mpDate(value) {
+    if (!value) return '—';
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? String(value) : date.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+  }
+
+  async function loadMercadoPago() {
+    const stateEl = document.getElementById('mpConnectionState');
+    if (stateEl) stateEl.textContent = 'Carregando…';
+    try {
+      const data = await api('/api/mercadopago/status', { method: 'GET' });
+      const connection = data.connection || {};
+      const config = data.config || {};
+      const connected = Boolean(connection.connected) && !connection.needsReconnect;
+      if (stateEl) stateEl.textContent = connected
+        ? (connection.liveMode ? 'Conectado (produção)' : 'Conectado (teste)')
+        : connection.needsReconnect
+          ? 'Reconexão necessária'
+          : 'Não conectado';
+      const details = document.getElementById('mpConnectionDetails');
+      if (details) {
+        details.textContent = connected
+          ? `Conta Mercado Pago ${connection.mpUserId || '—'} · conectada em ${mpDate(connection.connectedAt)} · token expira em ${mpDate(connection.expiresAt)}${connection.connectedBy ? ' · por ' + connection.connectedBy : ''}`
+          : (connection.lastError || 'Conecte a conta do vendedor para habilitar o pagamento online.');
+      }
+      const connectBtn = document.getElementById('mpConnectBtn');
+      const disconnectBtn = document.getElementById('mpDisconnectBtn');
+      if (connectBtn) {
+        connectBtn.hidden = connected;
+        connectBtn.disabled = !config.oauth;
+        connectBtn.title = config.oauth ? '' : 'Configure MP_CLIENT_ID, MP_CLIENT_SECRET e MP_TOKEN_ENCRYPTION_KEY na Vercel.';
+      }
+      if (disconnectBtn) disconnectBtn.hidden = !connection.connected;
+
+      const redirectEl = document.getElementById('mpRedirectUri');
+      if (redirectEl) redirectEl.textContent = config.redirectUri || '—';
+      const webhookEl = document.getElementById('mpWebhookUrl');
+      if (webhookEl) webhookEl.textContent = config.webhookUrl || '—';
+      const feeEl = document.getElementById('mpFee');
+      if (feeEl) feeEl.textContent = `${Number(config.feePercentage || 0).toLocaleString('pt-BR')}%`;
+      const envEl = document.getElementById('mpEnvStatus');
+      if (envEl) {
+        envEl.textContent = `OAuth ${config.oauth ? 'configurado' : 'pendente'} · webhook ${config.webhook ? 'configurado' : 'pendente'}.`;
+      }
+      mpAlert(
+        config.oauth
+          ? (connected ? 'Pagamento online ativo para novos checkouts.' : 'Aplicativo configurado. Conecte a conta do vendedor para ativar o pagamento online.')
+          : 'Antes de conectar, configure MP_CLIENT_ID, MP_CLIENT_SECRET e MP_TOKEN_ENCRYPTION_KEY na Vercel.',
+        config.oauth ? 'info' : 'error'
+      );
+    } catch (err) {
+      if (stateEl) stateEl.textContent = 'Erro ao carregar';
+      mpAlert(err.message || 'Não foi possível consultar a conexão.', 'error');
+    }
+  }
+
+  async function connectMercadoPago() {
+    const btn = document.getElementById('mpConnectBtn');
+    if (btn) btn.disabled = true;
+    try {
+      const data = await api('/api/mercadopago/oauth/connect', { method: 'GET' });
+      if (!data.url) throw new Error('O Mercado Pago não retornou a URL de autorização.');
+      window.location.assign(data.url);
+    } catch (err) {
+      mpAlert(err.message || 'Não foi possível iniciar a conexão.', 'error');
+      if (btn) btn.disabled = false;
+    }
+  }
+
+  async function disconnectMercadoPago() {
+    if (!window.confirm('Desconectar a conta do Mercado Pago? Novos pagamentos online deixarão de funcionar até reconectar.')) return;
+    const btn = document.getElementById('mpDisconnectBtn');
+    if (btn) btn.disabled = true;
+    try {
+      await api('/api/mercadopago/oauth/disconnect', { method: 'POST', body: JSON.stringify({}) });
+      await loadMercadoPago();
+      showAlert('Conta do Mercado Pago desconectada.', 'info');
+    } catch (err) {
+      mpAlert(err.message || 'Não foi possível desconectar.', 'error');
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+
+  function handleMercadoPagoReturn() {
+    let params;
+    try { params = new URLSearchParams(window.location.search); } catch { return; }
+    const state = params.get('mp');
+    if (!state) return;
+    showTab('mercadopago');
+    if (state === 'connected') {
+      showAlert('Mercado Pago conectado com sucesso.', 'success');
+    } else if (state === 'error') {
+      const reason = params.get('reason') || '';
+      showAlert(
+        'Não foi possível conectar o Mercado Pago' + (reason ? ` (${reason})` : '') + '. Confira a URL de redirecionamento e as credenciais do aplicativo.',
+        'error'
+      );
+    }
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.delete('mp');
+      url.searchParams.delete('reason');
+      history.replaceState({}, '', url.pathname + (url.searchParams.toString() ? '?' + url.searchParams.toString() : ''));
+    } catch { /* ignore */ }
   }
 
   function init() {

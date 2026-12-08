@@ -376,10 +376,47 @@ de cada página. Ele também conta os serviços por categoria automaticamente.
 
 1. O cliente escolhe os serviços com preço fechado e adiciona ao carrinho.
 2. Ao finalizar, o site monta uma mensagem com itens, quantidades e total estimado.
-3. A mensagem abre no WhatsApp da empresa; o pagamento e o prazo são combinados no atendimento.
-4. **Não há gateway de pagamento** nem cobrança online.
+3. A mensagem abre no WhatsApp da empresa; o prazo e os detalhes são combinados no atendimento.
+4. Quando o Mercado Pago está conectado, o cliente também pode pagar online pelo checkout (cartão, Pix e demais meios habilitados na conta do vendedor).
 
 O carrinho fica salvo em `localStorage` com a chave `koura-cart-v1`.
+
+## Mercado Pago (Marketplace/Split 1:1)
+
+A integração usa OAuth: o administrador conecta a conta que recebe os pagamentos em **Admin → Pagamentos**. O checkout é criado com o access token do vendedor e a comissão da plataforma é aplicada via `marketplace_fee`.
+
+### Variáveis de ambiente (Vercel)
+
+```env
+MP_CLIENT_ID=
+MP_CLIENT_SECRET=
+MP_REDIRECT_URI=https://kouradigital.com/api/mercadopago/oauth/callback
+MP_WEBHOOK_SECRET=
+MP_WEBHOOK_URL=https://kouradigital.com/api/mercadopago/webhook
+MP_SITE_URL=https://kouradigital.com
+MP_DEFAULT_SELLER_ID=koura
+PLATFORM_FEE_PERCENTAGE=0
+MP_TOKEN_ENCRYPTION_KEY=
+MP_USE_PKCE=false
+```
+
+- Cadastre `MP_REDIRECT_URI` em **URLs de redirecionamento** no aplicativo do Mercado Pago. A URL precisa ser estática e idêntica à variável.
+- Cadastre `MP_WEBHOOK_URL` em **Webhooks** e informe o segredo em `MP_WEBHOOK_SECRET` para validar `x-signature`.
+- `PLATFORM_FEE_PERCENTAGE` aceita decimais e `0` (sem comissão).
+- `MP_TOKEN_ENCRYPTION_KEY` (32+ caracteres) criptografa access/refresh tokens no Redis. Se ausente, usa `AUTH_SECRET`.
+- Ative `MP_USE_PKCE=true` somente se o aplicativo estiver configurado com PKCE.
+
+### Rotas
+
+- `GET /api/mercadopago/oauth/connect` — inicia o OAuth (admin).
+- `GET /api/mercadopago/oauth/callback` — recebe o `code`, troca por tokens e salva a conexão.
+- `GET /api/mercadopago/status` — status da conexão e configuração (admin).
+- `POST /api/mercadopago/oauth/disconnect` — remove a conexão (admin).
+- `GET /api/mercadopago/config` — disponibilidade pública do pagamento online.
+- `POST /api/mercadopago/checkout` — cria a preferência para um pedido.
+- `POST /api/mercadopago/webhook` — confirma pagamentos e atualiza o pedido.
+
+Os tokens são renovados automaticamente antes de expirar e nunca são devolvidos ao navegador.
 
 ## Publicar
 

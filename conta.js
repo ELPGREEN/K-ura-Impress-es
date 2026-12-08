@@ -31,6 +31,7 @@
 
   const IMAGE_BY_ID = new Map();
   let catalogImagesLoaded = false;
+  let mercadoPagoAvailable = false;
   const TRACK_STEPS = [
     { key: 'recebido', label: 'Recebido' },
     { key: 'aguardando_documentos', label: 'Documentos' },
@@ -347,12 +348,23 @@
     }
   }
 
+  async function loadMercadoPagoAvailability() {
+    try {
+      const res = await fetch('/api/mercadopago/checkout', { cache: 'no-store', credentials: 'same-origin' });
+      const data = await res.json().catch(() => ({}));
+      mercadoPagoAvailable = Boolean(res.ok && data.available);
+    } catch {
+      mercadoPagoAvailable = false;
+    }
+  }
+
   async function loadOrders() {
     ordersList.innerHTML = '<p class="account-muted">Carregando pedidos…</p>';
     try {
       const [data] = await Promise.all([
         api('/api/orders', { method: 'GET' }),
         loadCatalogImages(),
+        loadMercadoPagoAvailability(),
       ]);
       const orders = data.orders || [];
       if (!orders.length) {
@@ -393,6 +405,9 @@
           const ord = orders.find((o) => o.protocol === proto);
           if (ord) openPixDialog(ord);
         });
+      });
+      $$('.js-mp', ordersList).forEach((btn) => {
+        btn.addEventListener('click', () => payWithMercadoPago(btn.getAttribute('data-protocol'), btn));
       });
     } catch (err) {
       ordersList.innerHTML = `<p class="account-muted">Erro ao carregar pedidos: ${escapeHtml(err.message)}</p>`;
@@ -506,6 +521,26 @@
     return Boolean(window.KouraPix && window.KouraPix.configured && order.status !== 'cancelado' && pixBalance(order) > 0.009);
   }
 
+  function canPayOnline(order) {
+    return Boolean(mercadoPagoAvailable && order.status !== 'cancelado' && pixBalance(order) > 0.009);
+  }
+
+  async function payWithMercadoPago(protocol, btn) {
+    if (!protocol) return;
+    if (btn) btn.disabled = true;
+    try {
+      const data = await api('/api/mercadopago/checkout', {
+        method: 'POST',
+        body: JSON.stringify({ protocol }),
+      });
+      if (!data.initPoint) throw new Error('O Mercado Pago não retornou o link de pagamento.');
+      window.location.assign(data.initPoint);
+    } catch (err) {
+      showAlert(err.message || 'Não foi possível abrir o pagamento online.', 'error');
+      if (btn) btn.disabled = false;
+    }
+  }
+
   function openPixDialog(order) {
     if (!pixDialog || !order) return;
     const balance = pixBalance(order);
@@ -576,6 +611,7 @@
           <div class="order-card__actions">
             <a class="btn btn--whatsapp btn--sm" href="${protocolWaLink(order)}" target="_blank" rel="noopener">Enviar documentos / Pix</a>
             ${canPayPix(order) ? `<button type="button" class="btn btn--ghost btn--sm js-pix" data-protocol="${escapeHtml(order.protocol)}">Pagar com Pix</button>` : ''}
+            ${canPayOnline(order) ? `<button type="button" class="btn btn--primary btn--sm js-mp" data-protocol="${escapeHtml(order.protocol)}">Pagar online</button>` : ''}
             <button type="button" class="btn btn--ghost btn--sm js-reorder" data-items="${itemsAttr}">Refazer pedido</button>
             ${canCustomerCancel(order) ? `<button type="button" class="btn btn--danger-ghost btn--sm js-cancel-order" data-protocol="${escapeHtml(order.protocol)}">Cancelar pedido</button>` : ''}
           </div>
@@ -935,6 +971,26 @@
     });
   }
 
+  function handlePaymentReturn() {
+    let params;
+    try { params = new URLSearchParams(window.location.search); } catch { return; }
+    const state = params.get('mp');
+    if (!state) return;
+    if (state === 'success') {
+      showAlert('Pagamento concluído no Mercado Pago. A confirmação pode levar alguns instantes: atualize a página para ver o status do pedido.', 'success');
+    } else if (state === 'pending') {
+      showAlert('Pagamento pendente no Mercado Pago. O pedido será atualizado assim que a confirmação chegar.', 'info');
+    } else if (state === 'failure') {
+      showAlert('O pagamento não foi concluído. Você pode tentar novamente pelo botão "Pagar online".', 'error');
+    }
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.delete('mp');
+      url.searchParams.delete('pedido');
+      history.replaceState({}, '', url.pathname + (url.searchParams.toString() ? '?' + url.searchParams.toString() : ''));
+    } catch { /* ignore */ }
+  }
+
   function init() {
     renderIcons();
     bindPasswordToggles();
@@ -947,6 +1003,7 @@
     window.addEventListener('storage', (e) => {
       if (e.key === CART_KEY) renderAccountCart();
     });
+    handlePaymentReturn();
     loadSession();
 
     const y = $('#year');

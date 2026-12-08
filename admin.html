@@ -6,8 +6,8 @@
   <title>Admin | Kōura Impressões</title>
   <meta name="robots" content="noindex, nofollow" />
   <meta name="theme-color" content="#0e4b45" />
-  <link rel="icon" href="favicon.png?v=20261283" type="image/png" sizes="64x64" />
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261283" />
+  <link rel="icon" href="favicon.png?v=20261285" type="image/png" sizes="64x64" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261285" />
 </head>
 <body class="admin-body">
   <a class="skip-link" href="#admin-main">Ir para o conteúdo principal</a>
@@ -106,6 +106,9 @@
               </button>
               <button class="admin-nav__item" id="tabBtnLibrary" type="button" role="tab" aria-selected="false" aria-controls="tabLibrary" tabindex="-1">
                 <span data-icon="book"></span><span>Livraria</span><span class="admin-nav__badge" id="navBadgeLibrary">0</span>
+              </button>
+              <button class="admin-nav__item" id="tabBtnMercadopago" type="button" role="tab" aria-selected="false" aria-controls="tabMercadopago" tabindex="-1">
+                <span data-icon="receipt"></span><span>Pagamentos</span>
               </button>
               <button class="admin-nav__item" id="tabBtnNews" type="button" role="tab" aria-selected="false" aria-controls="tabNews" tabindex="-1">
                 <span data-icon="spark"></span><span>Novidades &amp; Banners</span><span class="admin-nav__badge" id="navBadgeNews">0</span>
@@ -595,6 +598,46 @@
               <h2>Como configurar</h2>
               <p class="account-muted">Edite cada livro na lista acima. Para adicionar novos títulos ou regerar capas, atualize <code>biblioteca/estoque.csv</code> e rode <code>python3 tools/build_biblioteca.py</code>.</p>
             </div>
+          </section>
+        </div>
+
+        <div id="tabMercadopago" role="tabpanel" aria-labelledby="tabBtnMercadopago" tabindex="0" hidden>
+          <div class="admin-crm__head">
+            <div>
+              <span class="eyebrow"><span data-icon="receipt"></span> Pagamentos online</span>
+              <h1>Mercado Pago</h1>
+              <p class="account-muted">Conecte a conta que recebe os pagamentos. O checkout é criado em nome do vendedor conectado e a comissão da plataforma é aplicada automaticamente.</p>
+            </div>
+            <div class="admin-order-actions">
+              <button type="button" class="btn btn--ghost btn--sm" id="mpRefreshBtn">Atualizar</button>
+            </div>
+          </div>
+
+          <div class="account-alert is-info" id="mpAlert" role="status" aria-live="polite">Carregando conexão…</div>
+
+          <section class="account-card">
+            <div class="docgen__head">
+              <h2>Conexão do vendedor</h2>
+              <p class="account-muted">A conexão usa OAuth. Os tokens ficam criptografados no Redis e são renovados automaticamente antes de expirar.</p>
+            </div>
+            <p><strong>Status:</strong> <span id="mpConnectionState">—</span></p>
+            <p class="account-muted" id="mpConnectionDetails"></p>
+            <div class="account-form__actions">
+              <button type="button" class="btn btn--primary btn--sm" id="mpConnectBtn">Conectar Mercado Pago</button>
+              <button type="button" class="btn btn--danger-ghost btn--sm" id="mpDisconnectBtn" hidden>Desconectar</button>
+            </div>
+          </section>
+
+          <section class="account-card">
+            <div class="docgen__head">
+              <h2>Configuração do aplicativo</h2>
+              <p class="account-muted">Estes valores precisam existir também no aplicativo do Mercado Pago. A URL de redirecionamento é obrigatória para o OAuth.</p>
+            </div>
+            <p class="account-muted"><strong>URL de redirecionamento:</strong> <code id="mpRedirectUri">—</code></p>
+            <p class="account-muted"><strong>Webhook:</strong> <code id="mpWebhookUrl">—</code></p>
+            <p class="account-muted"><strong>Comissão da plataforma:</strong> <span id="mpFee">—</span></p>
+            <p class="account-muted" id="mpEnvStatus"></p>
+            <p class="account-muted">Cadastre a URL de redirecionamento acima em <b>URLs de redirecionamento</b> no aplicativo do Mercado Pago. Se o app usar PKCE, defina <code>MP_USE_PKCE=true</code>.</p>
           </section>
         </div>
 
@@ -1470,11 +1513,11 @@
   <!-- Área de impressão: só o documento sai no PDF -->
   <div id="printRoot" aria-hidden="true"></div>
 
-  <script src="assets/js/config.js?v=20261283"></script>
-  <script src="assets/js/icons.js?v=20261283"></script>
-  <script src="assets/js/livraria-data.js?v=20261283"></script>
-  <script src="assets/js/services.js?v=20261283"></script>
-  <script src="assets/js/calculadora.js?v=20261283"></script>
-  <script src="admin.js?v=20261283"></script>
+  <script src="assets/js/config.js?v=20261285"></script>
+  <script src="assets/js/icons.js?v=20261285"></script>
+  <script src="assets/js/livraria-data.js?v=20261285"></script>
+  <script src="assets/js/services.js?v=20261285"></script>
+  <script src="assets/js/calculadora.js?v=20261285"></script>
+  <script src="admin.js?v=20261285"></script>
 </body>
 </html>
