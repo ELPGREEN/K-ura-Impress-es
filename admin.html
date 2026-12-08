@@ -532,6 +532,18 @@
               <button type="button" class="btn btn--ghost btn--sm" id="refreshCatalogBtn">Atualizar</button>
             </div>
           </div>
+          <section class="admin-ml-connect account-card" id="mlConnectCard" aria-live="polite">
+            <div class="admin-ml-connect__info">
+              <span class="eyebrow"><span data-icon="layers"></span> Mercado Livre</span>
+              <h2>Conexão para importar anúncios</h2>
+              <p class="account-muted" id="mlConnectStatus">Verificando conexão…</p>
+            </div>
+            <div class="admin-order-actions admin-ml-connect__actions">
+              <button type="button" class="btn btn--primary btn--sm" id="mlConnectBtn" hidden>Conectar Mercado Livre</button>
+              <button type="button" class="btn btn--ghost btn--sm" id="mlRefreshBtn" hidden>Renovar token</button>
+              <button type="button" class="btn btn--ghost btn--sm" id="mlDisconnectBtn" hidden>Desconectar</button>
+            </div>
+          </section>
           <div class="admin-list-toolbar">
             <label class="search">
               <span class="sr-only">Buscar item do catálogo</span>
@@ -1443,7 +1455,10 @@
             </div>
 
 
-            <div class="help-guide" id="helpGuideMercadoLivre" data-help-guide-panel="mercadolivre" data-help-keywords="mercado livre mlb importar anuncio rascunho margem custo fornecedor re-sincronizar estoque prazo" hidden>
+            <div class="help-guide" id="helpGuideMercadoLivre" data-help-guide-panel="mercadolivre" data-help-keywords="mercado livre mlb importar anuncio rascunho margem custo fornecedor re-sincronizar estoque prazo oauth conectar" hidden>
+              <h3>Conectar a conta do Mercado Livre</h3>
+              <p>Em <button type="button" class="help-inline" data-help-tab="catalog">Catálogo</button>, use o card <b>Mercado Livre → Conectar Mercado Livre</b>. Você autoriza a conta uma vez; o sistema guarda o token criptografado e renova sozinho. A aplicação do Mercado Livre precisa estar aprovada e com a permissão <b>“Publicação e sincronização” (leitura)</b>. Use <b>Desconectar</b> ou <b>Renovar token</b> quando precisar.</p>
+
               <h3>Importar um anúncio do Mercado Livre</h3>
               <ol>
                 <li>Abra <button type="button" class="help-inline" data-help-tab="catalog">Catálogo</button> ou <b>Livraria</b>.</li>
@@ -1476,7 +1491,7 @@
 
               <p><b>Segurança:</b> custo do fornecedor, margem, ID MLB, link original e descrição bruta ficam visíveis apenas no <b>/admin</b>. O catálogo público remove esses campos. O token OAuth do Mercado Pago é exclusivo para pagamentos; o importador do Mercado Livre é separado.</p>
 
-              <p><b>API do Mercado Livre:</b> o token de leitura usa <code>MERCADOLIVRE_CLIENT_ID</code>/<code>MERCADOLIVRE_CLIENT_SECRET</code>, fica em cache em <code>koura:ml:app_token</code> e é renovado automaticamente (margem de 5 min). <code>MERCADOLIVRE_ACCESS_TOKEN</code> continua opcional. Se aparecer <b>403 PolicyAgent</b>, a aplicação precisa ser <b>do Mercado Livre</b> (separada da do Mercado Pago) e ter a permissão funcional <b>“Publicação e sincronização”</b> com escopo de leitura; se o bloqueio continuar, autorize a aplicação via OAuth.</p>
+              <p><b>API do Mercado Livre:</b> a conexão principal é o <b>OAuth da conta</b> (botão <b>Conectar Mercado Livre</b>). O access token é renovado automaticamente pelo refresh token guardado em <code>koura:ml:connection:koura</code>. <code>MERCADOLIVRE_CLIENT_ID</code>/<code>MERCADOLIVRE_CLIENT_SECRET</code> são as credenciais da aplicação ML; <code>MERCADOLIVRE_ACCESS_TOKEN</code> continua opcional. Se aparecer <b>403 PolicyAgent</b>, a aplicação precisa ser <b>do Mercado Livre</b> (separada da do Mercado Pago) e ter a permissão funcional <b>“Publicação e sincronização”</b> com escopo de leitura.</p>
             </div>
 
             <div class="help-guide" id="helpGuideCatalogo" data-help-guide-panel="catalogo" data-help-keywords="catalogo produto preco tabela destaque imagem upload foto" hidden>
@@ -1585,6 +1600,7 @@
         <button type="button" class="js-close-ml-import" aria-label="Fechar">×</button>
       </div>
       <form id="mlImportForm" class="account-form">
+        <p class="account-muted admin-ml-import-hint" id="mlImportConnectHint" hidden></p>
         <label class="field"><span>Link ou ID do anúncio (MLB...)</span><input type="text" id="mlImportUrl" required placeholder="https://produto.mercadolivre.com.br/MLB-... ou MLB1234567890" /></label>
         <div class="docgen__row">
           <label class="field"><span>Destino</span>

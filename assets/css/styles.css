@@ -5259,3 +5259,29 @@ body.is-auth-screen .portal-actions { margin-left: auto; }
   .supplier-backstage__fields { grid-template-columns: 1fr; }
   .supplier-backstage__actions .btn { width: 100%; }
 }
+
+/* ---------- Admin: conexão OAuth do Mercado Livre ---------- */
+.admin-ml-connect {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin: 0 0 14px;
+  border-left: 4px solid #f0b429;
+}
+.admin-ml-connect__info h2 { margin: 4px 0 4px; font-size: 1.05rem; color: #0a3d35; }
+.admin-ml-connect__info p { margin: 0; font-size: 0.82rem; line-height: 1.5; }
+.admin-ml-connect__actions { flex-wrap: wrap; }
+.admin-ml-connect.is-connected { border-left-color: #1f9d6a; }
+.admin-ml-connect.is-error { border-left-color: #c0392b; }
+.admin-ml-import-hint {
+  margin: 0 0 10px;
+  padding: 9px 11px;
+  border: 1px solid #f0d49a;
+  border-radius: 9px;
+  background: #fff8e8;
+  color: #6b4a12;
+  font-size: 0.8rem;
+  line-height: 1.5;
+}

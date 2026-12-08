@@ -3,6 +3,7 @@
 // Totalmente separada da conexão OAuth de pagamentos do Mercado Pago
 // (`koura:mp:seller:*`). Nenhum segredo é enviado ao navegador.
 const { redisGet, redisCommand, redisDel } = require('./redis');
+const mlStore = require('./ml-store');
 const crypto = require('crypto');
 
 const TOKEN_KEY = 'koura:ml:app_token';
@@ -114,15 +115,23 @@ function credentialFingerprint(clientId) {
 }
 
 async function getAccessToken() {
+  // 1) Conexão OAuth da conta do Mercado Livre (fluxo principal do importador).
+  const oauth = await mlStore.ensureAccessToken();
+  if (oauth && oauth.token) {
+    return { token: oauth.token, source: 'oauth', expiresAt: oauth.expiresAt };
+  }
+
+  // 2) Token manual opcional (curta duração).
   const manual = manualToken();
   if (manual) {
     return { token: manual, source: 'env', expiresAt: 0 };
   }
 
+  // 3) Credenciais de aplicativo (fallback; pode não ter permissão de itens).
   const creds = clientCredentials();
   if (!creds) {
     const err = new Error(
-      'Importação do Mercado Livre não configurada. Defina MERCADOLIVRE_CLIENT_ID e MERCADOLIVRE_CLIENT_SECRET na Vercel (ou, opcionalmente, MERCADOLIVRE_ACCESS_TOKEN).'
+      'Importação do Mercado Livre não configurada. Conecte a conta em Admin → Catálogo → Mercado Livre (ou, opcionalmente, defina MERCADOLIVRE_ACCESS_TOKEN).'
     );
     err.status = 401;
     throw err;
@@ -159,6 +168,10 @@ async function invalidateToken() {
   }
 }
 
+async function refreshOAuthToken() {
+  return mlStore.ensureAccessToken({ forceRefresh: true });
+}
+
 async function status() {
   const manual = Boolean(manualToken());
   const creds = Boolean(clientCredentials());
@@ -168,11 +181,18 @@ async function status() {
   } catch {
     cached = null;
   }
+  let oauth = null;
+  try {
+    oauth = await mlStore.status();
+  } catch {
+    oauth = null;
+  }
   return {
-    configured: manual || creds,
-    mode: manual ? 'env_token' : creds ? 'client_credentials' : 'none',
+    configured: manual || creds || Boolean(oauth && oauth.connected),
+    mode: manual ? 'env_token' : creds ? 'client_credentials' : (oauth && oauth.connected ? 'oauth' : 'none'),
     cached: Boolean(cached && cached.expiresAt > Date.now() + SAFETY_MS),
     expiresAt: cached ? new Date(cached.expiresAt).toISOString() : null,
+    oauth,
   };
 }
 
@@ -181,6 +201,7 @@ module.exports = {
   configured,
   getAccessToken,
   invalidateToken,
+  refreshOAuthToken,
   status,
   TOKEN_KEY,
 };

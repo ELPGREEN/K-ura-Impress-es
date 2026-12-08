@@ -432,7 +432,7 @@ Os tokens são renovados automaticamente antes de expirar e nunca são devolvido
 - A publicação continua manual em **Catálogo/Livraria → Editar → Status na loja → Ativo** (Administrador ou Produção/Arte).
 - **Re-sincronizar custo/preço** compara o custo atual do anúncio e permite aplicar o novo valor antes de vender.
 - Quando um pedido com item importado é pago, o custo previsto é lançado em **Gastos & Lucro** na categoria **Custo de Fornecedor** e pode ser ajustado para o custo real pago.
-- A API pública do Mercado Livre pode responder `401/403`. O importador usa **`MERCADOLIVRE_CLIENT_ID` + `MERCADOLIVRE_CLIENT_SECRET`** (`grant_type=client_credentials`) como credencial principal, com cache do token de leitura em `koura:ml:app_token` e renovação automática (margem de 5 min). `MERCADOLIVRE_ACCESS_TOKEN` continua opcional para token manual de curta duração. `MERCADOLIVRE_API_BASE` existe para testes/staging. Essa credencial é separada do OAuth de pagamentos do Mercado Pago.
+- O importador usa **OAuth da conta do Mercado Livre**: em **Admin → Catálogo → Mercado Livre**, clique em **Conectar Mercado Livre**, autorize a conta uma vez e o sistema guarda o `refresh_token` criptografado em `koura:ml:connection:koura`, renovando o access token automaticamente. A aplicação ML precisa estar aprovada e ter a permissão **“Publicação e sincronização” (leitura)**. `MERCADOLIVRE_CLIENT_ID`/`MERCADOLIVRE_CLIENT_SECRET` são as credenciais dessa aplicação; `MERCADOLIVRE_ACCESS_TOKEN` continua opcional para token manual. Essa conexão é separada do OAuth de pagamentos do Mercado Pago (`koura:mp:seller:koura`).
 
 ### Automação de cobrança e liquidação
 

@@ -14,6 +14,7 @@ const ROUTES = {
   health: require('./_handlers/health'),
   images: require('./_handlers/images'),
   'livraria-page': require('./_handlers/livraria-page'),
+  mercadolivre: require('./_handlers/mercadolivre'),
   mercadopago: require('./_handlers/mercadopago'),
   news: require('./_handlers/news'),
   orders: require('./_handlers/orders'),
@@ -57,6 +58,10 @@ module.exports = async function handler(req, res) {
     }
     // /api/mercadopago/oauth/callback, /api/mercadopago/checkout, /api/mercadopago/webhook
     if (name === 'mercadopago' && segments.length > 1 && !req.query.action) {
+      req.query.action = segments.slice(1).join('/');
+    }
+    // /api/mercadolivre/oauth/start, /api/mercadolivre/oauth/callback, /status, /disconnect
+    if (name === 'mercadolivre' && segments.length > 1 && !req.query.action) {
       req.query.action = segments.slice(1).join('/');
     }
   }

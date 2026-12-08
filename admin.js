@@ -379,6 +379,33 @@
     updateHoursWarning();
     if (!healthTimer) healthTimer = setInterval(checkHealth, 30000);
     if (!hoursTimer) hoursTimer = setInterval(updateHoursWarning, 60000);
+
+    // Retorno do OAuth do Mercado Livre (/api/mercadolivre/oauth/callback).
+    try {
+      const params = new URLSearchParams(window.location.search || '');
+      const ml = params.get('ml');
+      if (ml) {
+        const reason = params.get('reason') || '';
+        if (ml === 'connected') {
+          showTab('catalog');
+          showAlert('Conta do Mercado Livre conectada. Já pode importar anúncios.', 'success');
+        } else {
+          const messages = {
+            not_configured: 'Configure MERCADOLIVRE_CLIENT_ID e MERCADOLIVRE_CLIENT_SECRET na Vercel com a aplicação do Mercado Livre.',
+            same_as_mp: 'As credenciais informadas são do Mercado Pago. Use uma aplicação do Mercado Livre separada.',
+            session: 'Sua sessão expirou durante a autorização. Entre novamente e tente conectar.',
+            state: 'A autorização expirou ou o retorno não corresponde. Tente conectar novamente.',
+            denied: 'A autorização foi cancelada no Mercado Livre.',
+            permission: 'O Mercado Livre não autorizou a leitura de anúncios. Verifique as permissões da aplicação.',
+            reconnect: 'A conexão precisa ser refeita. Clique em Conectar Mercado Livre.',
+            code: 'O Mercado Livre não retornou o código de autorização. Tente novamente.',
+          };
+          showTab('catalog');
+          showAlert(messages[reason] || 'Não foi possível conectar a conta do Mercado Livre. Tente novamente.', 'error');
+        }
+        window.history.replaceState(null, '', '/admin');
+      }
+    } catch { /* ignore */ }
   }
 
   /* ---------------- Monitor do banco ---------------- */
@@ -710,7 +737,7 @@
     if (isOverview) renderDashboard();
     if (isFinance) { renderFinance(); renderExpenses(); }
     if (isContacts) { if (!clientsLoaded) loadClients(); else { renderContacts(); renderDashboard(); } }
-    if (isCatalog) loadCatalogAdmin();
+    if (isCatalog) { loadCatalogAdmin(); loadMercadoLivreStatus(); }
     if (isLibrary) { loadCatalogAdmin(); }
     if (isMercadopago) loadMercadoPago();
     if (isNews) loadNewsAdmin();
@@ -2482,6 +2509,89 @@
     window.dispatchEvent(new CustomEvent('koura-library-refresh'));
   }
 
+  /* ---------------- Mercado Livre (OAuth do importador) ---------------- */
+
+  let mlConnection = null;
+
+  async function loadMercadoLivreStatus() {
+    const card = document.getElementById('mlConnectCard');
+    if (!card) return;
+    const statusEl = document.getElementById('mlConnectStatus');
+    const connectBtn = document.getElementById('mlConnectBtn');
+    const disconnectBtn = document.getElementById('mlDisconnectBtn');
+    const refreshBtn = document.getElementById('mlRefreshBtn');
+    try {
+      const data = await api('/api/mercadolivre/status');
+      const c = data.connection || {};
+      mlConnection = c;
+      card.classList.toggle('is-connected', Boolean(c.connected));
+      card.classList.toggle('is-error', c.needsReconnect === true);
+      if (statusEl) {
+        if (c.connected) {
+          const who = c.nickname || c.email || c.mlUserId || 'conta conectada';
+          const exp = c.expiresAt ? ` · token até ${new Date(c.expiresAt).toLocaleString('pt-BR')}` : '';
+          statusEl.textContent = `Conectado como ${who}${exp}. A renovação do token é automática.`;
+        } else if (c.needsReconnect) {
+          statusEl.textContent = c.lastError || 'A conexão expirou. Reconecte a conta do Mercado Livre.';
+        } else if (!c.configured) {
+          statusEl.textContent = 'Aguardando as credenciais da aplicação do Mercado Livre na Vercel. Depois clique em Conectar.';
+        } else {
+          statusEl.textContent = 'Nenhuma conta conectada. Clique em Conectar Mercado Livre para autorizar.';
+        }
+      }
+      const write = canCap('catalog:write');
+      if (connectBtn) connectBtn.hidden = !write || !c.configured || (c.connected && !c.needsReconnect);
+      if (disconnectBtn) disconnectBtn.hidden = !write || !c.connected;
+      if (refreshBtn) refreshBtn.hidden = !write || !c.connected || c.needsReconnect === true;
+    } catch (err) {
+      card.classList.add('is-error');
+      if (statusEl) statusEl.textContent = 'Não foi possível verificar a conexão: ' + err.message;
+      [connectBtn, disconnectBtn, refreshBtn].forEach((btn) => { if (btn) btn.hidden = true; });
+    }
+  }
+
+  async function connectMercadoLivre() {
+    const btn = document.getElementById('mlConnectBtn');
+    if (btn) btn.disabled = true;
+    try {
+      const data = await api('/api/mercadolivre/oauth/start');
+      if (!data.url) throw new Error('O Mercado Livre não retornou a URL de autorização.');
+      window.location.assign(data.url);
+    } catch (err) {
+      showAlert(err.message, 'error');
+      if (btn) btn.disabled = false;
+    }
+  }
+
+  async function disconnectMercadoLivre() {
+    if (!window.confirm('Desconectar a conta do Mercado Livre? O importador ficará indisponível até reconectar.')) return;
+    const btn = document.getElementById('mlDisconnectBtn');
+    if (btn) btn.disabled = true;
+    try {
+      await api('/api/mercadolivre/disconnect', { method: 'POST', body: '{}' });
+      showAlert('Conta do Mercado Livre desconectada.', 'success');
+      await loadMercadoLivreStatus();
+    } catch (err) {
+      showAlert(err.message, 'error');
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+
+  async function refreshMercadoLivre() {
+    const btn = document.getElementById('mlRefreshBtn');
+    if (btn) btn.disabled = true;
+    try {
+      await api('/api/mercadolivre/refresh', { method: 'POST', body: '{}' });
+      showAlert('Token do Mercado Livre renovado.', 'success');
+      await loadMercadoLivreStatus();
+    } catch (err) {
+      showAlert(err.message, 'error');
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+
   function mergedCatalog() {
     // O GET /api/catalog do admin já devolve base + overrides normalizados.
     if (catalogSnapshot.length) {
@@ -2608,6 +2718,14 @@
     if (pickup) pickup.checked = true;
     const status = document.getElementById('mlImportStatus');
     if (status) status.textContent = '';
+    const hint = document.getElementById('mlImportConnectHint');
+    if (hint) {
+      const notConnected = mlConnection && mlConnection.connected !== true;
+      hint.hidden = !notConnected;
+      if (notConnected) {
+        hint.innerHTML = 'A conta do Mercado Livre ainda não está conectada. Feche esta janela e clique em <b>Conectar Mercado Livre</b> no card acima.';
+      }
+    }
     if (typeof dialog.showModal === 'function') dialog.showModal();
     else dialog.setAttribute('open', '');
     const input = document.getElementById('mlImportUrl');
@@ -3735,7 +3853,13 @@
       else if (dialog) dialog.removeAttribute('open');
     }));
     const refreshCatalog = document.getElementById('refreshCatalogBtn');
-    if (refreshCatalog) refreshCatalog.addEventListener('click', loadCatalogAdmin);
+    if (refreshCatalog) refreshCatalog.addEventListener('click', () => { loadCatalogAdmin(); loadMercadoLivreStatus(); });
+    const mlConnectBtn = document.getElementById('mlConnectBtn');
+    if (mlConnectBtn) mlConnectBtn.addEventListener('click', connectMercadoLivre);
+    const mlDisconnectBtn = document.getElementById('mlDisconnectBtn');
+    if (mlDisconnectBtn) mlDisconnectBtn.addEventListener('click', disconnectMercadoLivre);
+    const mlRefreshBtn = document.getElementById('mlRefreshBtn');
+    if (mlRefreshBtn) mlRefreshBtn.addEventListener('click', refreshMercadoLivre);
 
     /* ---------- Livraria: ativação e resumo ---------- */
     const libraryEnabled = document.getElementById('libraryEnabled');

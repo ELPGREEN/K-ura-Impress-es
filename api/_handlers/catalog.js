@@ -272,19 +272,30 @@ async function mlFetchJson(path, { retry = true } = {}) {
       },
       signal: controller.signal,
     });
-    if ((res.status === 401 || res.status === 403) && retry && auth.source !== 'env') {
-      // Token de aplicativo pode ter sido revogado/expirado antes do TTL.
-      await ml.invalidateToken();
-      clearTimeout(timer);
-      return mlFetchJson(path, { retry: false });
+    if ((res.status === 401 || res.status === 403) && retry) {
+      try {
+        if (auth.source === 'oauth') {
+          await ml.refreshOAuthToken();
+          clearTimeout(timer);
+          return mlFetchJson(path, { retry: false });
+        }
+        if (auth.source === 'client_credentials') {
+          // Token de aplicativo pode ter sido revogado/expirado antes do TTL.
+          await ml.invalidateToken();
+          clearTimeout(timer);
+          return mlFetchJson(path, { retry: false });
+        }
+      } catch {
+        /* mantém o erro original abaixo */
+      }
     }
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
       const err = new Error(
         res.status === 401
-          ? 'A API do Mercado Livre recusou o token (401). Confira MERCADOLIVRE_CLIENT_ID e MERCADOLIVRE_CLIENT_SECRET na Vercel (ou, opcionalmente, MERCADOLIVRE_ACCESS_TOKEN).'
+          ? 'A conexão com o Mercado Livre expirou ou não foi autorizada. Reconecte a conta em Admin → Catálogo → Mercado Livre.'
           : res.status === 403
-            ? 'O Mercado Livre bloqueou a leitura do anúncio (403 PolicyAgent). Use uma aplicação do Mercado Livre separada da aplicação do Mercado Pago e habilite a permissão funcional "Publicação e sincronização" com escopo de leitura. Se o bloqueio continuar, autorize a aplicação via OAuth e use MERCADOLIVRE_ACCESS_TOKEN.'
+            ? 'O Mercado Livre bloqueou a leitura do anúncio (403 PolicyAgent). Verifique se a aplicação do Mercado Livre está aprovada e se a permissão funcional "Publicação e sincronização" (leitura) está habilitada. Depois reconecte a conta em Admin → Catálogo → Mercado Livre.'
             : res.status === 404
               ? 'Anúncio não encontrado no Mercado Livre.'
               : res.status === 429

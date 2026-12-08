@@ -203,7 +203,7 @@ def main():
             "<b>Arquivar</b> preserva o histórico.",
             "<b>Importar do Mercado Livre</b>: cole o link/ID MLB... e o sistema cria um <b>rascunho inativo</b> com custo, margem, preço sugerido .90, prazo, estoque e galeria de fotos. Revise e publique manualmente.",
             "O custo do fornecedor fica visível apenas no admin e é lançado em <b>Gastos &amp; Lucro</b> quando o pedido é pago; ajuste o valor para o custo real se necessário.",
-            "Leitura do Mercado Livre via <b>MERCADOLIVRE_CLIENT_ID</b>/<b>MERCADOLIVRE_CLIENT_SECRET</b> (client_credentials), com token em cache no Redis e renovação automática. O token manual continua opcional.",
+            "Leitura do Mercado Livre via <b>OAuth da conta</b>: em <b>Catálogo → Mercado Livre → Conectar Mercado Livre</b>, autorize uma vez e o token é renovado automaticamente. A aplicação ML precisa estar aprovada e com a permissão <b>Publicação e sincronização (leitura)</b>.",
             "Na loja, o cliente vê galeria, escolhe quantidade (respeitando estoque), paga online (cartão/Pix) ou direto na loja. O servidor recalcula preço × quantidade.",
             "No pedido, o bloco <b>Compra de Fornecedor (Bastidores)</b> controla status do repasse, pedido no fornecedor, custo real (reflete em Gastos &amp; Lucro) e rastreio (aparece no /conta).",
         ],
