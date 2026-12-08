@@ -796,20 +796,30 @@ module.exports = async function handler(req, res) {
         if (body.paymentMethod === undefined && pay.method) order.paymentMethod = pay.method;
 
         if (pay.status === 'paid' || pay.status === 'partial') {
-          const totalPaid = round2((Number(order.serviceValue) || 0) + (Number(order.officialFee) || 0));
+          const orderTotalValue = order.finalPrice != null
+            ? Number(order.finalPrice) || 0
+            : (order.serviceValue != null || order.officialFee != null)
+              ? (Number(order.serviceValue) || 0) + (Number(order.officialFee) || 0)
+              : calcTotal(order.items || []);
+          const previousPaid = Number(order.paidAmount) || 0;
+          const informed = Number(body.paidAmount != null && body.paidAmount !== '' ? body.paidAmount : previousPaid);
           const amount = pay.status === 'paid'
-            ? totalPaid
-            : Number(body.paidAmount != null && body.paidAmount !== '' ? body.paidAmount : (order.paidAmount || 0));
+            ? Math.max(0, round2(orderTotalValue - previousPaid))
+            : Math.max(0, round2((Number.isFinite(informed) ? informed : previousPaid) - previousPaid));
           order.payments = Array.isArray(order.payments) ? order.payments : [];
-          order.payments.push({
-            at: nowIso(),
-            amount: Number.isFinite(amount) ? round2(amount) : 0,
-            method: order.paymentMethod || '',
-            status: pay.status,
-          });
+          if (amount > 0) {
+            order.payments.push({
+              at: nowIso(),
+              amount: round2(amount),
+              method: order.paymentMethod || '',
+              status: pay.status,
+            });
+          }
           if (order.payments.length > 50) order.payments = order.payments.slice(-50);
           order.paidAt = nowIso();
-          order.paidAmount = round2(amount);
+          order.paidAmount = pay.status === 'paid'
+            ? Math.max(previousPaid, round2(orderTotalValue))
+            : Math.min(orderTotalValue, round2(previousPaid + amount));
         } else {
           order.paidAt = null;
           order.paidAmount = null;
