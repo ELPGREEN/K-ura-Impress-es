@@ -268,8 +268,8 @@
     "sku": "LIV-011",
     "localizacao": "",
     "capa": "biblioteca/capas/livro-como-se-tornar-sobrenatural.jpg",
-    "capaUrl": "",
-    "capaFonte": "",
+    "capaUrl": "https://covers.openlibrary.org/b/id/12370270-L.jpg",
+    "capaFonte": "Open Library",
     "descricao": "Exemplar físico de “Como se Tornar Sobrenatural”. Consulte condição, disponibilidade e valor pelo WhatsApp.",
     "ativo": true,
     "destaque": false
@@ -668,8 +668,8 @@
     "sku": "LIV-027",
     "localizacao": "",
     "capa": "biblioteca/capas/livro-nacao-dopamina.jpg",
-    "capaUrl": "",
-    "capaFonte": "",
+    "capaUrl": "https://covers.openlibrary.org/b/isbn/9786586551716-L.jpg",
+    "capaFonte": "Open Library ISBN",
     "descricao": "Exemplar físico de “Nação Dopamina”. Consulte condição, disponibilidade e valor pelo WhatsApp.",
     "ativo": true,
     "destaque": true

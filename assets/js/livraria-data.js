@@ -387,7 +387,7 @@ window.LIVRARIA_BOOKS = [
     "price": null,
     "unit": "por exemplar",
     "icon": "book",
-    "image": "biblioteca/capas/livro-como-se-tornar-sobrenatural.jpg",
+    "image": "https://covers.openlibrary.org/b/id/12370270-L.jpg",
     "imageFallback": "biblioteca/capas/livro-como-se-tornar-sobrenatural.jpg",
     "details": [
       "Autor: Joe Dispenza",
@@ -905,7 +905,7 @@ window.LIVRARIA_BOOKS = [
     "price": null,
     "unit": "por exemplar",
     "icon": "book",
-    "image": "biblioteca/capas/livro-nacao-dopamina.jpg",
+    "image": "https://covers.openlibrary.org/b/isbn/9786586551716-L.jpg",
     "imageFallback": "biblioteca/capas/livro-nacao-dopamina.jpg",
     "details": [
       "Autor: Anna Lembke",
