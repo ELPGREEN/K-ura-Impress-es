@@ -233,6 +233,7 @@ async function disconnect(req, res) {
   const body = await readJsonBody(req);
   const sellerId = store.cleanSellerId(body.sellerId) || store.defaultSellerId();
   const removed = await store.deleteConnection(sellerId);
+  const envFallback = Boolean(String(process.env.MP_ACCESS_TOKEN || '').trim());
   await recordAudit(req, {
     actor: 'staff',
     actorEmail: staff.email,
@@ -241,7 +242,7 @@ async function disconnect(req, res) {
     entityId: sellerId,
     summary: removed ? 'Conta do Mercado Pago desconectada.' : 'Desconexão solicitada, mas não havia conexão salva.',
   });
-  return sendJson(res, 200, { ok: true, removed });
+  return sendJson(res, 200, { ok: true, removed, envFallback: !removed && envFallback });
 }
 
 async function publicConfig(req, res) {

@@ -62,6 +62,7 @@ function decryptRecord(record) {
     connectedBy: String(record.connectedBy || ''),
     needsReconnect: record.needsReconnect === true,
     lastError: String(record.lastError || ''),
+    source: String(record.source || 'oauth'),
     accessToken: '',
     refreshToken: '',
   };
@@ -74,6 +75,30 @@ function decryptRecord(record) {
     console.error('mp decrypt error', err && err.message);
   }
   return base;
+}
+
+// Token estático opcional (somente para testes/legado). OAuth é o caminho oficial;
+// quando existe conexão salva, ela sempre tem prioridade sobre o token de ambiente.
+function envConnection() {
+  const token = String(process.env.MP_ACCESS_TOKEN || '').trim();
+  if (!token) return null;
+  return {
+    sellerId: 'env',
+    mpUserId: String(process.env.MP_USER_ID || '').trim(),
+    publicKey: String(process.env.MP_PUBLIC_KEY || '').trim(),
+    scope: 'env',
+    tokenType: 'bearer',
+    expiresAt: '',
+    liveMode: String(process.env.MP_LIVE_MODE || '').toLowerCase() === 'true',
+    connectedAt: '',
+    updatedAt: '',
+    connectedBy: 'env',
+    needsReconnect: false,
+    lastError: '',
+    source: 'env',
+    accessToken: token,
+    refreshToken: '',
+  };
 }
 
 function needsRefresh(connection) {
@@ -101,7 +126,7 @@ function publicStatus(record) {
     };
   }
   return {
-    connected: Boolean(record.accessTokenEnc) && record.needsReconnect !== true,
+    connected: Boolean(record.accessTokenEnc || record.source === 'env') && record.needsReconnect !== true,
     sellerId: record.sellerId || '',
     mpUserId: String(record.mpUserId || ''),
     publicKey: String(record.publicKey || ''),
@@ -113,6 +138,7 @@ function publicStatus(record) {
     connectedBy: String(record.connectedBy || ''),
     needsReconnect: record.needsReconnect === true,
     lastError: String(record.lastError || ''),
+    source: String(record.source || 'oauth'),
   };
 }
 
@@ -153,6 +179,7 @@ async function saveConnection(sellerId, tokenData, meta = {}) {
     connectedBy: String(meta.connectedBy || (previous && previous.connectedBy) || ''),
     needsReconnect: false,
     lastError: '',
+    source: 'oauth',
   };
 
   await redisCommand(['SET', SELLER_PREFIX + id, JSON.stringify(record)]);
@@ -250,7 +277,7 @@ async function getConnection(sellerId, options = {}) {
   const id = cleanSellerId(sellerId);
   if (!id) throw new Error('Vendedor inválido.');
 
-  const connection = decryptRecord(await readRecord(id));
+  const connection = decryptRecord(await readRecord(id)) || envConnection();
   if (!connection) return null;
   if (connection.needsReconnect || !connection.accessToken) {
     const error = new Error(connection.lastError || 'Reconecte a conta do Mercado Pago.');
@@ -267,7 +294,9 @@ async function getConnection(sellerId, options = {}) {
 
 async function peekConnection(sellerId) {
   const record = await readRecord(sellerId);
-  return record ? publicStatus(record) : null;
+  if (record) return publicStatus(record);
+  const fallback = envConnection();
+  return fallback ? publicStatus(fallback) : null;
 }
 
 async function deleteConnection(sellerId) {

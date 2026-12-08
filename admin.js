@@ -4256,7 +4256,7 @@
       const details = document.getElementById('mpConnectionDetails');
       if (details) {
         details.textContent = connected
-          ? `Conta Mercado Pago ${connection.mpUserId || '—'} · conectada em ${mpDate(connection.connectedAt)} · token expira em ${mpDate(connection.expiresAt)}${connection.connectedBy ? ' · por ' + connection.connectedBy : ''}`
+          ? `Conta Mercado Pago ${connection.mpUserId || '—'}${connection.source === 'env' ? ' · token de ambiente (OAuth pendente, sem renovação automática)' : ` · conectada em ${mpDate(connection.connectedAt)} · token expira em ${mpDate(connection.expiresAt)}`}${connection.connectedBy ? ' · por ' + connection.connectedBy : ''}`
           : (connection.lastError || 'Conecte a conta do vendedor para habilitar o pagamento online.');
       }
       const connectBtn = document.getElementById('mpConnectBtn');
@@ -4308,9 +4308,14 @@
     const btn = document.getElementById('mpDisconnectBtn');
     if (btn) btn.disabled = true;
     try {
-      await api('/api/mercadopago/oauth/disconnect', { method: 'POST', body: JSON.stringify({}) });
+      const data = await api('/api/mercadopago/oauth/disconnect', { method: 'POST', body: JSON.stringify({}) });
       await loadMercadoPago();
-      showAlert('Conta do Mercado Pago desconectada.', 'info');
+      showAlert(
+        data.envFallback
+          ? 'O token de ambiente (MP_ACCESS_TOKEN) continua ativo. Remova essa variável na Vercel para desativar o pagamento online.'
+          : 'Conta do Mercado Pago desconectada.',
+        'info'
+      );
     } catch (err) {
       mpAlert(err.message || 'Não foi possível desconectar.', 'error');
     } finally {
