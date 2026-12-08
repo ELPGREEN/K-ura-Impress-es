@@ -2420,8 +2420,10 @@
     return base ? { ...base, base: true, active: true } : null;
   }
 
-  function openCatalogDialog(id) {
-    const item = id ? catalogItemById(id) : null;
+  function openCatalogDialog(idOrItem) {
+    const item = idOrItem && typeof idOrItem === "object"
+      ? idOrItem
+      : (idOrItem ? catalogItemById(idOrItem) : null);
     const dialog = document.getElementById('catalogDialog');
     const content = document.getElementById('catalogContent');
     if (!dialog || !content) return;
