@@ -189,7 +189,9 @@ def main() -> None:
         active = yes(row.get("ativo", "sim"))
         featured = yes(row.get("destaque"))
         pages = integer(row.get("paginas"))
-        cover_path = str(row.get("capa") or "").strip() or f"biblioteca/capas/{book_id}.jpg"
+        cover_path = str(row.get("capa") or "").strip()
+        if not cover_path and active:
+            cover_path = f"biblioteca/capas/{book_id}.jpg"
         cover_url = str(row.get("capa_url") or "").strip()
         cover_source = str(row.get("capa_fonte") or "").strip()
 
@@ -231,9 +233,10 @@ def main() -> None:
         if book["sku"]:
             details.append(f"SKU: {book['sku']}")
 
-        services.append(
-            {
-                "id": book_id,
+        if active:
+            services.append(
+                {
+                    "id": book_id,
                 "name": title,
                 "short": f"{author} · {category['name']}",
                 "desc": book["descricao"],
@@ -262,6 +265,10 @@ def main() -> None:
         )
 
     for book in books:
+        if not book.get("ativo"):
+            continue
+        if not book.get("capa"):
+            continue
         path = ROOT / book["capa"]
         if args.force or not path.exists():
             cover(book, by_id[book["categoria"]])
@@ -280,7 +287,7 @@ def main() -> None:
     )
     JS_OUT.write_text(js, encoding="utf-8")
 
-    print(f"biblioteca: {len(books)} livros · {len(categories)} categorias")
+    print(f"biblioteca: {len(books)} livros · {len(services)} ativos · {len(categories)} categorias")
     print(f"gerado {JSON_OUT.relative_to(ROOT)}")
     print(f"gerado {BASE_OUT.relative_to(ROOT)}")
     print(f"gerado {JS_OUT.relative_to(ROOT)}")

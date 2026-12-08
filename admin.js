@@ -3386,8 +3386,78 @@
     });
     const refreshLibrary = document.getElementById('refreshLibraryBtn');
     if (refreshLibrary) refreshLibrary.addEventListener('click', loadLibraryAdmin);
+    const libraryRefBox = document.getElementById('libraryRefBox');
+    const libraryRefSearch = document.getElementById('libraryRefSearch');
+    const libraryRefList = document.getElementById('libraryRefList');
+    const libraryRefCount = document.getElementById('libraryRefCount');
+    let libraryRefData = null;
+    const renderLibraryRefs = () => {
+      if (!libraryRefList || !libraryRefData) return;
+      const term = String(libraryRefSearch && libraryRefSearch.value || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+      const filtered = libraryRefData.filter((item) => {
+        if (!term) return true;
+        const hay = `${item.titulo} ${item.autor} ${item.categoria} ${item.pasta}`.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        return hay.includes(term);
+      });
+      if (libraryRefCount) libraryRefCount.textContent = `(${libraryRefData.length})`;
+      if (!filtered.length) {
+        libraryRefList.innerHTML = '<p class="account-muted">Nenhuma referência encontrada.</p>';
+        return;
+      }
+      const visible = filtered.slice(0, 200);
+      libraryRefList.innerHTML = visible.map((item) => `
+        <article class="library-admin__row library-admin__row--ref">
+          <div class="library-admin__info">
+            <strong>${escapeHtml(item.titulo)}</strong>
+            <span>${escapeHtml(item.autor)} · ${escapeHtml(item.categoria)}</span>
+            <small>${escapeHtml(item.pasta)} · ${escapeHtml(item.formato)}</small>
+          </div>
+          <button type="button" class="btn btn--ghost btn--xs js-library-ref-create" data-id="${escapeHtml(item.id)}">Cadastrar na livraria</button>
+        </article>`).join("") + (filtered.length > visible.length ? `<p class="account-muted">Mostrando ${visible.length} de ${filtered.length}. Refine a busca.</p>` : "");
+    };
+    const loadLibraryRefs = async () => {
+      if (libraryRefData) { renderLibraryRefs(); return; }
+      try {
+        const res = await fetch('/biblioteca/referencias-catalogo.json', { cache: 'force-cache' });
+        if (!res.ok) throw new Error('Falha ao carregar referências.');
+        libraryRefData = await res.json();
+        renderLibraryRefs();
+      } catch (err) {
+        if (libraryRefList) libraryRefList.innerHTML = `<p class="account-muted">${escapeHtml(err.message)}</p>`;
+      }
+    };
+    if (libraryRefSearch) libraryRefSearch.addEventListener('input', renderLibraryRefs);
+    if (libraryRefBox) libraryRefBox.addEventListener('toggle', () => { if (libraryRefBox.open) loadLibraryRefs(); });
+    if (libraryRefList) libraryRefList.addEventListener('click', (event) => {
+      const button = event.target.closest('.js-library-ref-create');
+      if (!button) return;
+      const id = button.getAttribute('data-id');
+      const ref = (libraryRefData || []).find((item) => item.id === id);
+      if (!ref) return;
+      openCatalogDialog({
+        name: ref.titulo,
+        category: 'livros',
+        price: null,
+        unit: 'por exemplar',
+        icon: 'book',
+        short: ref.autor,
+        desc: 'Livro físico do acervo de referência. Confirme condição, disponibilidade e preço.',
+        details: [`Referência: ${ref.pasta}`],
+        image: 'biblioteca/capas/sem-capa.jpg',
+        imageFallback: 'biblioteca/capas/sem-capa.jpg',
+        book: true,
+        author: ref.autor,
+        stock: 0,
+        condition: 'a-confirmar',
+        active: false,
+        hidden: false,
+        archived: false,
+        base: false,
+      });
+    });
     const libraryTab = document.getElementById('tabBtnLibrary');
     if (libraryTab) libraryTab.addEventListener('click', loadLibraryAdmin);
+    if (libraryTab) libraryTab.addEventListener('click', loadLibraryRefs);
     if (librarySearch) librarySearch.addEventListener('input', renderLibraryBooks);
     if (libraryBookList) libraryBookList.addEventListener('click', (event) => {
       const button = event.target.closest('.js-library-edit');
