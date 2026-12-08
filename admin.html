@@ -1476,7 +1476,7 @@
 
               <p><b>Segurança:</b> custo do fornecedor, margem, ID MLB, link original e descrição bruta ficam visíveis apenas no <b>/admin</b>. O catálogo público remove esses campos. O token OAuth do Mercado Pago é exclusivo para pagamentos; o importador do Mercado Livre é separado.</p>
 
-              <p><b>API do Mercado Livre:</b> se aparecer erro <b>401/403</b> ou “exigiu autenticação”, configure <code>MERCADOLIVRE_CLIENT_ID</code> e <code>MERCADOLIVRE_CLIENT_SECRET</code> na Vercel. O token de leitura é cacheado em <code>koura:ml:app_token</code> e renovado automaticamente (margem de 5 min). <code>MERCADOLIVRE_ACCESS_TOKEN</code> continua opcional para token manual de curta duração.</p>
+              <p><b>API do Mercado Livre:</b> o token de leitura usa <code>MERCADOLIVRE_CLIENT_ID</code>/<code>MERCADOLIVRE_CLIENT_SECRET</code>, fica em cache em <code>koura:ml:app_token</code> e é renovado automaticamente (margem de 5 min). <code>MERCADOLIVRE_ACCESS_TOKEN</code> continua opcional. Se aparecer <b>403 PolicyAgent</b>, a aplicação precisa ser <b>do Mercado Livre</b> (separada da do Mercado Pago) e ter a permissão funcional <b>“Publicação e sincronização”</b> com escopo de leitura; se o bloqueio continuar, autorize a aplicação via OAuth.</p>
             </div>
 
             <div class="help-guide" id="helpGuideCatalogo" data-help-guide-panel="catalogo" data-help-keywords="catalogo produto preco tabela destaque imagem upload foto" hidden>

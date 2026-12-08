@@ -281,13 +281,15 @@ async function mlFetchJson(path, { retry = true } = {}) {
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
       const err = new Error(
-        res.status === 401 || res.status === 403
-          ? 'A API do Mercado Livre exigiu autenticação. Configure MERCADOLIVRE_CLIENT_ID e MERCADOLIVRE_CLIENT_SECRET na Vercel (ou, opcionalmente, MERCADOLIVRE_ACCESS_TOKEN).'
-          : res.status === 404
-            ? 'Anúncio não encontrado no Mercado Livre.'
-            : res.status === 429
-              ? 'Limite de consultas do Mercado Livre. Tente novamente em instantes.'
-              : (data && (data.message || data.error)) || `Mercado Livre respondeu ${res.status}.`
+        res.status === 401
+          ? 'A API do Mercado Livre recusou o token (401). Confira MERCADOLIVRE_CLIENT_ID e MERCADOLIVRE_CLIENT_SECRET na Vercel (ou, opcionalmente, MERCADOLIVRE_ACCESS_TOKEN).'
+          : res.status === 403
+            ? 'O Mercado Livre bloqueou a leitura do anúncio (403 PolicyAgent). Use uma aplicação do Mercado Livre separada da aplicação do Mercado Pago e habilite a permissão funcional "Publicação e sincronização" com escopo de leitura. Se o bloqueio continuar, autorize a aplicação via OAuth e use MERCADOLIVRE_ACCESS_TOKEN.'
+            : res.status === 404
+              ? 'Anúncio não encontrado no Mercado Livre.'
+              : res.status === 429
+                ? 'Limite de consultas do Mercado Livre. Tente novamente em instantes.'
+                : (data && (data.message || data.error)) || `Mercado Livre respondeu ${res.status}.`
       );
       err.status = res.status;
       throw err;
