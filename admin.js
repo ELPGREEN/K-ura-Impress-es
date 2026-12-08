@@ -1256,7 +1256,7 @@
             ${canMpCharge ? `<button type="button" class="btn btn--primary btn--xs js-mp-charge" data-protocol="${escapeHtml(order.protocol)}">Cobrar no Mercado Pago</button>` : ''}
             <button type="button" class="btn btn--ghost btn--xs js-edit-order" data-protocol="${escapeHtml(order.protocol)}" ${ordersWrite ? '' : 'hidden'}>Editar</button>
             <button type="button" class="btn btn--ghost btn--xs js-archive" data-protocol="${escapeHtml(order.protocol)}" data-archived="${order.archived ? '1' : '0'}" data-group="${paymentGroupOf(order)}" ${ordersWrite ? '' : 'hidden'}>${order.archived ? 'Desarquivar' : 'Arquivar'}</button>
-            <label class="checkout-check admin-auto-charge"><input type="checkbox" class="js-auto-charge" /> Cobrar ao salvar</label>
+            ${finWrite ? `<label class="checkout-check admin-auto-charge"><input type="checkbox" class="js-auto-charge" /> Cobrar ao salvar</label>` : ''}
             <button type="button" class="btn btn--primary btn--xs js-save-finance" data-protocol="${escapeHtml(order.protocol)}" ${finWrite ? '' : 'hidden'}>Salvar valores</button>
           </div>
         </div>
