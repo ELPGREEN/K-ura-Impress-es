@@ -23,6 +23,9 @@
   let catalogOverrides = [];
   let catalogSnapshot = [];
   let catalogFilter = 'all';
+  let catalogCategory = 'all';
+  let catalogQuery = '';
+  let catalogLimit = 60;
   let newsData = { banner: null, items: [] };
   let registeredCustomers = [];
   let clientsLoaded = false;
@@ -2359,13 +2362,32 @@
     await loadCatalogAdmin();
   }
 
+  function renderCatalogCategoryFilters(items) {
+    const wrap = document.getElementById('catalogCategoryFilters');
+    if (!wrap) return;
+    const categories = (window.CATEGORIES || []).filter((c) => c.id !== 'livros');
+    const counts = new Map();
+    items.forEach((item) => counts.set(item.category, (counts.get(item.category) || 0) + 1));
+    const options = [{ id: 'all', name: 'Todos', count: items.length }].concat(
+      categories.map((c) => ({ id: c.id, name: c.name, count: counts.get(c.id) || 0 })).filter((c) => c.count > 0)
+    );
+    wrap.innerHTML = options.map((c) => `<button type="button" class="admin-scope${catalogCategory === c.id ? ' is-active' : ''}" data-catalog-category="${escapeHtml(c.id)}">${escapeHtml(c.name)} <span>${c.count}</span></button>`).join('');
+  }
+
   function renderCatalogAdmin() {
     const wrap = document.getElementById('catalogList');
     if (!wrap) return;
     const allItems = mergedCatalog().filter((s) => s.book !== true);
     setNavBadge('navBadgeCatalog', allItems.filter((s) => catalogStatus(s) === 'active').length);
+    renderCatalogCategoryFilters(allItems);
+    const term = String(catalogQuery || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
     const items = allItems.filter((s) => {
       const status = catalogStatus(s);
+      if (catalogCategory !== 'all' && s.category !== catalogCategory) return false;
+      if (term) {
+        const hay = `${s.name} ${s.id} ${s.short || ''} ${s.desc || ''}`.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        if (!hay.includes(term)) return false;
+      }
       if (catalogFilter === 'archived') return status === 'archived';
       if (status === 'archived') return false;
       if (catalogFilter === 'featured') return s.featured === true;
@@ -2375,13 +2397,16 @@
     });
     if (!items.length) {
       wrap.innerHTML = '<p class="account-muted">Nenhum item neste filtro.</p>';
+      const more = document.getElementById('catalogMore');
+      if (more) more.hidden = true;
       return;
     }
     const catLabel = (id) => {
       const c = (window.CATEGORIES || []).find((x) => x.id === id);
       return c ? c.name : id;
     };
-    wrap.innerHTML = items.map((s) => {
+    const visible = items.slice(0, catalogLimit);
+    wrap.innerHTML = visible.map((s) => {
       const hasOverride = catalogOverrides.some((o) => o.id === s.id);
       const status = catalogStatus(s);
       const hidden = status === 'hidden';
@@ -2409,7 +2434,9 @@
             : `<button type="button" class="btn btn--ghost btn--xs js-catalog-remove" data-id="${escapeHtml(s.id)}" data-base="0">Apagar</button>`}
         </div>
       </article>`;
-    }).join('');
+    }).join('') + (items.length > visible.length ? `<p class="account-muted">Mostrando ${visible.length} de ${items.length}. Use a busca ou categoria para refinar.</p>` : '');
+    const more = document.getElementById('catalogMore');
+    if (more) more.hidden = items.length <= visible.length;
   }
 
   function catalogItemById(id, { includeBase = true } = {}) {
@@ -3278,9 +3305,30 @@
     $$('#catalogFilters [data-catalog-filter]').forEach((b) => {
       b.addEventListener('click', () => {
         catalogFilter = b.getAttribute('data-catalog-filter') || 'all';
+        catalogLimit = 60;
         $$('#catalogFilters [data-catalog-filter]').forEach((x) => x.classList.toggle('is-active', x === b));
         renderCatalogAdmin();
       });
+    });
+
+    const catalogSearch = document.getElementById('catalogSearch');
+    if (catalogSearch) catalogSearch.addEventListener('input', () => {
+      catalogQuery = catalogSearch.value;
+      catalogLimit = 60;
+      renderCatalogAdmin();
+    });
+    const catalogCategoryFilters = document.getElementById('catalogCategoryFilters');
+    if (catalogCategoryFilters) catalogCategoryFilters.addEventListener('click', (event) => {
+      const button = event.target.closest('[data-catalog-category]');
+      if (!button) return;
+      catalogCategory = button.getAttribute('data-catalog-category') || 'all';
+      catalogLimit = 60;
+      renderCatalogAdmin();
+    });
+    const catalogMore = document.getElementById('catalogMore');
+    if (catalogMore) catalogMore.addEventListener('click', () => {
+      catalogLimit += 60;
+      renderCatalogAdmin();
     });
 
     const newCatalog = document.getElementById('newCatalogItem');
@@ -3294,16 +3342,33 @@
     const libraryStats = document.getElementById('libraryStats');
     const libraryBookList = document.getElementById('libraryBookList');
     const librarySearch = document.getElementById('librarySearch');
+    const libraryCategoryFilters = document.getElementById('libraryCategoryFilters');
+    const libraryMore = document.getElementById('libraryMore');
     const navBadgeLibrary = document.getElementById('navBadgeLibrary');
+    let libraryCategory = 'all';
+    let libraryLimit = 60;
     const libraryCategoryName = (id) => {
       const found = (window.LIVRARIA_CATEGORIES || []).find((category) => category.id === id);
       return found ? found.name : (id || 'Livraria');
     };
+    const renderLibraryCategoryFilters = (allBooks) => {
+      if (!libraryCategoryFilters) return;
+      const counts = new Map();
+      allBooks.forEach((book) => counts.set(book.bookCategory, (counts.get(book.bookCategory) || 0) + 1));
+      const options = [{ id: 'all', name: 'Todos', count: allBooks.length }].concat(
+        (window.LIVRARIA_CATEGORIES || [])
+          .map((category) => ({ id: category.id, name: category.name, count: counts.get(category.id) || 0 }))
+          .filter((category) => category.count > 0)
+      );
+      libraryCategoryFilters.innerHTML = options.map((category) => `<button type="button" class="admin-scope${libraryCategory === category.id ? ' is-active' : ''}" data-library-category="${escapeHtml(category.id)}">${escapeHtml(category.name)} <span>${category.count}</span></button>`).join('');
+    };
     const renderLibraryBooks = () => {
       if (!libraryBookList) return;
       const term = String(librarySearch && librarySearch.value || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
-      const books = mergedCatalog()
-        .filter((item) => item.book === true)
+      const allBooks = mergedCatalog().filter((item) => item.book === true);
+      renderLibraryCategoryFilters(allBooks);
+      const books = allBooks
+        .filter((book) => libraryCategory === 'all' || book.bookCategory === libraryCategory)
         .filter((book) => {
           if (!term) return true;
           const hay = `${book.name} ${book.author || ''} ${book.sku || ''} ${libraryCategoryName(book.bookCategory)}`.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -3312,9 +3377,10 @@
         .sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
       if (!books.length) {
         libraryBookList.innerHTML = '<p class="account-muted">Nenhum livro encontrado.</p>';
+        if (libraryMore) libraryMore.hidden = true;
         return;
       }
-      const visible = books.slice(0, 200);
+      const visible = books.slice(0, libraryLimit);
       libraryBookList.innerHTML = visible.map((book) => {
         const price = book.price == null ? 'Sob consulta' : fmtMoney(book.price);
         const condition = book.condition === 'novo' ? 'Novo' : book.condition === 'usado' ? 'Usado' : 'A confirmar';
@@ -3330,7 +3396,8 @@
             <span class="library-admin__condition">${condition}</span>
             <button type="button" class="btn btn--ghost btn--xs js-library-edit" data-id="${escapeHtml(book.id)}">Editar</button>
           </article>`;
-      }).join('') + (books.length > visible.length ? `<p class="account-muted">Mostrando ${visible.length} de ${books.length} livros. Use a busca para refinar.</p>` : '');
+      }).join('') + (books.length > visible.length ? `<p class="account-muted">Mostrando ${visible.length} de ${books.length} livros. Use a busca ou categoria para refinar.</p>` : '');
+      if (libraryMore) libraryMore.hidden = books.length <= visible.length;
     };
     const renderLibraryStats = () => {
       const books = mergedCatalog().filter((item) => item.book === true);
@@ -3391,8 +3458,21 @@
     if (refreshLibrary) refreshLibrary.addEventListener('click', loadLibraryAdmin);
     const libraryTab = document.getElementById('tabBtnLibrary');
     if (libraryTab) libraryTab.addEventListener('click', loadLibraryAdmin);
-    if (libraryTab) libraryTab.addEventListener('click', loadLibraryRefs);
-    if (librarySearch) librarySearch.addEventListener('input', renderLibraryBooks);
+    if (librarySearch) librarySearch.addEventListener('input', () => {
+      libraryLimit = 60;
+      renderLibraryBooks();
+    });
+    if (libraryCategoryFilters) libraryCategoryFilters.addEventListener('click', (event) => {
+      const button = event.target.closest('[data-library-category]');
+      if (!button) return;
+      libraryCategory = button.getAttribute('data-library-category') || 'all';
+      libraryLimit = 60;
+      renderLibraryBooks();
+    });
+    if (libraryMore) libraryMore.addEventListener('click', () => {
+      libraryLimit += 60;
+      renderLibraryBooks();
+    });
     if (libraryBookList) libraryBookList.addEventListener('click', (event) => {
       const button = event.target.closest('.js-library-edit');
       if (!button) return;

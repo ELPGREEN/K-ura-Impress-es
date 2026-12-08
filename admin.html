@@ -6,8 +6,8 @@
   <title>Admin | Kōura Impressões</title>
   <meta name="robots" content="noindex, nofollow" />
   <meta name="theme-color" content="#0e4b45" />
-  <link rel="icon" href="favicon.png?v=20261275" type="image/png" sizes="64x64" />
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261275" />
+  <link rel="icon" href="favicon.png?v=20261276" type="image/png" sizes="64x64" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261276" />
 </head>
 <body class="admin-body">
   <a class="skip-link" href="#admin-main">Ir para o conteúdo principal</a>
@@ -519,6 +519,14 @@
               <button type="button" class="btn btn--ghost btn--sm" id="refreshCatalogBtn">Atualizar</button>
             </div>
           </div>
+          <div class="admin-list-toolbar">
+            <label class="search">
+              <span class="sr-only">Buscar item do catálogo</span>
+              <span data-icon="search"></span>
+              <input type="search" id="catalogSearch" placeholder="Buscar por nome, ID ou descrição…" autocomplete="off" />
+            </label>
+          </div>
+          <div class="admin-scopes admin-category-scopes" id="catalogCategoryFilters" role="group" aria-label="Filtrar catálogo por categoria"></div>
           <div class="admin-scopes" id="catalogFilters" role="group" aria-label="Filtrar catálogo">
             <button type="button" class="admin-scope is-active" data-catalog-filter="all">Todos</button>
             <button type="button" class="admin-scope" data-catalog-filter="active">Ativos</button>
@@ -527,6 +535,7 @@
             <button type="button" class="admin-scope" data-catalog-filter="archived">Arquivados</button>
           </div>
           <div id="catalogList" class="admin-catalog" aria-live="polite"></div>
+          <div class="admin-list-more"><button type="button" class="btn btn--ghost btn--sm" id="catalogMore" hidden>Mostrar mais itens</button></div>
         </div>
 
         <div id="tabLibrary" role="tabpanel" aria-labelledby="tabBtnLibrary" tabindex="0" hidden>
@@ -568,7 +577,9 @@
                 <input type="search" id="librarySearch" placeholder="Buscar por título, autor ou SKU…" autocomplete="off" />
               </label>
             </div>
+            <div class="admin-scopes admin-category-scopes" id="libraryCategoryFilters" role="group" aria-label="Filtrar livros por categoria"></div>
             <div id="libraryBookList" class="library-admin__list" aria-live="polite"></div>
+            <div class="admin-list-more"><button type="button" class="btn btn--ghost btn--sm" id="libraryMore" hidden>Mostrar mais livros</button></div>
           </section>
 
           <section class="account-card">
@@ -1451,11 +1462,11 @@
   <!-- Área de impressão: só o documento sai no PDF -->
   <div id="printRoot" aria-hidden="true"></div>
 
-  <script src="assets/js/config.js?v=20261275"></script>
-  <script src="assets/js/icons.js?v=20261275"></script>
-  <script src="assets/js/livraria-data.js?v=20261275"></script>
-  <script src="assets/js/services.js?v=20261275"></script>
-  <script src="assets/js/calculadora.js?v=20261275"></script>
-  <script src="admin.js?v=20261275"></script>
+  <script src="assets/js/config.js?v=20261276"></script>
+  <script src="assets/js/icons.js?v=20261276"></script>
+  <script src="assets/js/livraria-data.js?v=20261276"></script>
+  <script src="assets/js/services.js?v=20261276"></script>
+  <script src="assets/js/calculadora.js?v=20261276"></script>
+  <script src="admin.js?v=20261276"></script>
 </body>
 </html>
