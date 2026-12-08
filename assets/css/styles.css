@@ -5420,3 +5420,18 @@ body.is-auth-screen .portal-actions { margin-left: auto; }
 @media (max-width: 760px) {
   .help-compare { grid-template-columns: 1fr; }
 }
+
+/* Ofertas Parceiras: aviso em fundo claro (padrão das demais páginas) */
+.affiliate-notice-section { padding: 26px 0 0; }
+.affiliate-notice--light {
+  max-width: none;
+  margin: 0;
+  padding: 14px 16px;
+  border: 1px solid #f0d49a;
+  border-radius: 12px;
+  background: #fff8e8;
+  color: #5e4a1c;
+  font-size: 0.86rem;
+  line-height: 1.55;
+}
+.affiliate-notice--light strong { color: #6b4a12; }

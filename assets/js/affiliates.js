@@ -2,7 +2,6 @@
 (function () {
   "use strict";
 
-  const CFG = window.SITE_CONFIG || {};
   const grid = document.getElementById("affiliateGrid");
   const empty = document.getElementById("affiliateEmpty");
   if (!grid) return;
@@ -17,36 +16,6 @@
   function hydrateIcons() {
     document.querySelectorAll("[data-icon]").forEach((el) => {
       if (typeof window.icon === "function") el.innerHTML = window.icon(el.getAttribute("data-icon"));
-    });
-  }
-
-  function applyConfig() {
-    const phone = String(CFG.whatsapp || "5511995425863").replace(/\D/g, "");
-    const display = CFG.whatsappDisplay || "(11) 99542-5863";
-    document.querySelectorAll("[data-bind='phone']").forEach((el) => { el.textContent = display; });
-    document.querySelectorAll("[data-bind='hours']").forEach((el) => {
-      el.textContent = CFG.hours || "09:00 às 13:00 · somente WhatsApp";
-    });
-    document.querySelectorAll(".js-wa").forEach((el) => {
-      el.setAttribute("href", "https://wa.me/" + phone + "?text=" + encodeURIComponent(CFG.defaultMessage || "Olá! Vim pelo site da Kōura Impressões."));
-    });
-    const year = document.getElementById("year");
-    if (year) year.textContent = String(new Date().getFullYear());
-  }
-
-  function setupMenu() {
-    const toggle = document.getElementById("menuToggle");
-    const nav = document.getElementById("nav");
-    if (!toggle || !nav) return;
-    toggle.addEventListener("click", () => {
-      const open = nav.classList.toggle("is-open");
-      toggle.setAttribute("aria-expanded", open ? "true" : "false");
-    });
-    nav.addEventListener("click", (event) => {
-      if (event.target.closest("a")) {
-        nav.classList.remove("is-open");
-        toggle.setAttribute("aria-expanded", "false");
-      }
     });
   }
 
@@ -80,8 +49,8 @@
           ${item.description ? `<p>${esc(item.description)}</p>` : ""}
           ${item.priceNote ? `<p class="affiliate-card__price">${esc(item.priceNote)}</p>` : ""}
           <div class="affiliate-card__actions">
-            <a class="btn btn--primary btn--sm" ${linkAttrs}>Comprar no Mercado Livre</a>
-            <p class="affiliate-card__partner">Oferta de parceiro. A compra e a entrega são finalizadas no Mercado Livre.</p>
+            <a class="btn btn--primary btn--sm" ${linkAttrs}>Comprar no Parceiro</a>
+            <p class="affiliate-card__partner">Oferta de parceiro Kōura Digital. A compra e a entrega são finalizadas no site do parceiro.</p>
           </div>
         </div>
       </article>`;
@@ -131,6 +100,7 @@
       const data = await res.json();
       const items = Array.isArray(data.items) ? data.items : [];
       grid.innerHTML = items.map(card).join("");
+      hydrateIcons();
       if (empty) empty.hidden = items.length > 0;
     } catch (err) {
       grid.innerHTML = "";
@@ -142,8 +112,6 @@
   }
 
   hydrateIcons();
-  applyConfig();
-  setupMenu();
   setupInteractions();
   load();
 })();
