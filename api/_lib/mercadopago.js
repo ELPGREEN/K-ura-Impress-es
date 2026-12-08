@@ -8,9 +8,37 @@ const DEFAULT_AUTH_BASE = 'https://auth.mercadopago.com.br';
 const DEFAULT_SITE = 'https://kouradigital.com';
 const DEFAULT_SCOPES = 'offline_access read write';
 
+// Nomes oficiais (MERCADOPAGO_*) com aliases legados (MP_*).
+const ENV_ALIASES = {
+  MERCADOPAGO_CLIENT_ID: ['MP_CLIENT_ID'],
+  MERCADOPAGO_CLIENT_SECRET: ['MP_CLIENT_SECRET'],
+  MERCADOPAGO_REDIRECT_URI: ['MP_REDIRECT_URI'],
+  MERCADOPAGO_WEBHOOK_SECRET: ['MP_WEBHOOK_SECRET'],
+  MERCADOPAGO_WEBHOOK_URL: ['MP_WEBHOOK_URL'],
+  MERCADOPAGO_SITE_URL: ['MP_SITE_URL'],
+  MERCADOPAGO_SELLER_ID: ['MP_DEFAULT_SELLER_ID'],
+  MERCADOPAGO_ACCESS_TOKEN: ['MP_ACCESS_TOKEN'],
+  MERCADOPAGO_PUBLIC_KEY: ['MP_PUBLIC_KEY'],
+  MERCADOPAGO_USER_ID: ['MP_USER_ID'],
+  MERCADOPAGO_LIVE_MODE: ['MP_LIVE_MODE'],
+  MERCADOPAGO_ALLOW_TEST_CHECKOUT: ['MP_ALLOW_TEST_CHECKOUT'],
+  MERCADOPAGO_TOKEN_ENCRYPTION_KEY: ['MP_TOKEN_ENCRYPTION_KEY'],
+  MERCADOPAGO_USE_PKCE: ['MP_USE_PKCE'],
+  MERCADOPAGO_PLATFORM_FEE_PERCENTAGE: ['PLATFORM_FEE_PERCENTAGE'],
+};
+
 function env(name, fallback = '') {
-  const value = process.env[name];
-  return value == null || value === '' ? fallback : String(value);
+  const names = [name, ...(ENV_ALIASES[name] || [])];
+  for (const key of names) {
+    const value = process.env[key];
+    if (value != null && value !== '') return String(value);
+  }
+  return fallback;
+}
+
+function allowTestCheckout() {
+  const value = env('MERCADOPAGO_ALLOW_TEST_CHECKOUT', 'false').toLowerCase();
+  return value === '1' || value === 'true' || value === 'yes';
 }
 
 function apiBase() {
@@ -52,7 +80,7 @@ function isWebhookConfigured() {
 }
 
 function platformFeePercentage() {
-  const raw = Number(env('PLATFORM_FEE_PERCENTAGE', '0').replace(',', '.'));
+  const raw = Number(env('MERCADOPAGO_PLATFORM_FEE_PERCENTAGE', '0').replace(',', '.'));
   if (!Number.isFinite(raw)) return 0;
   return Math.min(100, Math.max(0, Math.round(raw * 100) / 100));
 }
@@ -283,6 +311,8 @@ module.exports = {
   isOAuthConfigured,
   isWebhookConfigured,
   platformFeePercentage,
+  env,
+  allowTestCheckout,
   platformFee,
   round2,
   usePkce,

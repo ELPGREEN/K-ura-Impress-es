@@ -9,7 +9,7 @@ const {
   sendJson,
   rejectCrossOrigin,
 } = require('../_lib/auth');
-const { rateLimit, getClientIp, hasRedis, redisGet } = require('../_lib/redis');
+const { rateLimit, getClientIp, hasRedis, redisGet, redisCommand } = require('../_lib/redis');
 const { getOrder, saveOrder } = require('../_lib/orders-store');
 const { recordAudit } = require('../_lib/audit');
 const { hasCap } = require('../_lib/rbac');
@@ -93,14 +93,41 @@ function payerPhone(raw) {
   return { area_code: digits.slice(0, 2), number: digits.slice(2) };
 }
 
+function whatsappChargeUrl(phone, protocol, link) {
+  const digits = String(phone || '').replace(/\D/g, '');
+  if (!digits) return '';
+  const full = digits.startsWith('55') ? digits : '55' + digits;
+  const message = [
+    `Olá! Segue o link para pagamento do pedido ${protocol}:`,
+    link,
+    '',
+    'Qualquer dúvida, estamos à disposição.',
+  ].join('\n');
+  return `https://wa.me/${full}?text=${encodeURIComponent(message)}`;
+}
+
+function checkoutResponse(order, data, adminCharge) {
+  const payload = {
+    ok: true,
+    protocol: order.protocol,
+    initPoint: data.initPoint,
+    preferenceId: data.preferenceId || '',
+    fee: Number(data.fee) || 0,
+    feePercentage: Number(data.feePercentage) || 0,
+  };
+  if (data.reused) payload.reused = true;
+  if (adminCharge) {
+    payload.balance = Number(data.balance) || 0;
+    payload.customerName = order.customerName || '';
+    payload.customerWhatsapp = order.whatsapp || '';
+    payload.whatsappUrl = whatsappChargeUrl(order.whatsapp, order.protocol, data.initPoint);
+  }
+  return payload;
+}
+
 function prefersJson(req) {
   const accept = String((req.headers && req.headers.accept) || '');
   return accept.includes('application/json');
-}
-
-function allowTestCheckout() {
-  const value = String(process.env.MP_ALLOW_TEST_CHECKOUT || '').toLowerCase();
-  return value === '1' || value === 'true' || value === 'yes';
 }
 
 function webhookDataId(req, body) {
@@ -115,7 +142,7 @@ async function connect(req, res) {
   if (rejectCrossOrigin(req, res)) return;
   const staff = await getStaffSession(req);
   if (!staff) return sendJson(res, 401, { error: 'Acesso restrito à equipe.' });
-  if (!hasCap(staff, '*')) return sendJson(res, 403, { error: 'Somente o administrador pode conectar o Mercado Pago.' });
+  if (!hasCap(staff, 'finance:write')) return sendJson(res, 403, { error: 'Seu perfil não pode conectar a conta de recebimento.' });
 
   if (!mp.isOAuthConfigured()) {
     return sendJson(res, 503, {
@@ -147,6 +174,57 @@ async function connect(req, res) {
     webhookUrl: mp.webhookUrl(),
     sellerId,
   });
+}
+
+// Importação única do token da conta recebedora (produção), protegida e auditada.
+// Serve para iniciar a operação antes de o recebedor concluir o OAuth.
+async function importConnection(req, res) {
+  if (rejectCrossOrigin(req, res)) return;
+  const staff = await getStaffSession(req);
+  if (!staff) return sendJson(res, 401, { error: 'Acesso restrito à equipe.' });
+  if (!hasCap(staff, '*')) return sendJson(res, 403, { error: 'Somente o administrador pode importar a conexão.' });
+
+  const body = await readJsonBody(req);
+  const accessToken = cleanStr(body.access_token || body.accessToken, 500);
+  const mpUserId = cleanStr(body.user_id || body.userId, 40);
+  const publicKey = cleanStr(body.public_key || body.publicKey, 200);
+  const liveMode = body.live_mode !== false;
+  const expiresIn = Number(body.expires_in) > 0 ? Number(body.expires_in) : 15552000;
+  if (!accessToken || !/^(APP_USR|TEST)-/i.test(accessToken)) {
+    return sendJson(res, 400, { error: 'Access Token inválido.' });
+  }
+  if (!mpUserId) return sendJson(res, 400, { error: 'Informe o user_id da conta recebedora.' });
+
+  const sellerId = store.defaultSellerId();
+  const existing = await store.peekConnection(sellerId);
+  if (existing && existing.connected && !existing.needsReconnect) {
+    return sendJson(res, 409, { error: 'Já existe uma conexão ativa. Desconecte antes de importar outra.' });
+  }
+
+  await store.saveConnection(sellerId, {
+    access_token: accessToken,
+    public_key: publicKey,
+    user_id: mpUserId,
+    expires_in: expiresIn,
+    live_mode: liveMode,
+    scope: 'imported',
+    token_type: 'bearer',
+  }, {
+    connectedBy: staff.email,
+    source: 'imported',
+  });
+
+  const connection = await store.peekConnection(sellerId);
+  await recordAudit(req, {
+    actor: 'staff',
+    actorEmail: staff.email,
+    action: 'mercadopago.import',
+    entity: 'payment',
+    entityId: sellerId,
+    summary: 'Token da conta recebedora importado para o servidor.',
+    meta: { mpUserId, liveMode },
+  });
+  return sendJson(res, 200, { ok: true, connection });
 }
 
 async function callback(req, res) {
@@ -204,7 +282,7 @@ async function callback(req, res) {
 async function status(req, res) {
   const staff = await getStaffSession(req);
   if (!staff) return sendJson(res, 401, { error: 'Acesso restrito à equipe.' });
-  if (!hasCap(staff, '*')) return sendJson(res, 403, { error: 'Somente o administrador pode gerenciar o Mercado Pago.' });
+  if (!hasCap(staff, 'finance:read')) return sendJson(res, 403, { error: 'Seu perfil não pode visualizar o Mercado Pago.' });
 
   const sellerId = store.defaultSellerId();
   let connection = null;
@@ -233,12 +311,12 @@ async function disconnect(req, res) {
   if (rejectCrossOrigin(req, res)) return;
   const staff = await getStaffSession(req);
   if (!staff) return sendJson(res, 401, { error: 'Acesso restrito à equipe.' });
-  if (!hasCap(staff, '*')) return sendJson(res, 403, { error: 'Somente o administrador pode desconectar o Mercado Pago.' });
+  if (!hasCap(staff, 'finance:write')) return sendJson(res, 403, { error: 'Seu perfil não pode desconectar a conta de recebimento.' });
 
   const body = await readJsonBody(req);
   const sellerId = store.cleanSellerId(body.sellerId) || store.defaultSellerId();
   const removed = await store.deleteConnection(sellerId);
-  const envFallback = Boolean(String(process.env.MP_ACCESS_TOKEN || '').trim());
+  const envFallback = Boolean(String(mp.env('MERCADOPAGO_ACCESS_TOKEN', '')).trim());
   await recordAudit(req, {
     actor: 'staff',
     actorEmail: staff.email,
@@ -259,7 +337,7 @@ async function publicConfig(req, res) {
       connection &&
       connection.connected &&
       !connection.needsReconnect &&
-      (connection.liveMode === true || allowTestCheckout())
+      (connection.liveMode === true || mp.allowTestCheckout())
     );
   } catch (err) {
     console.error('mp config error', err && err.message);
@@ -314,8 +392,10 @@ async function checkout(req, res) {
     return sendJson(res, 409, { error: 'Este pedido foi cancelado e não pode ser pago.' });
   }
 
-  const customer = await getCustomerSessionVerified(req);
-  if (!(await ownsOrder(order, customer, body))) {
+  const staff = await getStaffSession(req);
+  const adminCharge = Boolean(staff && hasCap(staff, 'finance:write'));
+  const customer = adminCharge ? null : await getCustomerSessionVerified(req);
+  if (!adminCharge && !(await ownsOrder(order, customer, body))) {
     return sendJson(res, 403, { error: 'Informe o e-mail ou WhatsApp usado no pedido para pagar online.' });
   }
 
@@ -342,7 +422,7 @@ async function checkout(req, res) {
       error: 'O pagamento online ainda não está ativado. Fale com a gente pelo WhatsApp.',
     });
   }
-  if (connection.liveMode !== true && !allowTestCheckout()) {
+  if (connection.liveMode !== true && !mp.allowTestCheckout()) {
     return sendJson(res, 409, {
       error: 'O pagamento online está em modo de teste desativado. Fale com a gente pelo WhatsApp.',
     });
@@ -355,13 +435,14 @@ async function checkout(req, res) {
     order.mp.sellerId === sellerId &&
     Number(order.mp.balance) === balance
   ) {
-    return sendJson(res, 200, {
-      ok: true,
+    return sendJson(res, 200, checkoutResponse(order, {
       initPoint: order.mp.initPoint,
       preferenceId: order.mp.preferenceId || '',
       fee: Number(order.mp.feeAmount) || 0,
+      feePercentage: Number(order.mp.feePercentage) || 0,
+      balance,
       reused: true,
-    });
+    }, adminCharge));
   }
 
   const fee = mp.platformFee(balance);
@@ -440,27 +521,27 @@ async function checkout(req, res) {
   order.updatedAt = nowIso();
   pushHistory(order, {
     type: 'payment',
-    by: customer && customer.email ? 'customer' : 'guest',
+    by: adminCharge ? 'admin' : (customer && customer.email ? 'customer' : 'guest'),
     note: 'Link de pagamento do Mercado Pago gerado.',
   });
   await saveOrder(order);
   await recordAudit(req, {
-    actor: customer && customer.email ? 'customer' : 'guest',
-    actorEmail: order.email || (customer && customer.email) || '',
+    actor: adminCharge ? 'staff' : (customer && customer.email ? 'customer' : 'guest'),
+    actorEmail: adminCharge ? staff.email : (order.email || (customer && customer.email) || ''),
     action: 'mercadopago.checkout',
     entity: 'order',
     entityId: order.protocol,
     summary: `Preferência de pagamento criada (R$ ${balance.toFixed(2)}; comissão R$ ${fee.amount.toFixed(2)}).`,
-    meta: { preferenceId: created.id || '', sellerId, feePercentage: fee.percentage },
+    meta: { preferenceId: created.id || '', sellerId, feePercentage: fee.percentage, adminCharge },
   });
 
-  return sendJson(res, 201, {
-    ok: true,
+  return sendJson(res, 201, checkoutResponse(order, {
     initPoint,
     preferenceId: created.id || '',
     fee: fee.amount,
     feePercentage: fee.percentage,
-  });
+    balance,
+  }, adminCharge));
 }
 
 async function findPayment(paymentId) {
@@ -550,6 +631,13 @@ async function webhook(req, res) {
     return sendJson(res, 200, { ok: true, idempotent: true });
   }
 
+  // Idempotência distribuída: cada evento (pagamento + status) é processado uma vez.
+  const eventKey = `koura:mp:event:${paymentId}:${paymentStatus || 'unknown'}`;
+  const claimed = await redisCommand(['SET', eventKey, '1', 'NX', 'EX', '604800']);
+  if (claimed !== 'OK') {
+    return sendJson(res, 200, { ok: true, idempotent: true, duplicate: true });
+  }
+
   const amount = round2(payment.transaction_amount);
   const method = methodFromPayment(payment);
   const before = {
@@ -629,7 +717,12 @@ async function webhook(req, res) {
   }
 
   order.updatedAt = nowIso();
-  await saveOrder(order);
+  try {
+    await saveOrder(order);
+  } catch (err) {
+    await redisCommand(['DEL', eventKey]).catch(() => {});
+    throw err;
+  }
   await recordAudit(req, {
     actor: 'mercadopago',
     actorEmail: order.email || '',
@@ -684,6 +777,14 @@ module.exports = async function handler(req, res) {
         return sendJson(res, 405, { error: 'Método não permitido.' });
       }
       return status(req, res);
+    }
+
+    if (action === 'oauth/import' || action === 'import') {
+      if (req.method !== 'POST') {
+        res.setHeader('Allow', 'POST');
+        return sendJson(res, 405, { error: 'Método não permitido.' });
+      }
+      return importConnection(req, res);
     }
 
     if (action === 'oauth/disconnect' || action === 'disconnect') {

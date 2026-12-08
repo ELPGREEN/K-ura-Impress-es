@@ -24,7 +24,9 @@ function cleanSellerId(value) {
 }
 
 function defaultSellerId() {
-  return cleanSellerId(process.env.MP_DEFAULT_SELLER_ID) || DEFAULT_SELLER;
+  return cleanSellerId(
+    mp.env('MERCADOPAGO_SELLER_ID', '')
+  ) || DEFAULT_SELLER;
 }
 
 function parse(raw) {
@@ -80,16 +82,16 @@ function decryptRecord(record) {
 // Token estático opcional (somente para testes/legado). OAuth é o caminho oficial;
 // quando existe conexão salva, ela sempre tem prioridade sobre o token de ambiente.
 function envConnection() {
-  const token = String(process.env.MP_ACCESS_TOKEN || '').trim();
+  const token = String(mp.env('MERCADOPAGO_ACCESS_TOKEN', '')).trim();
   if (!token) return null;
   return {
     sellerId: 'env',
-    mpUserId: String(process.env.MP_USER_ID || '').trim(),
-    publicKey: String(process.env.MP_PUBLIC_KEY || '').trim(),
+    mpUserId: String(mp.env('MERCADOPAGO_USER_ID', '')).trim(),
+    publicKey: String(mp.env('MERCADOPAGO_PUBLIC_KEY', '')).trim(),
     scope: 'env',
     tokenType: 'bearer',
     expiresAt: '',
-    liveMode: String(process.env.MP_LIVE_MODE || '').toLowerCase() === 'true',
+    liveMode: String(mp.env('MERCADOPAGO_LIVE_MODE', 'false')).toLowerCase() === 'true',
     connectedAt: '',
     updatedAt: '',
     connectedBy: 'env',
@@ -179,7 +181,7 @@ async function saveConnection(sellerId, tokenData, meta = {}) {
     connectedBy: String(meta.connectedBy || (previous && previous.connectedBy) || ''),
     needsReconnect: false,
     lastError: '',
-    source: 'oauth',
+    source: String(meta.source || 'oauth'),
   };
 
   await redisCommand(['SET', SELLER_PREFIX + id, JSON.stringify(record)]);

@@ -388,37 +388,40 @@ A integração usa OAuth: o administrador conecta a conta que recebe os pagament
 ### Variáveis de ambiente (Vercel)
 
 ```env
-MP_CLIENT_ID=
-MP_CLIENT_SECRET=
-MP_REDIRECT_URI=https://kouradigital.com/api/mercadopago/oauth/callback
-MP_WEBHOOK_SECRET=
-MP_WEBHOOK_URL=https://kouradigital.com/api/mercadopago/webhook
-MP_SITE_URL=https://kouradigital.com
-MP_DEFAULT_SELLER_ID=koura
-PLATFORM_FEE_PERCENTAGE=0
-MP_TOKEN_ENCRYPTION_KEY=
-MP_USE_PKCE=false
+# Credenciais do aplicativo (desenvolvedor)
+MERCADOPAGO_CLIENT_ID=
+MERCADOPAGO_CLIENT_SECRET=
+MERCADOPAGO_REDIRECT_URI=https://kouradigital.com/api/mercadopago/oauth/callback
+MERCADOPAGO_WEBHOOK_SECRET=
+MERCADOPAGO_WEBHOOK_URL=https://kouradigital.com/api/mercadopago/webhook
+MERCADOPAGO_SITE_URL=https://kouradigital.com
+MERCADOPAGO_SELLER_ID=koura
+MERCADOPAGO_PLATFORM_FEE_PERCENTAGE=0
+MERCADOPAGO_TOKEN_ENCRYPTION_KEY=
+MERCADOPAGO_USE_PKCE=false
 ```
 
-- Cadastre `MP_REDIRECT_URI` em **URLs de redirecionamento** no aplicativo do Mercado Pago. A URL precisa ser estática e idêntica à variável.
-- Cadastre `MP_WEBHOOK_URL` em **Webhooks** e informe o segredo em `MP_WEBHOOK_SECRET` para validar `x-signature`.
-- `PLATFORM_FEE_PERCENTAGE` aceita decimais e `0` (sem comissão).
-- `MP_TOKEN_ENCRYPTION_KEY` (32+ caracteres) criptografa access/refresh tokens no Redis. Se ausente, usa `AUTH_SECRET`.
-- Ative `MP_USE_PKCE=true` somente se o aplicativo estiver configurado com PKCE.
-- `MP_ACCESS_TOKEN` é um fallback estático **apenas para testes**. Ele não renova sozinho; quando uma conexão OAuth é salva, ela tem prioridade. Em produção, prefira conectar via OAuth.
-- `MP_ALLOW_TEST_CHECKOUT=true` libera o checkout público com token de teste. Use somente durante a validação e volte para `false` antes de divulgar a loja.
+- Cadastre `MERCADOPAGO_REDIRECT_URI` em **URLs de redirecionamento** no aplicativo do Mercado Pago. A URL precisa ser estática e idêntica à variável.
+- Cadastre `MERCADOPAGO_WEBHOOK_URL` em **Webhooks** e informe o segredo em `MERCADOPAGO_WEBHOOK_SECRET` para validar `x-signature`.
+- `MERCADOPAGO_PLATFORM_FEE_PERCENTAGE` aceita decimais e `0` (sem comissão).
+- `MERCADOPAGO_TOKEN_ENCRYPTION_KEY` (32+ caracteres) criptografa access/refresh tokens no Redis. Se ausente, usa `AUTH_SECRET`.
+- Ative `MERCADOPAGO_USE_PKCE=true` somente se o aplicativo estiver configurado com PKCE.
+- `MERCADOPAGO_ACCESS_TOKEN` é um token estático opcional de bootstrap/teste. Não é o caminho recomendado em produção: a conta recebedora deve ser conectada via OAuth e renovada pelo `refresh_token`.
+- `MERCADOPAGO_ALLOW_TEST_CHECKOUT=true` libera o checkout público com token de teste. Use somente durante a validação e volte para `false` antes de divulgar a loja.
+- Os aliases legados `MP_*` continuam aceitos, mas as variáveis oficiais são `MERCADOPAGO_*`.
 
 ### Rotas
 
-- `GET /api/mercadopago/oauth/connect` — inicia o OAuth (admin).
+- `GET /api/mercadopago/oauth/connect` — inicia o OAuth (Administrador/Financeiro).
 - `GET /api/mercadopago/oauth/callback` — recebe o `code`, troca por tokens e salva a conexão.
-- `GET /api/mercadopago/status` — status da conexão e configuração (admin).
-- `POST /api/mercadopago/oauth/disconnect` — remove a conexão (admin).
+- `GET /api/mercadopago/status` — status da conexão e configuração (Administrador/Financeiro).
+- `POST /api/mercadopago/oauth/disconnect` — remove a conexão (Administrador/Financeiro).
+- `POST /api/mercadopago/oauth/import` — importação única do token da conta recebedora (somente Administrador; auditada).
 - `GET /api/mercadopago/config` — disponibilidade pública do pagamento online.
-- `POST /api/mercadopago/checkout` — cria a preferência para um pedido.
-- `POST /api/mercadopago/webhook` — confirma pagamentos e atualiza o pedido.
+- `POST /api/mercadopago/checkout` — cria a preferência para um pedido. Cliente paga o próprio pedido; Administrador/Financeiro pode gerar a cobrança de qualquer pedido.
+- `POST /api/mercadopago/webhook` — confirma pagamentos, valida `x-signature` e atualiza o pedido com idempotência.
 
-Os tokens são renovados automaticamente antes de expirar e nunca são devolvidos ao navegador.
+Os tokens são renovados automaticamente antes de expirar e nunca são devolvidos ao navegador. O painel **Admin → Pagamentos** permite gerar/copiar o link, enviar no WhatsApp do cliente e acompanhar o status; a confirmação manual continua disponível no pedido e é registrada na Auditoria.
 
 ## Publicar
 

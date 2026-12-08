@@ -36,6 +36,7 @@
   let staff = { email: '', role: '', name: '', capabilities: [] };
   let teamUsers = [];
   let teamLoaded = false;
+  let mpCheckoutAvailable = false;
 
   const ROLE_LABELS = {
     admin: 'Administrador',
@@ -49,7 +50,7 @@
     orders: 'orders:read',
     contacts: 'customers:read',
     catalog: 'catalog:read',
-    mercadopago: '*',
+    mercadopago: 'finance:read',
     news: 'news:read',
     docs: 'docs',
     audit: 'audit:read',
@@ -81,6 +82,7 @@
     'order.cancel': 'Pedido cancelado',
     'mercadopago.connect': 'Mercado Pago conectado',
     'mercadopago.connect.failed': 'Falha ao conectar Mercado Pago',
+    'mercadopago.import': 'Token do recebedor importado',
     'mercadopago.disconnect': 'Mercado Pago desconectado',
     'mercadopago.checkout': 'Checkout Mercado Pago criado',
     'mercadopago.payment': 'Pagamento Mercado Pago',
@@ -400,6 +402,7 @@
         };
         setAdminEmail(data.email);
         showCrm();
+        await loadMpCheckoutAvailability();
         await loadOrders();
         handleMercadoPagoReturn();
       } else {
@@ -1047,6 +1050,10 @@
       });
     });
 
+    $$('.js-mp-charge', ordersList).forEach((btn) => {
+      btn.addEventListener('click', () => chargeWithMercadoPago(btn.getAttribute('data-protocol'), btn));
+    });
+
     $$('.js-note', ordersList).forEach((btn) => {
       btn.addEventListener('click', async () => {
         const protocol = btn.getAttribute('data-protocol');
@@ -1108,6 +1115,7 @@
     const finWrite = canCap('finance:write');
     const ordersWrite = canCap('orders:write');
     const canDocs = canCap('docs');
+    const canMpCharge = mpCheckoutAvailable && finWrite && order.status !== 'cancelado' && balanceOf(order) > 0.009;
     const items = (order.items || []).map((it) => {
       const total = it.unitPrice != null ? fmtMoney(it.unitPrice * it.qty) : 'Consultar';
       return `<li><span>${it.qty}x ${escapeHtml(it.name)}</span><span>${total}</span></li>`;
@@ -1238,6 +1246,7 @@
             · Estimado: ${fmtMoney(order.total)}
           </span>
           <div class="admin-order-total-actions">
+            ${canMpCharge ? `<button type="button" class="btn btn--primary btn--xs js-mp-charge" data-protocol="${escapeHtml(order.protocol)}">Cobrar no Mercado Pago</button>` : ''}
             <button type="button" class="btn btn--ghost btn--xs js-edit-order" data-protocol="${escapeHtml(order.protocol)}" ${ordersWrite ? '' : 'hidden'}>Editar</button>
             <button type="button" class="btn btn--ghost btn--xs js-archive" data-protocol="${escapeHtml(order.protocol)}" data-archived="${order.archived ? '1' : '0'}" data-group="${paymentGroupOf(order)}" ${ordersWrite ? '' : 'hidden'}>${order.archived ? 'Desarquivar' : 'Arquivar'}</button>
             <button type="button" class="btn btn--primary btn--xs js-save-finance" data-protocol="${escapeHtml(order.protocol)}" ${finWrite ? '' : 'hidden'}>Salvar valores</button>
@@ -3006,6 +3015,10 @@
     if (mpConnectBtn) mpConnectBtn.addEventListener('click', connectMercadoPago);
     const mpDisconnectBtn = document.getElementById('mpDisconnectBtn');
     if (mpDisconnectBtn) mpDisconnectBtn.addEventListener('click', disconnectMercadoPago);
+    const mpChargeBtn = document.getElementById('mpChargeBtn');
+    if (mpChargeBtn) mpChargeBtn.addEventListener('click', generateMpCharge);
+    const mpChargeCopy = document.getElementById('mpChargeCopy');
+    if (mpChargeCopy) mpChargeCopy.addEventListener('click', copyMpChargeLink);
     window.__kouraShowTab = showTab;
 
     const openPricesBtn = document.getElementById('openPricesBtn');
@@ -4241,6 +4254,107 @@
     return Number.isNaN(date.getTime()) ? String(value) : date.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
   }
 
+  let mpChargeLink = '';
+
+  async function generateMpCharge() {
+    const input = document.getElementById('mpChargeProtocol');
+    const btn = document.getElementById('mpChargeBtn');
+    const result = document.getElementById('mpChargeResult');
+    const actions = document.getElementById('mpChargeActions');
+    const wa = document.getElementById('mpChargeWhatsapp');
+    const protocol = String((input && input.value) || '').trim().toUpperCase();
+    if (!protocol) {
+      showAlert('Informe o protocolo do pedido (KOU-...).', 'error');
+      if (input) input.focus();
+      return;
+    }
+    if (btn) btn.disabled = true;
+    if (result) result.textContent = 'Gerando link…';
+    if (actions) actions.hidden = true;
+    try {
+      const data = await api('/api/mercadopago/checkout', {
+        method: 'POST',
+        body: JSON.stringify({ protocol }),
+      });
+      if (!data.initPoint) throw new Error('O Mercado Pago não retornou o link de cobrança.');
+      mpChargeLink = data.initPoint;
+      if (result) {
+        result.textContent = `Pedido ${data.protocol} · ${fmtMoney(data.balance || 0)} · comissão ${fmtMoney(data.fee || 0)} (${Number(data.feePercentage || 0).toLocaleString('pt-BR')}%).`;
+      }
+      if (actions) actions.hidden = false;
+      if (wa) {
+        wa.href = data.whatsappUrl || '#';
+        wa.hidden = !data.whatsappUrl;
+      }
+      try {
+        await navigator.clipboard.writeText(mpChargeLink);
+        showAlert(`Cobrança de ${protocol} gerada. Link copiado.`, 'success');
+      } catch {
+        showAlert(`Cobrança de ${protocol} gerada. Use "Copiar link" para enviar.`, 'success');
+      }
+    } catch (err) {
+      if (result) result.textContent = '';
+      showAlert(err.message || 'Não foi possível gerar a cobrança.', 'error');
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+
+  async function copyMpChargeLink() {
+    if (!mpChargeLink) {
+      showAlert('Gere uma cobrança primeiro.', 'error');
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(mpChargeLink);
+      showAlert('Link de cobrança copiado.', 'success');
+    } catch {
+      window.prompt('Copie o link de cobrança:', mpChargeLink);
+    }
+  }
+
+  async function loadMpCheckoutAvailability() {
+    try {
+      const res = await fetch('/api/mercadopago/config', { cache: 'no-store', credentials: 'same-origin' });
+      const data = await res.json().catch(() => ({}));
+      mpCheckoutAvailable = Boolean(res.ok && data.available);
+    } catch {
+      mpCheckoutAvailable = false;
+    }
+  }
+
+  async function chargeWithMercadoPago(protocol, btn) {
+    if (!protocol) return;
+    if (btn) btn.disabled = true;
+    try {
+      const data = await api('/api/mercadopago/checkout', {
+        method: 'POST',
+        body: JSON.stringify({ protocol }),
+      });
+      if (!data.initPoint) throw new Error('O Mercado Pago não retornou o link de cobrança.');
+      let copied = false;
+      try {
+        await navigator.clipboard.writeText(data.initPoint);
+        copied = true;
+      } catch { /* clipboard pode estar bloqueado */ }
+      if (data.whatsappUrl) {
+        window.open(data.whatsappUrl, '_blank', 'noopener');
+      } else {
+        window.prompt('Link de cobrança do pedido ' + protocol + ':', data.initPoint);
+      }
+      showAlert(
+        `Cobrança gerada para ${protocol}` +
+        (data.balance != null ? ` (${fmtMoney(data.balance)})` : '') +
+        (copied ? '. Link copiado.' : '.'),
+        'success'
+      );
+    } catch (err) {
+      showAlert(err.message || 'Não foi possível gerar a cobrança.', 'error');
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+
   async function loadMercadoPago() {
     const stateEl = document.getElementById('mpConnectionState');
     if (stateEl) stateEl.textContent = 'Carregando…';
@@ -4257,15 +4371,21 @@
       const details = document.getElementById('mpConnectionDetails');
       if (details) {
         details.textContent = connected
-          ? `Conta Mercado Pago ${connection.mpUserId || '—'}${connection.source === 'env' ? ' · token de ambiente (OAuth pendente, sem renovação automática)' : ` · conectada em ${mpDate(connection.connectedAt)} · token expira em ${mpDate(connection.expiresAt)}`}${connection.connectedBy ? ' · por ' + connection.connectedBy : ''}`
+          ? `Conta Mercado Pago ${connection.mpUserId || '—'}${connection.source === 'env'
+            ? ' · token de ambiente (OAuth pendente, sem renovação automática)'
+            : connection.source === 'imported'
+              ? ' · conexão importada (reconecte via OAuth para renovação automática)'
+              : ` · conectada em ${mpDate(connection.connectedAt)} · token expira em ${mpDate(connection.expiresAt)}`}${connection.connectedBy ? ' · por ' + connection.connectedBy : ''}`
           : (connection.lastError || 'Conecte a conta do vendedor para habilitar o pagamento online.');
       }
       const connectBtn = document.getElementById('mpConnectBtn');
       const disconnectBtn = document.getElementById('mpDisconnectBtn');
+      const needsOAuth = connected && (connection.source === 'imported' || connection.source === 'env');
       if (connectBtn) {
-        connectBtn.hidden = connected;
+        connectBtn.hidden = connected && !needsOAuth;
+        connectBtn.textContent = needsOAuth ? 'Reconectar via OAuth' : 'Conectar Mercado Pago';
         connectBtn.disabled = !config.oauth;
-        connectBtn.title = config.oauth ? '' : 'Configure MP_CLIENT_ID, MP_CLIENT_SECRET e MP_TOKEN_ENCRYPTION_KEY na Vercel.';
+        connectBtn.title = config.oauth ? '' : 'Configure MERCADOPAGO_CLIENT_ID, MERCADOPAGO_CLIENT_SECRET e MERCADOPAGO_TOKEN_ENCRYPTION_KEY na Vercel.';
       }
       if (disconnectBtn) disconnectBtn.hidden = !connection.connected;
 
@@ -4281,8 +4401,12 @@
       }
       mpAlert(
         config.oauth
-          ? (connected ? 'Pagamento online ativo para novos checkouts.' : 'Aplicativo configurado. Conecte a conta do vendedor para ativar o pagamento online.')
-          : 'Antes de conectar, configure MP_CLIENT_ID, MP_CLIENT_SECRET e MP_TOKEN_ENCRYPTION_KEY na Vercel.',
+          ? (connected
+            ? (connection.source === 'imported'
+              ? 'Pagamento online ativo. A conexão foi importada; reconecte via OAuth para renovação automática.'
+              : 'Pagamento online ativo para novos checkouts.')
+            : 'Aplicativo configurado. Conecte a conta do vendedor para ativar o pagamento online.')
+          : 'Antes de conectar, configure MERCADOPAGO_CLIENT_ID, MERCADOPAGO_CLIENT_SECRET e MERCADOPAGO_TOKEN_ENCRYPTION_KEY na Vercel.',
         config.oauth ? 'info' : 'error'
       );
     } catch (err) {

@@ -9,7 +9,10 @@ const MIN_SECRET_LENGTH = 16;
 
 function keyMaterial() {
   const raw = String(
-    process.env.MP_TOKEN_ENCRYPTION_KEY || process.env.AUTH_SECRET || ''
+    process.env.MERCADOPAGO_TOKEN_ENCRYPTION_KEY ||
+    process.env.MP_TOKEN_ENCRYPTION_KEY ||
+    process.env.AUTH_SECRET ||
+    ''
   ).trim();
   if (raw.length < MIN_SECRET_LENGTH) return null;
   // Deriva 32 bytes determinísticos a partir do segredo informado.

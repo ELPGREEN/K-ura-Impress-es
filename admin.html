@@ -630,6 +630,26 @@
 
           <section class="account-card">
             <div class="docgen__head">
+              <h2>Gerar cobrança</h2>
+              <p class="account-muted">Gere um link de pagamento para um pedido <b>KOU-...</b>. O valor é recalculado no servidor a partir do saldo real do pedido. O link pode ser copiado ou enviado direto no WhatsApp do cliente.</p>
+            </div>
+            <div class="library-admin__toolbar">
+              <label class="search">
+                <span class="sr-only">Protocolo do pedido</span>
+                <span data-icon="search"></span>
+                <input type="text" id="mpChargeProtocol" placeholder="KOU-20261208-XXXX" autocomplete="off" />
+              </label>
+              <button type="button" class="btn btn--primary btn--sm" id="mpChargeBtn">Gerar link</button>
+            </div>
+            <p class="account-muted" id="mpChargeResult" role="status" aria-live="polite"></p>
+            <div class="account-form__actions" id="mpChargeActions" hidden>
+              <a class="btn btn--whatsapp btn--sm" id="mpChargeWhatsapp" href="#" target="_blank" rel="noopener">Enviar no WhatsApp</a>
+              <button type="button" class="btn btn--ghost btn--sm" id="mpChargeCopy">Copiar link</button>
+            </div>
+          </section>
+
+          <section class="account-card">
+            <div class="docgen__head">
               <h2>Configuração do aplicativo</h2>
               <p class="account-muted">Estes valores precisam existir também no aplicativo do Mercado Pago. A URL de redirecionamento é obrigatória para o OAuth.</p>
             </div>
