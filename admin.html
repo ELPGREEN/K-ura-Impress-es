@@ -6,8 +6,8 @@
   <title>Admin | Kōura Impressões</title>
   <meta name="robots" content="noindex, nofollow" />
   <meta name="theme-color" content="#0e4b45" />
-  <link rel="icon" href="favicon.png?v=20261209b" type="image/png" sizes="64x64" />
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261209b" />
+  <link rel="icon" href="favicon.png?v=20261209c" type="image/png" sizes="64x64" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261209c" />
 </head>
 <body class="admin-body">
   <a class="skip-link" href="#admin-main">Ir para o conteúdo principal</a>
@@ -1425,6 +1425,10 @@
                 <span data-icon="star"></span>
                 <div><h3>Indicações / Ofertas Parceiras</h3><p>Links de afiliado fora do carrinho, com aviso de site parceiro.</p><button type="button" data-help-tab="affiliates">Abrir Indicações</button></div>
               </article>
+              <article class="help-module" data-help-roles="admin,finance,production,support" data-help-keywords="revenda afiliado mercado livre modelo escolher compra dentro fora carrinho kou comissao">
+                <span data-icon="layers"></span>
+                <div><h3>Revenda x Afiliado</h3><p>Compare os dois modelos e veja o passo a passo de cada um.</p><button type="button" data-help-guide="mlmodelos">Abrir guia</button></div>
+              </article>
               <article class="help-module" data-help-roles="admin,finance" data-help-keywords="gastos lucro despesas financeiro">
                 <span data-icon="chart"></span>
                 <div><h3>Gastos &amp; Lucro</h3><p>Despesas, entradas realizadas e lucro do mês.</p><button type="button" data-help-tab="finance">Abrir Financeiro</button></div>
@@ -1452,6 +1456,7 @@
               <button type="button" data-help-guide="docs" role="tab" aria-selected="false">Documentos &amp; Calculadora</button>
               <button type="button" data-help-guide="mercadolivre" role="tab" aria-selected="false" data-help-roles="admin,production">Mercado Livre</button>
               <button type="button" data-help-guide="indicacoes" role="tab" aria-selected="false" data-help-roles="admin,production">Indicações</button>
+              <button type="button" data-help-guide="mlmodelos" role="tab" aria-selected="false">Revenda x Afiliado</button>
               <button type="button" data-help-guide="catalogo" role="tab" aria-selected="false">Catálogo &amp; Preços</button>
               <button type="button" data-help-guide="seguranca" role="tab" aria-selected="false">Segurança &amp; Equipe</button>
             </div>
@@ -1524,6 +1529,68 @@
               <p>Para alterar os preços, abra <button type="button" class="help-inline" data-help-tab="prices">Calculadora &amp; Preços</button>, edite a tabela e clique em <b>Salvar tabela</b>.</p>
             </div>
 
+
+            <div class="help-guide" id="helpGuideMlModelos" data-help-guide-panel="mlmodelos" data-help-keywords="mercado livre revenda afiliado modelo compra dentro fora carrinho kou comissao" hidden>
+              <h3>Qual modelo escolher?</h3>
+              <p>A Kōura opera com <b>dois modelos separados</b> para o Mercado Livre. Escolha por produto e nunca misture os dois no mesmo fluxo.</p>
+
+              <div class="help-compare">
+                <div class="help-compare__col">
+                  <h4>Modelo A — Revenda Nativa Kōura</h4>
+                  <ul>
+                    <li>O produto aparece no <b>catálogo/livraria</b> da Kōura.</li>
+                    <li>O cliente escolhe quantidade e paga <b>dentro da Kōura</b>: cartão/Pix online via Mercado Pago OAuth ou direto na loja.</li>
+                    <li>Gera pedido <b>KOU-...</b> na fila do `/admin`.</li>
+                    <li>O administrador compra do fornecedor nos <b>Bastidores</b>, lança o custo real em <b>Gastos &amp; Lucro</b> e acompanha até a entrega.</li>
+                    <li><b>Ganho:</b> margem própria (valor vendido − custo do fornecedor).</li>
+                  </ul>
+                  <button type="button" class="btn btn--ghost btn--sm" data-help-tab="catalog">Abrir Catálogo</button>
+                </div>
+
+                <div class="help-compare__col">
+                  <h4>Modelo B — Ofertas Parceiras / Afiliado</h4>
+                  <ul>
+                    <li>O produto aparece na seção separada <b>/indicacoes</b>.</li>
+                    <li>Ao clicar na foto/título ou no botão <b>Comprar no Mercado Livre</b>, o cliente vai ao Mercado Livre pelo link oficial de afiliado.</li>
+                    <li><b>Não</b> entra no carrinho, <b>não</b> gera pedido `KOU-...` e <b>não</b> entra em `Gastos &amp; Lucro`.</li>
+                    <li>O cliente paga e recebe diretamente no Mercado Livre.</li>
+                    <li><b>Ganho:</b> comissão de afiliado creditada no <b>Painel de Afiliados do Mercado Livre</b>.</li>
+                  </ul>
+                  <button type="button" class="btn btn--ghost btn--sm" data-help-tab="affiliates">Abrir Indicações</button>
+                </div>
+              </div>
+
+              <h3>Fluxo 1 — Importar e vender como revenda própria</h3>
+              <ol>
+                <li>Acesse <b>Admin → Catálogo</b> (com a conexão OAuth do Mercado Livre ativa) e cole o link ou código <b>MLB...</b>.</li>
+                <li>O sistema importa como <b>rascunho (`active: false`)</b>, aplicando a margem configurada e salvando o custo previsto (`supplierCost`).</li>
+                <li>Revise título, fotos, prazo/estoque (<b>em estoque</b> vs. <b>sob encomenda</b>) e mude para <b>Ativo</b> para publicar na vitrine.</li>
+                <li>Quando o cliente comprar na Kōura: abra o pedido <b>KOU-...</b> → bloco <b>Compra de Fornecedor (Bastidores)</b> → <b>Abrir anúncio do fornecedor</b> → efetue a compra → preencha o número do pedido, o <b>custo real pago</b> (atualiza `Gastos &amp; Lucro`) e o <b>código de rastreio</b> (aparece no `/conta`) → avance até <b>Concluído</b>.</li>
+              </ol>
+
+              <h3>Fluxo 2 — Cadastrar uma oferta parceira</h3>
+              <ol>
+                <li>Acesse <b>Admin → Indicações</b>.</li>
+                <li>Cole o <b>link oficial de afiliado</b> (`https://` de `mercadolivre.com.br`, `mercadolivre.com` ou `meli.la`) sem alterar ou encurtar a URL.</li>
+                <li>Preencha título, foto(s) (buscando de um `MLB...` ou enviando/colando manualmente), categoria/tag e preço de referência opcional, e publique.</li>
+                <li>Acompanhe no `/admin` o <b>contador de cliques</b> e o <b>histórico recente</b> (nome/e-mail quando o cliente estiver logado, ou “Visitante anônimo”). Vendas e comissões efetivadas ficam no <b>Painel de Afiliados do Mercado Livre</b>.</li>
+              </ol>
+
+              <h3>Regras importantes e bastidores</h3>
+              <ul>
+                <li><b>Nunca misturar:</b> links de afiliado não passam pelo carrinho/checkout; anúncios importados para revenda nunca expõem `mlUrl`, `mlItemId` ou `supplierCost` no `/conta` ou na vitrine.</li>
+                <li><b>Pagamentos online:</b> operam exclusivamente pela conta recebedora conectada via OAuth em <b>Admin → Pagamentos</b> (`mpUserId` em modo `live`), com atualização automática via webhook protegido.</li>
+                <li><b>Auditoria:</b> criação/edição, compra nos bastidores, custo real, rastreio e cadastro de oferta afiliada ficam registrados na <b>Auditoria</b>.</li>
+              </ul>
+
+              <h3>Permissões (RBAC)</h3>
+              <ul>
+                <li><b>Administrador:</b> ambos os modelos, Pagamentos, Equipe e Auditoria.</li>
+                <li><b>Produção/Arte:</b> Catálogo/Livraria e Indicações; pedidos; sem configuração de pagamento.</li>
+                <li><b>Financeiro:</b> pedidos, cobranças e baixa; sem Catálogo/Indicações nem configuração de pagamento.</li>
+                <li><b>Atendimento:</b> pedidos e clientes; sem Catálogo/Indicações nem pagamento.</li>
+              </ul>
+            </div>
 
             <div class="help-guide" id="helpGuideMercadoLivre" data-help-guide-panel="mercadolivre" data-help-keywords="mercado livre mlb importar anuncio rascunho margem custo fornecedor re-sincronizar estoque prazo oauth conectar" hidden>
               <h3>Antes de conectar: aplicação no Mercado Livre</h3>
@@ -1862,11 +1929,11 @@
   <!-- Área de impressão: só o documento sai no PDF -->
   <div id="printRoot" aria-hidden="true"></div>
 
-  <script src="assets/js/config.js?v=20261209b"></script>
-  <script src="assets/js/icons.js?v=20261209b"></script>
-  <script src="assets/js/livraria-data.js?v=20261209b"></script>
-  <script src="assets/js/services.js?v=20261209b"></script>
-  <script src="assets/js/calculadora.js?v=20261209b"></script>
-  <script src="admin.js?v=20261209b"></script>
+  <script src="assets/js/config.js?v=20261209c"></script>
+  <script src="assets/js/icons.js?v=20261209c"></script>
+  <script src="assets/js/livraria-data.js?v=20261209c"></script>
+  <script src="assets/js/services.js?v=20261209c"></script>
+  <script src="assets/js/calculadora.js?v=20261209c"></script>
+  <script src="admin.js?v=20261209c"></script>
 </body>
 </html>

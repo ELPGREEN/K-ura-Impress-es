@@ -5400,3 +5400,23 @@ body.is-auth-screen .portal-actions { margin-left: auto; }
   .affiliate-click-row { flex-direction: column; align-items: flex-start; }
   .affiliate-card__thumb { flex-basis: 42px; width: 42px; height: 42px; }
 }
+
+/* Ajuda: comparação Revenda x Afiliado */
+.help-compare {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin: 14px 0 20px;
+}
+.help-compare__col {
+  padding: 14px;
+  border: 1px solid #e2ece8;
+  border-radius: 14px;
+  background: #f7faf9;
+}
+.help-compare__col h4 { margin: 0 0 8px; color: #0a3d35; font-size: 0.95rem; }
+.help-compare__col ul { margin: 0 0 12px; padding-left: 18px; display: grid; gap: 5px; }
+.help-compare__col li { font-size: 0.82rem; line-height: 1.5; color: #3f514c; }
+@media (max-width: 760px) {
+  .help-compare { grid-template-columns: 1fr; }
+}

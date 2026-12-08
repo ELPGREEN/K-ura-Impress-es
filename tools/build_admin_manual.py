@@ -225,9 +225,11 @@ def main():
     story.append(PageBreak())
 
     story += section(
-        "7. Mercado Livre (importador de anúncios)",
-        "Importe anúncios do Mercado Livre como rascunho para vender na loja da Kōura, sem publicar automaticamente no Mercado Livre.",
+        "7. Mercado Livre: revenda nativa (Modelo A)",
+        "A Kōura opera com dois modelos separados: A) Revenda Nativa (esta seção) e B) Ofertas Parceiras/Afiliado (seção 8). Escolha por produto e nunca misture os dois no mesmo fluxo.",
         [
+            "<b>Modelo A — Revenda Nativa:</b> o cliente compra 100% na Kōura (cartão/Pix online ou na loja), gera pedido <b>KOU-...</b>, o administrador compra do fornecedor nos bastidores e a margem é a venda menos o custo real registrado em <b>Gastos &amp; Lucro</b>.",
+            "<b>Modelo B — Ofertas Parceiras/Afiliado:</b> o cliente é levado ao Mercado Livre por um link oficial de afiliado, paga e recebe lá. Não entra no carrinho, não gera <b>KOU-...</b> e não entra em <b>Gastos &amp; Lucro</b>; a comissão fica no Painel de Afiliados do ML.",
             "<b>Antes de conectar:</b> crie/solicite uma aplicação no DevCenter do Mercado Livre. A aprovação do OpenPlatform pode levar até 10 dias.",
             "Em <b>Permissões</b>, habilite <b>Publicação e sincronização</b> com escopo de <b>leitura</b> para importar anúncios. Use leitura e escrita somente se for enviar dados de volta ao Mercado Livre.",
             "Cadastre a redirect URI <code>https://kouradigital.com/api/mercadolivre/oauth/callback</code> na aplicação ML.",
@@ -239,7 +241,7 @@ def main():
             "<b>Estoque:</b> sob encomenda aceita quantidade livre; em estoque usa a quantidade do anúncio. O servidor valida o estoque e recalcula preço × quantidade no pedido.",
             "<b>Custo do fornecedor:</b> quando o pedido é pago, o custo previsto é lançado em <b>Gastos &amp; Lucro → Custo de Fornecedor</b>, vinculado ao KOU-... e ao item. Ajuste o custo real; estorno/desfazer pagamento remove o lançamento.",
             "<b>Bastidores:</b> no card do pedido, Administrador/Financeiro/Produção veem quantidade, total vendido, custo previsto, lucro estimado, link do anúncio, status do repasse, pedido no fornecedor, custo real e rastreio. Tudo na Auditoria.",
-            "<b>Re-sincronizar:</b> no item importado, compare custo, preço sugerido e estoque antes de aplicar.",
+            "<b>Re-sincronizar:</b> no item importado, compare custo, preço sugerido e estoque antes de aplicar. O cliente nunca vê <code>mlUrl</code>, <code>mlItemId</code> ou <code>supplierCost</code>.",
             "<b>403 PolicyAgent:</b> use uma aplicação do Mercado Livre separada da do Mercado Pago e habilite a permissão “Publicação e sincronização” com leitura.",
         ],
         image="05-catalogo.png",
@@ -247,9 +249,10 @@ def main():
     story.append(PageBreak())
 
     story += section(
-        "8. Indicações / Ofertas Parceiras (afiliados)",
+        "8. Ofertas Parceiras / Afiliado (Modelo B)",
         "Uma vitrine separada para links oficiais de afiliado do Mercado Livre. Fica fora do carrinho e do checkout da Kōura: o cliente é levado ao site parceiro.",
         [
+            "Este é o <b>Modelo B</b>. Para revenda nativa (Modelo A), use a seção 7. Nunca misture os dois no mesmo produto/fluxo.",
             "Abra <b>Admin → Indicações</b> (Administrador ou Produção/Arte). Clique em <b>+ Nova indicação</b>.",
             "Preencha título, <b>link de afiliado</b> oficial, fotos, categoria/tag, preço de referência opcional, selo e ordem. Marque <b>Ativo</b> e salve.",
             "O link é validado no servidor: apenas <b>https</b> de <code>mercadolivre.com.br</code>, <code>mercadolivre.com</code> ou <code>meli.la</code>. A URL é preservada exatamente como informada.",
@@ -260,6 +263,7 @@ def main():
             "Cada clique na foto, título ou botão registra um evento em <code>koura:ml:affiliate_clicks</code>, com oferta, data/hora e cliente (ou “Visitante anônimo”). Há rate limit contra spam.",
             "No <b>/admin</b>, acompanhe o total de cliques por oferta e o histórico recente. A venda e a comissão são acompanhadas no <b>Painel de Afiliados do Mercado Livre</b>; o ML não envia retorno de compra externa.",
             "Não há carrinho, pedido <b>KOU-...</b> nem lançamento em <b>Gastos &amp; Lucro</b> para estas ofertas. O catálogo/livraria nativo continua 100% separado.",
+            "<b>RBAC:</b> Administrador e Produção/Arte cadastram indicações; Financeiro e Atendimento não acessam esta aba. A página pública mostra apenas ofertas ativas.",
             "Alterações de cadastro ficam na <b>Auditoria</b>.",
         ],
         image="05-catalogo.png",

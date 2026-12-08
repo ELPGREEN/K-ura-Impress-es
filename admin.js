@@ -3873,6 +3873,10 @@
       });
     }
     helpGuideButtons.forEach((btn) => btn.addEventListener('click', () => showHelpGuide(btn.getAttribute('data-help-guide'))));
+    $$('[data-help-guide]').forEach((btn) => {
+      if (helpGuideButtons.includes(btn)) return;
+      btn.addEventListener('click', () => showHelpGuide(btn.getAttribute('data-help-guide')));
+    });
 
     const HELP_CHECK_KEY = 'koura-help-checklist';
     let helpDone = [];
