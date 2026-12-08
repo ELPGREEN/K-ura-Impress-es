@@ -402,7 +402,7 @@ MERCADOPAGO_USE_PKCE=false
 ```
 
 - Cadastre `MERCADOPAGO_REDIRECT_URI` em **URLs de redirecionamento** no aplicativo do Mercado Pago. A URL precisa ser estática e idêntica à variável.
-- Cadastre `MERCADOPAGO_WEBHOOK_URL` em **Webhooks** e informe o segredo em `MERCADOPAGO_WEBHOOK_SECRET` para validar `x-signature`.
+- Cadastre `MERCADOPAGO_WEBHOOK_URL` em **Webhooks** e informe o segredo em `MERCADOPAGO_WEBHOOK_SECRET` para validar `x-signature`. Use a URL **sem barra no final**: `https://kouradigital.com/api/mercadopago/webhook`.
 - `MERCADOPAGO_PLATFORM_FEE_PERCENTAGE` aceita decimais e `0` (sem comissão).
 - `MERCADOPAGO_TOKEN_ENCRYPTION_KEY` (32+ caracteres) criptografa access/refresh tokens no Redis. Se ausente, usa `AUTH_SECRET`.
 - Ative `MERCADOPAGO_USE_PKCE=true` somente se o aplicativo estiver configurado com PKCE.
