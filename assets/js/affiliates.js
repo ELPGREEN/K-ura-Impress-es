@@ -50,7 +50,7 @@
           ${item.priceNote ? `<p class="affiliate-card__price">${esc(item.priceNote)}</p>` : ""}
           <div class="affiliate-card__actions">
             <a class="btn btn--primary btn--sm" ${linkAttrs}>Comprar no Parceiro</a>
-            <p class="affiliate-card__partner">Oferta de parceiro Kōura Digital. A compra e a entrega são finalizadas no site do parceiro.</p>
+            <p class="affiliate-card__partner">Oferta recomendada pelos Parceiros Kōura Digital. A compra e a entrega são finalizadas no site do parceiro.</p>
           </div>
         </div>
       </article>`;
