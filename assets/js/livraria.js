@@ -98,7 +98,7 @@
     return `
       <article class="book-card">
         <div class="book-card__cover">
-          <img src="${esc(book.image)}" data-fallback="${esc(book.imageFallback || book.image)}" alt="Capa de ${esc(book.name)}" width="700" height="1000" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=this.dataset.fallback;" />
+          <img src="${esc(book.image)}" data-fallback="${esc(book.imageFallback || book.image)}" alt="Capa de ${esc(book.name)}" width="700" height="1000" loading="eager" decoding="async" onerror="this.onerror=null;this.src=this.dataset.fallback;" />
           <span class="book-card__cat">${esc(categoryName(book.bookCategory))}</span>
           <span class="book-card__condition">${esc(condition)}</span>
         </div>
