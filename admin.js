@@ -3353,6 +3353,7 @@
       livrariaHiddenCategories: [],
       livrariaFeaturedCategories: [],
     };
+    let librarySettingsSaving = false;
     const libraryCategoryName = (id) => {
       const found = (window.LIVRARIA_CATEGORIES || []).find((category) => category.id === id);
       return found ? found.name : (id || 'Livraria');
@@ -3385,6 +3386,7 @@
         const fb = featured.has(b.id) ? 0 : 1;
         return fa - fb || a.name.localeCompare(b.name, 'pt-BR');
       });
+      const disabled = librarySettingsSaving ? ' disabled' : '';
       libraryCategoryAdmin.innerHTML = categories.map((category) => {
         const count = counts.get(category.id) || 0;
         const isHidden = hidden.has(category.id);
@@ -3395,8 +3397,8 @@
             <small>${count} ${count === 1 ? 'livro' : 'livros'}${isHidden ? ' · oculta na loja' : ''}${isFeatured ? ' · em destaque' : ''}</small>
           </div>
           <div class="library-category-admin__actions">
-            <button type="button" class="btn btn--ghost btn--xs${isFeatured ? ' is-on' : ''}" data-library-feature="${escapeHtml(category.id)}" aria-pressed="${isFeatured}">${isFeatured ? '★ Em destaque' : '☆ Destacar'}</button>
-            <button type="button" class="btn btn--ghost btn--xs${isHidden ? ' is-on' : ''}" data-library-hide="${escapeHtml(category.id)}" aria-pressed="${isHidden}">${isHidden ? 'Mostrar' : 'Ocultar'}</button>
+            <button type="button" class="btn btn--ghost btn--xs${isFeatured ? ' is-on' : ''}" data-library-feature="${escapeHtml(category.id)}" aria-pressed="${isFeatured}"${disabled}>${isFeatured ? '★ Em destaque' : '☆ Destacar'}</button>
+            <button type="button" class="btn btn--ghost btn--xs${isHidden ? ' is-on' : ''}" data-library-hide="${escapeHtml(category.id)}" aria-pressed="${isHidden}"${disabled}>${isHidden ? 'Mostrar' : 'Ocultar'}</button>
           </div>
         </div>`;
       }).join('');
@@ -3526,14 +3528,15 @@
       renderLibraryBooks();
     });
     if (libraryCategoryAdmin) libraryCategoryAdmin.addEventListener('click', async (event) => {
+      if (librarySettingsSaving) return;
       const featureButton = event.target.closest('[data-library-feature]');
       const hideButton = event.target.closest('[data-library-hide]');
       if (!featureButton && !hideButton) return;
-      const button = featureButton || hideButton;
-      const id = button.getAttribute(featureButton ? 'data-library-feature' : 'data-library-hide');
-      button.disabled = true;
-      const hidden = new Set(librarySettings.livrariaHiddenCategories || []);
-      const featured = new Set(librarySettings.livrariaFeaturedCategories || []);
+      const id = (featureButton || hideButton).getAttribute(featureButton ? 'data-library-feature' : 'data-library-hide');
+      const previousHidden = [...(librarySettings.livrariaHiddenCategories || [])];
+      const previousFeatured = [...(librarySettings.livrariaFeaturedCategories || [])];
+      const hidden = new Set(previousHidden);
+      const featured = new Set(previousFeatured);
       if (featureButton) {
         if (featured.has(id)) featured.delete(id);
         else featured.add(id);
@@ -3542,6 +3545,14 @@
       } else {
         hidden.add(id);
       }
+      // Atualiza a interface imediatamente e bloqueia novos cliques até o servidor responder.
+      librarySettings = {
+        ...librarySettings,
+        livrariaHiddenCategories: [...hidden],
+        livrariaFeaturedCategories: [...featured],
+      };
+      librarySettingsSaving = true;
+      renderLibraryCategoryAdmin();
       try {
         const res = await fetch('/api/settings', {
           method: 'PUT',
@@ -3561,13 +3572,18 @@
             livrariaFeaturedCategories: Array.isArray(data.settings.livrariaFeaturedCategories) ? data.settings.livrariaFeaturedCategories : [],
           };
         }
-        renderLibraryCategoryAdmin();
         renderLibraryBooks();
         showAlert('Categorias da livraria atualizadas.', 'success');
       } catch (err) {
+        librarySettings = {
+          ...librarySettings,
+          livrariaHiddenCategories: previousHidden,
+          livrariaFeaturedCategories: previousFeatured,
+        };
         showAlert(err.message, 'error');
       } finally {
-        button.disabled = false;
+        librarySettingsSaving = false;
+        renderLibraryCategoryAdmin();
       }
     });
     if (libraryMore) libraryMore.addEventListener('click', () => {

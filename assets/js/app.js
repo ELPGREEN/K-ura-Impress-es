@@ -455,8 +455,9 @@
     const grid = $("#featuredServicesGrid");
     if (!grid) return;
 
+    const livrariaVisible = CATEGORIES.some((cat) => cat.id === "livros" && !cat.hidden);
     const configured = SERVICES
-      .filter((s) => s.featured === true && isAvailable(s))
+      .filter((s) => s.featured === true && isAvailable(s) && (!s.book || livrariaVisible))
       .slice()
       .sort((a, b) => {
         const oa = a.featuredOrder == null ? 999 : Number(a.featuredOrder);
