@@ -402,6 +402,7 @@
         };
         setAdminEmail(data.email);
         showCrm();
+        if (window.__kouraApplyHelpFilters) window.__kouraApplyHelpFilters();
         await loadMpCheckoutAvailability();
         await loadOrders();
         handleMercadoPagoReturn();
@@ -3115,6 +3116,7 @@
       if (helpEmpty) helpEmpty.hidden = !(q && !visibleModules && !visibleFaqs && !visibleGuide);
       updateHelpProgress();
     };
+    window.__kouraApplyHelpFilters = applyHelpFilters;
 
     if (helpRoleFilter) {
       helpRoleFilter.addEventListener('click', (e) => {
