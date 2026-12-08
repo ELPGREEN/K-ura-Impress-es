@@ -32,6 +32,7 @@
 - [x] Webhook com validação `x-signature`, idempotência por `payment_id + status` e atualização de `paymentStatus`, `paidAmount`, `payments[]`, `paidAt` e `method`.
 - [x] Teste oficial de produção do webhook: `200 OK`; requisição sem assinatura: `401`.
 - [x] Manual do painel e Ajuda atualizados com o fluxo OAuth, cobrança, permissões e segurança.
+- [x] Checklist operacional em [checklist-pagamentos.md](checklist-pagamentos.md) para abertura do dia, cobrança, estorno e segurança.
 - [ ] Acompanhar o primeiro pagamento real de ponta a ponta (pedido, Gastos & Lucro e Auditoria).
 - [ ] Validar estorno/reembolso e contestação (`refunded`/`charged_back`) com um pagamento real controlado.
 - [ ] Monitorar a renovação automática do token antes de 06/06/2027.
