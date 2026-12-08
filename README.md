@@ -434,6 +434,15 @@ Os tokens são renovados automaticamente antes de expirar e nunca são devolvido
 - Quando um pedido com item importado é pago, o custo previsto é lançado em **Gastos & Lucro** na categoria **Custo de Fornecedor** e pode ser ajustado para o custo real pago.
 - O importador usa **OAuth da conta do Mercado Livre**: em **Admin → Catálogo → Mercado Livre**, clique em **Conectar Mercado Livre**, autorize a conta uma vez e o sistema guarda o `refresh_token` criptografado em `koura:ml:connection:koura`, renovando o access token automaticamente. A aplicação ML precisa estar aprovada e ter a permissão **“Publicação e sincronização” (leitura)**. `MERCADOLIVRE_CLIENT_ID`/`MERCADOLIVRE_CLIENT_SECRET` são as credenciais dessa aplicação; `MERCADOLIVRE_ACCESS_TOKEN` continua opcional para token manual. Essa conexão é separada do OAuth de pagamentos do Mercado Pago (`koura:mp:seller:koura`).
 
+### Indicações / Ofertas Parceiras (afiliados)
+
+- Área **separada** do catálogo/carrinho/checkout: links oficiais de afiliado do Mercado Livre para a página pública **`/indicacoes`**.
+- Cadastro em **Admin → Indicações** (Administrador e Produção/Arte), com título, `affiliateUrl`, fotos, categoria/tag, preço de referência, selo, ordem e status. Alterações vão para a **Auditoria**.
+- `affiliateUrl` é validado no servidor: somente **https** de `mercadolivre.com.br`, `mercadolivre.com` ou `meli.la`, preservando a URL original intacta (sem encurtar, mascarar ou reescrever parâmetros).
+- O card público mostra foto principal, miniaturas clicáveis, título, categoria/tag, preço de referência e o botão **Comprar no Mercado Livre** (`target="_blank" rel="noopener noreferrer nofollow sponsored"`). Não há carrinho, pedido `KOU-...` nem lançamento em **Gastos & Lucro**.
+- O cadastro permite buscar título/fotos de um `MLB...`/URL (quando a conta ML está conectada) ou informar/enviar imagens manualmente; o `affiliateUrl` nunca é alterado pela busca.
+- Cada clique na foto, título ou botão registra um evento em **`koura:ml:affiliate_clicks`** (oferta, data/hora, cliente logado ou “Visitante anônimo”) com rate limit. O `/admin` mostra o total por oferta e o histórico recente; a venda/comissão é acompanhada no **Painel de Afiliados do Mercado Livre**, que não envia retorno de compra externa.
+
 ### Automação de cobrança e liquidação
 
 - Pedidos da **calculadora pública** geram automaticamente Checkout Pro + Pix transparente (quando há e-mail), com `checkoutUrl`, `pixCopiaECola`, QR Code e validade salvos no pedido.

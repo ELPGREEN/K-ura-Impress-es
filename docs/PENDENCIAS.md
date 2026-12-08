@@ -57,6 +57,15 @@
 - [ ] Importador aguardando a aprovação do OpenPlatform para criar uma aplicação **do Mercado Livre** dedicada, com a permissão funcional **“Publicação e sincronização” (leitura)**. Depois cadastrar o novo Client ID/Secret e clicar em **Conectar Mercado Livre**.
 - [ ] Revisar termos de uso de imagens/descrição do anúncio original antes de publicar em escala.
 
+## Indicações / Ofertas Parceiras (afiliados)
+- [x] Cadastro próprio em **Admin → Indicações** (Administrador e Produção/Arte), separado do catálogo/carrinho/checkout; alterações na Auditoria.
+- [x] `affiliateUrl` validado no servidor para **https** de `mercadolivre.com.br`, `mercadolivre.com` e `meli.la`, preservando a URL original intacta.
+- [x] Página pública **`/indicacoes`** com foto principal, miniaturas, título, categoria/tag, preço de referência, aviso de compra no site parceiro e botão **Comprar no Mercado Livre** (`target="_blank" rel="noopener noreferrer nofollow sponsored"`).
+- [x] Clique na foto/título/botão registra evento em **`koura:ml:affiliate_clicks`** (oferta, data/hora, cliente logado ou “Visitante anônimo”) com rate limit.
+- [x] `/admin` mostra total de cliques por oferta e histórico recente; aviso de que a venda/comissão é acompanhada no Painel de Afiliados do Mercado Livre.
+- [x] Isolamento total: sem carrinho, pedido `KOU-...` ou lançamento em **Gastos & Lucro** para essas ofertas.
+- [x] Busca automática de título/fotos por `MLB...`/URL quando a conta ML estiver conectada, além de cadastro manual e upload de imagens; o `affiliateUrl` não é alterado.
+
 ## P1 — regras de negócio
 - [x] Histórico de pagamentos (`payments[]`) e `paidAt` atualizado no último pagamento.
 - [x] CSV sem injeção de fórmula (prefixo `'` em `= + - @`).
