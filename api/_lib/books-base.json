@@ -8,7 +8,7 @@
     "price": null,
     "unit": "por exemplar",
     "icon": "book",
-    "image": "biblioteca/capas/livro-os-arquetipos-e-o-inconsciente-coletivo.jpg",
+    "image": "https://static.estantevirtual.com.br/book/00/06D-8359-000/06D-8359-000_detail1.jpg?ts=1712763704182&ims=fit-in/300x400/filters:fill(ffffff)",
     "imageFallback": "biblioteca/capas/livro-os-arquetipos-e-o-inconsciente-coletivo.jpg",
     "details": [
       "Autor: C. G. Jung",
@@ -42,7 +42,7 @@
     "price": null,
     "unit": "por exemplar",
     "icon": "book",
-    "image": "biblioteca/capas/livro-a-chave-do-segredo.jpg",
+    "image": "https://static.estantevirtual.com.br/book/00/SJO-7476-000/SJO-7476-000_detail1.jpg?ts=1788619460011&ims=fit-in/300x400/filters:fill(ffffff)",
     "imageFallback": "biblioteca/capas/livro-a-chave-do-segredo.jpg",
     "details": [
       "Autor: Abraham Hicks",
@@ -75,7 +75,7 @@
     "price": null,
     "unit": "por exemplar",
     "icon": "book",
-    "image": "biblioteca/capas/livro-a-cura-atraves-da-terapia-de-vidas-passadas.jpg",
+    "image": "https://static.estantevirtual.com.br/book/00/FU7-8351-000/FU7-8351-000_detail1.jpg?ts=1734117211564&ims=fit-in/300x400/filters:fill(ffffff)",
     "imageFallback": "biblioteca/capas/livro-a-cura-atraves-da-terapia-de-vidas-passadas.jpg",
     "details": [
       "Autor: Brian L. Weiss",
@@ -108,7 +108,7 @@
     "price": null,
     "unit": "por exemplar",
     "icon": "book",
-    "image": "biblioteca/capas/livro-a-ciencia-de-ficar-rico.jpg",
+    "image": "https://static.estantevirtual.com.br/book/00/04M-0428-000/04M-0428-000_detail1.jpg?ts=1712763416967&ims=fit-in/300x400/filters:fill(ffffff)",
     "imageFallback": "biblioteca/capas/livro-a-ciencia-de-ficar-rico.jpg",
     "details": [
       "Autor: Wallace D. Wattles",
@@ -140,7 +140,7 @@
     "price": null,
     "unit": "por exemplar",
     "icon": "book",
-    "image": "biblioteca/capas/livro-a-escola-dos-deuses.jpg",
+    "image": "https://static.estantevirtual.com.br/book/00/08Q-6510-000/08Q-6510-000_detail1.jpg?ts=1712767725120&ims=fit-in/300x400/filters:fill(ffffff)",
     "imageFallback": "biblioteca/capas/livro-a-escola-dos-deuses.jpg",
     "details": [
       "Autor: Elio D'Anna",
@@ -208,7 +208,7 @@
     "price": null,
     "unit": "por exemplar",
     "icon": "book",
-    "image": "biblioteca/capas/livro-o-antigo-segredo-da-flor-da-vida.jpg",
+    "image": "https://static.estantevirtual.com.br/book/00/069-6081-000/069-6081-000_detail1.jpg?ts=1712764801462&ims=fit-in/300x400/filters:fill(ffffff)",
     "imageFallback": "biblioteca/capas/livro-o-antigo-segredo-da-flor-da-vida.jpg",
     "details": [
       "Autor: Drunvalo Melchizedek",
@@ -275,7 +275,7 @@
     "price": null,
     "unit": "por exemplar",
     "icon": "book",
-    "image": "biblioteca/capas/livro-basta-sentir.jpg",
+    "image": "https://static.estantevirtual.com.br/book/00/HCD-0062-000/HCD-0062-000_detail1.jpg?ts=1778827313559&ims=fit-in/300x400/filters:fill(ffffff)",
     "imageFallback": "biblioteca/capas/livro-basta-sentir.jpg",
     "details": [
       "Autor: Mariana Rios",
@@ -407,7 +407,7 @@
     "price": null,
     "unit": "por exemplar",
     "icon": "book",
-    "image": "biblioteca/capas/livro-dinheiro-nao-e-o-problema-voce-e.jpg",
+    "image": "https://static.estantevirtual.com.br/book/00/FVQ-7636-000/FVQ-7636-000_detail1.jpg?ts=1734520612868&ims=fit-in/300x400/filters:fill(ffffff)",
     "imageFallback": "biblioteca/capas/livro-dinheiro-nao-e-o-problema-voce-e.jpg",
     "details": [
       "Autor: Gary M. Douglas e Dain Heer",
@@ -506,7 +506,7 @@
     "price": null,
     "unit": "por exemplar",
     "icon": "book",
-    "image": "biblioteca/capas/livro-gratidao.jpg",
+    "image": "https://static.estantevirtual.com.br/book/00/0PQ-2981-000/0PQ-2981-000_detail1.jpg?ts=1712778389671&ims=fit-in/300x400/filters:fill(ffffff)",
     "imageFallback": "biblioteca/capas/livro-gratidao.jpg",
     "details": [
       "Autor: Gary Vaynerchuk",
@@ -540,7 +540,7 @@
     "price": null,
     "unit": "por exemplar",
     "icon": "book",
-    "image": "biblioteca/capas/livro-quebrando-o-habito-de-ser-voce-mesmo.jpg",
+    "image": "https://static.estantevirtual.com.br/book/00/00T-5333-000/00T-5333-000_detail1.jpg?ts=1777231391314&ims=fit-in/300x400/filters:fill(ffffff)",
     "imageFallback": "biblioteca/capas/livro-quebrando-o-habito-de-ser-voce-mesmo.jpg",
     "details": [
       "Autor: Joe Dispenza",
@@ -572,7 +572,7 @@
     "price": null,
     "unit": "por exemplar",
     "icon": "book",
-    "image": "biblioteca/capas/livro-a-cabala-tradicao-secreta-do-ocidente.jpg",
+    "image": "https://static.estantevirtual.com.br/book/00/TYU-8207-000/TYU-8207-000_detail1.jpg?ts=1794316317995&ims=fit-in/300x400/filters:fill(ffffff)",
     "imageFallback": "biblioteca/capas/livro-a-cabala-tradicao-secreta-do-ocidente.jpg",
     "details": [
       "Autor: Papus",
@@ -765,7 +765,7 @@
     "price": null,
     "unit": "por exemplar",
     "icon": "book",
-    "image": "biblioteca/capas/livro-limite-zero.jpg",
+    "image": "https://static.estantevirtual.com.br/book/00/07Q-8821-000/07Q-8821-000_detail1.jpg?ts=1712765859153&ims=fit-in/300x400/filters:fill(ffffff)",
     "imageFallback": "biblioteca/capas/livro-limite-zero.jpg",
     "details": [
       "Autor: Joe Vitale e Ihaleakala Hew Len",
@@ -829,7 +829,7 @@
     "price": null,
     "unit": "por exemplar",
     "icon": "book",
-    "image": "biblioteca/capas/livro-mais-esperto-que-o-diabo.jpg",
+    "image": "https://static.estantevirtual.com.br/book/00/01V-9434-000/01V-9434-000_detail1.jpg?ts=1776594797250&ims=fit-in/300x400/filters:fill(ffffff)",
     "imageFallback": "biblioteca/capas/livro-mais-esperto-que-o-diabo.jpg",
     "details": [
       "Autor: Napoleon Hill",
@@ -926,7 +926,7 @@
     "price": null,
     "unit": "por exemplar",
     "icon": "book",
-    "image": "biblioteca/capas/livro-o-despertar-da-consciencia.jpg",
+    "image": "https://static.estantevirtual.com.br/book/00/EWV-4350-000/EWV-4350-000_detail1.jpg?ts=1728262015964&ims=fit-in/300x400/filters:fill(ffffff)",
     "imageFallback": "biblioteca/capas/livro-o-despertar-da-consciencia.jpg",
     "details": [
       "Autor: Neville Goddard",
@@ -958,7 +958,7 @@
     "price": null,
     "unit": "por exemplar",
     "icon": "book",
-    "image": "biblioteca/capas/livro-o-homem-e-seus-simbolos.jpg",
+    "image": "https://static.estantevirtual.com.br/book/00/FW0-5659-000/FW0-5659-000_detail1.jpg?ts=1734537247251&ims=fit-in/300x400/filters:fill(ffffff)",
     "imageFallback": "biblioteca/capas/livro-o-homem-e-seus-simbolos.jpg",
     "details": [
       "Autor: Carl Gustav Jung",
@@ -1023,7 +1023,7 @@
     "price": null,
     "unit": "por exemplar",
     "icon": "book",
-    "image": "biblioteca/capas/livro-o-poder-da-consciencia.jpg",
+    "image": "https://static.estantevirtual.com.br/book/00/F62-4842-000/F62-4842-000_detail1.png?ts=1729178826402&ims=fit-in/300x400/filters:fill(ffffff)",
     "imageFallback": "biblioteca/capas/livro-o-poder-da-consciencia.jpg",
     "details": [
       "Autor: Neville Goddard",
@@ -1056,7 +1056,7 @@
     "price": null,
     "unit": "por exemplar",
     "icon": "book",
-    "image": "biblioteca/capas/livro-o-poder-do-agora.jpg",
+    "image": "https://static.estantevirtual.com.br/book/00/087-6869-000/087-6869-000_detail1.jpg?ts=1715018730466&ims=fit-in/300x400/filters:fill(ffffff)",
     "imageFallback": "biblioteca/capas/livro-o-poder-do-agora.jpg",
     "details": [
       "Autor: Eckhart Tolle",
@@ -1089,7 +1089,7 @@
     "price": null,
     "unit": "por exemplar",
     "icon": "book",
-    "image": "biblioteca/capas/livro-o-verdadeiro-ho-oponopono.jpg",
+    "image": "https://static.estantevirtual.com.br/book/00/09D-7397-000/09D-7397-000_detail1.jpg?ts=1712768621699&ims=fit-in/300x400/filters:fill(ffffff)",
     "imageFallback": "biblioteca/capas/livro-o-verdadeiro-ho-oponopono.jpg",
     "details": [
       "Autor: Amanda Dreher",
@@ -1123,7 +1123,7 @@
     "price": null,
     "unit": "por exemplar",
     "icon": "book",
-    "image": "biblioteca/capas/livro-o-milagre-da-manha-para-transformar-seu-relacionamen.jpg",
+    "image": "https://static.estantevirtual.com.br/book/00/01E-1842-000/01E-1842-000_detail1.jpg?ts=1712761614343&ims=fit-in/300x400/filters:fill(ffffff)",
     "imageFallback": "biblioteca/capas/livro-o-milagre-da-manha-para-transformar-seu-relacionamen.jpg",
     "details": [
       "Autor: Hal Elrod e Stacey Martino",
@@ -1155,7 +1155,7 @@
     "price": null,
     "unit": "por exemplar",
     "icon": "book",
-    "image": "biblioteca/capas/livro-os-7-niveis-da-consciencia.jpg",
+    "image": "https://static.estantevirtual.com.br/book/00/09K-2685-000/09K-2685-000_detail1.png?ts=1715030396639&ims=fit-in/300x400/filters:fill(ffffff)",
     "imageFallback": "biblioteca/capas/livro-os-7-niveis-da-consciencia.jpg",
     "details": [
       "Autor: Rodrigo Duprat",
@@ -1252,7 +1252,7 @@
     "price": null,
     "unit": "por exemplar",
     "icon": "book",
-    "image": "biblioteca/capas/livro-eu-minhas-lutas-internas-e-deus.jpg",
+    "image": "https://static.estantevirtual.com.br/book/00/KI0-8267-000/KI0-8267-000_detail1.jpg?ts=1756227064255&ims=fit-in/300x400/filters:fill(ffffff)",
     "imageFallback": "biblioteca/capas/livro-eu-minhas-lutas-internas-e-deus.jpg",
     "details": [
       "Autor: Estela Costa",
@@ -1286,7 +1286,7 @@
     "price": null,
     "unit": "por exemplar",
     "icon": "book",
-    "image": "biblioteca/capas/livro-liberte-o-poder-do-seu-subconsciente.jpg",
+    "image": "https://static.estantevirtual.com.br/book/00/09D-1606-000/09D-1606-000_detail1.jpg?ts=1712768365270&ims=fit-in/300x400/filters:fill(ffffff)",
     "imageFallback": "biblioteca/capas/livro-liberte-o-poder-do-seu-subconsciente.jpg",
     "details": [
       "Autor: Joseph Murphy",
@@ -1319,7 +1319,7 @@
     "price": null,
     "unit": "por exemplar",
     "icon": "book",
-    "image": "biblioteca/capas/livro-mentes-dispersas.jpg",
+    "image": "https://static.estantevirtual.com.br/book/00/HNS-6665-000/HNS-6665-000_detail1.jpg?ts=1777190828611&ims=fit-in/300x400/filters:fill(ffffff)",
     "imageFallback": "biblioteca/capas/livro-mentes-dispersas.jpg",
     "details": [
       "Autor: Gabor Maté",
@@ -1352,7 +1352,7 @@
     "price": null,
     "unit": "por exemplar",
     "icon": "book",
-    "image": "biblioteca/capas/livro-perdas-necessarias.jpg",
+    "image": "https://static.estantevirtual.com.br/book/00/FWC-9159-000/FWC-9159-000_detail1.jpg?ts=1734603951693&ims=fit-in/300x400/filters:fill(ffffff)",
     "imageFallback": "biblioteca/capas/livro-perdas-necessarias.jpg",
     "details": [
       "Autor: Judith Viorst",
@@ -1550,7 +1550,7 @@
     "price": null,
     "unit": "por exemplar",
     "icon": "book",
-    "image": "biblioteca/capas/livro-a-arte-de-meditar.jpg",
+    "image": "https://static.estantevirtual.com.br/book/00/09G-0062-000/09G-0062-000_detail1.jpg?ts=1715030033280&ims=fit-in/300x400/filters:fill(ffffff)",
     "imageFallback": "biblioteca/capas/livro-a-arte-de-meditar.jpg",
     "details": [
       "Autor: Joel S. Goldsmith",
@@ -1617,7 +1617,7 @@
     "price": null,
     "unit": "por exemplar",
     "icon": "book",
-    "image": "biblioteca/capas/livro-conversando-com-deus.jpg",
+    "image": "https://static.estantevirtual.com.br/book/00/0J5-4549-000/0J5-4549-000_detail1.jpg?ts=1731439265216&ims=fit-in/300x400/filters:fill(ffffff)",
     "imageFallback": "biblioteca/capas/livro-conversando-com-deus.jpg",
     "details": [
       "Autor: Joseph Murphy",
@@ -1650,7 +1650,7 @@
     "price": null,
     "unit": "por exemplar",
     "icon": "book",
-    "image": "biblioteca/capas/livro-o-despertar-de-uma-nova-consciencia.jpg",
+    "image": "https://static.estantevirtual.com.br/book/00/K4P-7909-000/K4P-7909-000_detail2.jpg?ts=1754948201238&ims=fit-in/300x400/filters:fill(ffffff)",
     "imageFallback": "biblioteca/capas/livro-o-despertar-de-uma-nova-consciencia.jpg",
     "details": [
       "Autor: Eckhart Tolle",
@@ -1683,7 +1683,7 @@
     "price": null,
     "unit": "por exemplar",
     "icon": "book",
-    "image": "biblioteca/capas/livro-o-codigo-de-salomao.jpg",
+    "image": "https://static.estantevirtual.com.br/book/00/0PQ-3542-000/0PQ-3542-000_detail1.jpg?ts=1712767349930&ims=fit-in/300x400/filters:fill(ffffff)",
     "imageFallback": "biblioteca/capas/livro-o-codigo-de-salomao.jpg",
     "details": [
       "Autor: Richard D. Weber",
@@ -1749,7 +1749,7 @@
     "price": null,
     "unit": "por exemplar",
     "icon": "book",
-    "image": "biblioteca/capas/livro-telepsiquismo.jpg",
+    "image": "https://static.estantevirtual.com.br/book/00/7S1-7428-000/7S1-7428-000_detail1.jpg?ts=1714749468758&ims=fit-in/300x400/filters:fill(ffffff)",
     "imageFallback": "biblioteca/capas/livro-telepsiquismo.jpg",
     "details": [
       "Autor: Joseph Murphy",
@@ -1815,7 +1815,7 @@
     "price": null,
     "unit": "por exemplar",
     "icon": "book",
-    "image": "biblioteca/capas/livro-um-curso-em-milagres.jpg",
+    "image": "https://static.estantevirtual.com.br/book/00/FYU-4797-000/FYU-4797-000_detail1.jpg?ts=1769574735345&ims=fit-in/300x400/filters:fill(ffffff)",
     "imageFallback": "biblioteca/capas/livro-um-curso-em-milagres.jpg",
     "details": [
       "Autor: Fundação para a Paz Interior",
