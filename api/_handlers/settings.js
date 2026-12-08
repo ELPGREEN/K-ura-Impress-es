@@ -44,20 +44,43 @@ module.exports = async function handler(req, res) {
     if (!hasCap(staff, '*')) return sendJson(res, 403, { error: 'Somente o administrador pode alterar a loja.' });
 
     const body = await readJsonBody(req);
-    if (typeof body.livrariaEnabled !== 'boolean') {
-      return sendJson(res, 400, { error: 'Informe livrariaEnabled como true ou false.' });
+    const before = await readSettings();
+    const settings = { ...before };
+    let changed = false;
+
+    if (typeof body.livrariaEnabled === 'boolean') {
+      settings.livrariaEnabled = body.livrariaEnabled;
+      changed = true;
     }
 
-    const before = await readSettings();
-    const settings = { ...before, livrariaEnabled: body.livrariaEnabled };
+    for (const key of ['livrariaHiddenCategories', 'livrariaFeaturedCategories']) {
+      if (body[key] === undefined) continue;
+      if (!Array.isArray(body[key])) {
+        return sendJson(res, 400, { error: `${key} deve ser uma lista de categorias.` });
+      }
+      settings[key] = [...new Set(
+        body[key]
+          .map((value) => String(value || '').trim())
+          .filter((value) => value && value.length <= 40)
+      )].slice(0, 50);
+      changed = true;
+    }
+
+    if (!changed) {
+      return sendJson(res, 400, { error: 'Informe livrariaEnabled ou as categorias da livraria.' });
+    }
+
     await redisSet(KEY, JSON.stringify(settings));
+    const summary = typeof body.livrariaEnabled === 'boolean'
+      ? (settings.livrariaEnabled ? 'Livraria ativada na loja.' : 'Livraria ocultada da loja.')
+      : 'Categorias da livraria atualizadas.';
     await recordAudit(req, {
       actor: 'staff',
       actorEmail: staff.email,
       action: 'store.settings.update',
       entity: 'settings',
       entityId: 'store',
-      summary: settings.livrariaEnabled ? 'Livraria ativada na loja.' : 'Livraria ocultada da loja.',
+      summary,
       before,
       after: settings,
     });

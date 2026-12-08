@@ -15,6 +15,8 @@
   if (!grid) return;
 
   const state = { category: "all", query: "", sort: "featured", limit: 36 };
+  let hiddenCategories = new Set();
+  let featuredCategories = [];
 
   function refreshBooks() {
     const live = new Map((window.SERVICES || []).map((item) => [item.id, item]));
@@ -31,7 +33,8 @@
         imageFallback: book.imageFallback || book.capa || book.image,
         featured: current.featured == null ? book.featured : current.featured
       };
-    }).filter((book) => book && book.active !== false && book.hidden !== true);
+    }).filter((book) => book && book.active !== false && book.hidden !== true)
+      .filter((book) => !hiddenCategories.has(book.bookCategory));
   }
   refreshBooks();
 
@@ -121,16 +124,25 @@
   function renderChips() {
     if (!chips) return;
     const total = BOOKS.length;
-    const buttons = [{ id: "all", name: "Todos", count: total }].concat(
-      CATEGORIES.map((category) => ({
-        id: category.id,
-        name: category.name,
-        count: BOOKS.filter((book) => book.bookCategory === category.id).length
-      })).filter((category) => category.count > 0)
+    const rank = (id) => {
+      const index = featuredCategories.indexOf(id);
+      return index === -1 ? featuredCategories.length : index;
+    };
+    const buttons = [{ id: "all", name: "Todos", count: total, featured: false }].concat(
+      CATEGORIES
+        .filter((category) => !hiddenCategories.has(category.id))
+        .map((category) => ({
+          id: category.id,
+          name: category.name,
+          count: BOOKS.filter((book) => book.bookCategory === category.id).length,
+          featured: featuredCategories.includes(category.id)
+        }))
+        .filter((category) => category.count > 0)
+        .sort((a, b) => rank(a.id) - rank(b.id) || a.name.localeCompare(b.name, "pt-BR"))
     );
     chips.innerHTML = buttons.map((category) => `
-      <button type="button" class="book-chip${state.category === category.id ? " is-active" : ""}" data-book-category="${esc(category.id)}" aria-pressed="${state.category === category.id}">
-        ${esc(category.name)} <span>${category.count}</span>
+      <button type="button" class="book-chip${state.category === category.id ? " is-active" : ""}${category.featured ? " is-featured" : ""}" data-book-category="${esc(category.id)}" aria-pressed="${state.category === category.id}">
+        ${category.featured ? '<span class="book-chip__star" aria-hidden="true">★</span> ' : ""}${esc(category.name)} <span>${category.count}</span>
       </button>`).join("");
   }
 
@@ -178,7 +190,15 @@
       const res = await fetch("/api/settings", { cache: "no-store", credentials: "same-origin" });
       if (res.ok) {
         const data = await res.json();
-        enabled = Boolean(data.settings && data.settings.livrariaEnabled === true);
+        const settings = data.settings || {};
+        enabled = Boolean(settings.livrariaEnabled === true);
+        hiddenCategories = new Set(
+          Array.isArray(settings.livrariaHiddenCategories) ? settings.livrariaHiddenCategories : []
+        );
+        featuredCategories = Array.isArray(settings.livrariaFeaturedCategories)
+          ? settings.livrariaFeaturedCategories
+          : [];
+        if (hiddenCategories.has(state.category)) state.category = "all";
       }
     } catch (e) {
       enabled = false;

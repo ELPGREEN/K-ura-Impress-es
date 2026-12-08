@@ -228,7 +228,7 @@
   function renderPills() {
     const wrap = $("#categoryPills");
     if (!wrap) return;
-    const total = SERVICES.length;
+    const total = SERVICES.filter((s) => isAvailable(s) && !s.book).length;
     const items = [{ id: "all", name: "Todos", count: total }].concat(
       CATEGORIES
         .filter((c) => !c.hidden && (PAGE_CATEGORY || c.id !== "livros"))
@@ -466,8 +466,8 @@
       });
     let featured = configured.slice(0, 6);
     // Compatibilidade: sem destaques configurados, mantém os populares/primeiros.
-    if (!featured.length) featured = SERVICES.filter((s) => s.popular && isAvailable(s)).slice(0, 6);
-    if (!featured.length) featured = SERVICES.filter(isAvailable).slice(0, 3);
+    if (!featured.length) featured = SERVICES.filter((s) => s.popular && isAvailable(s) && !s.book).slice(0, 6);
+    if (!featured.length) featured = SERVICES.filter((s) => isAvailable(s) && !s.book).slice(0, 3);
     featured = featured.slice(0, 6);
 
     grid.innerHTML = featured.map(serviceCardHtml).join("");
@@ -1055,7 +1055,7 @@
           '<optgroup label="' +
           esc(cat.name) +
           '">' +
-          SERVICES.filter((s) => s.category === cat.id && isAvailable(s))
+          SERVICES.filter((s) => s.category === cat.id && isAvailable(s) && !s.book)
             .map((s) => '<option value="' + esc(s.id) + '">' + esc(s.name) + "</option>")
             .join("") +
           "</optgroup>"

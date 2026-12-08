@@ -768,7 +768,7 @@
     "stock": 0,
     "sku": "LIV-004",
     "location": "",
-    "featured": true,
+    "featured": false,
     "badge": "Condição a confirmar",
     "active": true
   },
@@ -903,7 +903,7 @@
     "stock": 0,
     "sku": "LIV-008",
     "location": "",
-    "featured": true,
+    "featured": false,
     "badge": "Condição a confirmar",
     "active": true
   },
@@ -1200,7 +1200,7 @@
     "stock": 0,
     "sku": "LIV-017",
     "location": "",
-    "featured": true,
+    "featured": false,
     "badge": "Condição a confirmar",
     "active": true
   },
@@ -1489,7 +1489,7 @@
     "stock": 0,
     "sku": "LIV-026",
     "location": "",
-    "featured": true,
+    "featured": false,
     "badge": "Condição a confirmar",
     "active": true
   },
@@ -1522,7 +1522,7 @@
     "stock": 0,
     "sku": "LIV-027",
     "location": "",
-    "featured": true,
+    "featured": false,
     "badge": "Condição a confirmar",
     "active": true
   },
@@ -1717,7 +1717,7 @@
     "stock": 0,
     "sku": "LIV-033",
     "location": "",
-    "featured": true,
+    "featured": false,
     "badge": "Condição a confirmar",
     "active": true
   },
@@ -2488,8 +2488,8 @@
     "price": null,
     "unit": "por exemplar",
     "icon": "book",
-    "image": "biblioteca/capas/sem-capa.jpg",
-    "imageFallback": "biblioteca/capas/sem-capa.jpg",
+    "image": "biblioteca/capas-referencia/ref-2-a-lua-e-a-consciencia-matriarcal.jpg",
+    "imageFallback": "biblioteca/capas-referencia/ref-2-a-lua-e-a-consciencia-matriarcal.jpg",
     "details": [
       "Autor: Autor não identificado",
       "Condição: Condição a confirmar",
@@ -2519,8 +2519,8 @@
     "price": null,
     "unit": "por exemplar",
     "icon": "book",
-    "image": "biblioteca/capas/sem-capa.jpg",
-    "imageFallback": "biblioteca/capas/sem-capa.jpg",
+    "image": "biblioteca/capas-referencia/ref-a-lua-negra-o-lado-sombrio-do-feminino.jpg",
+    "imageFallback": "biblioteca/capas-referencia/ref-a-lua-negra-o-lado-sombrio-do-feminino.jpg",
     "details": [
       "Autor: Andréa Ventura da Silva",
       "Condição: Condição a confirmar",
@@ -2550,8 +2550,8 @@
     "price": null,
     "unit": "por exemplar",
     "icon": "book",
-    "image": "biblioteca/capas/sem-capa.jpg",
-    "imageFallback": "biblioteca/capas/sem-capa.jpg",
+    "image": "biblioteca/capas-referencia/ref-magia-lunar.jpg",
+    "imageFallback": "biblioteca/capas-referencia/ref-magia-lunar.jpg",
     "details": [
       "Autor: Ritual Lunar de Cura",
       "Condição: Condição a confirmar",
@@ -2581,8 +2581,8 @@
     "price": null,
     "unit": "por exemplar",
     "icon": "book",
-    "image": "biblioteca/capas/sem-capa.jpg",
-    "imageFallback": "biblioteca/capas/sem-capa.jpg",
+    "image": "biblioteca/capas-referencia/ref-a-influencia-da-lua-na-nossa-vida-diaria.jpg",
+    "imageFallback": "biblioteca/capas-referencia/ref-a-influencia-da-lua-na-nossa-vida-diaria.jpg",
     "details": [
       "Autor: Autor não identificado",
       "Condição: Condição a confirmar",
@@ -2612,8 +2612,8 @@
     "price": null,
     "unit": "por exemplar",
     "icon": "book",
-    "image": "biblioteca/capas/sem-capa.jpg",
-    "imageFallback": "biblioteca/capas/sem-capa.jpg",
+    "image": "biblioteca/capas-referencia/ref-a-lua-e-sua-influencia-sobre-o-homem-e-a-naturez.jpg",
+    "imageFallback": "biblioteca/capas-referencia/ref-a-lua-e-sua-influencia-sobre-o-homem-e-a-naturez.jpg",
     "details": [
       "Autor: Autor não identificado",
       "Condição: Condição a confirmar",

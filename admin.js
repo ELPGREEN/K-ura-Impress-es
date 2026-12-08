@@ -2541,7 +2541,7 @@
             <label class="field"><span>Ordem em destaque (menor aparece antes)</span><input type="number" name="featuredOrder" min="0" max="999" step="1" value="${item && item.featuredOrder != null ? item.featuredOrder : ''}" placeholder="0" /></label>
             <label class="field"><span>Selo curto (ex.: Carro-Chefe, Mais Pedido)</span><input type="text" name="badge" maxlength="40" value="${item ? escapeHtml(item.badge || '') : ''}" placeholder="Carro-Chefe" /></label>
           </div>
-          <label class="checkout-check"><input type="checkbox" name="featured" ${item && item.featured ? 'checked' : ''} /> ${isBook ? 'Exibir em destaque na Livraria' : 'Exibir em Serviços em Destaque na loja'} (a ordem só vale com o destaque ligado)</label>
+          <label class="checkout-check"><input type="checkbox" name="featured" ${item && item.featured ? 'checked' : ''} /> ${isBook ? 'Exibir em Destaques da Kōura (home) e no topo da Livraria' : 'Exibir em Serviços em Destaque na loja'} (a ordem só vale com o destaque ligado)</label>
           <label class="field"><span>Status na loja</span>
             <select name="status">
               <option value="active" ${status === 'active' ? 'selected' : ''}>Ativo — aparece na loja</option>
@@ -3345,8 +3345,14 @@
     const libraryCategoryFilters = document.getElementById('libraryCategoryFilters');
     const libraryMore = document.getElementById('libraryMore');
     const navBadgeLibrary = document.getElementById('navBadgeLibrary');
+    const libraryCategoryAdmin = document.getElementById('libraryCategoryAdmin');
     let libraryCategory = 'all';
     let libraryLimit = 60;
+    let librarySettings = {
+      livrariaEnabled: false,
+      livrariaHiddenCategories: [],
+      livrariaFeaturedCategories: [],
+    };
     const libraryCategoryName = (id) => {
       const found = (window.LIVRARIA_CATEGORIES || []).find((category) => category.id === id);
       return found ? found.name : (id || 'Livraria');
@@ -3355,12 +3361,45 @@
       if (!libraryCategoryFilters) return;
       const counts = new Map();
       allBooks.forEach((book) => counts.set(book.bookCategory, (counts.get(book.bookCategory) || 0) + 1));
+      const hidden = new Set(librarySettings.livrariaHiddenCategories || []);
       const options = [{ id: 'all', name: 'Todos', count: allBooks.length }].concat(
         (window.LIVRARIA_CATEGORIES || [])
-          .map((category) => ({ id: category.id, name: category.name, count: counts.get(category.id) || 0 }))
+          .map((category) => ({
+            id: category.id,
+            name: category.name + (hidden.has(category.id) ? ' · oculta' : ''),
+            count: counts.get(category.id) || 0,
+          }))
           .filter((category) => category.count > 0)
       );
       libraryCategoryFilters.innerHTML = options.map((category) => `<button type="button" class="admin-scope${libraryCategory === category.id ? ' is-active' : ''}" data-library-category="${escapeHtml(category.id)}">${escapeHtml(category.name)} <span>${category.count}</span></button>`).join('');
+    };
+    const renderLibraryCategoryAdmin = () => {
+      if (!libraryCategoryAdmin) return;
+      const books = mergedCatalog().filter((item) => item.book === true);
+      const counts = new Map();
+      books.forEach((book) => counts.set(book.bookCategory, (counts.get(book.bookCategory) || 0) + 1));
+      const hidden = new Set(librarySettings.livrariaHiddenCategories || []);
+      const featured = new Set(librarySettings.livrariaFeaturedCategories || []);
+      const categories = (window.LIVRARIA_CATEGORIES || []).slice().sort((a, b) => {
+        const fa = featured.has(a.id) ? 0 : 1;
+        const fb = featured.has(b.id) ? 0 : 1;
+        return fa - fb || a.name.localeCompare(b.name, 'pt-BR');
+      });
+      libraryCategoryAdmin.innerHTML = categories.map((category) => {
+        const count = counts.get(category.id) || 0;
+        const isHidden = hidden.has(category.id);
+        const isFeatured = featured.has(category.id);
+        return `<div class="library-category-admin__row${isHidden ? ' is-hidden' : ''}">
+          <div class="library-category-admin__info">
+            <strong>${escapeHtml(category.name)}</strong>
+            <small>${count} ${count === 1 ? 'livro' : 'livros'}${isHidden ? ' · oculta na loja' : ''}${isFeatured ? ' · em destaque' : ''}</small>
+          </div>
+          <div class="library-category-admin__actions">
+            <button type="button" class="btn btn--ghost btn--xs${isFeatured ? ' is-on' : ''}" data-library-feature="${escapeHtml(category.id)}" aria-pressed="${isFeatured}">${isFeatured ? '★ Em destaque' : '☆ Destacar'}</button>
+            <button type="button" class="btn btn--ghost btn--xs${isHidden ? ' is-on' : ''}" data-library-hide="${escapeHtml(category.id)}" aria-pressed="${isHidden}">${isHidden ? 'Mostrar' : 'Ocultar'}</button>
+          </div>
+        </div>`;
+      }).join('');
     };
     const renderLibraryBooks = () => {
       if (!libraryBookList) return;
@@ -3415,11 +3454,20 @@
     const loadLibraryAdmin = async () => {
       renderLibraryStats();
       renderLibraryBooks();
+      renderLibraryCategoryAdmin();
       try {
         const res = await fetch('/api/settings', { cache: 'no-store', credentials: 'same-origin' });
         if (!res.ok) return;
         const data = await res.json();
-        if (libraryEnabled) libraryEnabled.checked = data.settings && data.settings.livrariaEnabled === true;
+        const settings = data.settings || {};
+        librarySettings = {
+          livrariaEnabled: settings.livrariaEnabled === true,
+          livrariaHiddenCategories: Array.isArray(settings.livrariaHiddenCategories) ? settings.livrariaHiddenCategories : [],
+          livrariaFeaturedCategories: Array.isArray(settings.livrariaFeaturedCategories) ? settings.livrariaFeaturedCategories : [],
+        };
+        if (libraryEnabled) libraryEnabled.checked = librarySettings.livrariaEnabled;
+        renderLibraryCategoryAdmin();
+        renderLibraryBooks();
         if (libraryStatus && !libraryStatus.textContent) {
           libraryStatus.textContent = libraryEnabled && libraryEnabled.checked
             ? 'Página /livraria ativa.'
@@ -3442,6 +3490,14 @@
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(data.error || 'Falha ao salvar.');
+        if (data.settings) {
+          librarySettings = {
+            livrariaEnabled: data.settings.livrariaEnabled === true,
+            livrariaHiddenCategories: Array.isArray(data.settings.livrariaHiddenCategories) ? data.settings.livrariaHiddenCategories : [],
+            livrariaFeaturedCategories: Array.isArray(data.settings.livrariaFeaturedCategories) ? data.settings.livrariaFeaturedCategories : [],
+          };
+          renderLibraryCategoryAdmin();
+        }
         if (libraryStatus) {
           libraryStatus.textContent = data.settings && data.settings.livrariaEnabled
             ? 'Página /livraria ativada e publicada na loja.'
@@ -3468,6 +3524,51 @@
       libraryCategory = button.getAttribute('data-library-category') || 'all';
       libraryLimit = 60;
       renderLibraryBooks();
+    });
+    if (libraryCategoryAdmin) libraryCategoryAdmin.addEventListener('click', async (event) => {
+      const featureButton = event.target.closest('[data-library-feature]');
+      const hideButton = event.target.closest('[data-library-hide]');
+      if (!featureButton && !hideButton) return;
+      const button = featureButton || hideButton;
+      const id = button.getAttribute(featureButton ? 'data-library-feature' : 'data-library-hide');
+      button.disabled = true;
+      const hidden = new Set(librarySettings.livrariaHiddenCategories || []);
+      const featured = new Set(librarySettings.livrariaFeaturedCategories || []);
+      if (featureButton) {
+        if (featured.has(id)) featured.delete(id);
+        else featured.add(id);
+      } else if (hidden.has(id)) {
+        hidden.delete(id);
+      } else {
+        hidden.add(id);
+      }
+      try {
+        const res = await fetch('/api/settings', {
+          method: 'PUT',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            livrariaHiddenCategories: [...hidden],
+            livrariaFeaturedCategories: [...featured],
+          }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || 'Falha ao salvar categorias.');
+        if (data.settings) {
+          librarySettings = {
+            livrariaEnabled: data.settings.livrariaEnabled === true,
+            livrariaHiddenCategories: Array.isArray(data.settings.livrariaHiddenCategories) ? data.settings.livrariaHiddenCategories : [],
+            livrariaFeaturedCategories: Array.isArray(data.settings.livrariaFeaturedCategories) ? data.settings.livrariaFeaturedCategories : [],
+          };
+        }
+        renderLibraryCategoryAdmin();
+        renderLibraryBooks();
+        showAlert('Categorias da livraria atualizadas.', 'success');
+      } catch (err) {
+        showAlert(err.message, 'error');
+      } finally {
+        button.disabled = false;
+      }
     });
     if (libraryMore) libraryMore.addEventListener('click', () => {
       libraryLimit += 60;

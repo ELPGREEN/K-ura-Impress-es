@@ -97,7 +97,7 @@
     "capaFonte": "Estante Virtual",
     "descricao": "Exemplar físico de “A Ciência de Ficar Rico”. Consulte condição, disponibilidade e valor pelo WhatsApp.",
     "ativo": true,
-    "destaque": true
+    "destaque": false
   },
   {
     "id": "livro-a-escola-dos-deuses",
@@ -197,7 +197,7 @@
     "capaFonte": "Open Library",
     "descricao": "Exemplar físico de “As 48 Leis do Poder”. Consulte condição, disponibilidade e valor pelo WhatsApp.",
     "ativo": true,
-    "destaque": true
+    "destaque": false
   },
   {
     "id": "livro-basta-sentir",
@@ -422,7 +422,7 @@
     "capaFonte": "Estante Virtual",
     "descricao": "Exemplar físico de “Quebrando o Hábito de Ser Você Mesmo”. Consulte condição, disponibilidade e valor pelo WhatsApp.",
     "ativo": true,
-    "destaque": true
+    "destaque": false
   },
   {
     "id": "livro-a-cabala-tradicao-secreta-do-ocidente",
@@ -647,7 +647,7 @@
     "capaFonte": "Estante Virtual",
     "descricao": "Exemplar físico de “Mais Esperto que o Diabo”. Consulte condição, disponibilidade e valor pelo WhatsApp.",
     "ativo": true,
-    "destaque": true
+    "destaque": false
   },
   {
     "id": "livro-nacao-dopamina",
@@ -672,7 +672,7 @@
     "capaFonte": "Open Library ISBN",
     "descricao": "Exemplar físico de “Nação Dopamina”. Consulte condição, disponibilidade e valor pelo WhatsApp.",
     "ativo": true,
-    "destaque": true
+    "destaque": false
   },
   {
     "id": "livro-neville-goddard-a-colecao-completa",
@@ -822,7 +822,7 @@
     "capaFonte": "Estante Virtual",
     "descricao": "Exemplar físico de “O Poder do Agora”. Consulte condição, disponibilidade e valor pelo WhatsApp.",
     "ativo": true,
-    "destaque": true
+    "destaque": false
   },
   {
     "id": "livro-o-verdadeiro-ho-oponopono",
@@ -1417,9 +1417,9 @@
     "estoque": 0,
     "sku": "REF-0001",
     "localizacao": "【L】📌 / Lua",
-    "capa": "biblioteca/capas/sem-capa.jpg",
+    "capa": "biblioteca/capas-referencia/ref-2-a-lua-e-a-consciencia-matriarcal.jpg",
     "capaUrl": "",
-    "capaFonte": "",
+    "capaFonte": "Primeira página do PDF de referência",
     "descricao": "Livro físico do acervo. Consulte condição, disponibilidade e valor pelo WhatsApp.",
     "ativo": true,
     "destaque": false
@@ -1442,9 +1442,9 @@
     "estoque": 0,
     "sku": "REF-0002",
     "localizacao": "【L】📌 / Lua",
-    "capa": "biblioteca/capas/sem-capa.jpg",
+    "capa": "biblioteca/capas-referencia/ref-a-lua-negra-o-lado-sombrio-do-feminino.jpg",
     "capaUrl": "",
-    "capaFonte": "",
+    "capaFonte": "Primeira página do PDF de referência",
     "descricao": "Livro físico do acervo. Consulte condição, disponibilidade e valor pelo WhatsApp.",
     "ativo": true,
     "destaque": false
@@ -1467,9 +1467,9 @@
     "estoque": 0,
     "sku": "REF-0003",
     "localizacao": "【L】📌 / Lua",
-    "capa": "biblioteca/capas/sem-capa.jpg",
+    "capa": "biblioteca/capas-referencia/ref-magia-lunar.jpg",
     "capaUrl": "",
-    "capaFonte": "",
+    "capaFonte": "Primeira página do PDF de referência",
     "descricao": "Livro físico do acervo. Consulte condição, disponibilidade e valor pelo WhatsApp.",
     "ativo": true,
     "destaque": false
@@ -1492,9 +1492,9 @@
     "estoque": 0,
     "sku": "REF-0004",
     "localizacao": "【L】📌 / Lua",
-    "capa": "biblioteca/capas/sem-capa.jpg",
+    "capa": "biblioteca/capas-referencia/ref-a-influencia-da-lua-na-nossa-vida-diaria.jpg",
     "capaUrl": "",
-    "capaFonte": "",
+    "capaFonte": "Primeira página do PDF de referência",
     "descricao": "Livro físico do acervo. Consulte condição, disponibilidade e valor pelo WhatsApp.",
     "ativo": true,
     "destaque": false
@@ -1517,9 +1517,9 @@
     "estoque": 0,
     "sku": "REF-0005",
     "localizacao": "【L】📌 / Lua",
-    "capa": "biblioteca/capas/sem-capa.jpg",
+    "capa": "biblioteca/capas-referencia/ref-a-lua-e-sua-influencia-sobre-o-homem-e-a-naturez.jpg",
     "capaUrl": "",
-    "capaFonte": "",
+    "capaFonte": "Primeira página do PDF de referência",
     "descricao": "Livro físico do acervo. Consulte condição, disponibilidade e valor pelo WhatsApp.",
     "ativo": true,
     "destaque": false
