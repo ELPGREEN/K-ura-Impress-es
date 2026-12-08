@@ -3874,13 +3874,19 @@
         });
       });
     }
-    helpGuideButtons.forEach((btn) => btn.addEventListener('click', () => showHelpGuide(btn.getAttribute('data-help-guide'))));
+    helpGuideButtons.forEach((btn) => btn.addEventListener('click', () => {
+      const key = btn.getAttribute('data-help-guide');
+      showHelpGuide(key);
+      const panel = document.querySelector(`#tabHelp [data-help-guide-panel="${key}"]`);
+      if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }));
     $$('[data-help-guide]').forEach((btn) => {
       if (helpGuideButtons.includes(btn)) return;
       btn.addEventListener('click', () => {
-        showHelpGuide(btn.getAttribute('data-help-guide'));
-        const guides = document.getElementById('helpGuides');
-        if (guides) guides.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        const key = btn.getAttribute('data-help-guide');
+        showHelpGuide(key);
+        const panel = document.querySelector(`#tabHelp [data-help-guide-panel="${key}"]`);
+        if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
     });
 
