@@ -3,6 +3,7 @@
 // Totalmente separada da conexão OAuth de pagamentos do Mercado Pago
 // (`koura:mp:seller:*`). Nenhum segredo é enviado ao navegador.
 const { redisGet, redisCommand, redisDel } = require('./redis');
+const crypto = require('crypto');
 
 const TOKEN_KEY = 'koura:ml:app_token';
 const SAFETY_MS = 5 * 60 * 1000; // margem de segurança de 5 minutos
@@ -35,6 +36,7 @@ function parseCache(raw) {
       expiresAt: Number(data.expiresAt) || 0,
       obtainedAt: data.obtainedAt || null,
       source: data.source || 'client_credentials',
+      credentialFingerprint: data.credentialFingerprint || '',
     };
   } catch {
     return null;
@@ -82,7 +84,7 @@ async function requestAppToken(creds) {
   }
 }
 
-async function saveToken(data) {
+async function saveToken(data, creds) {
   const expiresIn = Math.max(30, Number(data.expires_in) || 3600);
   const safety = Math.min(SAFETY_MS, Math.max(30 * 1000, (expiresIn * 1000) / 4));
   const ttl = Math.max(30, Math.floor(expiresIn - safety / 1000));
@@ -92,11 +94,18 @@ async function saveToken(data) {
     expiresAt: Date.now() + expiresIn * 1000,
     obtainedAt: new Date().toISOString(),
     source: 'client_credentials',
+    // Identifica de qual app veio o token. Se as credenciais mudarem na Vercel,
+    // o cache antigo é ignorado em vez de continuar usando um token bloqueado.
+    credentialFingerprint: credentialFingerprint(creds.id),
   };
   // TTL no Redis é a segurança extra: mesmo sem a checagem em memória o token
   // expira sozinho. A margem de 5 min evita usar um token quase vencido.
   await redisCommand(['SET', TOKEN_KEY, JSON.stringify(record), 'EX', String(ttl)]);
   return record;
+}
+
+function credentialFingerprint(clientId) {
+  return crypto.createHash('sha256').update(String(clientId || '')).digest('hex').slice(0, 16);
 }
 
 async function getAccessToken() {
@@ -114,13 +123,18 @@ async function getAccessToken() {
     throw err;
   }
 
+  const fingerprint = credentialFingerprint(creds.id);
   const cached = parseCache(await redisGet(TOKEN_KEY));
-  if (cached && cached.expiresAt > Date.now() + SAFETY_MS) {
+  if (
+    cached &&
+    cached.credentialFingerprint === fingerprint &&
+    cached.expiresAt > Date.now() + SAFETY_MS
+  ) {
     return { token: cached.accessToken, source: 'cache', expiresAt: cached.expiresAt };
   }
 
   const data = await requestAppToken(creds);
-  const saved = await saveToken(data);
+  const saved = await saveToken(data, creds);
   return { token: saved.accessToken, source: 'client_credentials', expiresAt: saved.expiresAt };
 }
 
