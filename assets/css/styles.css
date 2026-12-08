@@ -3670,7 +3670,8 @@ body.is-expanding { overflow: hidden; }
 /* =========================================================
    NOVIDADES — página pública e admin
    ========================================================= */
-.page-news .news-hero {
+.page-news .news-hero,
+.page-affiliates .news-hero {
   position: relative;
   overflow: hidden;
   isolation: isolate;
