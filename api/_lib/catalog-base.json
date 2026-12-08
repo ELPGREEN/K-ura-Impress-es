@@ -729,7 +729,7 @@
     "bookCategory": "psicologia",
     "author": "Brian L. Weiss",
     "publisher": "Editora Salamandra",
-    "year": "",
+    "year": "2013",
     "isbn": "",
     "pages": 118,
     "condition": "a-confirmar",
@@ -1118,6 +1118,7 @@
     "imageFallback": "biblioteca/capas/livro-fala-a-eterna-validade-da-alma.jpg",
     "details": [
       "Autor: Jane Roberts",
+      "Editora: Amazon Digital Services",
       "159 páginas",
       "Condição: Condição a confirmar",
       "SKU: LIV-015"
@@ -1125,8 +1126,8 @@
     "book": true,
     "bookCategory": "espiritualidade",
     "author": "Jane Roberts",
-    "publisher": "",
-    "year": "",
+    "publisher": "Amazon Digital Services",
+    "year": "2022",
     "isbn": "",
     "pages": 159,
     "condition": "a-confirmar",
@@ -1216,6 +1217,7 @@
     "imageFallback": "biblioteca/capas/livro-a-cabala-tradicao-secreta-do-ocidente.jpg",
     "details": [
       "Autor: Papus",
+      "Editora: Editora Pensamento",
       "330 páginas",
       "Condição: Condição a confirmar",
       "SKU: LIV-018"
@@ -1223,7 +1225,7 @@
     "book": true,
     "bookCategory": "espiritualidade",
     "author": "Papus",
-    "publisher": "",
+    "publisher": "Editora Pensamento",
     "year": "",
     "isbn": "",
     "pages": 330,
@@ -1256,7 +1258,7 @@
     "bookCategory": "espiritualidade",
     "author": "Ra (Carla Rueckert)",
     "publisher": "",
-    "year": "",
+    "year": "1984",
     "isbn": "",
     "pages": 302,
     "condition": "a-confirmar",
@@ -1666,6 +1668,7 @@
     "imageFallback": "biblioteca/capas/livro-o-poder-da-consciencia.jpg",
     "details": [
       "Autor: Neville Goddard",
+      "Editora: Albatroz",
       "48 páginas",
       "Condição: Condição a confirmar",
       "SKU: LIV-032"
@@ -1673,7 +1676,7 @@
     "book": true,
     "bookCategory": "espiritualidade",
     "author": "Neville Goddard",
-    "publisher": "",
+    "publisher": "Albatroz",
     "year": "",
     "isbn": "",
     "pages": 48,
@@ -1733,6 +1736,7 @@
       "Autor: Amanda Dreher",
       "Editora: Luz da Serra",
       "226 páginas",
+      "ISBN: 9786588484579",
       "Condição: Condição a confirmar",
       "SKU: LIV-034"
     ],
@@ -1741,7 +1745,7 @@
     "author": "Amanda Dreher",
     "publisher": "Luz da Serra",
     "year": "2022",
-    "isbn": "",
+    "isbn": "9786588484579",
     "pages": 226,
     "condition": "a-confirmar",
     "stock": 0,
@@ -1796,6 +1800,7 @@
     "imageFallback": "biblioteca/capas/livro-os-7-niveis-da-consciencia.jpg",
     "details": [
       "Autor: Rodrigo Duprat",
+      "Editora: Editora Gente",
       "340 páginas",
       "Condição: Condição a confirmar",
       "SKU: LIV-036"
@@ -1803,7 +1808,7 @@
     "book": true,
     "bookCategory": "desenvolvimento",
     "author": "Rodrigo Duprat",
-    "publisher": "",
+    "publisher": "Editora Gente",
     "year": "",
     "isbn": "",
     "pages": 340,
@@ -1892,16 +1897,18 @@
     "imageFallback": "biblioteca/capas/livro-eu-minhas-lutas-internas-e-deus.jpg",
     "details": [
       "Autor: Estela Costa",
+      "Editora: Editora Penkal",
       "106 páginas",
+      "ISBN: 9786527701767",
       "Condição: Condição a confirmar",
       "SKU: LIV-039"
     ],
     "book": true,
     "bookCategory": "espiritualidade",
     "author": "Estela Costa",
-    "publisher": "",
-    "year": "",
-    "isbn": "",
+    "publisher": "Editora Penkal",
+    "year": "2024",
+    "isbn": "9786527701767",
     "pages": 106,
     "condition": "a-confirmar",
     "stock": 0,
@@ -1924,6 +1931,7 @@
     "imageFallback": "biblioteca/capas/livro-liberte-o-poder-do-seu-subconsciente.jpg",
     "details": [
       "Autor: Joseph Murphy",
+      "Editora: Editora Record",
       "225 páginas",
       "Condição: Condição a confirmar",
       "SKU: LIV-040"
@@ -1931,7 +1939,7 @@
     "book": true,
     "bookCategory": "desenvolvimento",
     "author": "Joseph Murphy",
-    "publisher": "",
+    "publisher": "Editora Record",
     "year": "",
     "isbn": "",
     "pages": 225,
@@ -1956,6 +1964,7 @@
     "imageFallback": "biblioteca/capas/livro-mentes-dispersas.jpg",
     "details": [
       "Autor: Gabor Maté",
+      "Editora: Penguin",
       "333 páginas",
       "Condição: Condição a confirmar",
       "SKU: LIV-041"
@@ -1963,7 +1972,7 @@
     "book": true,
     "bookCategory": "psicologia",
     "author": "Gabor Maté",
-    "publisher": "",
+    "publisher": "Penguin",
     "year": "",
     "isbn": "",
     "pages": 333,
@@ -1988,16 +1997,18 @@
     "imageFallback": "biblioteca/capas/livro-perdas-necessarias.jpg",
     "details": [
       "Autor: Judith Viorst",
+      "Editora: Melhoramentos",
       "315 páginas",
+      "ISBN: 9788506044896",
       "Condição: Condição a confirmar",
       "SKU: LIV-042"
     ],
     "book": true,
     "bookCategory": "psicologia",
     "author": "Judith Viorst",
-    "publisher": "",
+    "publisher": "Melhoramentos",
     "year": "",
-    "isbn": "",
+    "isbn": "9788506044896",
     "pages": 315,
     "condition": "a-confirmar",
     "stock": 0,
@@ -2020,6 +2031,7 @@
     "imageFallback": "biblioteca/capas/livro-seth-a-natureza-da-realidade-pessoal.jpg",
     "details": [
       "Autor: Jane Roberts",
+      "Editora: Editora Aldeia",
       "581 páginas",
       "Condição: Condição a confirmar",
       "SKU: LIV-043"
@@ -2027,7 +2039,7 @@
     "book": true,
     "bookCategory": "espiritualidade",
     "author": "Jane Roberts",
-    "publisher": "",
+    "publisher": "Editora Aldeia",
     "year": "",
     "isbn": "",
     "pages": 581,
@@ -2052,6 +2064,7 @@
     "imageFallback": "biblioteca/capas/livro-transurfing-4-dirigindo-a-realidade.jpg",
     "details": [
       "Autor: Vadim Zeland",
+      "Editora: Barany Editora",
       "79 páginas",
       "Condição: Condição a confirmar",
       "SKU: LIV-044"
@@ -2059,8 +2072,8 @@
     "book": true,
     "bookCategory": "desenvolvimento",
     "author": "Vadim Zeland",
-    "publisher": "",
-    "year": "",
+    "publisher": "Barany Editora",
+    "year": "2021",
     "isbn": "",
     "pages": 79,
     "condition": "a-confirmar",
@@ -2084,6 +2097,7 @@
     "imageFallback": "biblioteca/capas/livro-transurfing-5-macas-caem-no-ceu.jpg",
     "details": [
       "Autor: Vadim Zeland",
+      "Editora: Barany Editora",
       "68 páginas",
       "Condição: Condição a confirmar",
       "SKU: LIV-045"
@@ -2091,7 +2105,7 @@
     "book": true,
     "bookCategory": "desenvolvimento",
     "author": "Vadim Zeland",
-    "publisher": "",
+    "publisher": "Barany Editora",
     "year": "",
     "isbn": "",
     "pages": 68,
@@ -2116,6 +2130,7 @@
     "imageFallback": "biblioteca/capas/livro-transurfing-2-murmurio-das-estrelas-matutinas.jpg",
     "details": [
       "Autor: Vadim Zeland",
+      "Editora: Barany Editora",
       "223 páginas",
       "Condição: Condição a confirmar",
       "SKU: LIV-046"
@@ -2123,7 +2138,7 @@
     "book": true,
     "bookCategory": "desenvolvimento",
     "author": "Vadim Zeland",
-    "publisher": "",
+    "publisher": "Barany Editora",
     "year": "",
     "isbn": "",
     "pages": 223,
@@ -2181,6 +2196,7 @@
     "details": [
       "Autor: Joel S. Goldsmith",
       "77 páginas",
+      "ISBN: 9788544002407",
       "Condição: Condição a confirmar",
       "SKU: LIV-048"
     ],
@@ -2189,7 +2205,7 @@
     "author": "Joel S. Goldsmith",
     "publisher": "",
     "year": "",
-    "isbn": "",
+    "isbn": "9788544002407",
     "pages": 77,
     "condition": "a-confirmar",
     "stock": 0,
@@ -2255,7 +2271,7 @@
     "bookCategory": "espiritualidade",
     "author": "Joseph Murphy",
     "publisher": "Nova Era",
-    "year": "",
+    "year": "2003",
     "isbn": "",
     "pages": 171,
     "condition": "a-confirmar",
@@ -2279,6 +2295,7 @@
     "imageFallback": "biblioteca/capas/livro-o-despertar-de-uma-nova-consciencia.jpg",
     "details": [
       "Autor: Eckhart Tolle",
+      "Editora: Sextante",
       "205 páginas",
       "Condição: Condição a confirmar",
       "SKU: LIV-051"
@@ -2286,7 +2303,7 @@
     "book": true,
     "bookCategory": "espiritualidade",
     "author": "Eckhart Tolle",
-    "publisher": "",
+    "publisher": "Sextante",
     "year": "",
     "isbn": "",
     "pages": 205,
@@ -2311,6 +2328,7 @@
     "imageFallback": "biblioteca/capas/livro-o-codigo-de-salomao.jpg",
     "details": [
       "Autor: Richard D. Weber",
+      "Editora: Editora Novo Seculo",
       "556 páginas",
       "Condição: Condição a confirmar",
       "SKU: LIV-052"
@@ -2318,8 +2336,8 @@
     "book": true,
     "bookCategory": "literatura",
     "author": "Richard D. Weber",
-    "publisher": "",
-    "year": "",
+    "publisher": "Editora Novo Seculo",
+    "year": "2007",
     "isbn": "",
     "pages": 556,
     "condition": "a-confirmar",
@@ -2343,6 +2361,7 @@
     "imageFallback": "biblioteca/capas/livro-ondas-de-vida-ondas-de-morte.jpg",
     "details": [
       "Autor: Jean de la Foye",
+      "Editora: Editora Siciliano",
       "170 páginas",
       "Condição: Condição a confirmar",
       "SKU: LIV-053"
@@ -2350,8 +2369,8 @@
     "book": true,
     "bookCategory": "espiritualidade",
     "author": "Jean de la Foye",
-    "publisher": "",
-    "year": "",
+    "publisher": "Editora Siciliano",
+    "year": "1975",
     "isbn": "",
     "pages": 170,
     "condition": "a-confirmar",
@@ -2375,6 +2394,7 @@
     "imageFallback": "biblioteca/capas/livro-telepsiquismo.jpg",
     "details": [
       "Autor: Joseph Murphy",
+      "Editora: Editora Record",
       "201 páginas",
       "Condição: Condição a confirmar",
       "SKU: LIV-054"
@@ -2382,7 +2402,7 @@
     "book": true,
     "bookCategory": "desenvolvimento",
     "author": "Joseph Murphy",
-    "publisher": "",
+    "publisher": "Editora Record",
     "year": "",
     "isbn": "",
     "pages": 201,
@@ -2407,6 +2427,7 @@
     "imageFallback": "biblioteca/capas/livro-transurfing-3-avante-para-o-passado.jpg",
     "details": [
       "Autor: Vadim Zeland",
+      "Editora: Barany Editora",
       "215 páginas",
       "Condição: Condição a confirmar",
       "SKU: LIV-055"
@@ -2414,7 +2435,7 @@
     "book": true,
     "bookCategory": "desenvolvimento",
     "author": "Vadim Zeland",
-    "publisher": "",
+    "publisher": "Barany Editora",
     "year": "",
     "isbn": "",
     "pages": 215,
@@ -2447,7 +2468,7 @@
     "bookCategory": "espiritualidade",
     "author": "Fundação para a Paz Interior",
     "publisher": "",
-    "year": "",
+    "year": "2013",
     "isbn": "",
     "pages": 720,
     "condition": "a-confirmar",
