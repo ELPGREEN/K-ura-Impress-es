@@ -441,7 +441,7 @@
     "price": null,
     "unit": "por exemplar",
     "icon": "book",
-    "image": "biblioteca/capas/livro-dinheiro-e-a-lei-da-atracao.jpg",
+    "image": "https://images-na.ssl-images-amazon.com/images/S/compressed.photo.goodreads.com/books/1438277486i/26010335.jpg",
     "imageFallback": "biblioteca/capas/livro-dinheiro-e-a-lei-da-atracao.jpg",
     "details": [
       "Autor: Esther Hicks",
@@ -473,7 +473,7 @@
     "price": null,
     "unit": "por exemplar",
     "icon": "book",
-    "image": "biblioteca/capas/livro-fala-a-eterna-validade-da-alma.jpg",
+    "image": "https://images-na.ssl-images-amazon.com/images/S/compressed.photo.goodreads.com/books/1668263067i/63284210.jpg",
     "imageFallback": "biblioteca/capas/livro-fala-a-eterna-validade-da-alma.jpg",
     "details": [
       "Autor: Jane Roberts",
@@ -605,7 +605,7 @@
     "price": null,
     "unit": "por exemplar",
     "icon": "book",
-    "image": "biblioteca/capas/livro-a-lei-do-uno-livro-i.jpg",
+    "image": "https://store.bring4th.org/cdn/shop/products/loo1.jpg",
     "imageFallback": "biblioteca/capas/livro-a-lei-do-uno-livro-i.jpg",
     "details": [
       "Autor: Ra (Carla Rueckert)",
@@ -637,7 +637,7 @@
     "price": null,
     "unit": "por exemplar",
     "icon": "book",
-    "image": "biblioteca/capas/livro-a-lei-do-uno-livro-ii.jpg",
+    "image": "https://store.bring4th.org/cdn/shop/products/loo2.jpg",
     "imageFallback": "biblioteca/capas/livro-a-lei-do-uno-livro-ii.jpg",
     "details": [
       "Autor: Ra (Carla Rueckert)",
@@ -669,7 +669,7 @@
     "price": null,
     "unit": "por exemplar",
     "icon": "book",
-    "image": "biblioteca/capas/livro-a-lei-do-uno-livro-iii.jpg",
+    "image": "https://store.bring4th.org/cdn/shop/products/loo3.jpg",
     "imageFallback": "biblioteca/capas/livro-a-lei-do-uno-livro-iii.jpg",
     "details": [
       "Autor: Ra (Carla Rueckert)",
@@ -701,7 +701,7 @@
     "price": null,
     "unit": "por exemplar",
     "icon": "book",
-    "image": "biblioteca/capas/livro-a-lei-do-uno-livro-iv.jpg",
+    "image": "https://store.bring4th.org/cdn/shop/products/loo4.jpg",
     "imageFallback": "biblioteca/capas/livro-a-lei-do-uno-livro-iv.jpg",
     "details": [
       "Autor: Ra (Carla Rueckert)",
@@ -733,7 +733,7 @@
     "price": null,
     "unit": "por exemplar",
     "icon": "book",
-    "image": "biblioteca/capas/livro-a-lei-do-uno-livro-v.jpg",
+    "image": "https://store.bring4th.org/cdn/shop/products/loo5.jpg",
     "imageFallback": "biblioteca/capas/livro-a-lei-do-uno-livro-v.jpg",
     "details": [
       "Autor: Ra (Carla Rueckert)",
@@ -797,7 +797,7 @@
     "price": null,
     "unit": "por exemplar",
     "icon": "book",
-    "image": "biblioteca/capas/livro-mentes-in-formadas.jpg",
+    "image": "https://www.linearb.com.br/wp-content/uploads/2021/11/Capa-MENTES-2021-fim-1-691x1000.jpg",
     "imageFallback": "biblioteca/capas/livro-mentes-in-formadas.jpg",
     "details": [
       "Autor: Kellen Vicensi",
@@ -894,7 +894,7 @@
     "price": null,
     "unit": "por exemplar",
     "icon": "book",
-    "image": "biblioteca/capas/livro-neville-goddard-a-colecao-completa.jpg",
+    "image": "https://m.media-amazon.com/images/I/61Nffo6NV2L.jpg",
     "imageFallback": "biblioteca/capas/livro-neville-goddard-a-colecao-completa.jpg",
     "details": [
       "Autor: Neville Goddard",
@@ -1188,7 +1188,7 @@
     "price": null,
     "unit": "por exemplar",
     "icon": "book",
-    "image": "biblioteca/capas/livro-pnl-programacao-neurolinguistica.jpg",
+    "image": "https://http2.mlstatic.com/D_NQ_NP_984333-MLB78742868628_092024-O.webp",
     "imageFallback": "biblioteca/capas/livro-pnl-programacao-neurolinguistica.jpg",
     "details": [
       "Autor: Hélio Couto",
@@ -1220,7 +1220,7 @@
     "price": null,
     "unit": "por exemplar",
     "icon": "book",
-    "image": "biblioteca/capas/livro-a-mente-que-atrai-fortuna.jpg",
+    "image": "https://http2.mlstatic.com/D_Q_NP_2X_908859-MLB106905762019_022026-E.webp",
     "imageFallback": "biblioteca/capas/livro-a-mente-que-atrai-fortuna.jpg",
     "details": [
       "Autor: Guilherme Esteves",
@@ -1386,7 +1386,7 @@
     "price": null,
     "unit": "por exemplar",
     "icon": "book",
-    "image": "biblioteca/capas/livro-seth-a-natureza-da-realidade-pessoal.jpg",
+    "image": "https://cdn.awsli.com.br/600x1000/1905/1905617/produto/2425014447f8ca6e20e.jpg",
     "imageFallback": "biblioteca/capas/livro-seth-a-natureza-da-realidade-pessoal.jpg",
     "details": [
       "Autor: Jane Roberts",
@@ -1419,7 +1419,7 @@
     "price": null,
     "unit": "por exemplar",
     "icon": "book",
-    "image": "biblioteca/capas/livro-transurfing-4-dirigindo-a-realidade.jpg",
+    "image": "https://m.media-amazon.com/images/S/compressed.photo.goodreads.com/books/1713542853i/211844414.jpg",
     "imageFallback": "biblioteca/capas/livro-transurfing-4-dirigindo-a-realidade.jpg",
     "details": [
       "Autor: Vadim Zeland",
@@ -1452,7 +1452,7 @@
     "price": null,
     "unit": "por exemplar",
     "icon": "book",
-    "image": "biblioteca/capas/livro-transurfing-5-macas-caem-no-ceu.jpg",
+    "image": "https://m.media-amazon.com/images/I/81xGSNsda-S._SL1500_.jpg",
     "imageFallback": "biblioteca/capas/livro-transurfing-5-macas-caem-no-ceu.jpg",
     "details": [
       "Autor: Vadim Zeland",
@@ -1485,7 +1485,7 @@
     "price": null,
     "unit": "por exemplar",
     "icon": "book",
-    "image": "biblioteca/capas/livro-transurfing-2-murmurio-das-estrelas-matutinas.jpg",
+    "image": "https://m.media-amazon.com/images/S/compressed.photo.goodreads.com/books/1610276458i/56613018.jpg",
     "imageFallback": "biblioteca/capas/livro-transurfing-2-murmurio-das-estrelas-matutinas.jpg",
     "details": [
       "Autor: Vadim Zeland",
@@ -1716,7 +1716,7 @@
     "price": null,
     "unit": "por exemplar",
     "icon": "book",
-    "image": "biblioteca/capas/livro-ondas-de-vida-ondas-de-morte.jpg",
+    "image": "https://alquimiaoperativa.com/wp-content/uploads/2017/12/Ondas-de-vida-Ondas-de-morte.jpg",
     "imageFallback": "biblioteca/capas/livro-ondas-de-vida-ondas-de-morte.jpg",
     "details": [
       "Autor: Jean de la Foye",
@@ -1782,7 +1782,7 @@
     "price": null,
     "unit": "por exemplar",
     "icon": "book",
-    "image": "biblioteca/capas/livro-transurfing-3-avante-para-o-passado.jpg",
+    "image": "https://images-na.ssl-images-amazon.com/images/S/compressed.photo.goodreads.com/books/1625749499i/58515377.jpg",
     "imageFallback": "biblioteca/capas/livro-transurfing-3-avante-para-o-passado.jpg",
     "details": [
       "Autor: Vadim Zeland",
