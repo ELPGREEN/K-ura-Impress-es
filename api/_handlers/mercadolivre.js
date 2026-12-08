@@ -17,6 +17,20 @@ function adminError(reason) {
   return `/admin?ml=error&reason=${encodeURIComponent(reason)}`;
 }
 
+function actionOf(req) {
+  const direct = req.query && req.query.action;
+  if (direct) return String(direct).toLowerCase().replace(/^\/+|\/+$/g, '');
+  try {
+    const pathname = new URL(req.url || '', 'http://localhost').pathname;
+    return pathname
+      .replace(/^\/api\/mercadolivre\/?/i, '')
+      .replace(/\/+$/, '')
+      .toLowerCase();
+  } catch {
+    return '';
+  }
+}
+
 function safeReason(err) {
   if (!err) return 'unknown';
   if (err.code === 'ml_not_configured') return 'not_configured';
@@ -72,7 +86,7 @@ async function handleCallback(req, res) {
 
 module.exports = async function handler(req, res) {
   try {
-    const action = String((req.query && req.query.action) || '').toLowerCase();
+    const action = actionOf(req);
 
     if (req.method === 'GET' && action === 'oauth/callback') {
       return handleCallback(req, res);
