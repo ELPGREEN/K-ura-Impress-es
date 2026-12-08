@@ -36,13 +36,13 @@
   <meta name="twitter:image" content="https://kouradigital.com/assets/img/og/og-como-funciona.jpg?v=20261258" />
   <meta name="twitter:image:alt" content="Como funciona | Kōura Impressões" />
 
-  <link rel="icon" href="favicon.png?v=20261293" type="image/png" sizes="64x64" />
-  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261293" />
+  <link rel="icon" href="favicon.png?v=20261295" type="image/png" sizes="64x64" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261295" />
   <link rel="dns-prefetch" href="//wa.me" />
   <link rel="dns-prefetch" href="//api.whatsapp.com" />
   <link rel="preload" href="assets/fonts/Urbanist-Regular.ttf" as="font" type="font/ttf" crossorigin />
   <link rel="preload" href="assets/img/hero-woman.webp" as="image" fetchpriority="high" />
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261293" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261295" />
 </head>
 <body class="page-como-funciona">
   <!-- Sprite de ícones dos banners (Kōura Impressões) -->
@@ -327,7 +327,7 @@
           <input type="tel" id="checkoutWhatsApp" autocomplete="tel" inputmode="tel" placeholder="(11) 99999-9999" />
         </label>
         <label class="field field--compact">
-          <span>E-mail (opcional, para acompanhar pedido)</span>
+          <span>E-mail (necessário para pagamento online; ajuda a acompanhar o pedido)</span>
           <input type="email" id="checkoutEmail" autocomplete="email" placeholder="seu@email.com" />
         </label>
         <div class="checkout-pair">
@@ -365,6 +365,16 @@
       </div>
       <button class="btn btn--whatsapp btn--block" id="checkoutBtn" type="button" disabled><span data-icon="whatsapp"></span> Finalizar pelo WhatsApp</button>
       <button class="btn btn--primary btn--block" id="checkoutPayBtn" type="button" disabled hidden><span data-icon="receipt"></span> Pagar online com Mercado Pago</button>
+      <div class="cart-pix" id="checkoutPixResult" hidden>
+        <h3>Pague com Pix agora</h3>
+        <p class="cart-note">Escaneie o QR ou copie o código no app do banco. A confirmação é automática.</p>
+        <div class="pix-qr" id="checkoutPixQr"></div>
+        <label class="field field--compact"><span>Código Pix copia-e-cola</span><textarea id="checkoutPixCode" rows="3" readonly></textarea></label>
+        <div class="cart-pix__actions">
+          <button type="button" class="btn btn--primary btn--sm" id="checkoutPixCopy">Copiar código Pix</button>
+          <a class="btn btn--ghost btn--sm" id="checkoutPixCard" href="#" target="_blank" rel="noopener" hidden>Pagar com cartão</a>
+        </div>
+      </div>
       <button class="cart-clear" id="clearCart" type="button">Limpar carrinho</button>
     </div>
   </aside>
@@ -482,11 +492,11 @@
   }
   </script>
 
-  <script src="assets/js/config.js?v=20261293" defer></script>
-  <script src="assets/js/icons.js?v=20261293" defer></script>
-  <script src="assets/js/livraria-data.js?v=20261293" defer></script>
-  <script src="assets/js/services.js?v=20261293" defer></script>
-  <script src="assets/js/app.js?v=20261293" defer></script>
-  <script src="assets/js/calculadora.js?v=20261293" defer></script>
+  <script src="assets/js/config.js?v=20261295" defer></script>
+  <script src="assets/js/icons.js?v=20261295" defer></script>
+  <script src="assets/js/livraria-data.js?v=20261295" defer></script>
+  <script src="assets/js/services.js?v=20261295" defer></script>
+  <script src="assets/js/app.js?v=20261295" defer></script>
+  <script src="assets/js/calculadora.js?v=20261295" defer></script>
 </body>
 </html>

@@ -878,6 +878,32 @@
     }
   }
 
+  function showCheckoutPix(payment) {
+    const box = $("#checkoutPixResult");
+    if (!box || !payment || !payment.pixCopiaECola) return false;
+    const qr = $("#checkoutPixQr");
+    if (qr) {
+      if (payment.pixQrCodeBase64) {
+        qr.innerHTML = '<img src="data:image/png;base64,' + payment.pixQrCodeBase64 + '" alt="QR Code Pix" width="220" height="220" loading="lazy" />';
+      } else if (window.KouraPix && window.KouraPix.qrSvg) {
+        qr.innerHTML = window.KouraPix.qrSvg(payment.pixCopiaECola);
+      } else {
+        qr.innerHTML = "";
+      }
+    }
+    const code = $("#checkoutPixCode");
+    if (code) code.value = payment.pixCopiaECola;
+    const card = $("#checkoutPixCard");
+    if (card) {
+      const url = payment.checkoutUrl || payment.initPoint || "";
+      card.href = url || "#";
+      card.hidden = !url;
+    }
+    box.hidden = false;
+    if (box.scrollIntoView) box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    return true;
+  }
+
   function prepareCheckout() {
     if (!state.cart.length) return null;
     const unavailable = state.cart.filter((item) => !isAvailable(byId(item.id)));
@@ -922,6 +948,11 @@
     const prepared = prepareCheckout();
     if (!prepared) return;
     const { identity, items } = prepared;
+    if (online && !identity.email) {
+      toast("Informe um e-mail para pagar online (Pix/cartão).");
+      const el = $("#checkoutEmail"); if (el) el.focus();
+      return;
+    }
 
     saveCheckoutIdentity(identity);
 
@@ -961,9 +992,17 @@
     if (online && protocol) {
       try {
         const payment = await payOrderOnline(protocol, identity);
-        if (!payment.initPoint) throw new Error("O Mercado Pago não retornou o link de pagamento.");
+        const checkoutUrl = payment.checkoutUrl || payment.initPoint || "";
+        if (payment.pixCopiaECola && showCheckoutPix(payment)) {
+          toast("Pedido " + protocol + " registrado. Pix gerado: escaneie o QR ou copie o código.");
+          state.cart = [];
+          saveCart();
+          finishCheckout(btn);
+          return;
+        }
+        if (!checkoutUrl) throw new Error("O Mercado Pago não retornou o link de pagamento.");
         toast("Pedido " + protocol + " registrado. Abrindo o Mercado Pago…");
-        window.location.assign(payment.initPoint);
+        window.location.assign(checkoutUrl);
         return;
       } catch (err) {
         toast((err.message || "Pagamento online indisponível.") + " Vou abrir o WhatsApp como alternativa.");
@@ -1387,6 +1426,19 @@
     if (checkoutPaymentMode) checkoutPaymentMode.addEventListener("change", () => {
       saveCheckoutIdentity(getCheckoutIdentity());
       updatePaymentModeUI();
+    });
+    const checkoutPixCopy = $("#checkoutPixCopy");
+    if (checkoutPixCopy) checkoutPixCopy.addEventListener("click", async () => {
+      const codeEl = $("#checkoutPixCode");
+      const code = codeEl ? codeEl.value : "";
+      if (!code) return;
+      try {
+        await navigator.clipboard.writeText(code);
+        checkoutPixCopy.textContent = "Copiado!";
+        setTimeout(() => { checkoutPixCopy.textContent = "Copiar código Pix"; }, 1600);
+      } catch {
+        if (codeEl) { codeEl.focus(); codeEl.select(); }
+      }
     });
 
     const clearCartBtn = $("#clearCart");

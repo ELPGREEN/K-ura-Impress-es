@@ -5117,3 +5117,7 @@ body.is-auth-screen .portal-actions { margin-left: auto; }
 .admin-category-scopes { margin-top: 0; }
 .admin-category-scopes .admin-scope span { margin-left: 4px; font-size: .72rem; opacity: .68; }
 .admin-list-more { display: flex; justify-content: center; margin: 16px 0 4px; }
+.cart-pix { margin: 12px 0; padding: 12px; border: 1px solid #dbe7e3; border-radius: 12px; background: #f7faf9; display: grid; gap: 8px; }
+.cart-pix h3 { margin: 0; color: #145342; font-size: 1rem; }
+.cart-pix textarea { width: 100%; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .72rem; line-height: 1.4; }
+.cart-pix__actions { display: flex; flex-wrap: wrap; gap: 8px; }
