@@ -956,6 +956,25 @@
     }
   }
 
+  // Injeta o resumo de formas de pagamento em todas as páginas com carrinho,
+  // sem depender de repetir o bloco em cada HTML.
+  function ensurePaymentInfo() {
+    const note = $("#checkoutPaymentModeNote");
+    if (note && !$(".pay-methods")) {
+      const box = document.createElement("div");
+      box.className = "pay-methods";
+      box.setAttribute("aria-label", "Formas de pagamento aceitas");
+      box.innerHTML =
+        "<p>" + window.icon("receipt") + " <span><strong>Pagar online:</strong> cartão de crédito/débito e Pix pelo checkout seguro.</span></p>" +
+        "<p>" + window.icon("pin") + " <span><strong>Pagar direto na loja:</strong> retirada/balcão. O pedido fica registrado como <em>Não pago</em> e você pode pagar online depois em <a href=\"/conta\">Minha conta</a>.</span></p>";
+      note.insertAdjacentElement("afterend", box);
+    }
+    const cartNote = $("#cartNote");
+    if (cartNote) {
+      cartNote.textContent = "Pague online com cartão de crédito/débito ou Pix, ou finalize e pague direto na loja. O pedido fica registrado em Minha conta.";
+    }
+  }
+
   function showCheckoutPix(payment) {
     const box = $("#checkoutPixResult");
     if (!box || !payment || !payment.pixCopiaECola) return false;
@@ -1894,6 +1913,7 @@
     renderCatalog();
     renderFeaturedServices();
     setupCartDrawerLayout();
+    ensurePaymentInfo();
     renderCart();
     fillContactServices();
     bindEvents();
