@@ -280,9 +280,9 @@ def main() -> None:
     js = (
         "/* Gerado por tools/build_biblioteca.py — edite biblioteca/estoque.csv. */\n"
         "window.LIVRARIA_CATEGORIES = "
-        + json.dumps(categories, ensure_ascii=False, indent=2)
+        + json.dumps(categories, ensure_ascii=False, separators=(",", ":"))
         + ";\n\nwindow.LIVRARIA_BOOKS = "
-        + json.dumps(services, ensure_ascii=False, indent=2)
+        + json.dumps(services, ensure_ascii=False, separators=(",", ":"))
         + ";\n"
     )
     JS_OUT.write_text(js, encoding="utf-8")

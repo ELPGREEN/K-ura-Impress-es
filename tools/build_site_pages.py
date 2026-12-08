@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parent.parent
 INDEX = ROOT / "index.html"
 SITE = "https://kouradigital.com"
 OG_VERSION = "20261258"
-ASSET_VERSION = "20261274"
+ASSET_VERSION = "20261275"
 
 
 def esc(value: str) -> str:
@@ -568,6 +568,9 @@ LIVRARIA = r'''<main id="inicio" tabindex="-1">
           <span class="book-note"><span data-icon="info"></span> Exemplares físicos · condição e disponibilidade confirmadas no atendimento</span>
         </div>
         <div class="book-grid" id="bookGrid" aria-live="polite"></div>
+        <div class="book-more-wrap">
+          <button type="button" class="btn btn--ghost" id="bookMore" hidden>Carregar mais livros</button>
+        </div>
         <p class="book-empty" id="bookEmpty" hidden>Nenhum livro encontrado. Tente outro título, autor ou categoria.</p>
       </div>
     </section>

@@ -11,9 +11,10 @@
   const emptyEl = document.getElementById("bookEmpty");
   const search = document.getElementById("bookSearch");
   const sort = document.getElementById("bookSort");
+  const more = document.getElementById("bookMore");
   if (!grid) return;
 
-  const state = { category: "all", query: "", sort: "featured" };
+  const state = { category: "all", query: "", sort: "featured", limit: 36 };
 
   function refreshBooks() {
     const live = new Map((window.SERVICES || []).map((item) => [item.id, item]));
@@ -136,9 +137,11 @@
   function render() {
     refreshBooks();
     const list = filtered();
-    grid.innerHTML = list.map(card).join("");
+    const visible = list.slice(0, state.limit);
+    grid.innerHTML = visible.map(card).join("");
     if (countEl) countEl.textContent = `${list.length} ${list.length === 1 ? "livro" : "livros"}`;
     if (emptyEl) emptyEl.hidden = list.length > 0;
+    if (more) more.hidden = list.length <= state.limit;
     renderChips();
   }
 
@@ -146,16 +149,24 @@
     const button = event.target.closest("[data-book-category]");
     if (!button) return;
     state.category = button.getAttribute("data-book-category") || "all";
+    state.limit = 36;
     render();
   });
 
   if (search) search.addEventListener("input", () => {
     state.query = search.value;
+    state.limit = 36;
     render();
   });
 
   if (sort) sort.addEventListener("change", () => {
     state.sort = sort.value;
+    state.limit = 36;
+    render();
+  });
+
+  if (more) more.addEventListener("click", () => {
+    state.limit += 36;
     render();
   });
 

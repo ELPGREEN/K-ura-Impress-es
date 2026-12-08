@@ -5072,3 +5072,5 @@ body.is-auth-screen .portal-actions { margin-left: auto; }
 #libraryRefBox .library-admin__list { max-height: 520px; overflow: auto; margin-top: 10px; padding-right: 4px; }
 .library-admin__row--ref { grid-template-columns: minmax(0, 1fr) auto; }
 @media (max-width: 560px) { .library-admin__row--ref { grid-template-columns: 1fr; } .library-admin__row--ref .btn { width: 100%; } }
+
+.book-more-wrap { display: flex; justify-content: center; margin-top: 22px; }
