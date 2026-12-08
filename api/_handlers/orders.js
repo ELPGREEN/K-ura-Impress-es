@@ -17,6 +17,7 @@ const { hasCap, touchesFinance, touchesOperations } = require('../_lib/rbac');
 
 const PAYMENT_METHODS = ['pix', 'dinheiro', 'cartao', 'isento', ''];
 const PAYMENT_PREFERENCES = ['a_combinar', 'pix', 'dinheiro', 'cartao'];
+const PAYMENT_MODES = ['online', 'store'];
 const DELIVERY_METHODS = ['whatsapp', 'email', 'retirada'];
 const DELIVERABLE_TYPES = ['curriculo', 'contrato', 'declaracao', 'recibo', 'produto', 'outro'];
 const DELIVERABLE_FORMATS = ['html', 'text', 'link'];
@@ -136,6 +137,8 @@ function orderAuditSnapshot(order) {
     status: order.status || '',
     paymentStatus: order.paymentStatus || '',
     paymentMethod: order.paymentMethod || '',
+    paymentMode: order.paymentMode || '',
+    quote: Boolean(order.quote),
     paidAmount: order.paidAmount != null ? order.paidAmount : null,
     finalPrice: order.finalPrice != null ? order.finalPrice : null,
     serviceValue: order.serviceValue != null ? order.serviceValue : null,
@@ -244,6 +247,8 @@ function publicOrder(order, { includeContact = true, admin = false } = {}) {
     financeAudit: admin && Array.isArray(order.financeAudit) ? order.financeAudit.slice(-20) : undefined,
     source: order.source || 'site',
     paymentPreference: order.paymentPreference || 'a_combinar',
+    paymentMode: order.paymentMode || (order.deliveryMethod === 'retirada' ? 'store' : ''),
+    quote: Boolean(order.quote),
     deliveryMethod: order.deliveryMethod || 'whatsapp',
     deliveryNotes: order.deliveryNotes || '',
     expectedAt: order.expectedAt || null,
@@ -381,9 +386,10 @@ module.exports = async function handler(req, res) {
       }
       const archivedIn = Boolean(body.archived);
       const paymentPreference = PAYMENT_PREFERENCES.includes(body.paymentPreference) ? body.paymentPreference : 'a_combinar';
+      const paymentMode = PAYMENT_MODES.includes(body.paymentMode) ? body.paymentMode : '';
       const deliveryMethod = DELIVERY_METHODS.includes(body.deliveryMethod) ? body.deliveryMethod : 'whatsapp';
       const deliveryNotes = cleanStr(body.deliveryNotes, 500);
-      const autoCharge = Boolean(body.autoCharge) && Boolean(admin) && hasCap(admin, 'finance:write');
+      const autoCharge = Boolean(body.autoCharge) && body.paymentMode !== 'store' && Boolean(admin) && hasCap(admin, 'finance:write');
       let telegramChatId = '';
       if (admin && body.telegramChatId !== undefined) {
         const raw = cleanStr(body.telegramChatId, 40);
@@ -446,6 +452,8 @@ module.exports = async function handler(req, res) {
         adminNote: '',
         source,
         paymentPreference,
+        paymentMode,
+        quote: items.some((item) => item.unitPrice == null),
         deliveryMethod,
         deliveryNotes,
         telegramChatId,
@@ -624,6 +632,11 @@ module.exports = async function handler(req, res) {
         const pp = cleanStr(body.paymentPreference, 20);
         if (!PAYMENT_PREFERENCES.includes(pp)) return sendJson(res, 400, { error: 'Preferência de pagamento inválida.' });
         order.paymentPreference = pp;
+      }
+      if (body.paymentMode !== undefined) {
+        const pm = cleanStr(body.paymentMode, 20);
+        if (pm && !PAYMENT_MODES.includes(pm)) return sendJson(res, 400, { error: 'Forma de pagamento inválida.' });
+        order.paymentMode = pm;
       }
       if (body.deliveryMethod !== undefined) {
         const dm = cleanStr(body.deliveryMethod, 20);
@@ -840,6 +853,7 @@ module.exports = async function handler(req, res) {
         const fp = parseMoney(body.finalPrice);
         if (Number.isNaN(fp)) return sendJson(res, 400, { error: 'Valor fechado inválido.' });
         order.finalPrice = fp;
+        if (Number(fp || 0) > 0) order.quote = false;
       }
 
       // total cobrado = serviço + repasse (quando informados)
@@ -847,6 +861,7 @@ module.exports = async function handler(req, res) {
         const sv = order.serviceValue;
         const of = order.officialFee;
         order.finalPrice = (sv != null || of != null) ? round2((sv || 0) + (of || 0)) : null;
+        if (Number(order.finalPrice || 0) > 0) order.quote = false;
       }
       if (body.adminNote !== undefined) {
         order.adminNote = cleanStr(body.adminNote, 1000);

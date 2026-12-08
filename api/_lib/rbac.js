@@ -18,7 +18,7 @@ const ROLE_CAPS = {
 
 const FINANCE_FIELDS = [
   'serviceValue', 'officialFee', 'paidAmount', 'paymentStatus',
-  'paymentMethod', 'finalPrice', 'amount', 'payments', 'financeAudit',
+  'paymentMethod', 'paymentMode', 'finalPrice', 'amount', 'payments', 'financeAudit',
 ];
 
 const OPERATION_FIELDS = [
@@ -57,12 +57,23 @@ function touchesOperations(body) {
 
 async function authorize(req, res, cap) {
   const { getStaffSession, sendJson } = require('./auth');
+  const { recordAudit } = require('./audit');
   const staff = await getStaffSession(req);
   if (!staff) {
     sendJson(res, 401, { error: 'Acesso restrito à equipe.' });
     return null;
   }
   if (!hasCap(staff, cap)) {
+    await recordAudit(req, {
+      actor: 'staff',
+      actorEmail: staff.email,
+      role: staff.role,
+      action: 'access_denied',
+      entity: 'auth',
+      entityId: cap,
+      summary: `Acesso negado à permissão ${cap}.`,
+      meta: { path: req.url, method: req.method, cap },
+    });
     sendJson(res, 403, { error: 'Seu perfil não tem permissão para esta ação.' });
     return null;
   }

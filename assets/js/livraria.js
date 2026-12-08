@@ -94,9 +94,9 @@
   }
 
   function card(book) {
-    const canBuy = book.price != null && Number(book.stock) > 0 && book.active !== false;
+    const canBuy = book.active !== false && (book.price == null || Number(book.stock) > 0);
     const action = canBuy
-      ? `<button class="btn btn--primary btn--sm book-card__add" type="button" data-add="${esc(book.id)}">Adicionar</button>`
+      ? `<button class="btn btn--primary btn--sm book-card__add" type="button" data-add="${esc(book.id)}">${book.price == null ? "Orçamento" : "Adicionar"}</button>`
       : `<a class="btn btn--ghost btn--sm" href="${waLink(book)}" target="_blank" rel="noopener">Consultar</a>`;
     const condition = book.condition === "novo" ? "Novo" : book.condition === "usado" ? "Usado" : "Condição a confirmar";
     return `
@@ -110,6 +110,7 @@
           <h3>${esc(book.name)}</h3>
           <p class="book-card__author">${esc(book.author)}</p>
           <p class="book-card__meta">${book.pages ? `${book.pages} páginas` : "Páginas não informadas"}${book.publisher ? ` · ${esc(book.publisher)}` : ""}</p>
+          <p class="book-card__meta book-card__logistics">Retirada na loja ou entrega a combinar.</p>
           <div class="book-card__foot">
             <div>
               <strong>${priceLabel(book)}</strong>

@@ -6,8 +6,8 @@
   <title>Admin | Kōura Impressões</title>
   <meta name="robots" content="noindex, nofollow" />
   <meta name="theme-color" content="#0e4b45" />
-  <link rel="icon" href="favicon.png?v=20261287" type="image/png" sizes="64x64" />
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261287" />
+  <link rel="icon" href="favicon.png?v=20261293" type="image/png" sizes="64x64" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261293" />
 </head>
 <body class="admin-body">
   <a class="skip-link" href="#admin-main">Ir para o conteúdo principal</a>
@@ -396,6 +396,12 @@
             </label>
             <label class="field"><span>Serviço (R$)</span><input type="number" id="moServiceValue" min="0" step="0.01" /></label>
             <label class="field"><span>Repasse/taxa (R$)</span><input type="number" id="moOfficialFee" min="0" step="0.01" /></label>
+            <label class="field"><span>Como o cliente paga?</span>
+              <select id="moPaymentMode">
+                <option value="online">Pagar online (cartão/Pix)</option>
+                <option value="store">Pagar direto na loja (retirada/balcão)</option>
+              </select>
+            </label>
             <label class="field"><span>Pagamento</span>
               <select id="moPayment">
                 <option value="unpaid">Não pago</option>
@@ -1256,6 +1262,7 @@
                   <option value="customer">Cliente</option>
                   <option value="expense">Gasto</option>
                   <option value="payment">Pagamento</option>
+                  <option value="auth">Acesso</option>
                 </select>
               </label>
             </div>
@@ -1372,7 +1379,7 @@
                 <span data-icon="chart"></span>
                 <div><h3>Gastos &amp; Lucro</h3><p>Despesas, entradas realizadas e lucro do mês.</p><button type="button" data-help-tab="finance">Abrir Financeiro</button></div>
               </article>
-              <article class="help-module" data-help-roles="admin,finance" data-help-keywords="mercado pago pagamento online oauth cobranca link cartao pix checkout">
+              <article class="help-module" data-help-roles="admin" data-help-keywords="mercado pago pagamento online oauth cobranca link cartao pix checkout">
                 <span data-icon="receipt"></span>
                 <div><h3>Pagamentos online</h3><p>Mercado Pago, OAuth, cobranças e confirmação.</p><button type="button" data-help-tab="mercadopago">Abrir Pagamentos</button></div>
               </article>
@@ -1411,7 +1418,7 @@
               <h3>Gerar e enviar cobrança</h3>
               <ol><li>No card do pedido, clique em <b>Cobrar no Mercado Pago</b>; ou abra Pagamentos e informe o protocolo <b>KOU-...</b>.</li><li>O servidor recalcula o saldo e gera o link.</li><li>Copie o link ou envie no WhatsApp do cliente.</li><li>O cliente também pode pagar em <b>/conta</b> pelo botão <b>Pagar online</b>.</li></ol>
               <p><b>Confirmação:</b> o webhook atualiza o pedido automaticamente para <b>Pago</b>, com valor, forma e histórico financeiro em <b>Gastos &amp; Lucro</b>. Se necessário, a confirmação manual continua no pedido.</p>
-              <p><b>Permissões:</b> somente o Administrador conecta, reconecta ou desconecta. Administrador e Financeiro geram cobranças.</p>
+              <p><b>Permissões:</b> somente o Administrador abre esta aba e conecta/reconecta/desconecta a conta. O Financeiro gera cobranças pelo botão <b>Cobrar no Mercado Pago</b> no card do pedido, sem acessar a configuração.</p>
               <p><b>Segurança:</b> nunca copie Access Token, Client Secret ou Public Key. A conexão é feita pelo botão OAuth e os tokens ficam criptografados no servidor.</p>
             </div>
 
@@ -1555,11 +1562,11 @@
   <!-- Área de impressão: só o documento sai no PDF -->
   <div id="printRoot" aria-hidden="true"></div>
 
-  <script src="assets/js/config.js?v=20261287"></script>
-  <script src="assets/js/icons.js?v=20261287"></script>
-  <script src="assets/js/livraria-data.js?v=20261287"></script>
-  <script src="assets/js/services.js?v=20261287"></script>
-  <script src="assets/js/calculadora.js?v=20261287"></script>
-  <script src="admin.js?v=20261291"></script>
+  <script src="assets/js/config.js?v=20261293"></script>
+  <script src="assets/js/icons.js?v=20261293"></script>
+  <script src="assets/js/livraria-data.js?v=20261293"></script>
+  <script src="assets/js/services.js?v=20261293"></script>
+  <script src="assets/js/calculadora.js?v=20261293"></script>
+  <script src="admin.js?v=20261293"></script>
 </body>
 </html>

@@ -50,7 +50,7 @@
     orders: 'orders:read',
     contacts: 'customers:read',
     catalog: 'catalog:read',
-    mercadopago: 'finance:read',
+    mercadopago: '*',
     news: 'news:read',
     docs: 'docs',
     audit: 'audit:read',
@@ -95,6 +95,7 @@
     'charge_created': 'Cobrança criada',
     'payment_status_updated': 'Pagamento atualizado',
     'manual_payment_confirmed': 'Pagamento confirmado manualmente',
+    'access_denied': 'Acesso negado',
     'catalog.create': 'Item criado',
     'catalog.update': 'Item atualizado',
     'catalog.delete': 'Item removido',
@@ -136,6 +137,7 @@
   ];
 
   const PREF_LABELS = { a_combinar: 'A combinar', pix: 'Pix', dinheiro: 'Dinheiro', cartao: 'Cartão' };
+  const PAYMENT_MODE_LABELS = { online: 'Pagar online', store: 'Pagar na loja' };
   const DELIVERY_LABELS = { whatsapp: 'WhatsApp', email: 'E-mail', retirada: 'Retirada no local' };
 
   function simplePaymentStatus(o) {
@@ -1219,7 +1221,8 @@
           <span><strong>WhatsApp:</strong> ${phone ? `<a href="${linkData}" target="_blank" rel="noopener">${escapeHtml(formatPhoneBR(phone))}</a>` : '—'}</span>
           <span><strong>E-mail:</strong> ${escapeHtml(order.email || '—')}</span>
           ${order.telegramChatId ? `<span><strong>Telegram:</strong> ${escapeHtml(order.telegramChatId)}</span>` : ''}
-          <span><strong>Pagamento pref.:</strong> ${escapeHtml(PREF_LABELS[order.paymentPreference] || 'A combinar')}</span>
+          <span><strong>Pagamento pref.:</strong> ${escapeHtml(PREF_LABELS[order.paymentPreference] || 'A combinar')} · ${escapeHtml(PAYMENT_MODE_LABELS[order.paymentMode] || 'A combinar')}</span>
+          ${order.quote ? '<span><strong>Orçamento:</strong> valor a confirmar</span>' : ''}
           ${order.lastChargeBy ? `<span><strong>Última cobrança:</strong> ${escapeHtml(order.lastChargeBy)}${order.lastChargeRole ? ' (' + escapeHtml(order.lastChargeRole) + ')' : ''} · ${fmtDate(order.lastChargeAt)}</span>` : ''}
           <span><strong>Entrega:</strong> ${escapeHtml(DELIVERY_LABELS[order.deliveryMethod] || 'WhatsApp')}${order.deliveryNotes ? ' · ' + escapeHtml(order.deliveryNotes) : ''}</span>
           ${order.expectedAt ? `<span><strong>Previsão:</strong> ${escapeHtml(new Date(order.expectedAt + 'T12:00:00').toLocaleDateString('pt-BR'))}</span>` : ''}
@@ -1289,7 +1292,7 @@
 
         <div class="admin-order-total-row">
           <span>
-            Total cobrado: <strong>${fmtMoney(orderTotal(order))}</strong>
+            Total cobrado: <strong>${order.quote && order.finalPrice == null ? 'Sob consulta' : fmtMoney(orderTotal(order))}</strong>
             ${paymentGroupOf(order) === 'partial' ? ` · Saldo: <strong>${fmtMoney(balanceOf(order))}</strong>` : ''}
             · Estimado: ${fmtMoney(order.total)}
           </span>
@@ -1956,10 +1959,12 @@
       officialFee: document.getElementById('moOfficialFee').value || null,
       paymentStatus: document.getElementById('moPayment').value,
       paymentMethod: document.getElementById('moPaymentMethod').value,
+      paymentMode: document.getElementById('moPaymentMode')?.value || 'online',
       paidAmount: document.getElementById('moPaidAmount').value || null,
       status: document.getElementById('moStatus').value,
       source: 'manual',
-      autoCharge: Boolean(document.getElementById('moAutoCharge') && document.getElementById('moAutoCharge').checked),
+      autoCharge: (document.getElementById('moPaymentMode')?.value || 'online') !== 'store' &&
+        Boolean(document.getElementById('moAutoCharge') && document.getElementById('moAutoCharge').checked),
       telegramChatId: (document.getElementById('moTelegramChatId')?.value || '').trim(),
     };
     if (!payload.name || payload.name.length < 2) return showAlert('Informe o nome do cliente.', 'error');
@@ -3812,6 +3817,13 @@
     const cancelManual = document.getElementById('cancelManualOrder');
     if (cancelManual && manualForm) cancelManual.addEventListener('click', () => { manualForm.hidden = true; });
     if (manualForm) manualForm.addEventListener('submit', submitManualOrder);
+    const moPaymentMode = document.getElementById('moPaymentMode');
+    if (moPaymentMode) {
+      moPaymentMode.addEventListener('change', () => {
+        const wrap = document.getElementById('moAutoChargeWrap');
+        if (wrap) wrap.hidden = moPaymentMode.value === 'store' || !canCap('finance:write');
+      });
+    }
 
     const moQuote = document.getElementById('moQuote');
     if (moQuote && window.KouraPrintQuote) {

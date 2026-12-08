@@ -53,6 +53,20 @@ function adminUrl(params = {}) {
   return url.toString();
 }
 
+async function denyPaymentAccess(req, res, staff, cap = '*') {
+  await recordAudit(req, {
+    actor: 'staff',
+    actorEmail: staff.email,
+    role: staff.role,
+    action: 'access_denied',
+    entity: 'payment',
+    entityId: cap,
+    summary: 'Acesso negado à configuração de pagamento.',
+    meta: { path: req.url, method: req.method, cap },
+  });
+  return sendJson(res, 403, { error: 'Somente o administrador pode gerenciar a configuração de pagamento.' });
+}
+
 function whatsappChargeUrl(phone, protocol, link) {
   const digits = String(phone || '').replace(/\D/g, '');
   if (!digits) return '';
@@ -98,7 +112,7 @@ async function simulate(req, res) {
   }
   const staff = await getStaffSession(req);
   if (!staff) return sendJson(res, 401, { error: 'Acesso restrito à equipe.' });
-  if (!hasCap(staff, '*')) return sendJson(res, 403, { error: 'Somente o administrador.' });
+  if (!hasCap(staff, '*')) return denyPaymentAccess(req, res, staff);
   if (!safeEqualStrings(req.headers['x-simulation-secret'], secret)) {
     return sendJson(res, 401, { error: 'Segredo de simulação inválido.' });
   }
@@ -153,7 +167,7 @@ async function connect(req, res) {
   if (rejectCrossOrigin(req, res)) return;
   const staff = await getStaffSession(req);
   if (!staff) return sendJson(res, 401, { error: 'Acesso restrito à equipe.' });
-  if (!hasCap(staff, '*')) return sendJson(res, 403, { error: 'Somente o administrador pode conectar a conta de recebimento.' });
+  if (!hasCap(staff, '*')) return denyPaymentAccess(req, res, staff);
 
   if (!mp.isOAuthConfigured()) {
     return sendJson(res, 503, {
@@ -194,7 +208,7 @@ async function importConnection(req, res) {
   if (rejectCrossOrigin(req, res)) return;
   const staff = await getStaffSession(req);
   if (!staff) return sendJson(res, 401, { error: 'Acesso restrito à equipe.' });
-  if (!hasCap(staff, '*')) return sendJson(res, 403, { error: 'Somente o administrador pode importar a conexão.' });
+  if (!hasCap(staff, '*')) return denyPaymentAccess(req, res, staff);
 
   const body = await readJsonBody(req);
   const accessToken = cleanStr(body.access_token || body.accessToken, 500);
@@ -310,7 +324,7 @@ async function callback(req, res) {
 async function status(req, res) {
   const staff = await getStaffSession(req);
   if (!staff) return sendJson(res, 401, { error: 'Acesso restrito à equipe.' });
-  if (!hasCap(staff, 'finance:read')) return sendJson(res, 403, { error: 'Seu perfil não pode visualizar o Mercado Pago.' });
+  if (!hasCap(staff, '*')) return denyPaymentAccess(req, res, staff);
 
   const sellerId = store.defaultSellerId();
   let connection = null;
@@ -339,7 +353,7 @@ async function disconnect(req, res) {
   if (rejectCrossOrigin(req, res)) return;
   const staff = await getStaffSession(req);
   if (!staff) return sendJson(res, 401, { error: 'Acesso restrito à equipe.' });
-  if (!hasCap(staff, '*')) return sendJson(res, 403, { error: 'Somente o administrador pode desconectar a conta de recebimento.' });
+  if (!hasCap(staff, '*')) return denyPaymentAccess(req, res, staff);
 
   const body = await readJsonBody(req);
   const sellerId = store.cleanSellerId(body.sellerId) || store.defaultSellerId();

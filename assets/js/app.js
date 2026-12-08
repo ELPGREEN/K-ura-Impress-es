@@ -374,12 +374,12 @@
         ' ao carrinho">' +
         window.icon("cart") +
         " Adicionar</button>"
-      : '<button class="add-btn add-btn--quote" type="button" data-quote="' +
+      : '<button class="add-btn add-btn--quote" type="button" data-add="' +
         esc(s.id) +
-        '" aria-label="Pedir orçamento de ' +
+        '" aria-label="Adicionar ' +
         esc(s.name) +
-        ' no WhatsApp">' +
-        window.icon("whatsapp") +
+        ' como orçamento ao carrinho">' +
+        window.icon("cart") +
         " Orçamento</button>";
 
     return (
@@ -518,9 +518,16 @@
     }, 0);
   }
 
+  function cartHasQuote() {
+    return state.cart.some((item) => {
+      const s = byId(item.id);
+      return Boolean(s && s.price == null);
+    });
+  }
+
   function addToCart(id, qty) {
     const service = byId(id);
-    if (!service || service.price == null) return;
+    if (!service) return;
     if (!isAvailable(service)) {
       toast("Este item está indisponível no momento.");
       return;
@@ -597,9 +604,10 @@
       );
     }
 
-    if (totalEl) totalEl.textContent = money(cartTotal());
+    if (totalEl) totalEl.textContent = money(cartTotal()) + (cartHasQuote() ? " + sob consulta" : "");
     if (checkout) checkout.disabled = state.cart.length === 0;
     if (checkoutPay) checkoutPay.disabled = state.cart.length === 0;
+    updatePaymentModeUI();
     if (clear) clear.hidden = state.cart.length === 0;
     const identify = $("#cartIdentify");
     if (identify) identify.hidden = state.cart.length === 0;
@@ -658,7 +666,7 @@
           "</div>" +
           '<div class="cart-item__side">' +
           '<span class="cart-item__total">' +
-          (lineTotal == null ? "—" : money(lineTotal)) +
+          (lineTotal == null ? "Sob consulta" : money(lineTotal)) +
           "</span>" +
           '<div class="qty">' +
           '<button type="button" data-cart-dec="' +
@@ -755,6 +763,7 @@
       whatsapp: String(($("#checkoutWhatsApp") && $("#checkoutWhatsApp").value) || "").trim(),
       email: String(($("#checkoutEmail") && $("#checkoutEmail").value) || "").trim(),
       paymentPreference: String(($("#checkoutPayment") && $("#checkoutPayment").value) || "a_combinar"),
+      paymentMode: String(($("#checkoutPaymentMode") && $("#checkoutPaymentMode").value) || "online"),
       deliveryMethod: String(($("#checkoutDelivery") && $("#checkoutDelivery").value) || "whatsapp"),
       notes: String(($("#checkoutNotes") && $("#checkoutNotes").value) || "").trim(),
     };
@@ -766,12 +775,14 @@
     const wa = $("#checkoutWhatsApp");
     const email = $("#checkoutEmail");
     const pay = $("#checkoutPayment");
+    const mode = $("#checkoutPaymentMode");
     const delivery = $("#checkoutDelivery");
     const notes = $("#checkoutNotes");
     if (name && data.name && (force || !name.value)) name.value = data.name;
     if (wa && data.whatsapp && (force || !wa.value)) wa.value = data.whatsapp;
     if (email && data.email && (force || !email.value)) email.value = data.email;
     if (pay && data.paymentPreference) pay.value = data.paymentPreference;
+    if (mode && data.paymentMode) mode.value = data.paymentMode;
     if (delivery && data.deliveryMethod) delivery.value = data.deliveryMethod;
     if (notes && data.notes && (force || !notes.value)) notes.value = data.notes;
   }
@@ -785,6 +796,7 @@
         whatsapp: identity.whatsapp || "",
         email: identity.email || "",
         paymentPreference: identity.paymentPreference || "a_combinar",
+        paymentMode: identity.paymentMode || "online",
         deliveryMethod: identity.deliveryMethod || "whatsapp",
         notes: identity.notes || "",
       }));
@@ -850,8 +862,20 @@
     } catch {
       mercadoPagoAvailable = false;
     }
-    const btn = $("#checkoutPayBtn");
-    if (btn) btn.hidden = !mercadoPagoAvailable;
+    updatePaymentModeUI();
+  }
+
+  function updatePaymentModeUI() {
+    const select = $("#checkoutPaymentMode");
+    const mode = select ? select.value : "online";
+    const pay = $("#checkoutPayBtn");
+    if (pay) pay.hidden = !mercadoPagoAvailable || mode !== "online" || state.cart.length === 0;
+    const note = $("#checkoutPaymentModeNote");
+    if (note) {
+      note.textContent = mode === "store"
+        ? "Pagamento direto na loja: o pedido será registrado como Não pago. Você ainda poderá pagar online depois em Minha conta."
+        : "Pagamento online: cartão ou Pix. O link também fica disponível em Minha conta.";
+    }
   }
 
   function prepareCheckout() {
@@ -921,6 +945,7 @@
         source: "site",
         requestId: pendingRequestId,
         paymentPreference: identity.paymentPreference,
+        paymentMode: online ? "online" : identity.paymentMode,
         deliveryMethod: identity.deliveryMethod,
         deliveryNotes: identity.notes,
       });
@@ -967,7 +992,13 @@
       "*Itens:*",
       ...lines,
       "",
-      "Total estimado: " + (createdOrder ? money(createdOrder.total) : money(cartTotal())),
+      "Total estimado: " +
+        (createdOrder ? money(createdOrder.total) : money(cartTotal())) +
+        ((createdOrder && createdOrder.quote) || cartHasQuote() ? " + itens sob consulta" : ""),
+      "Forma de pagamento: " +
+        ((createdOrder && createdOrder.paymentMode) === "store" || (!createdOrder && identity.paymentMode === "store")
+          ? "direto na loja (retirada/balcão)"
+          : "online (cartão/Pix)"),
       "",
       "Aguardo a confirmação de prazo e pagamento. Obrigado!",
     ];
@@ -1037,19 +1068,14 @@
       esc(service.unit || "") +
       "</small></div>" +
       '<div class="dialog__actions">' +
-      (priced
-        ? '<button class="btn btn--primary btn--sm" type="button" data-dialog-add="' +
-          esc(service.id) +
-          '" aria-label="Adicionar ' +
-          esc(service.name) +
-          ' ao carrinho">' +
-          window.icon("cart") +
-          " Adicionar ao carrinho</button>"
-        : '<a class="btn btn--whatsapp btn--sm" href="' +
-          esc(waLink("Olá! Gostaria de um orçamento para: " + service.name + ".")) +
-          '" target="_blank" rel="noopener">' +
-          window.icon("whatsapp") +
-          " Solicitar orçamento</a>") +
+      '<button class="btn btn--primary btn--sm" type="button" data-dialog-add="' +
+      esc(service.id) +
+      '" aria-label="Adicionar ' +
+      esc(service.name) +
+      ' ao carrinho">' +
+      window.icon("cart") +
+      (priced ? " Adicionar ao carrinho" : " Adicionar orçamento") +
+      "</button>" +
       '<a class="btn btn--ghost btn--sm" href="' +
       esc(waLink("Olá! Tenho uma dúvida sobre: " + service.name + ".")) +
       '" target="_blank" rel="noopener">' +
@@ -1357,6 +1383,11 @@
     if (checkoutBtn) checkoutBtn.addEventListener("click", () => checkout(false));
     const checkoutPayBtn = $("#checkoutPayBtn");
     if (checkoutPayBtn) checkoutPayBtn.addEventListener("click", () => checkout(true));
+    const checkoutPaymentMode = $("#checkoutPaymentMode");
+    if (checkoutPaymentMode) checkoutPaymentMode.addEventListener("change", () => {
+      saveCheckoutIdentity(getCheckoutIdentity());
+      updatePaymentModeUI();
+    });
 
     const clearCartBtn = $("#clearCart");
     if (clearCartBtn) {

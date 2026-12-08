@@ -36,13 +36,13 @@
   <meta name="twitter:image" content="https://kouradigital.com/assets/img/og/og-documentacao-e-certidoes.jpg?v=20261258" />
   <meta name="twitter:image:alt" content="Documentação e Certidões | Kōura Impressões" />
 
-  <link rel="icon" href="favicon.png?v=20261287" type="image/png" sizes="64x64" />
-  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261287" />
+  <link rel="icon" href="favicon.png?v=20261293" type="image/png" sizes="64x64" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261293" />
   <link rel="dns-prefetch" href="//wa.me" />
   <link rel="dns-prefetch" href="//api.whatsapp.com" />
   <link rel="preload" href="assets/fonts/Urbanist-Regular.ttf" as="font" type="font/ttf" crossorigin />
   <link rel="preload" href="assets/img/hero-woman.webp" as="image" fetchpriority="high" />
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261287" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261293" />
 </head>
 <body class="page-category" data-category="docs">
   <!-- Sprite de ícones dos banners (Kōura Impressões) -->
@@ -467,6 +467,14 @@
           </label>
         </div>
         <label class="field field--compact">
+          <span>Como deseja pagar?</span>
+          <select id="checkoutPaymentMode">
+            <option value="online">Pagar online (cartão/Pix)</option>
+            <option value="store">Pagar direto na loja (retirada/balcão)</option>
+          </select>
+        </label>
+        <p class="cart-identify__hint" id="checkoutPaymentModeNote">Pagamento online: cartão ou Pix. O link também fica disponível em Minha conta.</p>
+        <label class="field field--compact">
           <span>Observações / entrega (opcional)</span>
           <textarea id="checkoutNotes" rows="2" placeholder="Ex.: enviar PDF pelo WhatsApp; retirar na loja."></textarea>
         </label>
@@ -546,11 +554,11 @@
   }
   </script>
 
-  <script src="assets/js/config.js?v=20261287" defer></script>
-  <script src="assets/js/icons.js?v=20261287" defer></script>
-  <script src="assets/js/livraria-data.js?v=20261287" defer></script>
-  <script src="assets/js/services.js?v=20261287" defer></script>
-  <script src="assets/js/app.js?v=20261287" defer></script>
-  <script src="assets/js/calculadora.js?v=20261287" defer></script>
+  <script src="assets/js/config.js?v=20261293" defer></script>
+  <script src="assets/js/icons.js?v=20261293" defer></script>
+  <script src="assets/js/livraria-data.js?v=20261293" defer></script>
+  <script src="assets/js/services.js?v=20261293" defer></script>
+  <script src="assets/js/app.js?v=20261293" defer></script>
+  <script src="assets/js/calculadora.js?v=20261293" defer></script>
 </body>
 </html>

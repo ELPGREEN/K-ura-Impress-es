@@ -52,6 +52,7 @@
     deliverable: 'Documento entregue',
   };
   const PAY_LABEL = { unpaid: 'Não pago', partial: 'Parcial/Sinal', paid: 'Pago', sinal_50: 'Sinal 50%' };
+  const PAYMENT_MODE_LABELS = { online: 'Pagar online', store: 'Pagar na loja' };
 
   const ACCOUNT_TABS = [
     { key: 'orders', hash: 'pedidos', btn: 'tabBtnAccountOrders', panel: 'tabAccountOrders' },
@@ -677,9 +678,13 @@
     }).join('');
     const itemsAttr = escapeHtml(JSON.stringify((order.items || []).map((it) => ({ id: it.id, qty: it.qty }))));
     const hasFinal = order.finalPrice != null;
-    const valueLine = hasFinal
-      ? `<span class="order-card__total is-final">Valor fechado: <strong>${fmtMoney(order.finalPrice)}</strong></span>`
-      : `<span class="order-card__total">Total estimado: <strong>${fmtMoney(order.total)}</strong></span>`;
+    const quotePending = Boolean(order.quote) && !hasFinal;
+    const modeLabel = PAYMENT_MODE_LABELS[order.paymentMode] || 'A combinar';
+    const valueLine = quotePending
+      ? `<span class="order-card__total">Valor sob consulta: <strong>a confirmar</strong></span>`
+      : hasFinal
+        ? `<span class="order-card__total is-final">Valor fechado: <strong>${fmtMoney(order.finalPrice)}</strong></span>`
+        : `<span class="order-card__total">Total estimado: <strong>${fmtMoney(order.total)}</strong></span>`;
     return `
       <article class="order-card">
         <div class="order-card__head">
@@ -690,6 +695,7 @@
           <div class="order-card__tags">
             <span class="order-status order-status--${escapeHtml(order.status || 'recebido')}">${escapeHtml(statusLabel(order.status))}</span>
             <span class="payment-tag payment-tag--${escapeHtml(order.paymentStatus === 'sinal_50' ? 'partial' : order.paymentStatus || 'unpaid')}">${escapeHtml(payLabel(order))}</span>
+            ${quotePending ? '<span class="payment-tag">Orçamento</span>' : ''}
           </div>
         </div>
         <div class="order-track">
@@ -713,9 +719,11 @@
         </details>` : ''}
         <p class="order-card__meta">
           Pagamento: ${escapeHtml(PREF_LABELS[order.paymentPreference] || 'A combinar')}
+          · ${escapeHtml(modeLabel)}
           · Entrega: ${escapeHtml(DELIVERY_LABELS[order.deliveryMethod] || 'WhatsApp')}
           ${order.deliveryNotes ? ' · ' + escapeHtml(order.deliveryNotes) : ''}
         </p>
+        ${order.paymentMode === 'store' && pixBalance(order) > 0.009 ? `<p class="order-card__meta order-card__meta--store"><strong>Pagamento na loja:</strong> combine a retirada/balcão com a equipe. Você também pode pagar online por aqui enquanto houver saldo.</p>` : ''}
         ${order.status === 'cancelado' && (order.canceledAt || order.cancelReason) ? `<p class="order-card__meta order-card__meta--cancel"><strong>Cancelado:</strong> ${fmtDate(order.canceledAt)}${order.cancelReason ? ' · Motivo: ' + escapeHtml(order.cancelReason) : ''}</p>` : ''}
         ${order.deliverable ? `<div class="order-card__deliverable">
           <div>
