@@ -1189,6 +1189,31 @@
       });
     });
 
+    $$('.js-sandbox-charge', ordersList).forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const protocol = btn.getAttribute('data-protocol');
+        if (!protocol) return;
+        btn.disabled = true;
+        try {
+          const data = await api('/api/mercadopago/checkout', {
+            method: 'POST',
+            body: JSON.stringify({ protocol, test: true }),
+          });
+          const url = data.checkoutUrl || data.initPoint || '';
+          if (!url) throw new Error('O Mercado Pago não retornou o link sandbox.');
+          showAlert('Cobrança sandbox gerada. Abrindo em nova aba; use uma conta e um cartão de teste.', 'success');
+          window.open(url, '_blank', 'noopener');
+          await loadOrders();
+          renderFinance();
+          applyFilters();
+        } catch (err) {
+          showAlert(err.message, 'error');
+        } finally {
+          btn.disabled = false;
+        }
+      });
+    });
+
     $$('.js-mp-charge', ordersList).forEach((btn) => {
       btn.addEventListener('click', () => chargeWithMercadoPago(btn.getAttribute('data-protocol'), btn));
     });
@@ -1491,7 +1516,9 @@
             <button type="button" class="btn btn--primary btn--xs js-simulate-payment" data-protocol="${escapeHtml(order.protocol)}" data-status="approved">Simular aprovado</button>
             <button type="button" class="btn btn--ghost btn--xs js-simulate-payment" data-protocol="${escapeHtml(order.protocol)}" data-status="pending">Simular pendente</button>
             <button type="button" class="btn btn--ghost btn--xs js-simulate-payment" data-protocol="${escapeHtml(order.protocol)}" data-status="refunded">Simular estorno</button>
+            <button type="button" class="btn btn--ghost btn--xs js-sandbox-charge" data-protocol="${escapeHtml(order.protocol)}">Gerar cobrança sandbox</button>
           </div>
+          <p class="account-muted">A cobrança sandbox usa a conta e o cartão de teste do Mercado Pago e exige <code>MERCADOPAGO_TEST_MODE=true</code> + <code>MERCADOPAGO_TEST_ACCESS_TOKEN</code> na Vercel.</p>
         </details>` : ''}
 
         <div class="admin-order-total-row">

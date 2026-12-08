@@ -131,30 +131,42 @@ async function createCharge(order, options = {}) {
   }
 
   const sellerId = store.defaultSellerId();
+  const testMode = options.testMode === true;
   let connection;
-  try {
-    connection = await store.getValidReceiverToken();
-  } catch (err) {
-    const out = new Error(
-      err && err.code === 'reconnect_required'
-        ? 'O recebimento online está temporariamente indisponível. Fale com a gente pelo WhatsApp.'
-        : 'Não foi possível iniciar o pagamento online agora. Tente novamente ou fale pelo WhatsApp.'
-    );
-    out.status = err && (err.code === 'reconnect_required' || err.code === 'mp_refresh_busy') ? 409 : 503;
-    throw out;
+  if (testMode) {
+    const testToken = mp.testAccessToken();
+    if (!mp.testModeEnabled() || !testToken) {
+      const err = new Error('Modo sandbox do Mercado Pago não configurado. Defina MERCADOPAGO_TEST_MODE=true e MERCADOPAGO_TEST_ACCESS_TOKEN na Vercel.');
+      err.status = 409;
+      err.code = 'mp_test_not_configured';
+      throw err;
+    }
+    connection = { accessToken: testToken, liveMode: false, source: 'test', sellerId };
+  } else {
+    try {
+      connection = await store.getValidReceiverToken();
+    } catch (err) {
+      const out = new Error(
+        err && err.code === 'reconnect_required'
+          ? 'O recebimento online está temporariamente indisponível. Fale com a gente pelo WhatsApp.'
+          : 'Não foi possível iniciar o pagamento online agora. Tente novamente ou fale pelo WhatsApp.'
+      );
+      out.status = err && (err.code === 'reconnect_required' || err.code === 'mp_refresh_busy') ? 409 : 503;
+      throw out;
+    }
   }
   if (!connection || !connection.accessToken) {
     const err = new Error('O pagamento online ainda não está ativado. Fale com a gente pelo WhatsApp.');
     err.status = 409;
     throw err;
   }
-  if (connection.liveMode !== true && !mp.allowTestCheckout()) {
+  if (!testMode && connection.liveMode !== true && !mp.allowTestCheckout()) {
     const err = new Error('O pagamento online está em modo de teste desativado. Fale com a gente pelo WhatsApp.');
     err.status = 409;
     throw err;
   }
 
-  const includePix = options.includePix !== false;
+  const includePix = options.includePix !== false && !testMode;
   const reused = Boolean(
     !options.forceNew &&
     order.mp &&

@@ -445,6 +445,13 @@ async function checkout(req, res) {
 
   const staff = await getStaffSession(req);
   const adminCharge = Boolean(staff && hasCap(staff, 'finance:write'));
+  const testRequested = body.test === true;
+  const testMode = testRequested && Boolean(staff) && hasCap(staff, '*') && mp.testModeEnabled();
+  if (testRequested && !testMode) {
+    return sendJson(res, 403, {
+      error: 'Cobrança sandbox é exclusiva do Administrador e exige MERCADOPAGO_TEST_MODE=true na Vercel.',
+    });
+  }
   const customer = adminCharge ? null : await getCustomerSessionVerified(req);
   if (!adminCharge && !(await ownsOrder(order, customer, body))) {
     return sendJson(res, 403, { error: 'Informe o e-mail ou WhatsApp usado no pedido para pagar online.' });
@@ -458,9 +465,10 @@ async function checkout(req, res) {
       actor,
       actorEmail,
       role: adminCharge ? staff.role : (customer && customer.email ? 'customer' : 'guest'),
-      includePix: true,
+      includePix: !testMode,
+      testMode,
     });
-    const payload = { ok: true, ...result };
+    const payload = { ok: true, ...result, testMode };
     if (adminCharge) {
       payload.whatsappUrl = whatsappChargeUrl(order.whatsapp, order.protocol, result.checkoutUrl);
       payload.customerName = order.customerName || '';
@@ -476,9 +484,27 @@ async function checkout(req, res) {
 }
 
 async function findPayment(paymentId) {
-  const connection = await store.getValidReceiverToken();
-  const payment = await mp.getPayment(connection.accessToken, paymentId);
-  return { payment, connection };
+  const attempts = [];
+  let liveError = null;
+  try {
+    attempts.push(await store.getValidReceiverToken());
+  } catch (err) {
+    liveError = err;
+  }
+  if (mp.testModeEnabled() && mp.testAccessToken()) {
+    attempts.push({ accessToken: mp.testAccessToken(), liveMode: false, source: 'test' });
+  }
+  let lastError = liveError;
+  for (const connection of attempts) {
+    try {
+      const payment = await mp.getPayment(connection.accessToken, paymentId);
+      if (payment) return { payment, connection };
+    } catch (err) {
+      lastError = err;
+    }
+  }
+  if (lastError) throw lastError;
+  throw new Error('Nenhuma conexão do Mercado Pago disponível para consultar o pagamento.');
 }
 
 async function webhook(req, res) {

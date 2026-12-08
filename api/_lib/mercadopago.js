@@ -42,6 +42,19 @@ function allowTestCheckout() {
   return value === '1' || value === 'true' || value === 'yes';
 }
 
+function testModeEnabled() {
+  const value = env('MERCADOPAGO_TEST_MODE', 'false').toLowerCase();
+  return value === '1' || value === 'true' || value === 'yes';
+}
+
+function testAccessToken() {
+  return String(env('MERCADOPAGO_TEST_ACCESS_TOKEN', '') || '').trim();
+}
+
+function testModeConfigured() {
+  return Boolean(testModeEnabled() && testAccessToken());
+}
+
 function apiBase() {
   return env('MP_API_BASE', DEFAULT_API_BASE).replace(/\/+$/, '');
 }
@@ -341,6 +354,9 @@ module.exports = {
   platformFeePercentage,
   env,
   allowTestCheckout,
+  testModeEnabled,
+  testAccessToken,
+  testModeConfigured,
   platformFee,
   round2,
   usePkce,
