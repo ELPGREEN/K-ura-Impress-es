@@ -285,8 +285,8 @@ async function mlFetchJson(path) {
 }
 
 function parseMlItemId(value) {
-  const match = String(value || '').match(/MLB\d{5,20}/i);
-  return match ? match[0].toUpperCase() : '';
+  const match = String(value || '').match(/MLB[-\s]?(\d{5,20})/i);
+  return match ? `MLB${match[1]}`.toUpperCase() : '';
 }
 
 function commercialPrice(cost, mode, value) {
