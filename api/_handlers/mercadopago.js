@@ -570,9 +570,6 @@ async function findPayment(paymentId) {
 
 async function webhook(req, res) {
   if (!hasRedis()) return sendJson(res, 503, { error: 'Armazenamento não configurado.' });
-  if (!mp.isWebhookConfigured()) {
-    return sendJson(res, 503, { error: 'Webhook do Mercado Pago não configurado (MP_WEBHOOK_SECRET).' });
-  }
 
   let body = {};
   if (req.method === 'POST') {
@@ -583,6 +580,23 @@ async function webhook(req, res) {
     }
   }
 
+  const query = req.query || {};
+  const type = String(query.type || (body && body.type) || query.topic || '').toLowerCase();
+  if (type && type !== 'payment') {
+    // Eventos de conexão/autorização não alteram pedidos.
+    return sendJson(res, 200, { ok: true, ignored: true, type });
+  }
+
+  // Simulação do botão "Testar URL" do painel do Mercado Pago: não é um
+  // pagamento real e não deve alterar pedidos. Responde 200 para validar a URL.
+  if (body && body.payment && body.state) {
+    return sendJson(res, 200, { ok: true, ignored: true, test: true });
+  }
+
+  if (!mp.isWebhookConfigured()) {
+    return sendJson(res, 503, { error: 'Webhook do Mercado Pago não configurado (MERCADOPAGO_WEBHOOK_SECRET).' });
+  }
+
   const dataId = webhookDataId(req, body);
   const check = mp.validateWebhookSignature(req, dataId);
   if (!check.ok) {
@@ -591,11 +605,6 @@ async function webhook(req, res) {
     return sendJson(res, status, { error: 'Assinatura do webhook inválida.' });
   }
 
-  const query = req.query || {};
-  const type = String(query.type || (body && body.type) || query.topic || '').toLowerCase();
-  if (type && type !== 'payment') {
-    return sendJson(res, 200, { ok: true, ignored: true });
-  }
   if (!dataId) return sendJson(res, 200, { ok: true, ignored: true });
 
   let payment;

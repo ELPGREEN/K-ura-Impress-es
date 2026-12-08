@@ -50,23 +50,23 @@ function authBase() {
 }
 
 function siteUrl() {
-  return env('MP_SITE_URL', DEFAULT_SITE).replace(/\/+$/, '');
+  return env('MERCADOPAGO_SITE_URL', DEFAULT_SITE).replace(/\/+$/, '');
 }
 
 function redirectUri() {
-  return env('MP_REDIRECT_URI', `${siteUrl()}/api/mercadopago/oauth/callback`);
+  return env('MERCADOPAGO_REDIRECT_URI', `${siteUrl()}/api/mercadopago/oauth/callback`);
 }
 
 function webhookUrl() {
-  return env('MP_WEBHOOK_URL', `${siteUrl()}/api/mercadopago/webhook`);
+  return env('MERCADOPAGO_WEBHOOK_URL', `${siteUrl()}/api/mercadopago/webhook`);
 }
 
 function clientId() {
-  return env('MP_CLIENT_ID');
+  return env('MERCADOPAGO_CLIENT_ID');
 }
 
 function clientSecret() {
-  return env('MP_CLIENT_SECRET');
+  return env('MERCADOPAGO_CLIENT_SECRET');
 }
 
 // OAuth exige app configurado + uma chave para criptografar os tokens.
@@ -76,7 +76,7 @@ function isOAuthConfigured() {
 }
 
 function isWebhookConfigured() {
-  return Boolean(env('MP_WEBHOOK_SECRET'));
+  return Boolean(env('MERCADOPAGO_WEBHOOK_SECRET'));
 }
 
 function platformFeePercentage() {
@@ -108,7 +108,7 @@ function buildPkce() {
 }
 
 function usePkce() {
-  const value = env('MP_USE_PKCE', 'false').toLowerCase();
+  const value = env('MERCADOPAGO_USE_PKCE', 'false').toLowerCase();
   return value === '1' || value === 'true' || value === 'yes';
 }
 
@@ -274,7 +274,7 @@ function safeEqual(a, b) {
 // Valida o header x-signature dos webhooks oficiais do Mercado Pago.
 // Manifest: id:<data.id>;request-id:<x-request-id>;ts:<ts>;
 function validateWebhookSignature(req, dataId) {
-  const secret = env('MP_WEBHOOK_SECRET');
+  const secret = env('MERCADOPAGO_WEBHOOK_SECRET');
   if (!secret) return { ok: false, reason: 'not_configured' };
 
   const signatureHeader = String((req.headers && req.headers['x-signature']) || '');
