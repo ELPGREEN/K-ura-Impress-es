@@ -191,7 +191,7 @@ def other_categories(cats: list[dict], current: dict, counts: Counter) -> str:
         cards.append(
             f'<a class="cat-mini" href="{esc(public_path(cat["page"]))}">'
             f'<span class="cat-mini__thumb">'
-            f'<img src="{esc(cat["image"])}" srcset="{esc(srcset(cat["image"]))}" sizes="64px" alt="" width="64" height="64" loading="lazy" decoding="async" />'
+            f'<img src="{esc(cat["image"])}" srcset="{esc(srcset(cat["image"]))}" sizes="64px" alt="{esc(cat["name"])}" width="64" height="64" loading="lazy" decoding="async" />'
             f'<span class="cat-mini__icon" aria-hidden="true">{("<!--icon:" + cat["icon"] + "-->")}</span>'
             f"</span>"
             f'<span><strong>{esc(cat["name"])}</strong>'
