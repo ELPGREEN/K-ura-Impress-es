@@ -3486,10 +3486,10 @@
     });
     loadLibraryAdmin();
 
-    $$('.admin-scope').forEach((b) => {
+    $$('#orderScopes .admin-scope').forEach((b) => {
       b.addEventListener('click', () => {
         orderScope = b.getAttribute('data-scope') || 'active';
-        $$('.admin-scope').forEach((x) => x.classList.toggle('is-active', x === b));
+        $$('#orderScopes .admin-scope').forEach((x) => x.classList.toggle('is-active', x === b));
         applyFilters();
       });
     });
