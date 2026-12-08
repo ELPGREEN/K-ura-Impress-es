@@ -5285,3 +5285,13 @@ body.is-auth-screen .portal-actions { margin-left: auto; }
   font-size: 0.8rem;
   line-height: 1.5;
 }
+.admin-payment-sim {
+  margin: 12px 0;
+  padding: 10px 12px;
+  border: 1px dashed #c9d8d3;
+  border-radius: 10px;
+  background: #f7faf9;
+}
+.admin-payment-sim summary { cursor: pointer; font-weight: 700; color: #145342; }
+.admin-payment-sim .account-muted { margin: 6px 0 0; font-size: 0.78rem; }
+.admin-payment-sim .admin-order-actions { margin-top: 8px; }

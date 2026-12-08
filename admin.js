@@ -1142,6 +1142,53 @@
       });
     });
 
+    $$('.js-simulate-payment', ordersList).forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const protocol = btn.getAttribute('data-protocol');
+        const status = btn.getAttribute('data-status');
+        const order = allOrders.find((o) => o.protocol === protocol);
+        if (!order) return;
+        if (!window.confirm(`Simular pagamento "${status}" no pedido ${protocol}? Isso não cobra nada.`)) return;
+
+        const existingSim = order.mpPayment && String(order.mpPayment.id || '').startsWith('SIM-')
+          ? String(order.mpPayment.id)
+          : '';
+        const paymentId = status === 'refunded' && existingSim
+          ? existingSim
+          : `SIM-${Date.now()}-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
+        const amount = status === 'refunded'
+          ? Math.max(0.01, Number(order.paidAmount) || orderTotal(order))
+          : Math.max(0.01, balanceOf(order) || orderTotal(order));
+
+        btn.disabled = true;
+        try {
+          await api('/api/mercadopago/simulate', {
+            method: 'POST',
+            body: JSON.stringify({
+              protocol,
+              payment: {
+                id: paymentId,
+                status,
+                status_detail: status === 'approved' ? 'accredited' : status,
+                transaction_amount: amount,
+                payment_method_id: 'pix',
+                payment_type_id: 'bank_transfer',
+                date_approved: status === 'approved' ? new Date().toISOString() : undefined,
+              },
+            }),
+          });
+          showAlert(`Simulação "${status}" aplicada ao pedido ${protocol}.`, 'success');
+          await loadOrders();
+          renderFinance();
+          applyFilters();
+        } catch (err) {
+          showAlert(err.message, 'error');
+        } finally {
+          btn.disabled = false;
+        }
+      });
+    });
+
     $$('.js-mp-charge', ordersList).forEach((btn) => {
       btn.addEventListener('click', () => chargeWithMercadoPago(btn.getAttribute('data-protocol'), btn));
     });
@@ -1436,6 +1483,16 @@
             <button type="button" class="btn btn--ghost btn--xs js-deliverable" data-protocol="${escapeHtml(order.protocol)}" ${ordersWrite ? '' : 'hidden'}>${order.deliverable ? 'Editar entrega' : 'Entregar'}</button>
           </div>
         </div>
+
+        ${canCap('*') ? `<details class="admin-payment-sim">
+          <summary>Testes de pagamento (não cobra)</summary>
+          <p class="account-muted">Aplica o mesmo fluxo do webhook do Mercado Pago no backend, sem chamar a API e sem movimentar dinheiro. Exclusivo do Administrador.</p>
+          <div class="admin-order-actions">
+            <button type="button" class="btn btn--primary btn--xs js-simulate-payment" data-protocol="${escapeHtml(order.protocol)}" data-status="approved">Simular aprovado</button>
+            <button type="button" class="btn btn--ghost btn--xs js-simulate-payment" data-protocol="${escapeHtml(order.protocol)}" data-status="pending">Simular pendente</button>
+            <button type="button" class="btn btn--ghost btn--xs js-simulate-payment" data-protocol="${escapeHtml(order.protocol)}" data-status="refunded">Simular estorno</button>
+          </div>
+        </details>` : ''}
 
         <div class="admin-order-total-row">
           <span>

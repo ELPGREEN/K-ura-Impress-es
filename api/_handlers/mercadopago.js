@@ -102,11 +102,13 @@ function safeEqualStrings(a, b) {
 }
 
 // Ferramenta interna de teste: aplica um pagamento sintético ao pedido,
-// usando o mesmo caminho de atualização do webhook. Exige segredo próprio
-// (sem ele, a rota responde 404) e sessão de Administrador.
+// usando o mesmo caminho de atualização do webhook. Exige a flag
+// MERCADOPAGO_SIMULATION_ENABLED=true, sessão de Administrador e, se
+// MERCADOPAGO_SIMULATION_SECRET estiver definido, o cabeçalho correspondente.
+// Sem a flag, a rota responde 404.
 async function simulate(req, res) {
-  const secret = mp.env('MERCADOPAGO_SIMULATION_SECRET', '');
-  if (!secret) return sendJson(res, 404, { error: 'Rota não encontrada.' });
+  const enabled = mp.env('MERCADOPAGO_SIMULATION_ENABLED', 'false').toLowerCase() === 'true';
+  if (!enabled) return sendJson(res, 404, { error: 'Rota não encontrada.' });
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST');
     return sendJson(res, 405, { error: 'Método não permitido.' });
@@ -114,7 +116,8 @@ async function simulate(req, res) {
   const staff = await getStaffSession(req);
   if (!staff) return sendJson(res, 401, { error: 'Acesso restrito à equipe.' });
   if (!hasCap(staff, '*')) return denyPaymentAccess(req, res, staff);
-  if (!safeEqualStrings(req.headers['x-simulation-secret'], secret)) {
+  const secret = mp.env('MERCADOPAGO_SIMULATION_SECRET', '');
+  if (secret && !safeEqualStrings(req.headers['x-simulation-secret'], secret)) {
     return sendJson(res, 401, { error: 'Segredo de simulação inválido.' });
   }
 

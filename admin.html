@@ -1442,6 +1442,8 @@
               <ol><li>No card do pedido, clique em <b>Cobrar no Mercado Pago</b>; ou abra Pagamentos e informe o protocolo <b>KOU-...</b>.</li><li>O servidor recalcula o saldo e gera o link.</li><li>Copie o link ou envie no WhatsApp do cliente.</li><li>O cliente também pode pagar em <b>/conta</b> pelo botão <b>Pagar online</b>.</li></ol>
               <p><b>Confirmação:</b> o webhook atualiza o pedido automaticamente para <b>Pago</b>, com valor, forma e histórico financeiro em <b>Gastos &amp; Lucro</b>. Se necessário, a confirmação manual continua no pedido.</p>
               <p><b>Pagar na loja:</b> o pedido fica <b>Não pago</b>; Administrador ou Financeiro confirmam a baixa manual no card, com registro na Auditoria. O cliente ainda pode pagar online pelo <b>/conta</b> enquanto houver saldo.</p>
+              <h3>Teste sem cobrança (Administrador)</h3>
+              <p>No card do pedido, abra <b>Testes de pagamento (não cobra)</b> e use <b>Simular aprovado</b>, <b>pendente</b> ou <b>estorno</b>. O backend aplica o <b>mesmo fluxo do webhook</b> — status, pagamentos, custo de fornecedor e Auditoria — sem chamar o Mercado Pago e sem movimentar dinheiro. Exige <code>MERCADOPAGO_SIMULATION_ENABLED=true</code> na Vercel.</p>
               <p><b>Permissões:</b> somente o Administrador abre esta aba e conecta/reconecta/desconecta a conta. O Financeiro gera cobranças pelo botão <b>Cobrar no Mercado Pago</b> no card do pedido, sem acessar a configuração.</p>
               <p><b>Segurança:</b> nunca copie Access Token, Client Secret ou Public Key. A conexão é feita pelo botão OAuth e os tokens ficam criptografados no servidor.</p>
             </div>

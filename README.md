@@ -442,7 +442,7 @@ Os tokens são renovados automaticamente antes de expirar e nunca são devolvido
 - O webhook aprovado atualiza `paymentStatus`, `paidAmount`, `paidAt`, `payments[]`, `paymentMethod` e avança o pedido para **Em Andamento** (`MERCADOPAGO_AUTO_ADVANCE_STATUS=true`).
 - Pendentes não entram em **Gastos & Lucro**; estornos/contestações geram alerta no card e na Auditoria.
 - Se o pedido tiver `telegramChatId` e `TELEGRAM_BOT_TOKEN`, o Telegram recebe uma confirmação com o protocolo e o link do `/conta`. Bens digitais **não** usam invoices nativas do Telegram; o pagamento ocorre no navegador.
-- `POST /api/mercadopago/simulate` é uma ferramenta interna de teste, exige `MERCADOPAGO_SIMULATION_SECRET` + Administrador e fica **404** quando o segredo não está configurado.
+- `POST /api/mercadopago/simulate` é uma ferramenta interna de teste: com `MERCADOPAGO_SIMULATION_ENABLED=true` e sessão de **Administrador**, aplica o **mesmo fluxo do webhook** (status, pagamentos, custo de fornecedor e Auditoria) **sem chamar o Mercado Pago e sem cobrar nada**. No `/admin`, o card do pedido mostra **Testes de pagamento (não cobra)**. Se `MERCADOPAGO_SIMULATION_SECRET` estiver definido, também exige o cabeçalho `x-simulation-secret`.
 
 ## Publicar
 
