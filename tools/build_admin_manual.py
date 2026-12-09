@@ -310,7 +310,7 @@ def main():
             "Para <b>Declaração de Imposto de Renda</b>: escolha o modelo <b>Declaração</b>, selecione o título, informe exercício/ano e período e clique em <b>Adicionar valor</b> quantas vezes precisar (origem + valor). O total declarado é calculado automaticamente e vai para o PDF. É um documento informativo e não substitui a declaração oficial da Receita Federal.",
             "Use <b>Imprimir / Salvar PDF</b>.",
             "Se abriu por um pedido, clique em <b>Anexar ao pedido</b> para publicar no /conta.",
-            "Use <b>Ajustar</b>, <b>75%</b>, <b>100%</b>, <b>−</b> e <b>+</b> para o zoom apenas na tela; a impressão continua A4.",
+            "Use <b>Ajustar</b>, <b>75%</b>, <b>100%</b>, <b>−</b> e <b>+</b> para o zoom apenas na tela; a folha começa ajustada à coluna e a impressão continua A4 na proporção original.",
         ],
         image="07-documentos.png",
         numbered_items=True,
