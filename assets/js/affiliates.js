@@ -50,7 +50,7 @@
           ${item.priceNote ? `<p class="affiliate-card__price">${esc(item.priceNote)}</p>` : ""}
           <div class="affiliate-card__actions">
             <a class="btn btn--primary btn--sm" ${linkAttrs}>Ver oferta no parceiro</a>
-            <p class="affiliate-card__partner">Oferta selecionada pela Kōura Impressões. A compra é finalizada no site do parceiro.</p>
+            <p class="affiliate-card__partner">Oferta selecionada pela Kōura Impressões. Compra finalizada com segurança no site oficial do parceiro.</p>
           </div>
         </div>
       </article>`;
