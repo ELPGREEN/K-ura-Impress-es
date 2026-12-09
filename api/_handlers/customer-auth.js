@@ -33,7 +33,19 @@ function publicProfile(customer) {
 }
 
 function cleanPhone(v) {
-  return String(v || '').replace(/\D/g, '').slice(0, 20);
+  const raw = String(v || '').replace(/\D/g, '').slice(0, 20);
+  if (!raw) return '';
+  let prefix = '';
+  let local = raw;
+  if (local.startsWith('55') && (local.length === 12 || local.length === 13)) {
+    prefix = '55';
+    local = local.slice(2);
+  }
+  // Números móveis antigos (8 dígitos começando com 9) ganham o nono dígito.
+  if (local.length === 10 && local.charAt(2) === '9') {
+    local = local.slice(0, 2) + '9' + local.slice(2);
+  }
+  return prefix + local;
 }
 
 function cleanName(v) {

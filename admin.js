@@ -240,9 +240,13 @@
     return String(v || '—');
   }
   function waNumber(phone) {
-    const d = digits(phone);
+    let d = digits(phone);
     if (!d) return '';
-    return d.startsWith('55') ? d : '55' + d;
+    if ((d.length === 12 || d.length === 13) && d.startsWith('55')) d = d.slice(2);
+    if (d.length === 10 && d.charAt(2) === '9') {
+      d = d.slice(0, 2) + '9' + d.slice(2);
+    }
+    return d.length <= 11 ? '55' + d : d;
   }
   function waLink(phone, text) {
     const n = waNumber(phone);
