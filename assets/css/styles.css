@@ -3243,6 +3243,12 @@ body.is-expanding { overflow: hidden; }
 }
 /* Em telas largas o gerador usa a margem do container: a folha A4 (210mm)
    cabe na prévia sem cortar as laterais. */
+@media (min-width: 1280px) {
+  #tabDocs .docgen { margin-right: -60px; }
+}
+@media (min-width: 1366px) {
+  #tabDocs .docgen { margin-right: -100px; }
+}
 @media (min-width: 1500px) {
   #tabDocs .docgen { margin-right: -160px; }
 }
