@@ -756,6 +756,7 @@
     if (isAudit && !auditLoaded) loadAudit();
     if (isTeam && !teamLoaded) loadUsers();
     if (isDocs && window.__kouraLoadClients) window.__kouraLoadClients();
+    if (isDocs && window.__kouraFitDocZoom) window.__kouraFitDocZoom();
     if (isHelp && typeof window.__kouraApplyHelpFilters === 'function') window.__kouraApplyHelpFilters();
     const activeBtn = [btnOverview, btnFinance, btnOrders, btnContacts, btnCatalog, btnNews, btnDocs, btnAudit, btnTeam, btnHelp, btnPrices, btnLibrary, btnMercadopago, btnAffiliates]
       .find((b) => b && b.classList.contains('is-active'));
@@ -6684,7 +6685,11 @@ body { font-family: Inter, "Segoe UI", Arial, sans-serif; font-size: 11pt; line-
     if (!root) return;
     if (!validateDoc()) return;
     render();
-    root.innerHTML = preview.innerHTML;
+    // Só a folha: evita que o "papel" da prévia (fundo, borda, altura máxima
+    // e barra de zoom) seja impresso junto e corte o documento.
+    const sheet = preview.querySelector('.doc-sheet');
+    root.innerHTML = '';
+    if (sheet) root.appendChild(sheet.cloneNode(true));
     window.print();
     window.setTimeout(() => { root.innerHTML = ''; }, 1200);
   }
@@ -6916,7 +6921,10 @@ body { font-family: Inter, "Segoe UI", Arial, sans-serif; font-size: 11pt; line-
       });
     });
     window.addEventListener('resize', () => { if (docZoomFit) fitDocZoom(); });
-    applyDocZoom(1);
+    // A prévia sempre começa ajustada à coluna: a folha A4 (210mm) nunca
+    // estoura para fora do painel. Os botões de zoom continuam valendo.
+    window.__kouraFitDocZoom = () => { if (docZoomFit) fitDocZoom(); };
+    fitDocZoom();
 
     // salva ao sair do campo (garante rascunho mesmo sem esperar o debounce)
     $('#tabDocs').addEventListener('focusout', (e) => {

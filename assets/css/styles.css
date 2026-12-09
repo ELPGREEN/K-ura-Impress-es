@@ -3097,7 +3097,7 @@ body.is-expanding { overflow: hidden; }
 .admin-tab.is-active { color: #0a3d35; border-bottom-color: #1e6b5a; }
 .admin-tab:focus-visible { outline: 2px solid #1e6b5a; outline-offset: 2px; }
 
-.docgen { display: grid; grid-template-columns: minmax(0, 430px) minmax(0, 1fr); gap: 22px; align-items: start; }
+.docgen { display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); gap: 22px; align-items: start; }
 .docgen__form { position: sticky; top: 92px; }
 .docgen__head h1 { margin: 0 0 6px; font-size: 1.5rem; color: #0a3d35; }
 .docgen__head .account-muted { margin-bottom: 14px; }
@@ -3135,8 +3135,11 @@ body.is-expanding { overflow: hidden; }
   font-family: Inter, "Segoe UI", Arial, sans-serif;
   font-size: 11pt;
   line-height: 1.45;
+  overflow-wrap: break-word;
   box-shadow: 0 12px 32px rgba(10,61,53,0.14);
 }
+.doc-sheet table { max-width: 100%; }
+.doc-sheet td, .doc-sheet th { overflow-wrap: break-word; }
 .doc-sheet h1, .doc-sheet h2, .doc-sheet p { margin: 0; }
 .doc-sheet h1 { font-family: Urbanist, Inter, Arial, sans-serif; font-size: 24pt; line-height: 1.05; letter-spacing: -0.02em; }
 .doc-sheet h2 {
@@ -3205,6 +3208,7 @@ body.is-expanding { overflow: hidden; }
   #printRoot { display: block !important; }
   #printRoot .doc-sheet {
     width: auto;
+    max-width: 100%;
     min-height: auto;
     margin: 0;
     padding: 0;
@@ -3214,12 +3218,33 @@ body.is-expanding { overflow: hidden; }
   }
   #printRoot .doc-sheet * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   #printRoot .doc-sheet section { break-inside: avoid; }
+  /* Segurança: o "papel" da prévia nunca deve aparecer no impresso. */
+  #printRoot .docgen__paper,
+  #printRoot .docgen__preview,
+  #printRoot .docgen__preview-head {
+    max-height: none !important;
+    min-height: 0 !important;
+    height: auto !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: #fff !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    display: block !important;
+  }
+  #printRoot .docgen__preview-head { display: none !important; }
 }
 
 @media (max-width: 1100px) {
   .docgen { grid-template-columns: 1fr; }
   .docgen__form { position: static; }
   .docgen__paper { max-height: none; }
+}
+/* Em telas largas o gerador usa a margem do container: a folha A4 (210mm)
+   cabe na prévia sem cortar as laterais. */
+@media (min-width: 1500px) {
+  #tabDocs .docgen { margin-right: -160px; }
 }
 @media (max-width: 560px) {
   .docgen__row { grid-template-columns: 1fr; }
