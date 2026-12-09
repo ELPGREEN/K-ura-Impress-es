@@ -3786,8 +3786,6 @@
 
     const openPricesBtn = document.getElementById('openPricesBtn');
     if (openPricesBtn) openPricesBtn.addEventListener('click', () => showTab('prices'));
-    const moOpenPrices = document.getElementById('moOpenPrices');
-    if (moOpenPrices) moOpenPrices.addEventListener('click', () => showTab('prices'));
 
     const newUserBtn = document.getElementById('newUserBtn');
     if (newUserBtn) newUserBtn.addEventListener('click', () => openUserDialog(''));
@@ -4634,82 +4632,23 @@
       });
     }
 
-    const moQuote = document.getElementById('moQuote');
-    if (moQuote && window.KouraPrintQuote) {
-      const fields = ['moPaper', 'moColor', 'moSides', 'moFinish', 'moPages', 'moCopies'];
-      const readQuote = () => window.KouraPrintQuote.calculate({
-        paper: document.getElementById('moPaper').value,
-        color: document.getElementById('moColor').value,
-        sides: document.getElementById('moSides').value,
-        finish: document.getElementById('moFinish').value,
-        pages: document.getElementById('moPages').value,
-        copies: document.getElementById('moCopies').value,
-      });
-      const updateQuote = () => {
-        const q = readQuote();
-        document.getElementById('moQuoteTotal').textContent = window.KouraPrintQuote.money(q.total);
-        return q;
-      };
-      fields.forEach((id) => {
-        const el = document.getElementById(id);
-        if (el) { el.addEventListener('input', updateQuote); el.addEventListener('change', updateQuote); }
-      });
-      const apply = document.getElementById('moQuoteApply');
-      if (apply) apply.addEventListener('click', () => {
-        const q = readQuote();
-        const items = document.getElementById('moItems');
-        const value = document.getElementById('moServiceValue');
-        const fee = document.getElementById('moOfficialFee');
-        const paid = document.getElementById('moPaidAmount');
-        const notes = document.getElementById('moNotes');
-        const payment = document.getElementById('moPayment');
-        const discountPct = Math.round((1 - q.factor) * 100);
-        const perPage = q.total / q.printed;
-        const perCopy = q.total / q.copies;
-        const desc = `Impressão ${q.paper.label} · ${q.color ? 'colorida' : 'P&B'} · ${q.sides.label} · ${q.finish.label} · ${q.pages} pág. × ${q.copies} cópia(s) · total ${window.KouraPrintQuote.money(q.total)}`;
-        if (items) items.value = `1; ${desc}; ${q.total.toFixed(2)}`;
-        if (value) value.value = q.total.toFixed(2);
-        if (fee) fee.value = '';
-        if (paid && payment) {
-          if (payment.value === 'paid') paid.value = q.total.toFixed(2);
-          else if (payment.value === 'unpaid') paid.value = '';
-        }
-        if (notes) {
-          const marker = '— Resumo técnico da calculadora —';
-          const existing = notes.value.includes(marker) ? notes.value.split(marker)[0].trim() : notes.value.trim();
-          const summary = [
-            marker,
-            `Papel: ${q.paper.label}`,
-            `Cor: ${q.color ? 'colorido' : 'preto e branco'}`,
-            `Impressão: ${q.sides.label}`,
-            `Páginas: ${q.pages} · Cópias: ${q.copies} (${q.printed} páginas)`,
-            `Acabamento: ${q.finish.label}`,
-            `Subtotal: ${window.KouraPrintQuote.money(q.printing)}`,
-            q.discount > 0.005 ? `Desconto por volume (${discountPct}%): - ${window.KouraPrintQuote.money(q.discount)}` : '',
-            `Total: ${window.KouraPrintQuote.money(q.total)}`,
-            `Valor por página: ${window.KouraPrintQuote.money(perPage)} · por cópia: ${window.KouraPrintQuote.money(perCopy)}`,
-          ].filter(Boolean).join('\n');
-          notes.value = [existing, summary].filter(Boolean).join('\n\n');
-        }
-        showAlert('Orçamento aplicado ao pedido manual. Revise os campos antes de salvar.', 'success');
-      });
-      const paymentSelect = document.getElementById('moPayment');
-      if (paymentSelect) paymentSelect.addEventListener('change', () => {
+    const moPaymentSelect = document.getElementById('moPayment');
+    if (moPaymentSelect) {
+      moPaymentSelect.addEventListener('change', () => {
         const paid = document.getElementById('moPaidAmount');
         const value = document.getElementById('moServiceValue');
         if (!paid) return;
-        if (paymentSelect.value === 'unpaid') paid.value = '';
-        else if (paymentSelect.value === 'paid' && value && value.value) paid.value = Number(value.value).toFixed(2);
+        if (moPaymentSelect.value === 'unpaid') paid.value = '';
+        else if (moPaymentSelect.value === 'paid' && value && value.value) paid.value = Number(value.value).toFixed(2);
       });
-      const serviceInput = document.getElementById('moServiceValue');
-      if (serviceInput) serviceInput.addEventListener('input', () => {
+    }
+    const moServiceInput = document.getElementById('moServiceValue');
+    if (moServiceInput) {
+      moServiceInput.addEventListener('input', () => {
         const paid = document.getElementById('moPaidAmount');
         const payment = document.getElementById('moPayment');
-        if (paid && payment && payment.value === 'paid' && serviceInput.value) paid.value = Number(serviceInput.value).toFixed(2);
+        if (paid && payment && payment.value === 'paid' && moServiceInput.value) paid.value = Number(moServiceInput.value).toFixed(2);
       });
-
-      window.addEventListener('koura-prices-changed', updateQuote);
-      updateQuote();
     }
 
     /* ---------- Calculadora & Preços (aba dedicada) ---------- */
