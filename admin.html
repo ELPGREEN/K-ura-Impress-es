@@ -6,8 +6,8 @@
   <title>Admin | Kōura Impressões</title>
   <meta name="robots" content="noindex, nofollow" />
   <meta name="theme-color" content="#0e4b45" />
-  <link rel="icon" href="favicon.png?v=20261209k" type="image/png" sizes="64x64" />
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261209k" />
+  <link rel="icon" href="favicon.png?v=20261209l" type="image/png" sizes="64x64" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261209l" />
 </head>
 <body class="admin-body">
   <a class="skip-link" href="#admin-main">Ir para o conteúdo principal</a>
@@ -781,7 +781,7 @@
             <div class="account-card docgen__form">
               <div class="docgen__head">
                 <h1>Modelos &amp; Gerador PDF</h1>
-                <p class="account-muted">Preencha, salve rascunho e imprima ou salve em PDF (A4). Nada aqui aparece na loja pública.</p>
+                <p class="account-muted">Cada modelo tem seus próprios campos de preenchimento. Preencha, salve rascunho e imprima ou salve em PDF (A4). Nada aqui aparece na loja pública.</p>
               </div>
 
               <fieldset class="docgen__group">
@@ -837,6 +837,22 @@
                 </select>
               </label>
 
+              <p class="account-muted field__hint">Modelos editáveis da Kōura. Documentos jurídicos devem ser revisados por um advogado antes da assinatura.</p>
+
+              <fieldset class="docgen__group">
+                <legend>Dados do cliente</legend>
+                <label class="field"><span>Nome completo</span><input type="text" id="docName" autocomplete="off" /></label>
+                <div class="docgen__row">
+                  <label class="field"><span>Cidade/UF</span><input type="text" id="docCity" placeholder="São Paulo/SP" autocomplete="off" /></label>
+                  <label class="field"><span>WhatsApp</span><input type="tel" id="docPhone" placeholder="(11) 99999-9999" autocomplete="off" /></label>
+                </div>
+                <label class="field"><span>E-mail</span><input type="email" id="docEmail" placeholder="cliente@email.com" autocomplete="off" /></label>
+                <label class="field"><span>CPF/CNPJ do cliente (opcional)</span><input type="text" id="docDocument" placeholder="000.000.000-00" autocomplete="off" /></label>
+                <label class="field"><span>LinkedIn (opcional)</span><input type="text" id="docLinkedin" placeholder="linkedin.com/in/…" autocomplete="off" /></label>
+              </fieldset>
+
+              <h3 class="docgen__subhead">Campos específicos do modelo</h3>
+
               <fieldset class="docgen__group" data-doc-group="compra-venda" hidden>
                 <legend>Contrato de compra e venda</legend>
                 <div class="docgen__row">
@@ -856,20 +872,6 @@
                   <label class="field"><span>Cidade</span><input type="text" id="docCompraCity" placeholder="São Paulo/SP" autocomplete="off" /></label>
                   <label class="field"><span>Data</span><input type="date" id="docCompraDate" /></label>
                 </div>
-              </fieldset>
-
-              <p class="account-muted field__hint">Modelos editáveis da Kōura. Documentos jurídicos devem ser revisados por um advogado antes da assinatura.</p>
-
-              <fieldset class="docgen__group">
-                <legend>Dados do cliente</legend>
-                <label class="field"><span>Nome completo</span><input type="text" id="docName" autocomplete="off" /></label>
-                <div class="docgen__row">
-                  <label class="field"><span>Cidade/UF</span><input type="text" id="docCity" placeholder="São Paulo/SP" autocomplete="off" /></label>
-                  <label class="field"><span>WhatsApp</span><input type="tel" id="docPhone" placeholder="(11) 99999-9999" autocomplete="off" /></label>
-                </div>
-                <label class="field"><span>E-mail</span><input type="email" id="docEmail" placeholder="cliente@email.com" autocomplete="off" /></label>
-                <label class="field"><span>CPF/CNPJ do cliente (opcional)</span><input type="text" id="docDocument" placeholder="000.000.000-00" autocomplete="off" /></label>
-                <label class="field"><span>LinkedIn (opcional)</span><input type="text" id="docLinkedin" placeholder="linkedin.com/in/…" autocomplete="off" /></label>
               </fieldset>
 
               <fieldset class="docgen__group" data-doc-group="cv" hidden>
@@ -1956,11 +1958,11 @@
   <!-- Área de impressão: só o documento sai no PDF -->
   <div id="printRoot" aria-hidden="true"></div>
 
-  <script src="assets/js/config.js?v=20261209k"></script>
-  <script src="assets/js/icons.js?v=20261209k"></script>
-  <script src="assets/js/livraria-data.js?v=20261209k"></script>
-  <script src="assets/js/services.js?v=20261209k"></script>
-  <script src="assets/js/calculadora.js?v=20261209k"></script>
-  <script src="admin.js?v=20261209k"></script>
+  <script src="assets/js/config.js?v=20261209l"></script>
+  <script src="assets/js/icons.js?v=20261209l"></script>
+  <script src="assets/js/livraria-data.js?v=20261209l"></script>
+  <script src="assets/js/services.js?v=20261209l"></script>
+  <script src="assets/js/calculadora.js?v=20261209l"></script>
+  <script src="admin.js?v=20261209l"></script>
 </body>
 </html>

@@ -5436,3 +5436,12 @@ body.is-auth-screen .portal-actions { margin-left: auto; }
   line-height: 1.55;
 }
 .affiliate-notice--light strong { color: #6b4a12; }
+
+/* Gerador de documentos: campos específicos do modelo */
+.docgen__subhead {
+  margin: 18px 0 8px;
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: #0a3d35;
+  letter-spacing: 0.01em;
+}

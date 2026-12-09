@@ -6815,6 +6815,15 @@ body { font-family: Inter, "Segoe UI", Arial, sans-serif; font-size: 11pt; line-
       render();
       saveDraft();
       setStatus('Modelo alterado. Os campos do modelo anterior foram salvos no rascunho.');
+      const groupKey = next === 'modern' ? 'classic' : next;
+      const group = document.querySelector(`[data-doc-group="${groupKey}"]`);
+      if (group) {
+        setTimeout(() => {
+          const rect = group.getBoundingClientRect();
+          const inView = rect.top >= 70 && rect.top <= window.innerHeight - 120;
+          if (!inView) group.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 80);
+      }
     });
 
     const templateSearch = $('#docTemplateSearch');
