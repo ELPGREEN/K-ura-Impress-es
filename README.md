@@ -332,6 +332,7 @@ python3 tools/build_catalog_base.py
 ### `/admin` — Clientes / Cadastros e dashboard
 - **GET `/api/customers`** (somente admin) varre `koura:customer:*`, lê os pedidos v3/legado e mescla por e-mail normalizado e telefone canônico (`55…`). Retorna cadastros sem pedido e contatos que só compraram, sempre **sem `passwordHash`/`salt`**.
 - Aba **Clientes / Cadastros**: busca por nome, e-mail, WhatsApp ou protocolo, filtros **Todos / Com saldo pendente / Somente cadastrados**, total gasto, saldo, pedidos, ficha, histórico e atalho **Gerador**.
+- **+ Novo cliente** (Administrador/Atendimento): cadastro manual com nome, e-mail, WhatsApp e observações; edição pela ficha. O e-mail é a chave; se ainda não houver login, o cliente pode criar a senha em **/conta** com o mesmo e-mail. Criação/edição vão para a Auditoria.
 - **Dashboard**: clientes cadastrados, receita paga, a receber (não pagos/parciais), pedidos ativos e arquivados; gráficos de pedidos por pagamento, receita paga por mês e valor por categoria, recalculados ao salvar status/valores ou atualizar o painel.
 - **CSV**: exportação de clientes (`koura-clientes.csv`) e exportações de pedidos/financeiro já existentes.
 
