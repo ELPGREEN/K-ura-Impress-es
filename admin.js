@@ -3952,6 +3952,13 @@
       else helpQuickDialog.setAttribute('open', '');
     };
     if (helpQuick) helpQuick.addEventListener('click', openHelpQuick);
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== '?' || e.metaKey || e.ctrlKey || e.altKey) return;
+      const target = e.target;
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable)) return;
+      e.preventDefault();
+      openHelpQuick();
+    });
     if (helpQuickDialog) {
       helpQuickDialog.querySelectorAll('.js-close-help-quick').forEach((btn) => btn.addEventListener('click', () => {
         if (typeof helpQuickDialog.close === 'function' && helpQuickDialog.open) helpQuickDialog.close();
