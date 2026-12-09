@@ -1149,7 +1149,7 @@
           const idx = allOrders.findIndex((o) => o.protocol === protocol);
           if (idx !== -1 && data.order) allOrders[idx] = data.order;
           renderStats(allOrders);
-          renderFinance();
+          if (canCap('finance:read')) await loadExpenses(); else renderFinance();
           showAlert('Bastidores do fornecedor atualizados.', 'success');
           applyFilters();
         } catch (err) {

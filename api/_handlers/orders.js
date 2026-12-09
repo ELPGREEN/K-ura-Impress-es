@@ -902,7 +902,7 @@ module.exports = async function handler(req, res) {
         if (!PAYMENT_METHODS.includes(pm)) return sendJson(res, 400, { error: 'Forma de pagamento inválida.' });
         order.paymentMethod = pm;
       }
-      if (body.paidAmount !== undefined) {
+      if (body.paidAmount !== undefined && body.paidAmount !== null && body.paidAmount !== '') {
         const v = parseMoney(body.paidAmount);
         if (Number.isNaN(v)) return sendJson(res, 400, { error: 'Valor pago inválido.' });
         order.paidAmount = v;
