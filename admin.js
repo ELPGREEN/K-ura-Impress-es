@@ -3837,13 +3837,15 @@
       if (helpRole !== 'all') return roles.includes('all') || roles.includes(helpRole);
       return roles.includes('all') || roles.includes(staff.role) || staff.role === 'admin';
     };
+    let activeHelpGuide = 'pedidos';
     const showHelpGuide = (key) => {
+      activeHelpGuide = key || activeHelpGuide;
       helpGuideButtons.forEach((btn) => {
-        const active = btn.getAttribute('data-help-guide') === key;
+        const active = btn.getAttribute('data-help-guide') === activeHelpGuide;
         btn.classList.toggle('is-active', active);
         btn.setAttribute('aria-selected', active ? 'true' : 'false');
       });
-      helpGuidePanels.forEach((panel) => { panel.hidden = panel.getAttribute('data-help-guide-panel') !== key; });
+      helpGuidePanels.forEach((panel) => { panel.hidden = panel.getAttribute('data-help-guide-panel') !== activeHelpGuide; });
     };
     const updateHelpProgress = () => {
       if (!helpProgress) return;
@@ -3864,6 +3866,9 @@
       if (q) {
         const panel = helpGuidePanels.find((p) => helpNorm(p.textContent + ' ' + (p.getAttribute('data-help-keywords') || '')).includes(q));
         if (panel) showHelpGuide(panel.getAttribute('data-help-guide-panel'));
+        else helpGuidePanels.forEach((p) => { p.hidden = true; });
+      } else {
+        showHelpGuide(activeHelpGuide);
       }
       const visibleModules = helpModules.filter((el) => !el.hidden).length;
       const visibleFaqs = helpFaqs.filter((el) => !el.hidden).length;
