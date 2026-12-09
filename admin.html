@@ -6,8 +6,8 @@
   <title>Admin | Kōura Impressões</title>
   <meta name="robots" content="noindex, nofollow" />
   <meta name="theme-color" content="#0e4b45" />
-  <link rel="icon" href="favicon.png?v=20261209l" type="image/png" sizes="64x64" />
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261209l" />
+  <link rel="icon" href="favicon.png?v=20261209m" type="image/png" sizes="64x64" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261209m" />
 </head>
 <body class="admin-body">
   <a class="skip-link" href="#admin-main">Ir para o conteúdo principal</a>
@@ -938,9 +938,26 @@
                     <option>Declaração de Residência</option>
                     <option>Declaração de Comparecimento</option>
                     <option>Declaração Simples</option>
+                    <option>Declaração de Imposto de Renda</option>
                   </select>
                 </label>
                 <label class="field"><span>Corpo do texto</span><textarea id="docDeclBody" rows="6"></textarea></label>
+                <div id="docDeclIncomeWrap" hidden>
+                  <div class="docgen__row">
+                    <label class="field"><span>Exercício / ano</span><input type="text" id="docDeclYear" placeholder="2026" autocomplete="off" /></label>
+                    <label class="field"><span>Período declarado</span><input type="text" id="docDeclPeriod" placeholder="01/01 a 31/12" autocomplete="off" /></label>
+                  </div>
+                  <p class="account-muted field__hint">Adicione quantos valores precisar: rendimentos, aluguéis, vendas, prestação de serviços etc.</p>
+                  <div class="docgen__items">
+                    <div class="docgen__items-head">
+                      <span>Valores declarados</span>
+                      <button type="button" class="btn btn--ghost btn--xs" id="docDeclIncomeAdd">Adicionar valor</button>
+                    </div>
+                    <div id="docDeclIncomeRows" class="docgen__items-rows"></div>
+                    <p class="docgen__items-total">Total declarado: <strong id="docDeclIncomeTotal">R$ 0,00</strong></p>
+                  </div>
+                  <p class="account-muted field__hint">Documento informativo de preenchimento manual. Não substitui a declaração oficial apresentada à Receita Federal.</p>
+                </div>
                 <label class="field"><span>Documento (CPF/RG, opcional)</span><input type="text" id="docDeclDoc" autocomplete="off" /></label>
                 <div class="docgen__row">
                   <label class="field"><span>Cidade</span><input type="text" id="docDeclCity" placeholder="São Paulo/SP" autocomplete="off" /></label>
@@ -1523,9 +1540,12 @@
               <p><b>Segurança:</b> nunca copie Access Token, Client Secret ou Public Key. A conexão é feita pelo botão OAuth e os tokens ficam criptografados no servidor.</p>
             </div>
 
-            <div class="help-guide" id="helpGuideDocs" data-help-guide-panel="docs" data-help-keywords="documento pdf zoom calculadora curriculo contrato" hidden>
+            <div class="help-guide" id="helpGuideDocs" data-help-guide-panel="docs" data-help-keywords="documento pdf zoom calculadora curriculo contrato imposto renda declaracao valores" hidden>
               <h3>Documentos A4</h3>
               <ol><li>Abra <button type="button" class="help-inline" data-help-tab="docs">Gerador de Documentos</button>.</li><li>Escolha cliente/pedido no topo.</li><li>Busque o modelo: currículo, contrato, NDA, recibo...</li><li>Preencha e use <b>Imprimir / Salvar PDF</b>.</li><li>Se abriu por um pedido, clique em <b>Anexar ao pedido</b>.</li><li>Use <b>Ajustar / 75% / 100% / − / +</b> para o zoom; a impressão continua A4.</li></ol>
+              <h3>Declaração de Imposto de Renda</h3>
+              <p>Em <b>Gerador de Documentos</b>, escolha o modelo <b>Declaração</b> e, em Título, selecione <b>Declaração de Imposto de Renda</b>. Informe o exercício/ano e o período, depois clique em <b>Adicionar valor</b> para lançar quantos rendimentos precisar (origem + valor). O total é calculado automaticamente e vai para o PDF junto com a assinatura.</p>
+              <p class="account-muted">É um documento informativo de preenchimento manual: não substitui a declaração oficial da Receita Federal.</p>
               <h3>Calculadora pública</h3>
               <p>O cliente pode usar <b>/calculadora</b>, escolher papel/cor/páginas/acabamento e clicar em <b>Gerar pedido</b>. O valor é recalculado no servidor e o protocolo KOU-... é criado.</p>
               <p>Para alterar os preços, abra <button type="button" class="help-inline" data-help-tab="prices">Calculadora &amp; Preços</button>, edite a tabela e clique em <b>Salvar tabela</b>.</p>
@@ -1958,11 +1978,11 @@
   <!-- Área de impressão: só o documento sai no PDF -->
   <div id="printRoot" aria-hidden="true"></div>
 
-  <script src="assets/js/config.js?v=20261209l"></script>
-  <script src="assets/js/icons.js?v=20261209l"></script>
-  <script src="assets/js/livraria-data.js?v=20261209l"></script>
-  <script src="assets/js/services.js?v=20261209l"></script>
-  <script src="assets/js/calculadora.js?v=20261209l"></script>
-  <script src="admin.js?v=20261209l"></script>
+  <script src="assets/js/config.js?v=20261209m"></script>
+  <script src="assets/js/icons.js?v=20261209m"></script>
+  <script src="assets/js/livraria-data.js?v=20261209m"></script>
+  <script src="assets/js/services.js?v=20261209m"></script>
+  <script src="assets/js/calculadora.js?v=20261209m"></script>
+  <script src="admin.js?v=20261209m"></script>
 </body>
 </html>

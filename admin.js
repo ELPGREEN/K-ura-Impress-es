@@ -5431,6 +5431,7 @@
     fjDisponibilidade: $('#docFjDisponibilidade'), fjHabilidades: $('#docFjHabilidades'),
     declType: $('#docDeclType'), declBody: $('#docDeclBody'), declDoc: $('#docDeclDoc'),
     declCity: $('#docDeclCity'), declDate: $('#docDeclDate'),
+    declYear: $('#docDeclYear'), declPeriod: $('#docDeclPeriod'),
     cvEmpresa: $('#docCvEmpresa'), cvVaga: $('#docCvVaga'), cvBody: $('#docCvBody'),
     cvCity: $('#docCvCity'), cvDate: $('#docCvDate'),
     ctContratante: $('#docCtContratante'), ctDoc: $('#docCtDoc'), ctObjeto: $('#docCtObjeto'),
@@ -5470,7 +5471,7 @@
     modern: ['objetivo', 'resumo', 'experiencia', 'formacao', 'competencias'],
     firstjob: ['fjObjetivo', 'fjCursos', 'fjDisponibilidade', 'fjHabilidades'],
     cover: ['cvEmpresa', 'cvVaga', 'cvBody', 'cvCity', 'cvDate'],
-    declaration: ['declType', 'declBody', 'declDoc', 'declCity', 'declDate'],
+    declaration: ['declType', 'declBody', 'declDoc', 'declCity', 'declDate', 'declYear', 'declPeriod'],
     contract: ['ctContratante', 'ctDoc', 'ctObjeto', 'ctValor', 'ctPrazo', 'ctCity', 'ctDate'],
     twenty: ['t21Job', 't21Birth', 't21Address', 't21Site', 't21Linkedin', 't21Github', 't21Skype', 't21Stack', 't21Phone', 't21About', 't21Other'],
     receipt: ['protocol', 'serviceDesc', 'amount', 'pay', 'recCity', 'recDate'],
@@ -5656,6 +5657,9 @@
     side: { wrap: '#docSideRows', fields: [
       { k: 'title', ph: 'Título da seção' }, { k: 'text', ph: 'Conteúdo', area: true },
     ] },
+    declIncome: { wrap: '#docDeclIncomeRows', fields: [
+      { k: 'desc', ph: 'Origem / tipo de rendimento' }, { k: 'value', ph: 'R$ 0,00' },
+    ] },
   };
 
   function addRepeatRow(setKey, data) {
@@ -5747,6 +5751,7 @@
     const { common, fields } = collect(tpl);
     d.common = common;
     if (tpl === 'receipt') fields.items = readItems();
+    if (tpl === 'declaration') fields.declIncome = readRows('declIncome');
     if (tpl === 'twenty') {
       ['edu', 'cert', 'award', 'exp', 'skill', 'side'].forEach((k) => { fields[k] = readRows(k); });
     }
@@ -5762,6 +5767,7 @@
     // Nunca deixa campos do modelo anterior presos no formulário.
     (TEMPLATE_FIELDS[tpl] || []).forEach((k) => setVal(k, ''));
     if (tpl === 'receipt') setItems([]);
+    if (tpl === 'declaration') setRows('declIncome', []);
     if (tpl === 'twenty') {
       ['edu', 'cert', 'award', 'exp', 'skill', 'side'].forEach((k) => setRows(k, []));
     }
@@ -5783,6 +5789,9 @@
     if (!stale && tpl === 'receipt' && Array.isArray(fields && fields.items)) {
       setItems(fields.items);
     }
+    if (!stale && tpl === 'declaration' && fields) {
+      setRows('declIncome', fields.declIncome);
+    }
     if (!stale && tpl === 'twenty' && fields) {
       ['edu', 'cert', 'award', 'exp', 'skill', 'side'].forEach((k) => setRows(k, fields[k]));
     }
@@ -5801,6 +5810,7 @@
       if (!seen.has(k)) { seen.add(k); setVal(k, ''); }
     }));
     setItems([]);
+    setRows('declIncome', []);
     ['edu', 'cert', 'award', 'exp', 'skill', 'side'].forEach((k) => setRows(k, []));
     if (el.declDate) el.declDate.value = todayISO();
     if (el.recDate) el.recDate.value = todayISO();
@@ -5887,6 +5897,7 @@
   function render() {
     const t = currentTemplate();
     applyVisibility();
+    syncDeclIncomeUI();
     const html = t === 'classic' ? renderClassic()
       : t === 'modern' ? renderModern()
       : t === 'twenty' ? renderTwenty()
@@ -6078,6 +6089,25 @@
       </article>`;
   }
 
+  function isIncomeTaxDecl() {
+    return val('declType') === 'Declaração de Imposto de Renda';
+  }
+  function declIncomeTotal() {
+    return readRows('declIncome').reduce((sum, r) => {
+      const n = parseNumber(r.value);
+      return sum + (Number.isFinite(n) ? n : 0);
+    }, 0);
+  }
+  function updateDeclIncomeTotal() {
+    const elTotal = document.getElementById('docDeclIncomeTotal');
+    if (elTotal) elTotal.textContent = money(declIncomeTotal());
+  }
+  function syncDeclIncomeUI() {
+    const wrap = document.getElementById('docDeclIncomeWrap');
+    if (wrap) wrap.hidden = !isIncomeTaxDecl();
+    updateDeclIncomeTotal();
+  }
+
   function renderDeclaration() {
     const title = val('declType') || 'Declaração';
     const body = lines(val('declBody'));
@@ -6085,6 +6115,40 @@
     const doc = val('declDoc');
     const city = val('declCity') || 'São Paulo/SP';
     const date = shortDate(val('declDate'));
+
+    if (isIncomeTaxDecl()) {
+      const rows = readRows('declIncome').filter((r) => r.desc || r.value);
+      const total = declIncomeTotal();
+      const year = val('declYear');
+      const period = val('declPeriod');
+      const intro = body.length
+        ? body.map((p) => `<p class="doc-decl__body">${esc(p)}</p>`).join('')
+        : `<p class="doc-decl__body">Declaro, para os devidos fins, que os rendimentos e valores relacionados a seguir são de minha inteira responsabilidade e encontram-se declarados conforme a legislação vigente.</p>`;
+      const periodLine = (year || period)
+        ? `<p class="doc-decl__body"><strong>Exercício:</strong> ${esc(year || '—')}${period ? ` &nbsp;·&nbsp; <strong>Período:</strong> ${esc(period)}` : ''}</p>`
+        : '';
+      const valueRows = rows.length
+        ? rows.map((r) => `<tr><td>${esc(r.desc || '—')}</td><td class="doc-num">${esc(r.value || '—')}</td></tr>`).join('')
+        : '<tr><td colspan="2" class="doc-muted">Nenhum valor informado. Adicione valores no formulário.</td></tr>';
+      return `
+      <article class="doc-sheet doc-decl">
+        <h1 class="doc-decl__title">DECLARAÇÃO DE IMPOSTO DE RENDA</h1>
+        ${intro}
+        ${periodLine}
+        <table class="doc-receipt__items">
+          <thead><tr><th>Origem / tipo de rendimento</th><th class="doc-num">Valor</th></tr></thead>
+          <tbody>${valueRows}</tbody>
+          <tfoot><tr><th>Total declarado</th><th class="doc-num">${money(total)}</th></tr></tfoot>
+        </table>
+        <p class="doc-decl__body doc-muted">Documento informativo de preenchimento manual. Não substitui a declaração oficial apresentada à Receita Federal.</p>
+        <p class="doc-decl__city">${esc(city)}, ${esc(date)}.</p>
+        <div class="doc-decl__sign">
+          <span class="doc-decl__line"></span>
+          <strong>${esc(name)}</strong>
+          ${doc ? `<span>${esc(doc)}</span>` : ''}
+        </div>
+      </article>`;
+    }
 
     return `
       <article class="doc-sheet doc-decl">
@@ -6896,6 +6960,14 @@ body { font-family: Inter, "Segoe UI", Arial, sans-serif; font-size: 11pt; line-
 
     const addItemBtn = $('#docItemAdd');
     if (addItemBtn) addItemBtn.addEventListener('click', () => { addItemRow(); render(); saveDraft(); });
+
+    const addIncomeBtn = $('#docDeclIncomeAdd');
+    if (addIncomeBtn) addIncomeBtn.addEventListener('click', () => {
+      addRepeatRow('declIncome');
+      updateDeclIncomeTotal();
+      render();
+      saveDraft();
+    });
 
     $('#docPrintBtn').addEventListener('click', printDoc);
     const downloadBtn = $('#docDownloadBtn');

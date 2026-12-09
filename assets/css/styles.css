@@ -5445,3 +5445,10 @@ body.is-auth-screen .portal-actions { margin-left: auto; }
   color: #0a3d35;
   letter-spacing: 0.01em;
 }
+
+/* Declaração de imposto de renda: total declarado */
+.doc-receipt__items tfoot th {
+  border-top: 2px solid rgba(10, 61, 53, 0.25);
+  color: #0a3d35;
+  font-weight: 800;
+}
