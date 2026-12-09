@@ -3332,28 +3332,6 @@ body.is-expanding { overflow: hidden; }
 .docgen__repeat-row .js-repeat-remove { width: 30px; height: 30px; flex: none; border: 0; border-radius: 7px; background: #f2f5f4; color: #b42318; font-size: 1rem; line-height: 1; cursor: pointer; }
 .docgen__repeat-row .js-repeat-remove:hover { background: #fdebec; }
 
-/* Documento Twenty One Seconds (A4) */
-.doc-21 { display: grid; grid-template-columns: 64mm minmax(0,1fr); padding: 0; }
-.doc-21__side { background: #f1f7f4; padding: 14mm 8mm; }
-.doc-21__avatar { width: 24mm; height: 24mm; border-radius: 50%; background: #0f4a3f; color: #fff; display: grid; place-items: center; font-family: Urbanist, Inter, Arial, sans-serif; font-size: 18pt; font-weight: 800; margin-bottom: 6mm; }
-.doc-21__side h1 { font-size: 18pt; color: #0a3d35; line-height: 1.1; }
-.doc-21__job { color: #1e6b5a; font-weight: 600; font-size: 9.5pt; margin-top: 2mm !important; }
-.doc-21__block { margin-top: 6mm; }
-.doc-21__block h2 { font-size: 8pt; border-bottom: 1px solid #cfdad7; color: #0f4a3f; margin-bottom: 3mm; }
-.doc-21__contacts { list-style: none; padding: 0; margin: 0; display: grid; gap: 2mm; font-size: 8.6pt; }
-.doc-21__contacts span { display: block; color: #6a7a76; font-size: 7.2pt; text-transform: uppercase; letter-spacing: .06em; }
-.doc-21__contacts strong { font-weight: 600; word-break: break-word; }
-.doc-21__skill { display: grid; gap: 1mm; margin-bottom: 2.4mm; font-size: 8.4pt; }
-.doc-21__bar { display: block; height: 2.2mm; background: #dbe7e3; border-radius: 99px; overflow: hidden; }
-.doc-21__bar i { display: block; height: 100%; background: #1e6b5a; }
-.doc-21__main { padding: 14mm 10mm; }
-.doc-21__section { margin-bottom: 6mm; }
-.doc-21__section h2 { font-size: 9pt; border-bottom: 1.2px solid #cfdad7; color: #0f4a3f; margin-bottom: 3mm; }
-.doc-21__entry { display: grid; grid-template-columns: 22mm minmax(0,1fr); gap: 3mm; margin-bottom: 3mm; font-size: 9pt; }
-.doc-21__period { color: #6a7a76; font-size: 8pt; }
-.doc-21__org { display: block; color: #1e6b5a; font-size: 8.6pt; font-weight: 600; }
-.doc-21__entry p { margin: 1mm 0 0; }
-
 /* Gerador — cor de destaque e foto do currículo */
 .docgen__swatches { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .docgen__swatch {
@@ -3377,18 +3355,12 @@ body.is-expanding { overflow: hidden; }
 .doc-head-row { display: flex; justify-content: space-between; gap: 8mm; align-items: flex-start; }
 .doc-head-row__main { min-width: 0; }
 .doc-photo { width: 28mm; height: 36mm; object-fit: cover; border-radius: 3mm; border: 1px solid #cfdad7; flex: none; }
-.doc-21__avatar--photo { overflow: hidden; }
-.doc-21__avatar--photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .doc-sheet { --cv-accent: #0f4a3f; }
 .doc-sheet h2 { color: var(--cv-accent); }
 .doc-classic h1, .doc-fj h1 { color: var(--cv-accent); }
 .doc-modern__head { border-bottom-color: var(--cv-accent); }
 .doc-modern__row h2 { color: var(--cv-accent); }
 .doc-fj__obj { border-left-color: var(--cv-accent); }
-.doc-21__avatar { background: var(--cv-accent); }
-.doc-21__block h2 { color: var(--cv-accent); }
-.doc-21__bar i { background: var(--cv-accent); }
-.doc-21__org { color: var(--cv-accent); }
 
 
 /* Ajustes finos para telas muito estreitas (320–380 px) */
@@ -3515,12 +3487,11 @@ body.is-expanding { overflow: hidden; }
    CURRÍCULOS — cor escolhida aplicada a títulos, subtítulos,
    bordas e fundos suaves (padrão: branco/cinza + azul marinho)
    ========================================================= */
-.doc-classic, .doc-modern, .doc-fj, .doc-21 { --cv-accent: #0b1b33; background: #ffffff; }
+.doc-classic, .doc-modern, .doc-fj { --cv-accent: #0b1b33; background: #ffffff; }
 
 .doc-classic h1, .doc-classic h2,
 .doc-modern h1, .doc-modern h2,
-.doc-fj h1, .doc-fj h2,
-.doc-21 h1, .doc-21 h2, .doc-21 h3 { color: var(--cv-accent); }
+.doc-fj h1, .doc-fj h2 { color: var(--cv-accent); }
 
 .doc-classic .doc-classic__contact,
 .doc-modern .doc-modern__contact,
@@ -3528,8 +3499,7 @@ body.is-expanding { overflow: hidden; }
 
 .doc-classic h2,
 .doc-modern h2,
-.doc-fj h2,
-.doc-21 h2 {
+.doc-fj h2 {
   border-bottom-color: color-mix(in srgb, var(--cv-accent) 22%, #ffffff);
 }
 
@@ -3546,25 +3516,6 @@ body.is-expanding { overflow: hidden; }
   border-color: color-mix(in srgb, var(--cv-accent) 24%, #ffffff);
   background: color-mix(in srgb, var(--cv-accent) 4%, #ffffff);
 }
-
-.doc-21__side {
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--cv-accent) 7%, #ffffff) 0%,
-    color-mix(in srgb, var(--cv-accent) 4%, #f3f4f6) 100%
-  );
-}
-.doc-21__avatar { background: var(--cv-accent); }
-.doc-21 .doc-21__job { color: var(--cv-accent); }
-.doc-21__block h2,
-.doc-21__section h2 {
-  color: var(--cv-accent);
-  border-bottom-color: color-mix(in srgb, var(--cv-accent) 22%, #ffffff);
-}
-.doc-21__contacts span { color: color-mix(in srgb, var(--cv-accent) 60%, #6a7a76); }
-.doc-21__org { color: var(--cv-accent); }
-.doc-21__bar { background: color-mix(in srgb, var(--cv-accent) 15%, #ffffff); }
-.doc-21__bar i { background: var(--cv-accent); }
 
 /* Conta — recuperação de senha por código */
 .account-link { margin-top: 10px; border: 0; background: none; color: #1e6b5a; font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; padding: 4px 0; align-self: flex-start; }
@@ -5482,4 +5433,217 @@ body.is-auth-screen .portal-actions { margin-left: auto; }
   border-top: 2px solid rgba(10, 61, 53, 0.25);
   color: #0a3d35;
   font-weight: 800;
+}
+
+/* =========================================================
+   CURRÍCULO TWENTY ONE SECONDS — 2 PÁGINAS A4
+   Coluna esquerda navy independente, cartões brancos, ícones SVG,
+   barras 0–6 na página 2 e QR dinâmico no topo direito.
+   ========================================================= */
+.doc-21 {
+  display: grid;
+  grid-template-columns: 70mm minmax(0, 1fr);
+  width: 210mm;
+  height: 297mm;
+  min-height: 297mm;
+  padding: 0;
+  overflow: hidden;
+  position: relative;
+  background: #fff;
+  color: #1e293b;
+  font-family: var(--cv-font, Inter, "Segoe UI", Arial, sans-serif);
+  font-size: var(--cv-font-size, 10.5pt);
+  line-height: 1.4;
+  hyphens: manual;
+}
+.doc-21 + .doc-21 { margin-top: 18px; }
+.doc-21__side {
+  position: relative;
+  min-height: 297mm;
+  height: 100%;
+  padding: 12mm 7mm 18mm;
+  background: linear-gradient(180deg, #0F2544 0%, #132B4F 100%);
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+.doc-21__photo {
+  width: 32mm;
+  height: 32mm;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 1.2mm solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 2mm 5mm rgba(0, 0, 0, 0.25);
+  margin: 0 auto 5mm;
+  background: #e8edf5;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.doc-21__photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.doc-21__photo--initials { font-size: 24pt; font-weight: 800; color: #0F2544; background: #fff; }
+.doc-21__kicker {
+  display: block;
+  font-size: 6.5pt;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #9fb0cc;
+  font-weight: 800;
+}
+.doc-21__side h1 {
+  color: #fff;
+  font-family: var(--cv-font, Inter, "Segoe UI", Arial, sans-serif);
+  font-size: 24pt;
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  margin: 1.5mm 0 1mm;
+  overflow-wrap: anywhere;
+  hyphens: manual;
+}
+.doc-21__job { color: #c9d6ea; font-size: 10pt; font-weight: 600; line-height: 1.35; margin: 0 0 4mm; }
+.doc-21__card {
+  background: #fff;
+  color: #0F2544;
+  border-radius: 4mm;
+  padding: 3.5mm 3.5mm 3mm;
+  margin-top: 3.5mm;
+  box-shadow: 0 1.5mm 3mm rgba(0, 0, 0, 0.18);
+}
+.doc-21__card h2 {
+  color: #0F2544;
+  border: 0;
+  padding: 0;
+  margin: 0 0 2mm;
+  font-size: 7.5pt;
+  letter-spacing: 0.14em;
+  display: flex;
+  justify-content: space-between;
+  gap: 2mm;
+  align-items: baseline;
+}
+.doc-21__contacts { display: grid; gap: 2.2mm; }
+.doc-21__contact { display: flex; gap: 2.2mm; align-items: flex-start; color: #0F2544; text-decoration: none; }
+.doc-21__contact:hover { color: #132B4F; }
+.doc-21__contact:focus-visible { outline: 2px solid #132B4F; outline-offset: 2px; border-radius: 1mm; }
+.doc-21__icon { width: 4.2mm; height: 4.2mm; flex: none; margin-top: 0.2mm; color: #132B4F; }
+.doc-21__contact-copy { min-width: 0; display: block; }
+.doc-21__contact-copy small {
+  display: block;
+  font-size: 5.8pt;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #7b8aa2;
+  font-weight: 700;
+  line-height: 1.1;
+}
+.doc-21__contact-copy strong {
+  display: block;
+  font-size: 7.6pt;
+  line-height: 1.25;
+  color: #0F2544;
+  overflow-wrap: anywhere;
+}
+.doc-21__footer {
+  position: absolute;
+  left: 6mm;
+  right: 6mm;
+  bottom: 6mm;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 2mm;
+  font-size: 5.2pt;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.58);
+}
+.doc-21__footer span { white-space: nowrap; }
+.doc-21__footer span:last-child { text-align: right; }
+.doc-21__main {
+  position: relative;
+  min-height: 297mm;
+  height: 100%;
+  padding: 12mm 10mm 14mm;
+  background: #fff;
+  color: #1e293b;
+  min-width: 0;
+}
+.doc-21__section { margin-bottom: 5mm; }
+.doc-21__section h2 {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4mm;
+  color: #0F2544;
+  border-bottom: 1px solid #dbe2ec;
+  padding-bottom: 1.2mm;
+  margin: 0 0 3mm;
+  font-size: 9pt;
+  letter-spacing: 0.08em;
+}
+.doc-21__h2-alt {
+  font-size: 6pt;
+  color: #94a3b8;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.doc-21__entry {
+  display: grid;
+  grid-template-columns: 22mm minmax(0, 1fr);
+  gap: 4mm;
+  margin-bottom: 3.2mm;
+  break-inside: avoid;
+}
+.doc-21__period { font-size: 7pt; color: #7b8aa2; font-weight: 700; letter-spacing: 0.02em; line-height: 1.3; }
+.doc-21__entry-title { display: block; font-size: 9.5pt; color: #0F2544; line-height: 1.25; }
+.doc-21__org { display: block; font-size: 8pt; color: #44546a; font-weight: 600; margin-top: 0.5mm; }
+.doc-21__focus { margin: 1mm 0 0; font-size: 8pt; color: #0F2544; line-height: 1.4; }
+.doc-21__focus strong { color: #0F2544; }
+.doc-21__desc { margin: 1mm 0 0; font-size: 8pt; line-height: 1.45; color: #475569; }
+.doc-21__empty { font-size: 8.5pt; line-height: 1.5; color: #7b8aa2; border: 1px dashed #dbe2ec; border-radius: 3mm; padding: 4mm; margin: 0; }
+.doc-21__main--p2 { padding-top: 10mm; }
+.doc-21__p2top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 6mm;
+  border-bottom: 1px solid #dbe2ec;
+  padding-bottom: 4mm;
+  margin-bottom: 5mm;
+}
+.doc-21__p2id { min-width: 0; }
+.doc-21__p2id h1 { font-size: 19pt; color: #0F2544; line-height: 1.05; margin: 1mm 0; }
+.doc-21__p2id .doc-21__job { color: #44546a; margin: 0; font-size: 9pt; }
+.doc-21__qr { flex: none; width: 22mm; text-align: center; }
+.doc-21__qr a { display: block; color: #0F2544; }
+.doc-21__qr svg { display: block; width: 20mm; height: 20mm; margin: 0 auto; }
+.doc-21__qr span { display: block; margin-top: 1mm; font-size: 5.5pt; color: #7b8aa2; overflow-wrap: anywhere; line-height: 1.2; }
+.doc-21__skill { margin-bottom: 2.4mm; }
+.doc-21__skill:last-child { margin-bottom: 0; }
+.doc-21__skill-top { display: flex; justify-content: space-between; gap: 2mm; font-size: 7.4pt; color: #0F2544; font-weight: 700; margin-bottom: 1mm; }
+.doc-21__skill-top small { font-size: 6pt; color: #7b8aa2; font-weight: 600; text-align: right; }
+.doc-21__bar { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.6mm; height: 1.8mm; }
+.doc-21__bar i { display: block; background: #dbe2ec; border-radius: 99px; }
+.doc-21__bar i.is-on { background: #132B4F; }
+.doc-21__bar i.is-half { background: linear-gradient(90deg, #132B4F 50%, #dbe2ec 50%); }
+.doc-21__avail { font-size: 8pt; line-height: 1.45; color: #334155; margin: 0 0 1.5mm; }
+.doc-21__avail strong { color: #0F2544; }
+.doc-21__card .doc-21__desc { color: #334155; }
+.doc-21__card .doc-21__empty { border-color: #dbe2ec; }
+@media print {
+  #printRoot .doc-21 {
+    width: 210mm;
+    height: 297mm;
+    min-height: 297mm;
+    margin: 0;
+    font-size: var(--cv-font-size, 10.5pt);
+    page-break-after: always;
+    break-after: page;
+  }
+  #printRoot .doc-21:last-child { page-break-after: auto; break-after: auto; }
+  #printRoot .doc-21__side,
+  #printRoot .doc-21__main { min-height: 297mm; }
 }

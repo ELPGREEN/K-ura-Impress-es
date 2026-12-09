@@ -1156,53 +1156,6 @@
       });
     });
 
-    $$('.js-simulate-payment', ordersList).forEach((btn) => {
-      btn.addEventListener('click', async () => {
-        const protocol = btn.getAttribute('data-protocol');
-        const status = btn.getAttribute('data-status');
-        const order = allOrders.find((o) => o.protocol === protocol);
-        if (!order) return;
-        if (!window.confirm(`Simular pagamento "${status}" no pedido ${protocol}? Isso não cobra nada.`)) return;
-
-        const existingSim = order.mpPayment && String(order.mpPayment.id || '').startsWith('SIM-')
-          ? String(order.mpPayment.id)
-          : '';
-        const paymentId = status === 'refunded' && existingSim
-          ? existingSim
-          : `SIM-${Date.now()}-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
-        const amount = status === 'refunded'
-          ? Math.max(0.01, Number(order.paidAmount) || orderTotal(order))
-          : Math.max(0.01, balanceOf(order) || orderTotal(order));
-
-        btn.disabled = true;
-        try {
-          await api('/api/mercadopago/simulate', {
-            method: 'POST',
-            body: JSON.stringify({
-              protocol,
-              payment: {
-                id: paymentId,
-                status,
-                status_detail: status === 'approved' ? 'accredited' : status,
-                transaction_amount: amount,
-                payment_method_id: 'pix',
-                payment_type_id: 'bank_transfer',
-                date_approved: status === 'approved' ? new Date().toISOString() : undefined,
-              },
-            }),
-          });
-          showAlert(`Simulação "${status}" aplicada ao pedido ${protocol}.`, 'success');
-          await loadOrders();
-          renderFinance();
-          applyFilters();
-        } catch (err) {
-          showAlert(err.message, 'error');
-        } finally {
-          btn.disabled = false;
-        }
-      });
-    });
-
     $$('.js-sandbox-charge', ordersList).forEach((btn) => {
       btn.addEventListener('click', async () => {
         const protocol = btn.getAttribute('data-protocol');
@@ -1524,15 +1477,11 @@
         </div>
 
         ${canCap('*') ? `<details class="admin-payment-sim">
-          <summary>Testes de pagamento (não cobra)</summary>
-          <p class="account-muted">Aplica o mesmo fluxo do webhook do Mercado Pago no backend, sem chamar a API e sem movimentar dinheiro. Exclusivo do Administrador.</p>
+          <summary>Teste sandbox (não cobra)</summary>
+          <p class="account-muted">Gera uma cobrança no ambiente de teste oficial do Mercado Pago. Não movimenta dinheiro real e exige <code>MERCADOPAGO_TEST_MODE=true</code> + <code>MERCADOPAGO_TEST_ACCESS_TOKEN</code> na Vercel.</p>
           <div class="admin-order-actions">
-            <button type="button" class="btn btn--primary btn--xs js-simulate-payment" data-protocol="${escapeHtml(order.protocol)}" data-status="approved">Simular aprovado</button>
-            <button type="button" class="btn btn--ghost btn--xs js-simulate-payment" data-protocol="${escapeHtml(order.protocol)}" data-status="pending">Simular pendente</button>
-            <button type="button" class="btn btn--ghost btn--xs js-simulate-payment" data-protocol="${escapeHtml(order.protocol)}" data-status="refunded">Simular estorno</button>
             <button type="button" class="btn btn--ghost btn--xs js-sandbox-charge" data-protocol="${escapeHtml(order.protocol)}">Gerar cobrança sandbox</button>
           </div>
-          <p class="account-muted">A cobrança sandbox usa a conta e o cartão de teste do Mercado Pago e exige <code>MERCADOPAGO_TEST_MODE=true</code> + <code>MERCADOPAGO_TEST_ACCESS_TOKEN</code> na Vercel.</p>
         </details>` : ''}
 
         <div class="admin-order-total-row">
@@ -5440,7 +5389,8 @@
     t21Job: $('#doc21Job'), t21Birth: $('#doc21Birth'), t21Address: $('#doc21Address'),
     t21Site: $('#doc21Site'), t21Linkedin: $('#doc21Linkedin'), t21Github: $('#doc21Github'),
     t21Skype: $('#doc21Skype'), t21Stack: $('#doc21Stack'), t21Phone: $('#doc21Phone'),
-    t21About: $('#doc21About'), t21Other: $('#doc21Other'),
+    t21About: $('#doc21About'), t21Other: $('#doc21Other'), t21QrUrl: $('#doc21QrUrl'),
+    docFontFamily: $('#docFontFamily'), docFontSize: $('#docFontSize'),
     protocol: $('#docProtocol'), serviceDesc: $('#docServiceDesc'), amount: $('#docAmount'),
     pay: $('#docPay'), recCity: $('#docRecCity'), recDate: $('#docRecDate'),
     procOutorganteDoc: $('#docProcOutorganteDoc'), procOutorgado: $('#docProcOutorgado'), procOutorgadoDoc: $('#docProcOutorgadoDoc'),
@@ -5474,7 +5424,7 @@
     cover: ['cvEmpresa', 'cvVaga', 'cvBody', 'cvCity', 'cvDate'],
     declaration: ['declType', 'declBody', 'declDoc', 'declCity', 'declDate', 'declYear', 'declPeriod'],
     contract: ['ctContratante', 'ctDoc', 'ctObjeto', 'ctValor', 'ctPrazo', 'ctCity', 'ctDate'],
-    twenty: ['t21Job', 't21Birth', 't21Address', 't21Site', 't21Linkedin', 't21Github', 't21Skype', 't21Stack', 't21Phone', 't21About', 't21Other'],
+    twenty: ['t21Job', 't21Birth', 't21Address', 't21Site', 't21Linkedin', 't21Github', 't21Skype', 't21Stack', 't21Phone', 't21About', 't21Other', 't21QrUrl', 'docFontFamily', 'docFontSize'],
     receipt: ['protocol', 'serviceDesc', 'amount', 'pay', 'recCity', 'recDate'],
     procuracao: ['procOutorganteDoc', 'procOutorgado', 'procOutorgadoDoc', 'procPoderes', 'procFinalidade', 'procCity', 'procDate'],
     vinculo: ['vincEmpresa', 'vincCnpj', 'vincCpf', 'vincCargo', 'vincAdmissao', 'vincJornada', 'vincSalario', 'vincCity', 'vincDate'],
@@ -5650,10 +5600,22 @@
     ] },
     exp: { wrap: '#docExpRows', fields: [
       { k: 'period', ph: 'desde 2019' }, { k: 'title', ph: 'Cargo' },
-      { k: 'org', ph: 'Empresa' }, { k: 'desc', ph: 'Atividades', area: true },
+      { k: 'org', ph: 'Empresa' }, { k: 'focus', ph: 'Focus: foco da atuação' },
+      { k: 'desc', ph: 'Atividades e resultados', area: true },
     ] },
     skill: { wrap: '#docSkillRows', fields: [
-      { k: 'name', ph: 'Idioma / habilidade' }, { k: 'level', ph: '0-6', type: 'number', min: 0, max: 6, step: 0.5 },
+      { k: 'name', ph: 'Habilidade' }, { k: 'level', ph: '0-6', type: 'number', min: 0, max: 6, step: 0.5 },
+    ] },
+    lang: { wrap: '#docLangRows', fields: [
+      { k: 'name', ph: 'Idioma' }, { k: 'level', ph: '0-6', type: 'number', min: 0, max: 6, step: 0.5 },
+      { k: 'note', ph: 'Nível (ex.: fluente, intermediário)' },
+    ] },
+    project: { wrap: '#docProjectRows', fields: [
+      { k: 'period', ph: '2024' }, { k: 'title', ph: 'Projeto' },
+      { k: 'org', ph: 'Cliente / contexto' }, { k: 'desc', ph: 'Descrição e resultados', area: true },
+    ] },
+    avail: { wrap: '#docAvailRows', fields: [
+      { k: 'title', ph: 'Disponibilidade' }, { k: 'text', ph: 'Detalhe (ex.: remoto, híbrido, manhã)', area: true },
     ] },
     side: { wrap: '#docSideRows', fields: [
       { k: 'title', ph: 'Título da seção' }, { k: 'text', ph: 'Conteúdo', area: true },
@@ -5662,6 +5624,7 @@
       { k: 'desc', ph: 'Origem / tipo de rendimento' }, { k: 'value', ph: 'R$ 0,00' },
     ] },
   };
+  const TWENTY_SETS = ['edu', 'cert', 'award', 'exp', 'skill', 'lang', 'project', 'avail', 'side'];
 
   function addRepeatRow(setKey, data) {
     const cfg = REPEAT_SETS[setKey];
@@ -5754,7 +5717,7 @@
     if (tpl === 'receipt') fields.items = readItems();
     if (tpl === 'declaration') fields.declIncome = readRows('declIncome');
     if (tpl === 'twenty') {
-      ['edu', 'cert', 'award', 'exp', 'skill', 'side'].forEach((k) => { fields[k] = readRows(k); });
+      TWENTY_SETS.forEach((k) => { fields[k] = readRows(k); });
     }
     d[tpl] = fields;
     d[tpl + ':at'] = Date.now();
@@ -5770,7 +5733,7 @@
     if (tpl === 'receipt') setItems([]);
     if (tpl === 'declaration') setRows('declIncome', []);
     if (tpl === 'twenty') {
-      ['edu', 'cert', 'award', 'exp', 'skill', 'side'].forEach((k) => setRows(k, []));
+      TWENTY_SETS.forEach((k) => setRows(k, []));
     }
     if (d.common && !stale) COMMON.forEach((k) => setVal(k, d.common[k]));
     if (d.common && d.common.accent) {
@@ -5794,7 +5757,7 @@
       setRows('declIncome', fields.declIncome);
     }
     if (!stale && tpl === 'twenty' && fields) {
-      ['edu', 'cert', 'award', 'exp', 'skill', 'side'].forEach((k) => setRows(k, fields[k]));
+      TWENTY_SETS.forEach((k) => setRows(k, fields[k]));
     }
     if (el.declDate && !el.declDate.value) el.declDate.value = todayISO();
     if (el.recDate && !el.recDate.value) el.recDate.value = todayISO();
@@ -5812,7 +5775,7 @@
     }));
     setItems([]);
     setRows('declIncome', []);
-    ['edu', 'cert', 'award', 'exp', 'skill', 'side'].forEach((k) => setRows(k, []));
+    TWENTY_SETS.forEach((k) => setRows(k, []));
     if (el.declDate) el.declDate.value = todayISO();
     if (el.recDate) el.recDate.value = todayISO();
     if (el.cvDate) el.cvDate.value = todayISO();
@@ -5861,6 +5824,8 @@
     Object.keys(party).forEach((k) => { if (!val(k) && party[k]) setVal(k, party[k]); });
     ['procCity', 'vincCity', 'demCity', 'locCity', 'reqCity', 'ndaCity', 'loiCity', 'notCity', 'ofCity', 'repCity', 'compraCity']
       .forEach((k) => { if (!val(k)) setVal(k, city); });
+    if (!val('docFontFamily')) setVal('docFontFamily', 'Inter');
+    if (!val('docFontSize')) setVal('docFontSize', '10.5pt');
   }
 
   function filterTemplates(query) {
@@ -5893,6 +5858,8 @@
       else if (g === 'classic') fs.hidden = !(t === 'classic' || t === 'modern');
       else fs.hidden = g !== t;
     });
+    const docxBtn = document.getElementById('docDownloadDocxBtn');
+    if (docxBtn) docxBtn.hidden = t !== 'twenty';
   }
 
   function render() {
@@ -5989,6 +5956,93 @@
       </article>`;
   }
 
+  // Aspas simples: o stack entra em um atributo style="..." e aspas duplas
+  // quebrariam o valor antes de --cv-font-size.
+  const CV_FONT_STACKS = {
+    Inter: "Inter, 'Segoe UI', Arial, sans-serif",
+    Arial: 'Arial, Helvetica, sans-serif',
+    Georgia: "Georgia, 'Times New Roman', serif",
+    "'Times New Roman', Times, serif": "'Times New Roman', Times, serif",
+  };
+  function cvFontStyle() {
+    const family = CV_FONT_STACKS[val('docFontFamily')] || CV_FONT_STACKS.Inter;
+    const size = /^[0-9.]+pt$/.test(val('docFontSize')) ? val('docFontSize') : '10.5pt';
+    return `--cv-font:${family};--cv-font-size:${size};`;
+  }
+  function cvUrl(value) {
+    const raw = String(value || '').trim();
+    if (!raw) return '';
+    if (/^(https?:|mailto:|tel:)/i.test(raw)) return raw;
+    return 'https://' + raw.replace(/^\/+/, '');
+  }
+  function cvDisplayUrl(value) {
+    return String(value || '').replace(/^https?:\/\//i, '').replace(/\/$/, '');
+  }
+  const CV_ICONS = {
+    phone: '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>',
+    mail: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/>',
+    pin: '<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>',
+    globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/>',
+    linkedin: '<rect x="3" y="9" width="4" height="12"/><circle cx="5" cy="5" r="2"/><path d="M11 21v-7a4 4 0 0 1 8 0v7"/><path d="M11 9h4v2"/>',
+    github: '<path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.9a3.4 3.4 0 0 0-1-2.6c3.1-.3 6.5-1.5 6.5-7A5.4 5.4 0 0 0 20 3.8 5 5 0 0 0 19.9 1S18.6.6 16 2.4a13.3 13.3 0 0 0-7 0C6.4.6 5.1 1 5.1 1A5 5 0 0 0 5 3.8a5.4 5.4 0 0 0-1.5 3.7c0 5.5 3.4 6.7 6.5 7a3.4 3.4 0 0 0-1 2.6V22"/>',
+    chat: '<path d="M21 11.5a8.4 8.4 0 0 1-9 8.5 9.5 9.5 0 0 1-4-.9L3 21l1.9-4.5A8.4 8.4 0 0 1 3 11.5 8.4 8.4 0 0 1 12 3a8.4 8.4 0 0 1 9 8.5z"/>',
+    layers: '<path d="m12 2 9 5-9 5-9-5 9-5z"/><path d="m3 12 9 5 9-5M3 17l9 5 9-5"/>',
+    link: '<path d="M10 13a5 5 0 0 0 7.5.5l3-3A5 5 0 0 0 13.5 3l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3A5 5 0 0 0 10.5 21l1.7-1.7"/>',
+    calendar: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+  };
+  function cvIcon(name) {
+    const body = CV_ICONS[name] || CV_ICONS.link;
+    return `<svg class="doc-21__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
+  }
+  function cvContact(kind, label, value, href) {
+    if (!value) return '';
+    const link = href && /^(https?:|mailto:|tel:)/i.test(href);
+    const external = /^https?:/i.test(href || '');
+    const inner = `${cvIcon(kind)}<span class="doc-21__contact-copy"><small>${esc(label)}</small><strong>${esc(value)}</strong></span>`;
+    return link
+      ? `<a class="doc-21__contact" href="${esc(href)}"${external ? ' target="_blank" rel="noopener noreferrer"' : ''}>${inner}</a>`
+      : `<div class="doc-21__contact">${inner}</div>`;
+  }
+  function cvQr(url) {
+    const target = cvUrl(url) || 'https://kouradigital.com';
+    if (typeof qrcode !== 'function') return '';
+    try {
+      const qr = qrcode(0, 'M');
+      qr.addData(target);
+      qr.make();
+      return `<div class="doc-21__qr"><a href="${esc(target)}" target="_blank" rel="noopener noreferrer" aria-label="Abrir ${esc(cvDisplayUrl(target))}">${qr.createSvgTag({ cellSize: 3, margin: 0, scalable: true, alt: 'QR code para ' + target })}</a><span>${esc(cvDisplayUrl(target))}</span></div>`;
+    } catch { return ''; }
+  }
+  function cvHead(pt, alt) {
+    return `<h2>${esc(pt)}<span class="doc-21__h2-alt">${esc(alt)}</span></h2>`;
+  }
+  function cvEntry(it, opts) {
+    const o = opts || {};
+    const title = it.title || (o.titleFromDesc ? it.desc : '') || '';
+    const desc = it.title ? it.desc : (o.descFallback ? it.desc : '');
+    return `<div class="doc-21__entry">
+      <span class="doc-21__period">${esc(it.period || '')}</span>
+      <div class="doc-21__entry-body">
+        ${title ? `<strong class="doc-21__entry-title">${esc(title)}</strong>` : ''}
+        ${it.org ? `<span class="doc-21__org">${esc(it.org)}</span>` : ''}
+        ${it.focus ? `<p class="doc-21__focus"><strong>Focus:</strong> ${esc(it.focus)}</p>` : ''}
+        ${desc ? `<p class="doc-21__desc">${esc(desc)}</p>` : ''}
+        ${it.text ? `<p class="doc-21__desc">${esc(it.text)}</p>` : ''}
+      </div>
+    </div>`;
+  }
+  function cvBars(name, level, note) {
+    const lvl = Math.max(0, Math.min(6, Number(level) || 0));
+    const full = Math.floor(lvl);
+    const half = lvl - full >= 0.5;
+    let cells = '';
+    for (let i = 0; i < 6; i += 1) {
+      const cls = i < full ? ' is-on' : (i === full && half ? ' is-half' : '');
+      cells += `<i class="${cls.trim()}"></i>`;
+    }
+    return `<div class="doc-21__skill"><div class="doc-21__skill-top"><span>${esc(name)}</span>${note ? `<small>${esc(note)}</small>` : ''}</div><span class="doc-21__bar" role="img" aria-label="${esc(name)}: ${lvl} de 6">${cells}</span></div>`;
+  }
+
   function renderTwenty() {
     const name = val('name') || 'Nome do Cliente';
     const job = val('t21Job');
@@ -5996,74 +6050,97 @@
     const other = val('t21Other');
     const mail = val('email');
     const phone = val('t21Phone') || fmtPhone(val('phone'));
+    const address = val('t21Address');
+    const site = val('t21Site');
+    const linkedin = val('t21Linkedin');
+    const github = val('t21Github');
+    const skype = val('t21Skype');
+    const stack = val('t21Stack');
+    const birth = val('t21Birth');
     const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('');
+    const phoneDigits = String(phone || '').replace(/\D/g, '');
+    const waPhone = phoneDigits.length >= 10 ? (phoneDigits.startsWith('55') ? phoneDigits : '55' + phoneDigits) : '';
 
-    const edu = readRows('edu');
-    const exp = readRows('exp');
-    const cert = readRows('cert');
-    const awards = readRows('award');
+    const edu = readRows('edu').filter((r) => r.title || r.org || r.desc || r.period);
+    const exp = readRows('exp').filter((r) => r.title || r.org || r.desc || r.period || r.focus);
+    const cert = readRows('cert').filter((r) => r.desc || r.org || r.period);
+    const awards = readRows('award').filter((r) => r.text || r.period);
     const skills = readRows('skill').filter((s) => s.name);
+    const langs = readRows('lang').filter((s) => s.name);
+    const projects = readRows('project').filter((p) => p.title || p.desc || p.org);
+    const avail = readRows('avail').filter((a) => a.title || a.text);
     const sides = readRows('side').filter((s) => s.title || s.text);
 
+    const expPage1 = exp.slice(0, 3);
+    const expPage2 = exp.slice(2);
+    const eduPage1 = edu.slice(0, 2);
+    const eduPage2 = edu.slice(2);
+
     const contacts = [
-      val('t21Birth') ? ['Nascimento', val('t21Birth')] : null,
-      phone ? ['Telefone', phone] : null,
-      val('t21Address') ? ['Endereço', val('t21Address')] : null,
-      mail ? ['E-mail', mail] : null,
-      val('t21Site') ? ['Site', val('t21Site')] : null,
-      val('t21Linkedin') ? ['LinkedIn', val('t21Linkedin')] : null,
-      val('t21Github') ? ['GitHub', val('t21Github')] : null,
-      val('t21Skype') ? ['Skype', val('t21Skype')] : null,
-      val('t21Stack') ? ['Stack Overflow', val('t21Stack')] : null,
-    ].filter(Boolean);
+      phone ? cvContact('phone', 'Telefone / WhatsApp', phone, waPhone ? 'https://wa.me/' + waPhone : '') : '',
+      mail ? cvContact('mail', 'E-mail', mail, 'mailto:' + mail) : '',
+      birth ? cvContact('calendar', 'Nascimento', birth, '') : '',
+      address ? cvContact('pin', 'Endereço', address, 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(address)) : '',
+      site ? cvContact('globe', 'Site', cvDisplayUrl(site), cvUrl(site)) : '',
+      linkedin ? cvContact('linkedin', 'LinkedIn', cvDisplayUrl(linkedin), cvUrl(linkedin)) : '',
+      github ? cvContact('github', 'GitHub', cvDisplayUrl(github), cvUrl(github)) : '',
+      skype ? cvContact('chat', 'Skype', skype, cvUrl(skype)) : '',
+      stack ? cvContact('layers', 'Stack Overflow', stack, cvUrl(stack)) : '',
+    ].filter(Boolean).join('');
 
-    const entry = (it) => `
-      <div class="doc-21__entry">
-        <span class="doc-21__period">${esc(it.period || '')}</span>
-        <div>
-          ${it.title || it.desc ? `<strong>${esc(it.title || it.desc)}</strong>` : ''}
-          ${it.org ? `<span class="doc-21__org">${esc(it.org)}</span>` : ''}
-          ${it.desc && it.title ? `<p>${esc(it.desc)}</p>` : ''}
-          ${it.text ? `<p>${esc(it.text)}</p>` : ''}
-        </div>
-      </div>`;
+    const footer = (n) => `<div class="doc-21__footer"><span>${esc(name)} · Currículo</span><span>Page ${n} of 2</span></div>`;
+    const photo = photoData
+      ? `<div class="doc-21__photo"><img src="${photoData}" alt="Foto de ${esc(name)}" /></div>`
+      : `<div class="doc-21__photo doc-21__photo--initials" aria-hidden="true">${esc(initials || 'K')}</div>`;
 
-    const mainSection = (title, rows) => rows.length
-      ? `<section class="doc-21__section"><h2>${esc(title)}</h2>${rows.map(entry).join('')}</section>`
-      : '';
+    const page1Main = `
+      ${expPage1.length ? `<section class="doc-21__section">${cvHead('Experiências', 'Experiences')}${expPage1.map((it) => cvEntry(it)).join('')}</section>` : ''}
+      ${eduPage1.length ? `<section class="doc-21__section">${cvHead('Formação', 'Education')}${eduPage1.map((it) => cvEntry(it, { titleFromDesc: true })).join('')}</section>` : ''}
+      ${!expPage1.length && !eduPage1.length ? `<section class="doc-21__section">${cvHead('Experiências', 'Experiences')}<p class="doc-21__empty">Preencha experiências, formação e habilidades no formulário ao lado. O modelo mantém duas páginas A4 com colunas independentes.</p></section>` : ''}`;
 
-    const skillRow = (sk) => {
-      const lvl = Math.max(0, Math.min(6, Number(sk.level) || 0));
-      return `<div class="doc-21__skill"><span>${esc(sk.name)}</span><span class="doc-21__bar"><i style="width:${(lvl / 6 * 100).toFixed(0)}%"></i></span></div>`;
-    };
+    const page2Main = `
+      ${cert.length ? `<section class="doc-21__section">${cvHead('Certificações', 'Certifications')}${cert.map((it) => cvEntry(it, { titleFromDesc: true })).join('')}</section>` : ''}
+      ${projects.length ? `<section class="doc-21__section">${cvHead('Projetos', 'Progetti')}${projects.map((it) => cvEntry(it)).join('')}</section>` : ''}
+      ${expPage2.length ? `<section class="doc-21__section">${cvHead('Experiências', 'Experiences')}${expPage2.map((it) => cvEntry(it)).join('')}</section>` : ''}
+      ${eduPage2.length ? `<section class="doc-21__section">${cvHead('Formação', 'Education')}${eduPage2.map((it) => cvEntry(it, { titleFromDesc: true })).join('')}</section>` : ''}
+      ${awards.length ? `<section class="doc-21__section">${cvHead('Prêmios', 'Awards')}${awards.map((it) => cvEntry(it, { titleFromDesc: true })).join('')}</section>` : ''}
+      ${other ? `<section class="doc-21__section">${cvHead('Outras informações', 'Other information')}<p class="doc-21__desc">${esc(other).replace(/\n/g, '<br/>')}</p></section>` : ''}
+      ${!cert.length && !projects.length && !expPage2.length && !eduPage2.length && !awards.length && !other ? `<section class="doc-21__section">${cvHead('Certificações', 'Certifications')}<p class="doc-21__empty">Adicione certificações, projetos e experiências complementares para preencher a página 2.</p></section>` : ''}`;
+
+    const page2Side = `
+      ${skills.length ? `<section class="doc-21__card">${cvHead('Habilidades', 'Skills')}${skills.map((s) => cvBars(s.name, s.level)).join('')}</section>` : ''}
+      ${langs.length ? `<section class="doc-21__card">${cvHead('Idiomas', 'Lingue')}${langs.map((s) => cvBars(s.name, s.level, s.note)).join('')}</section>` : ''}
+      ${avail.length ? `<section class="doc-21__card">${cvHead('Disponibilidade', 'Disponibilità')}${avail.map((a) => `<p class="doc-21__avail"><strong>${esc(a.title || '')}</strong>${a.text ? `<br/>${esc(a.text)}` : ''}</p>`).join('')}</section>` : ''}
+      ${sides.map((s) => `<section class="doc-21__card">${cvHead(s.title || 'Informação', 'Info')}<p class="doc-21__desc">${esc(s.text || '')}</p></section>`).join('')}
+      ${!skills.length && !langs.length && !avail.length && !sides.length ? `<section class="doc-21__card">${cvHead('Habilidades', 'Skills')}<p class="doc-21__empty">Inclua habilidades e idiomas com nível de 0 a 6 para exibir as barras nesta página.</p></section>` : ''}
+      ${footer(2)}`;
 
     return `
-      <article class="doc-sheet doc-21" style="${accentStyle()}">
+      <article class="doc-sheet doc-21" style="${accentStyle()}${cvFontStyle()}">
         <aside class="doc-21__side">
-          ${photoData
-            ? `<div class="doc-21__avatar doc-21__avatar--photo"><img src="${photoData}" alt="Foto de ${esc(name)}" /></div>`
-            : `<div class="doc-21__avatar" aria-hidden="true">${esc(initials || 'K')}</div>`}
+          ${photo}
+          <span class="doc-21__kicker">Currículo</span>
           <h1>${esc(name)}</h1>
           ${job ? `<p class="doc-21__job">${esc(job)}</p>` : ''}
-
-          ${about ? `<section class="doc-21__block"><h2>Sobre mim</h2><p>${esc(about)}</p></section>` : ''}
-
-          ${contacts.length ? `<section class="doc-21__block"><h2>Contato</h2><ul class="doc-21__contacts">
-            ${contacts.map(([k, v]) => `<li><span>${esc(k)}</span><strong>${esc(v)}</strong></li>`).join('')}
-          </ul></section>` : ''}
-
-          ${skills.length ? `<section class="doc-21__block"><h2>Habilidades</h2>${skills.map(skillRow).join('')}</section>` : ''}
-
-          ${sides.map((sd) => `<section class="doc-21__block"><h2>${esc(sd.title || '')}</h2><p>${esc(sd.text || '')}</p></section>`).join('')}
+          ${about ? `<section class="doc-21__card"><h2>Sobre mim</h2><p class="doc-21__desc">${esc(about)}</p></section>` : ''}
+          ${contacts ? `<section class="doc-21__card"><h2>Contato</h2><div class="doc-21__contacts">${contacts}</div></section>` : ''}
+          ${footer(1)}
         </aside>
-
-        <div class="doc-21__main">
-          ${mainSection('Formação', edu)}
-          ${mainSection('Experiência', exp)}
-          ${mainSection('Cursos e certificações', cert)}
-          ${mainSection('Prêmios', awards)}
-          ${other ? `<section class="doc-21__section"><h2>Outras informações</h2><p>${esc(other).replace(/\n/g, '<br/>')}</p></section>` : ''}
-        </div>
+        <main class="doc-21__main">${page1Main}</main>
+      </article>
+      <article class="doc-sheet doc-21" style="${accentStyle()}${cvFontStyle()}">
+        <aside class="doc-21__side">${page2Side}</aside>
+        <main class="doc-21__main doc-21__main--p2">
+          <div class="doc-21__p2top">
+            <div class="doc-21__p2id">
+              <span class="doc-21__kicker">Currículo · Página 2</span>
+              <h1>${esc(name)}</h1>
+              ${job ? `<p class="doc-21__job">${esc(job)}</p>` : ''}
+            </div>
+            ${cvQr(val('t21QrUrl') || site || linkedin || 'https://kouradigital.com')}
+          </div>
+          ${page2Main}
+        </main>
       </article>`;
   }
 
@@ -6679,19 +6756,303 @@ body { font-family: Inter, "Segoe UI", Arial, sans-serif; font-size: 11pt; line-
     setStatus('HTML do modelo baixado — abre em qualquer navegador e imprime em A4.');
   }
 
+  /* ---------- DOCX (Currículo Twenty One Seconds) ---------- */
+  let docxActiveFont = 'Arial';
+  let docxTypeScale = 1;
+  function docxEscape(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&apos;');
+  }
+  function docxPara(text, opts) {
+    const o = opts || {};
+    const pPr = [];
+    if (o.align) pPr.push(`<w:jc w:val="${o.align}"/>`);
+    if (o.before != null || o.after != null) pPr.push(`<w:spacing w:before="${o.before || 0}" w:after="${o.after || 0}" w:line="240" w:lineRule="auto"/>`);
+    if (o.border) pPr.push('<w:pBdr><w:bottom w:val="single" w:sz="4" w:space="1" w:color="D9DEE7"/></w:pBdr>');
+    if (o.keepNext) pPr.push('<w:keepNext/>');
+    const rPr = [];
+    if (o.bold) rPr.push('<w:b/>');
+    if (o.italic) rPr.push('<w:i/>');
+    if (o.color) rPr.push(`<w:color w:val="${o.color}"/>`);
+    const font = o.font || docxActiveFont;
+    if (o.size) {
+      const half = Math.max(10, Math.round(o.size * docxTypeScale));
+      rPr.push(`<w:sz w:val="${half}"/><w:szCs w:val="${half}"/>`);
+    }
+    rPr.push(`<w:rFonts w:ascii="${font}" w:hAnsi="${font}" w:cs="${font}"/>`);
+    const raw = String(text == null ? '' : text);
+    const runs = raw.split('\n').map((line, idx) => `${idx ? '<w:br/>' : ''}<w:t xml:space="preserve">${docxEscape(line)}</w:t>`).join('');
+    return `<w:p><w:pPr>${pPr.join('')}</w:pPr><w:r><w:rPr>${rPr.join('')}</w:rPr>${runs}</w:r></w:p>`;
+  }
+  function docxImage(dataUrl, relId, widthEmu, heightEmu, align, shape) {
+    if (!dataUrl) return '';
+    return `<w:p><w:pPr><w:jc w:val="${align || 'center'}"/></w:pPr><w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${widthEmu}" cy="${heightEmu}"/><wp:docPr id="${relId}" name="${relId}"/><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="${relId}" name="${relId}"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="${relId}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${widthEmu}" cy="${heightEmu}"/></a:xfrm><a:prstGeom prst="${shape || 'rect'}"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>`;
+  }
+  function docxCard(paragraphs, width) {
+    const w = width || 3100;
+    return `<w:tbl><w:tblPr><w:tblW w:w="${w}" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblBorders><w:top w:val="nil"/><w:left w:val="nil"/><w:bottom w:val="nil"/><w:right w:val="nil"/><w:insideH w:val="nil"/><w:insideV w:val="nil"/></w:tblBorders><w:tblCellMar><w:top w:w="90" w:type="dxa"/><w:left w:w="140" w:type="dxa"/><w:bottom w:w="90" w:type="dxa"/><w:right w:w="140" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid><w:gridCol w:w="${w}"/></w:tblGrid><w:tr><w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/><w:shd w:val="clear" w:color="auto" w:fill="FFFFFF"/></w:tcPr>${paragraphs}</w:tc></w:tr></w:tbl>`;
+  }
+  function docxPage(leftXml, rightXml) {
+    return `<w:tbl><w:tblPr><w:tblW w:w="11906" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblBorders><w:top w:val="nil"/><w:left w:val="nil"/><w:bottom w:val="nil"/><w:right w:val="nil"/><w:insideH w:val="nil"/><w:insideV w:val="nil"/></w:tblBorders><w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="0" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:right w:w="0" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid><w:gridCol w:w="3931"/><w:gridCol w:w="7975"/></w:tblGrid><w:tr><w:trHeight w:val="16838" w:hRule="exact"/><w:tc><w:tcPr><w:tcW w:w="3931" w:type="dxa"/><w:shd w:val="clear" w:color="auto" w:fill="0F2544"/><w:tcMar><w:top w:w="480" w:type="dxa"/><w:left w:w="380" w:type="dxa"/><w:bottom w:w="300" w:type="dxa"/><w:right w:w="380" w:type="dxa"/></w:tcMar></w:tcPr>${leftXml}</w:tc><w:tc><w:tcPr><w:tcW w:w="7975" w:type="dxa"/><w:shd w:val="clear" w:color="auto" w:fill="FFFFFF"/><w:tcMar><w:top w:w="480" w:type="dxa"/><w:left w:w="520" w:type="dxa"/><w:bottom w:w="300" w:type="dxa"/><w:right w:w="520" w:type="dxa"/></w:tcMar></w:tcPr>${rightXml}</w:tc></w:tr></w:tbl>`;
+  }
+  function docxEntry(it, opts) {
+    const o = opts || {};
+    const title = it.title || (o.titleFromDesc ? it.desc : '');
+    const desc = it.title ? it.desc : (o.descFallback ? it.desc : '');
+    let out = '';
+    if (it.period) out += docxPara(it.period, { size: 16, color: '6B7788', before: 40, after: 0 });
+    if (title) out += docxPara(title, { bold: true, size: 20, color: '0F2544', before: 20, after: 0 });
+    if (it.org) out += docxPara(it.org, { size: 17, color: '44546A', after: 0 });
+    if (it.focus) out += docxPara('Focus: ' + it.focus, { bold: false, italic: true, size: 17, color: '0F2544', after: 0 });
+    if (desc) out += docxPara(desc, { size: 17, color: '334155', after: 60 });
+    if (it.text) out += docxPara(it.text, { size: 17, color: '334155', after: 60 });
+    return out;
+  }
+  function docxSection(title, alt, rows, opts) {
+    if (!rows.length) return '';
+    return docxPara(title + '  ·  ' + alt, { bold: true, size: 18, color: '0F2544', before: 150, after: 60, border: true, keepNext: true })
+      + rows.map((it) => docxEntry(it, opts)).join('');
+  }
+  function crc32(bytes) {
+    if (!crc32.table) {
+      crc32.table = new Uint32Array(256);
+      for (let n = 0; n < 256; n += 1) {
+        let c = n;
+        for (let k = 0; k < 8; k += 1) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1;
+        crc32.table[n] = c >>> 0;
+      }
+    }
+    let crc = 0xFFFFFFFF;
+    for (let i = 0; i < bytes.length; i += 1) crc = crc32.table[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8);
+    return (crc ^ 0xFFFFFFFF) >>> 0;
+  }
+  function zipStore(files) {
+    const enc = new TextEncoder();
+    const chunks = [];
+    const central = [];
+    let offset = 0;
+    files.forEach((file) => {
+      const name = enc.encode(file.name);
+      const data = typeof file.data === 'string' ? enc.encode(file.data) : file.data;
+      const crc = crc32(data);
+      const local = new Uint8Array(30 + name.length);
+      const lv = new DataView(local.buffer);
+      lv.setUint32(0, 0x04034B50, true);
+      lv.setUint16(4, 20, true);
+      lv.setUint16(6, 0x0800, true);
+      lv.setUint16(8, 0, true);
+      lv.setUint16(10, 0, true);
+      lv.setUint32(14, crc, true);
+      lv.setUint32(18, data.length, true);
+      lv.setUint32(22, data.length, true);
+      lv.setUint16(26, name.length, true);
+      lv.setUint16(28, 0, true);
+      local.set(name, 30);
+      chunks.push(local, data);
+      const cd = new Uint8Array(46 + name.length);
+      const cv = new DataView(cd.buffer);
+      cv.setUint32(0, 0x02014B50, true);
+      cv.setUint16(4, 20, true);
+      cv.setUint16(6, 20, true);
+      cv.setUint16(8, 0x0800, true);
+      cv.setUint16(10, 0, true);
+      cv.setUint16(12, 0, true);
+      cv.setUint32(16, crc, true);
+      cv.setUint32(20, data.length, true);
+      cv.setUint32(24, data.length, true);
+      cv.setUint16(28, name.length, true);
+      cv.setUint16(30, 0, true);
+      cv.setUint16(32, 0, true);
+      cv.setUint16(34, 0, true);
+      cv.setUint16(36, 0, true);
+      cv.setUint32(38, 0, true);
+      cv.setUint32(42, offset, true);
+      cd.set(name, 46);
+      central.push(cd);
+      offset += local.length + data.length;
+    });
+    const centralSize = central.reduce((sum, c) => sum + c.length, 0);
+    const end = new Uint8Array(22);
+    const ev = new DataView(end.buffer);
+    ev.setUint32(0, 0x06054B50, true);
+    ev.setUint16(4, 0, true);
+    ev.setUint16(6, 0, true);
+    ev.setUint16(8, files.length, true);
+    ev.setUint16(10, files.length, true);
+    ev.setUint32(12, centralSize, true);
+    ev.setUint32(16, offset, true);
+    ev.setUint16(20, 0, true);
+    const all = [...chunks, ...central, end];
+    const total = all.reduce((sum, c) => sum + c.length, 0);
+    const out = new Uint8Array(total);
+    let pos = 0;
+    all.forEach((c) => { out.set(c, pos); pos += c.length; });
+    return out;
+  }
+  function dataUrlPart(dataUrl) {
+    const m = /^data:([^;]+);base64,(.*)$/.exec(String(dataUrl || ''));
+    if (!m) return null;
+    const bin = atob(m[2]);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i += 1) bytes[i] = bin.charCodeAt(i);
+    return { mime: m[1], bytes };
+  }
+  function downloadDocx() {
+    if (!validateDoc()) return;
+    if (currentTemplate() !== 'twenty') {
+      setStatus('O .docx está disponível para o modelo Twenty One Seconds.');
+      return;
+    }
+    render();
+    const fontKey = val('docFontFamily');
+    docxActiveFont = fontKey === 'Georgia'
+      ? 'Georgia'
+      : fontKey.indexOf('Times New Roman') !== -1 ? 'Times New Roman' : (fontKey || 'Arial');
+    const sizeMatch = /^([0-9.]+)pt$/.exec(val('docFontSize'));
+    docxTypeScale = sizeMatch ? Math.max(0.8, Math.min(1.25, Number(sizeMatch[1]) / 10.5)) : 1;
+    const name = val('name') || 'Currículo';
+    const job = val('t21Job');
+    const about = val('t21About');
+    const other = val('t21Other');
+    const mail = val('email');
+    const phone = val('t21Phone') || fmtPhone(val('phone'));
+    const address = val('t21Address');
+    const site = val('t21Site');
+    const linkedin = val('t21Linkedin');
+    const github = val('t21Github');
+    const skype = val('t21Skype');
+    const stack = val('t21Stack');
+    const birth = val('t21Birth');
+    const edu = readRows('edu').filter((r) => r.title || r.org || r.desc || r.period);
+    const exp = readRows('exp').filter((r) => r.title || r.org || r.desc || r.period || r.focus);
+    const cert = readRows('cert').filter((r) => r.desc || r.org || r.period);
+    const awards = readRows('award').filter((r) => r.text || r.period);
+    const skills = readRows('skill').filter((s) => s.name);
+    const langs = readRows('lang').filter((s) => s.name);
+    const projects = readRows('project').filter((p) => p.title || p.desc || p.org);
+    const avail = readRows('avail').filter((a) => a.title || a.text);
+    const sides = readRows('side').filter((s) => s.title || s.text);
+    const expPage1 = exp.slice(0, 3);
+    const expPage2 = exp.slice(2);
+    const eduPage1 = edu.slice(0, 2);
+    const eduPage2 = edu.slice(2);
+    const qrTarget = cvUrl(val('t21QrUrl') || site || linkedin || 'https://kouradigital.com');
+    let qrData = '';
+    if (typeof qrcode === 'function') {
+      try {
+        const qr = qrcode(0, 'M');
+        qr.addData(qrTarget);
+        qr.make();
+        qrData = qr.createDataURL(4, 0);
+      } catch { qrData = ''; }
+    }
+    const photo = dataUrlPart(photoData);
+    const qrPic = dataUrlPart(qrData);
+    const contacts = [
+      phone ? 'Telefone / WhatsApp: ' + phone : '',
+      mail ? 'E-mail: ' + mail : '',
+      birth ? 'Nascimento: ' + birth : '',
+      address ? 'Endereço: ' + address : '',
+      site ? 'Site: ' + cvDisplayUrl(site) : '',
+      linkedin ? 'LinkedIn: ' + cvDisplayUrl(linkedin) : '',
+      github ? 'GitHub: ' + cvDisplayUrl(github) : '',
+      skype ? 'Skype: ' + skype : '',
+      stack ? 'Stack Overflow: ' + stack : '',
+    ].filter(Boolean);
+    const footer = (n) => docxPara(`${name} · Currículo          Page ${n} of 2`, { size: 14, color: '9AA8BC', before: 180, after: 0, align: 'center' });
+    const left1 = `${photo ? docxImage(photoData, 'rIdPhoto', 1020000, 1020000, 'center', 'ellipse') : ''}
+      ${docxPara(name, { bold: true, size: 36, color: 'FFFFFF', before: 100, after: 20 })}
+      ${job ? docxPara(job, { size: 19, color: 'D7E1F2', after: 80 }) : ''}
+      ${about ? docxCard(docxPara('SOBRE MIM', { bold: true, size: 15, color: '0F2544', after: 40 }) + docxPara(about, { size: 17, color: '1E293B' })) : ''}
+      ${contacts.length ? docxCard(docxPara('CONTATO', { bold: true, size: 15, color: '0F2544', after: 40 }) + contacts.map((c) => docxPara(c, { size: 15, color: '1E293B', after: 30 })).join('')) : ''}
+      ${footer(1)}`;
+    const right1 = `${docxSection('EXPERIÊNCIAS', 'Experiences', expPage1)}
+      ${docxSection('FORMAÇÃO', 'Education', eduPage1, { titleFromDesc: true })}`;
+    const left2 = `${skills.length ? docxCard(docxPara('HABILIDADES · SKILLS', { bold: true, size: 15, color: '0F2544', after: 40 }) + skills.map((s) => {
+      const lvl = Math.max(0, Math.min(6, Number(s.level) || 0));
+      return docxPara(`${s.name}  ${'■'.repeat(Math.round(lvl))}${'□'.repeat(6 - Math.round(lvl))}`, { size: 16, color: '1E293B', after: 30 });
+    }).join('')) : ''}
+      ${langs.length ? docxCard(docxPara('IDIOMAS · LINGUE', { bold: true, size: 15, color: '0F2544', after: 40 }) + langs.map((s) => {
+        const lvl = Math.max(0, Math.min(6, Number(s.level) || 0));
+        return docxPara(`${s.name}${s.note ? ' · ' + s.note : ''}  ${'■'.repeat(Math.round(lvl))}${'□'.repeat(6 - Math.round(lvl))}`, { size: 16, color: '1E293B', after: 30 });
+      }).join('')) : ''}
+      ${avail.length ? docxCard(docxPara('DISPONIBILIDADE · DISPONIBILITÀ', { bold: true, size: 15, color: '0F2544', after: 40 }) + avail.map((a) => docxPara(`${a.title || ''}${a.text ? ' — ' + a.text : ''}`, { size: 16, color: '1E293B', after: 30 })).join('')) : ''}
+      ${sides.map((s) => docxCard(docxPara(String(s.title || 'INFORMAÇÃO').toUpperCase(), { bold: true, size: 15, color: '0F2544', after: 40 }) + docxPara(s.text || '', { size: 16, color: '1E293B' }))).join('')}
+      ${footer(2)}`;
+    const right2 = `<w:tbl><w:tblPr><w:tblW w:w="6975" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblBorders><w:top w:val="nil"/><w:left w:val="nil"/><w:bottom w:val="nil"/><w:right w:val="nil"/><w:insideH w:val="nil"/><w:insideV w:val="nil"/></w:tblBorders><w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="0" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:right w:w="0" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid><w:gridCol w:w="5250"/><w:gridCol w:w="1725"/></w:tblGrid><w:tr><w:tc><w:tcPr><w:tcW w:w="5250" w:type="dxa"/></w:tcPr>${docxPara('CURRÍCULO · PÁGINA 2', { size: 15, color: '6B7788', after: 20 })}${docxPara(name, { bold: true, size: 30, color: '0F2544', after: 20 })}${job ? docxPara(job, { size: 18, color: '44546A' }) : ''}</w:tc><w:tc><w:tcPr><w:tcW w:w="1725" w:type="dxa"/></w:tcPr>${qrPic ? docxImage(qrData, 'rIdQr', 680000, 680000, 'right') : ''}</w:tc></w:tr></w:tbl>
+      ${docxSection('CERTIFICAÇÕES', 'Certifications', cert, { titleFromDesc: true })}
+      ${docxSection('PROJETOS', 'Progetti', projects)}
+      ${docxSection('EXPERIÊNCIAS', 'Experiences', expPage2)}
+      ${docxSection('FORMAÇÃO', 'Education', eduPage2, { titleFromDesc: true })}
+      ${docxSection('PRÊMIOS', 'Awards', awards, { titleFromDesc: true })}
+      ${other ? docxPara('OUTRAS INFORMAÇÕES · OTHER INFORMATION', { bold: true, size: 18, color: '0F2544', before: 150, after: 60, border: true, keepNext: true }) + docxPara(other, { size: 17, color: '334155' }) : ''}`;
+    const body = `${docxPage(left1, right1)}<w:p><w:r><w:br w:type="page"/></w:r></w:p>${docxPage(left2, right2)}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="0" w:right="0" w:bottom="0" w:left="0" w:header="0" w:footer="0" w:gutter="0"/><w:cols w:space="0"/><w:docGrid w:linePitch="360"/></w:sectPr>`;
+    const documentXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><w:body>${body}</w:body></w:document>`;
+    const stylesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="${docxActiveFont}" w:hAnsi="${docxActiveFont}" w:cs="${docxActiveFont}"/><w:sz w:val="21"/><w:szCs w:val="21"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="0" w:line="240" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style></w:styles>`;
+    const contentTypes = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="jpg" ContentType="image/jpeg"/><Default Extension="gif" ContentType="image/gif"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>`;
+    const rootRels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`;
+    const docRels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>${photo ? '<Relationship Id="rIdPhoto" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/photo.jpg"/>' : ''}${qrPic ? '<Relationship Id="rIdQr" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/qr.gif"/>' : ''}</Relationships>`;
+    const files = [
+      { name: '[Content_Types].xml', data: contentTypes },
+      { name: '_rels/.rels', data: rootRels },
+      { name: 'word/document.xml', data: documentXml },
+      { name: 'word/styles.xml', data: stylesXml },
+      { name: 'word/_rels/document.xml.rels', data: docRels },
+    ];
+    if (photo) files.push({ name: 'word/media/photo.jpg', data: photo.bytes });
+    if (qrPic) files.push({ name: 'word/media/qr.gif', data: qrPic.bytes });
+    const zip = zipStore(files);
+    const blob = new Blob([zip], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const safeName = name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase();
+    a.href = url;
+    a.download = 'koura-curriculo' + (safeName ? '-' + safeName : '') + '.docx';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 4000);
+    setStatus('DOCX do currículo baixado — 2 páginas A4 com a mesma estrutura do PDF.');
+  }
+
   /* ---------- impressão ---------- */
   function printDoc() {
     const root = document.getElementById('printRoot');
     if (!root) return;
     if (!validateDoc()) return;
     render();
-    // Só a folha: evita que o "papel" da prévia (fundo, borda, altura máxima
+    // Só as folhas: evita que o "papel" da prévia (fundo, borda, altura máxima
     // e barra de zoom) seja impresso junto e corte o documento.
-    const sheet = preview.querySelector('.doc-sheet');
+    const sheets = preview.querySelectorAll('.doc-sheet');
     root.innerHTML = '';
-    if (sheet) root.appendChild(sheet.cloneNode(true));
+    sheets.forEach((sheet) => root.appendChild(sheet.cloneNode(true)));
+    const isCv = currentTemplate() === 'twenty';
+    let pageStyle = document.getElementById('printPageStyle');
+    if (isCv) {
+      if (!pageStyle) {
+        pageStyle = document.createElement('style');
+        pageStyle.id = 'printPageStyle';
+        document.head.appendChild(pageStyle);
+      }
+      // Currículo de 2 páginas: margem zero para a coluna navy encostar na borda.
+      pageStyle.textContent = '@page { size: A4; margin: 0; }';
+    }
+    const oldTitle = document.title;
+    document.title = (val('name') || 'Currículo') + ' — Currículo';
+    const cleanup = () => {
+      root.innerHTML = '';
+      document.title = oldTitle;
+      if (pageStyle) pageStyle.remove();
+    };
+    window.addEventListener('afterprint', () => window.setTimeout(cleanup, 60), { once: true });
     window.print();
-    window.setTimeout(() => { root.innerHTML = ''; }, 1200);
+    window.setTimeout(cleanup, 4000);
   }
 
   /* ---------- abas ---------- */
@@ -6980,6 +7341,8 @@ body { font-family: Inter, "Segoe UI", Arial, sans-serif; font-size: 11pt; line-
     $('#docPrintBtn').addEventListener('click', printDoc);
     const downloadBtn = $('#docDownloadBtn');
     if (downloadBtn) downloadBtn.addEventListener('click', downloadHtml);
+    const docxBtn = $('#docDownloadDocxBtn');
+    if (docxBtn) docxBtn.addEventListener('click', downloadDocx);
 
     const clientSelect = $('#docClientSelect');
     if (clientSelect) {
@@ -7090,6 +7453,7 @@ body { font-family: Inter, "Segoe UI", Arial, sans-serif; font-size: 11pt; line-
     activeTemplate = el.template ? el.template.value : 'classic';
     bind();
     loadDraft(true);
+    seedNewTemplateFields();
     if (currentTemplate() === 'twenty') {
       if (!readRows('edu').length) addRepeatRow('edu');
       if (!readRows('exp').length) addRepeatRow('exp');

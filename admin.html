@@ -6,8 +6,8 @@
   <title>Admin | Kōura Impressões</title>
   <meta name="robots" content="noindex, nofollow" />
   <meta name="theme-color" content="#0e4b45" />
-  <link rel="icon" href="favicon.png?v=20261209p" type="image/png" sizes="64x64" />
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261209p" />
+  <link rel="icon" href="favicon.png?v=20261209q" type="image/png" sizes="64x64" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261209q" />
 </head>
 <body class="admin-body">
   <a class="skip-link" href="#admin-main">Ir para o conteúdo principal</a>
@@ -1013,6 +1013,26 @@
                   <label class="field"><span>Telefone</span><input type="tel" id="doc21Phone" placeholder="+55 11 99999-9999" autocomplete="off" /></label>
                 </div>
                 <label class="field"><span>Sobre mim</span><textarea id="doc21About" rows="3" placeholder="Breve apresentação profissional."></textarea></label>
+                <label class="field"><span>QR code da página 2 (site, LinkedIn ou portfólio)</span><input type="url" id="doc21QrUrl" placeholder="https://seusite.com" autocomplete="off" /></label>
+                <p class="account-muted field__hint">O modelo Twenty One Seconds gera sempre 2 páginas A4: coluna esquerda navy independente, foto circular na página 1, barras de 0–6 na página 2 e QR dinâmico no topo direito da página 2.</p>
+                <div class="docgen__row">
+                  <label class="field"><span>Fonte do currículo</span>
+                    <select id="docFontFamily">
+                      <option value="Inter">Inter (recomendada)</option>
+                      <option value="Arial">Arial</option>
+                      <option value="Georgia">Georgia</option>
+                      <option value="'Times New Roman', Times, serif">Times New Roman</option>
+                    </select>
+                  </label>
+                  <label class="field"><span>Tamanho do texto</span>
+                    <select id="docFontSize">
+                      <option value="9.5pt">9,5 pt (compacto)</option>
+                      <option value="10pt">10 pt</option>
+                      <option value="10.5pt" selected>10,5 pt (padrão)</option>
+                      <option value="11pt">11 pt</option>
+                    </select>
+                  </label>
+                </div>
 
                 <div class="docgen__repeat">
                   <div class="docgen__repeat-head"><span>Formação</span><button type="button" class="btn btn--ghost btn--xs" data-add-row="edu">Adicionar formação</button></div>
@@ -1035,12 +1055,27 @@
                 </div>
 
                 <div class="docgen__repeat">
-                  <div class="docgen__repeat-head"><span>Habilidades (nível 0–6)</span><button type="button" class="btn btn--ghost btn--xs" data-add-row="skill">Adicionar habilidade</button></div>
+                  <div class="docgen__repeat-head"><span>Habilidades (nível 0–6, página 2)</span><button type="button" class="btn btn--ghost btn--xs" data-add-row="skill">Adicionar habilidade</button></div>
                   <div id="docSkillRows" class="docgen__items-rows"></div>
                 </div>
 
                 <div class="docgen__repeat">
-                  <div class="docgen__repeat-head"><span>Seções laterais</span><button type="button" class="btn btn--ghost btn--xs" data-add-row="side">Adicionar seção</button></div>
+                  <div class="docgen__repeat-head"><span>Lingue / Idiomas (nível 0–6)</span><button type="button" class="btn btn--ghost btn--xs" data-add-row="lang">Adicionar idioma</button></div>
+                  <div id="docLangRows" class="docgen__items-rows"></div>
+                </div>
+
+                <div class="docgen__repeat">
+                  <div class="docgen__repeat-head"><span>Progetti / Projetos</span><button type="button" class="btn btn--ghost btn--xs" data-add-row="project">Adicionar projeto</button></div>
+                  <div id="docProjectRows" class="docgen__items-rows"></div>
+                </div>
+
+                <div class="docgen__repeat">
+                  <div class="docgen__repeat-head"><span>Disponibilità / Disponibilidade</span><button type="button" class="btn btn--ghost btn--xs" data-add-row="avail">Adicionar disponibilidade</button></div>
+                  <div id="docAvailRows" class="docgen__items-rows"></div>
+                </div>
+
+                <div class="docgen__repeat">
+                  <div class="docgen__repeat-head"><span>Seções extras da coluna esquerda</span><button type="button" class="btn btn--ghost btn--xs" data-add-row="side">Adicionar seção</button></div>
                   <div id="docSideRows" class="docgen__items-rows"></div>
                 </div>
 
@@ -1261,6 +1296,7 @@
               <div class="docgen__actions">
                 <button type="button" class="btn btn--primary" id="docPrintBtn">Imprimir / Salvar PDF</button>
                 <button type="button" class="btn btn--ghost btn--sm" id="docDownloadBtn">Baixar HTML</button>
+                <button type="button" class="btn btn--ghost btn--sm" id="docDownloadDocxBtn" hidden>Baixar .docx</button>
                 <button type="button" class="btn btn--primary btn--sm" id="docAttachBtn" hidden>Anexar ao pedido</button>
                 <button type="button" class="btn btn--ghost btn--sm" id="docSaveDraftBtn">Salvar rascunho</button>
                 <button type="button" class="btn btn--ghost btn--sm" id="docLoadDraftBtn">Restaurar rascunho</button>
@@ -1524,14 +1560,13 @@
               <h3>Confirmação automática</h3>
               <p>O <b>webhook</b> do Mercado Pago atualiza o pedido automaticamente para <b>Pago</b>, com valor, forma, data e histórico financeiro. A confirmação é idempotente: evento repetido não duplica o pagamento. Se o webhook falhar, use a confirmação manual no card como contingência.</p>
 
-              <h3>Teste sem cobrança (Administrador)</h3>
-              <p>No card do pedido, abra <b>Testes de pagamento (não cobra)</b> e use <b>Simular aprovado</b>, <b>pendente</b> ou <b>estorno</b>. O backend aplica o <b>mesmo fluxo do webhook</b> — status, pagamentos, custo de fornecedor e Auditoria — sem chamar o Mercado Pago e sem movimentar dinheiro. Exige <code>MERCADOPAGO_SIMULATION_ENABLED=true</code> na Vercel.</p>
-              <p><b>Sandbox oficial:</b> com <code>MERCADOPAGO_TEST_MODE=true</code> e <code>MERCADOPAGO_TEST_ACCESS_TOKEN</code> (<code>TEST-...</code>), o botão <b>Gerar cobrança sandbox</b> abre o checkout de teste do Mercado Pago. Use uma conta de comprador de teste e um cartão de teste. O checkout público continua usando a conta live.</p>
+              <h3>Sandbox oficial (sem cobrança real)</h3>
+              <p>Com <code>MERCADOPAGO_TEST_MODE=true</code> e <code>MERCADOPAGO_TEST_ACCESS_TOKEN</code> (<code>TEST-...</code>), o botão <b>Gerar cobrança sandbox</b> abre o checkout de teste do Mercado Pago. Use uma conta de comprador de teste e um cartão de teste. O checkout público continua usando a conta live. A rota antiga de simulação foi removida e responde <b>404</b>.</p>
 
               <h3>Problemas comuns</h3>
               <ul>
                 <li><b>“Pagar online” não aparece:</b> a conexão Mercado Pago está inativa, o pedido não tem saldo ou falta e-mail no pedido.</li>
-                <li><b>Pagamento aprovado e pedido não mudou:</b> confira se o webhook está configurado e se o <code>external_reference</code> é o <b>KOU-...</b>. Use a simulação para testar o fluxo.</li>
+                <li><b>Pagamento aprovado e pedido não mudou:</b> confira se o webhook está configurado e se o <code>external_reference</code> é o <b>KOU-...</b>. Use o sandbox oficial para testar o fluxo.</li>
                 <li><b>Webhook retorna 401:</b> confira <code>MERCADOPAGO_WEBHOOK_SECRET</code> e a assinatura do Mercado Pago.</li>
                 <li><b>Conta errada:</b> o Administrador deve <b>Desconectar</b> e <b>Conectar</b> novamente com a conta correta.</li>
               </ul>
@@ -1978,11 +2013,12 @@
   <!-- Área de impressão: só o documento sai no PDF -->
   <div id="printRoot" aria-hidden="true"></div>
 
-  <script src="assets/js/config.js?v=20261209p"></script>
-  <script src="assets/js/icons.js?v=20261209p"></script>
-  <script src="assets/js/livraria-data.js?v=20261209p"></script>
-  <script src="assets/js/services.js?v=20261209p"></script>
-  <script src="assets/js/calculadora.js?v=20261209p"></script>
-  <script src="admin.js?v=20261209p"></script>
+  <script src="assets/js/config.js?v=20261209q"></script>
+  <script src="assets/js/icons.js?v=20261209q"></script>
+  <script src="assets/js/livraria-data.js?v=20261209q"></script>
+  <script src="assets/js/services.js?v=20261209q"></script>
+  <script src="assets/js/calculadora.js?v=20261209q"></script>
+  <script src="assets/js/vendor/qrcode.js?v=20261209q"></script>
+  <script src="admin.js?v=20261209q"></script>
 </body>
 </html>

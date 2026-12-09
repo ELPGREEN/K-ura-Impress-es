@@ -101,77 +101,6 @@ function safeEqualStrings(a, b) {
   return crypto.timingSafeEqual(left, right);
 }
 
-// Ferramenta interna de teste: aplica um pagamento sintético ao pedido,
-// usando o mesmo caminho de atualização do webhook. Exige a flag
-// MERCADOPAGO_SIMULATION_ENABLED=true, sessão de Administrador e, se
-// MERCADOPAGO_SIMULATION_SECRET estiver definido, o cabeçalho correspondente.
-// Sem a flag, a rota responde 404.
-async function simulate(req, res) {
-  const enabled = mp.env('MERCADOPAGO_SIMULATION_ENABLED', 'false').toLowerCase() === 'true';
-  if (!enabled) return sendJson(res, 404, { error: 'Rota não encontrada.' });
-  if (req.method !== 'POST') {
-    res.setHeader('Allow', 'POST');
-    return sendJson(res, 405, { error: 'Método não permitido.' });
-  }
-  const staff = await getStaffSession(req);
-  if (!staff) return sendJson(res, 401, { error: 'Acesso restrito à equipe.' });
-  if (!hasCap(staff, '*')) return denyPaymentAccess(req, res, staff);
-  const secret = mp.env('MERCADOPAGO_SIMULATION_SECRET', '');
-  if (secret && !safeEqualStrings(req.headers['x-simulation-secret'], secret)) {
-    return sendJson(res, 401, { error: 'Segredo de simulação inválido.' });
-  }
-
-  const body = await readJsonBody(req);
-  const protocol = cleanStr(body.protocol, 40);
-  if (!protocol) return sendJson(res, 400, { error: 'Protocolo obrigatório.' });
-  const order = await getOrder(protocol);
-  if (!order) return sendJson(res, 404, { error: 'Pedido não encontrado.' });
-  const payment = body.payment && typeof body.payment === 'object' ? body.payment : null;
-  if (!payment || !payment.id || !payment.status) {
-    return sendJson(res, 400, { error: 'Pagamento de simulação inválido.' });
-  }
-
-  const paymentId = cleanStr(payment.id, 80);
-  const paymentStatus = cleanStr(payment.status, 30).toLowerCase();
-  const eventKey = `koura:mp:event:${paymentId}:${paymentStatus || 'unknown'}`;
-  const claimed = await redisCommand(['SET', eventKey, '1', 'NX', 'EX', '604800']);
-  if (claimed !== 'OK') return sendJson(res, 200, { ok: true, idempotent: true, duplicate: true });
-
-  let result;
-  try {
-    result = charge.applyPaymentToOrder(order, payment, { liveMode: false });
-    await saveOrder(order);
-    if (paymentStatus === 'approved' && String(order.paymentStatus || '') === 'paid') {
-      await supplierCosts.recordForOrder(order);
-    } else if (['refunded', 'charged_back', 'cancelled'].includes(paymentStatus)) {
-      await supplierCosts.removeForOrder(order.protocol);
-    }
-  } catch (err) {
-    await redisCommand(['DEL', eventKey]).catch(() => {});
-    throw err;
-  }
-  await recordAudit(req, {
-    actor: 'simulation',
-    actorEmail: staff.email,
-    action: 'payment_status_updated',
-    role: staff.role,
-    entity: 'order',
-    entityId: order.protocol,
-    summary: `Simulação de pagamento ${paymentStatus} (${paymentId}) aplicada ao pedido.`,
-    before: result.before,
-    after: result.after,
-    meta: { paymentId, paymentStatus, simulated: true },
-  });
-  return sendJson(res, 200, {
-    ok: true,
-    protocol: order.protocol,
-    status: order.status,
-    paymentStatus: order.paymentStatus,
-    paidAmount: order.paidAmount,
-    paymentAlert: order.paymentAlert || null,
-  });
-}
-
 async function connect(req, res) {
   if (rejectCrossOrigin(req, res)) return;
   const staff = await getStaffSession(req);
@@ -648,10 +577,6 @@ module.exports = async function handler(req, res) {
         return sendJson(res, 405, { error: 'Método não permitido.' });
       }
       return publicConfig(req, res);
-    }
-
-    if (action === 'simulate') {
-      return simulate(req, res);
     }
 
     if (action === 'oauth/connect' || action === 'oauth/url') {

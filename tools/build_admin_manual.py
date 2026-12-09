@@ -287,7 +287,7 @@ def main():
             "Se o cliente escolheu <b>Pagar direto na loja</b>, o pedido fica <b>Não pago</b>. Administrador ou Financeiro confirmam a baixa manual no card, com registro na Auditoria e em Gastos &amp; Lucro.",
             "O <b>webhook</b> confirma o pagamento e atualiza o pedido automaticamente: <b>Pago</b>, valor pago, forma, data e histórico financeiro. Eventos repetidos não duplicam.",
             "A confirmação manual continua disponível para Pix/dinheiro ou contingência do webhook.",
-            "<b>Teste interno:</b> no card do pedido, <b>Testes de pagamento (não cobra)</b> → Simular aprovado/pendente/estorno. Usa o mesmo fluxo do webhook, sem chamar o Mercado Pago. Exige <code>MERCADOPAGO_SIMULATION_ENABLED=true</code>.",
+            "<b>Sandbox oficial:</b> no card do pedido, <b>Teste sandbox (não cobra)</b> → Gerar cobrança sandbox. Usa a conta e o cartão de teste do Mercado Pago; exige <code>MERCADOPAGO_TEST_MODE=true</code> + <code>MERCADOPAGO_TEST_ACCESS_TOKEN</code>. A rota antiga de simulação foi removida e responde <b>404</b>.",
             "<b>Sandbox oficial:</b> com <code>MERCADOPAGO_TEST_MODE=true</code> e <code>MERCADOPAGO_TEST_ACCESS_TOKEN</code> (TEST-...), o botão <b>Gerar cobrança sandbox</b> abre o checkout de teste. Use comprador e cartão de teste; o checkout público continua live.",
             "Se o token expirar ou a conta for trocada, use <b>Desconectar → Conectar</b> com a conta correta.",
         ],
