@@ -186,6 +186,7 @@ def main():
         "Reúne cadastros e contatos que só compraram, com busca por nome, e-mail, WhatsApp ou protocolo.",
         [
             "Clique no cliente para abrir a ficha, o histórico e o ticket médio.",
+            "Use <b>+ Novo cliente</b> (Administrador ou Atendimento) para cadastrar manualmente nome, e-mail, WhatsApp e observações. O e-mail é a chave; se o cliente ainda não tiver login, ele pode criar a senha em <b>/conta</b> com o mesmo e-mail.",
             "Use <b>Exportar clientes</b> para gerar CSV.",
             "A exclusão/anonimização atende pedidos de LGPD; use com conferência.",
         ],

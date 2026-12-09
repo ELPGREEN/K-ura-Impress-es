@@ -6,8 +6,8 @@
   <title>Admin | Kōura Impressões</title>
   <meta name="robots" content="noindex, nofollow" />
   <meta name="theme-color" content="#0e4b45" />
-  <link rel="icon" href="favicon.png?v=20261209i" type="image/png" sizes="64x64" />
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261209i" />
+  <link rel="icon" href="favicon.png?v=20261209j" type="image/png" sizes="64x64" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261209j" />
 </head>
 <body class="admin-body">
   <a class="skip-link" href="#admin-main">Ir para o conteúdo principal</a>
@@ -1718,6 +1718,7 @@
               <details class="help-faq-item" data-help-keywords="mercado livre importar mlb anuncio rascunho margem"><summary>Como importar um anúncio do Mercado Livre?</summary><p>Abra <b>Catálogo</b> ou <b>Livraria</b>, clique em <b>Importar do Mercado Livre</b>, cole o link ou ID <b>MLB...</b>, defina margem/estoque e importe. O item fica como rascunho; revise e publique em <b>Editar → Status na loja → Ativo</b>. Se a API pedir autenticação, configure <code>MERCADOLIVRE_CLIENT_ID</code> e <code>MERCADOLIVRE_CLIENT_SECRET</code> na Vercel (o token é renovado automaticamente).</p></details>
               <details class="help-faq-item" data-help-keywords="custo fornecedor mercado livre gastos lucro margem"><summary>Onde entra o custo do fornecedor?</summary><p>Quando o pedido com item importado é pago, o custo previsto é lançado em <b>Gastos &amp; Lucro → Custo de Fornecedor</b>, vinculado ao <b>KOU-...</b>. Ajuste o valor para o custo real pago. Reenvio do webhook não duplica; estorno remove o lançamento automático.</p></details>
               <details class="help-faq-item" data-help-keywords="item sob consulta orcamento preco vazio"><summary>O pedido tem item sob consulta.</summary><p>O valor aparece como <b>orçamento</b>. Confirme o valor no card do pedido, clique em <b>Salvar valores</b> e o total oficial passa a valer. O cliente acompanha no <b>/conta</b>.</p></details>
+              <details class="help-faq-item" data-help-keywords="cadastrar cliente manual novo cliente contato whatsapp"><summary>Como cadastrar um cliente manualmente?</summary><p>Abra <b>Clientes / Cadastros</b>, clique em <b>+ Novo cliente</b> (Administrador ou Atendimento), informe nome, e-mail, WhatsApp e observações e salve. O e-mail é a chave do cadastro. Se o cliente ainda não tiver login, ele pode criar a senha em <b>/conta</b> usando o mesmo e-mail. A criação fica na <b>Auditoria</b>.</p></details>
               <details class="help-faq-item" data-help-keywords="mercado pago cobranca online link nao aparece pagamento"><summary>A cobrança online não aparece no /conta.</summary><p>Confira em <button type="button" class="help-inline" data-help-tab="mercadopago">Pagamentos</button> se a conexão está ativa e se o pedido tem saldo. O botão só aparece com a conexão Mercado Pago disponível.</p></details>
               <details class="help-faq-item" data-help-keywords="pagamento aprovado pedido nao atualizou webhook"><summary>O pagamento foi aprovado, mas o pedido não mudou.</summary><p>O webhook pode levar alguns instantes. Atualize o painel; se persistir, confira a <button type="button" class="help-inline" data-help-tab="audit">Auditoria</button> e fale no WhatsApp oficial.</p></details>
               <details class="help-faq-item" data-help-keywords="trocar conta recebedora desconectar reconectar mercado pago"><summary>Preciso trocar a conta que recebe.</summary><p>O Administrador deve abrir <button type="button" class="help-inline" data-help-tab="mercadopago">Pagamentos</button>, clicar em <b>Desconectar</b> e depois em <b>Conectar minha conta Mercado Pago</b> com a nova conta.</p></details>
@@ -1735,6 +1736,7 @@
               <p class="account-muted">Todos os cadastros do Redis, inclusive sem pedido, mais contatos que só compraram. Busca por nome, e-mail, WhatsApp ou protocolo.</p>
             </div>
             <div class="admin-order-actions">
+              <button type="button" class="btn btn--primary btn--sm" id="newClientBtn">+ Novo cliente</button>
               <button type="button" class="btn btn--ghost btn--sm" id="exportClientsBtn">Exportar clientes</button>
               <button type="button" class="btn btn--ghost btn--sm" id="refreshContactsBtn">Atualizar</button>
             </div>
@@ -1920,6 +1922,31 @@
     <div id="userDialogContent"></div>
   </dialog>
 
+  <dialog id="clientFormDialog" class="admin-profile-dialog" aria-labelledby="clientFormTitle">
+    <div class="admin-profile">
+      <div class="admin-profile__head">
+        <div>
+          <span class="eyebrow">Clientes</span>
+          <h2 id="clientFormTitle">Novo cliente</h2>
+          <p class="account-muted">Cadastro manual para CRM e pedidos. O cliente pode criar a senha depois em Minha conta.</p>
+        </div>
+        <button type="button" class="js-close-client-form" aria-label="Fechar">×</button>
+      </div>
+      <form id="clientForm" class="account-form">
+        <input type="hidden" name="mode" value="create" />
+        <label class="field"><span>Nome</span><input type="text" name="name" maxlength="120" required /></label>
+        <label class="field"><span>E-mail</span><input type="email" name="email" maxlength="160" required /></label>
+        <label class="field"><span>WhatsApp (com DDD)</span><input type="tel" name="whatsapp" maxlength="20" inputmode="tel" placeholder="(11) 99999-9999" /></label>
+        <label class="field"><span>Observações</span><textarea name="notes" rows="3" maxlength="1000"></textarea></label>
+        <p class="account-muted">O e-mail é a chave do cadastro. Se o cliente ainda não tiver login, ele poderá criar a senha em <b>/conta</b> usando o mesmo e-mail.</p>
+        <div class="account-form__actions">
+          <button type="submit" class="btn btn--primary btn--sm">Salvar cliente</button>
+          <button type="button" class="btn btn--ghost btn--sm js-close-client-form">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
   <dialog id="clientProfile" class="admin-profile-dialog" aria-labelledby="clientProfileTitle">
     <div id="clientProfileContent"></div>
   </dialog>
@@ -1929,11 +1956,11 @@
   <!-- Área de impressão: só o documento sai no PDF -->
   <div id="printRoot" aria-hidden="true"></div>
 
-  <script src="assets/js/config.js?v=20261209i"></script>
-  <script src="assets/js/icons.js?v=20261209i"></script>
-  <script src="assets/js/livraria-data.js?v=20261209i"></script>
-  <script src="assets/js/services.js?v=20261209i"></script>
-  <script src="assets/js/calculadora.js?v=20261209i"></script>
-  <script src="admin.js?v=20261209i"></script>
+  <script src="assets/js/config.js?v=20261209j"></script>
+  <script src="assets/js/icons.js?v=20261209j"></script>
+  <script src="assets/js/livraria-data.js?v=20261209j"></script>
+  <script src="assets/js/services.js?v=20261209j"></script>
+  <script src="assets/js/calculadora.js?v=20261209j"></script>
+  <script src="admin.js?v=20261209j"></script>
 </body>
 </html>

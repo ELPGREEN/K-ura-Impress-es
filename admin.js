@@ -75,6 +75,8 @@
     if (roleEl) roleEl.textContent = ROLE_LABELS[staff.role] || 'Equipe';
     const moAutoWrap = document.getElementById('moAutoChargeWrap');
     if (moAutoWrap) moAutoWrap.hidden = !canCap('finance:write');
+    const newClientBtn = document.getElementById('newClientBtn');
+    if (newClientBtn) newClientBtn.hidden = !canCap('customers:write');
   }
   const AUDIT_LABEL = {
     'admin.login': 'Login',
@@ -2100,6 +2102,57 @@
 
   /* ---------------- Ficha do cliente ---------------- */
 
+  function openClientForm(data = {}) {
+    const dialog = document.getElementById('clientFormDialog');
+    const form = document.getElementById('clientForm');
+    const title = document.getElementById('clientFormTitle');
+    if (!dialog || !form) return;
+    form.reset();
+    form.mode.value = data.mode === 'edit' ? 'edit' : 'create';
+    form.name.value = data.name || '';
+    form.email.value = data.email || '';
+    form.whatsapp.value = data.whatsapp || '';
+    form.notes.value = data.notes || '';
+    if (title) title.textContent = data.mode === 'edit' ? 'Editar cliente' : 'Novo cliente';
+    if (typeof dialog.showModal === 'function') dialog.showModal();
+    else dialog.setAttribute('open', '');
+    form.name.focus();
+  }
+
+  function closeClientForm() {
+    const dialog = document.getElementById('clientFormDialog');
+    if (dialog && typeof dialog.close === 'function' && dialog.open) dialog.close();
+    else if (dialog) dialog.removeAttribute('open');
+  }
+
+  async function submitClientForm(ev) {
+    ev.preventDefault();
+    const form = document.getElementById('clientForm');
+    if (!form) return;
+    const name = form.name.value.trim();
+    const email = form.email.value.trim().toLowerCase();
+    const whatsapp = form.whatsapp.value.replace(/\D/g, '');
+    const notes = form.notes.value.trim();
+    if (name.length < 2) return showAlert('Informe o nome do cliente.', 'error');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showAlert('Informe um e-mail válido.', 'error');
+    if (whatsapp && whatsapp.length < 10) return showAlert('Informe o WhatsApp com DDD.', 'error');
+    const btn = form.querySelector('button[type="submit"]');
+    if (btn) btn.disabled = true;
+    try {
+      await api('/api/customers', {
+        method: 'PATCH',
+        body: JSON.stringify({ email, name, whatsapp, notes }),
+      });
+      closeClientForm();
+      showAlert(form.mode.value === 'edit' ? 'Cadastro do cliente atualizado.' : 'Cliente cadastrado.', 'success');
+      await loadClients();
+    } catch (err) {
+      showAlert(err.message, 'error');
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+
   async function openClientProfile(btn) {
     const name = btn.getAttribute('data-name') || 'Cliente';
     const phone = btn.getAttribute('data-phone') || '';
@@ -2156,12 +2209,27 @@
         <div class="admin-profile__actions">
           <button type="button" class="btn btn--ghost btn--sm js-profile-history" data-phone="${escapeHtml(phone)}">Ver histórico</button>
           ${phone ? `<a class="btn btn--whatsapp btn--sm" href="${waLink(phone, 'Olá! Falo sobre seus pedidos na Kōura Impressões.')}" target="_blank" rel="noopener">WhatsApp</a>` : ''}
+          ${canCap('customers:write') ? `<button type="button" class="btn btn--ghost btn--sm js-edit-client" data-email="${escapeHtml(email)}" data-name="${escapeHtml(name)}" data-phone="${escapeHtml(phone)}" data-notes="${escapeHtml(profile && profile.notes ? profile.notes : '')}">Editar cadastro</button>` : ''}
           ${email ? `<button type="button" class="btn btn--ghost btn--sm js-delete-client" data-email="${escapeHtml(email)}">Excluir dados (LGPD)</button>` : ''}
           <button type="button" class="btn btn--primary btn--sm js-close-profile">Fechar</button>
         </div>
       </div>`;
     if (typeof dialog.showModal === 'function') dialog.showModal();
     else dialog.setAttribute('open', '');
+    const editClient = content.querySelector('.js-edit-client');
+    if (editClient) {
+      editClient.addEventListener('click', () => {
+        if (typeof dialog.close === 'function' && dialog.open) dialog.close();
+        else dialog.removeAttribute('open');
+        openClientForm({
+          mode: 'edit',
+          email,
+          name,
+          whatsapp: phone,
+          notes: profile && profile.notes ? profile.notes : '',
+        });
+      });
+    }
   }
 
   /* ---------------- Pedido manual ---------------- */
@@ -4493,6 +4561,11 @@
     if (clientsFilter) clientsFilter.addEventListener('change', renderContacts);
     const refreshContacts = $('#refreshContactsBtn');
     if (refreshContacts) refreshContacts.addEventListener('click', async () => { await loadOrders(); await loadClients(); showAlert('Clientes e pedidos atualizados.', 'success'); });
+    const newClientBtn = $('#newClientBtn');
+    if (newClientBtn) newClientBtn.addEventListener('click', () => openClientForm({ mode: 'create' }));
+    $$('.js-close-client-form').forEach((btn) => btn.addEventListener('click', closeClientForm));
+    const clientForm = document.getElementById('clientForm');
+    if (clientForm) clientForm.addEventListener('submit', submitClientForm);
     const exportClients = $('#exportClientsBtn');
     if (exportClients) exportClients.addEventListener('click', exportClientsCsv);
 

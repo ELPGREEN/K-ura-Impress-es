@@ -139,22 +139,24 @@ module.exports = async function handler(req, res) {
         if (whatsapp && whatsapp.length < 10) return sendJson(res, 400, { error: 'WhatsApp inválido (inclua DDD).' });
 
         const existing = await readCustomer(email);
-        if (existing) return sendJson(res, 409, { error: 'Já existe uma conta com este e-mail.' });
+        if (existing && existing.passwordHash) return sendJson(res, 409, { error: 'Já existe uma conta com este e-mail.' });
 
         const recoveryCode = makeRecoveryCode();
         const now = new Date().toISOString();
-        const customer = {
-          email,
-          name,
-          whatsapp,
-          notes: '',
-          passwordHash: hashPassword(password),
-          recoveryHash: hashPassword(recoveryCode),
-          createdAt: now,
-          updatedAt: now,
-        };
+        const customer = existing
+          ? { ...existing, name, whatsapp, passwordHash: hashPassword(password), recoveryHash: hashPassword(recoveryCode), updatedAt: now }
+          : {
+              email,
+              name,
+              whatsapp,
+              notes: '',
+              passwordHash: hashPassword(password),
+              recoveryHash: hashPassword(recoveryCode),
+              createdAt: now,
+              updatedAt: now,
+            };
         await writeCustomer(customer);
-        setCustomerCookie(res, { email, name, v: 0 });
+        setCustomerCookie(res, { email, name, v: Number(customer.sessionVersion || 0) });
         return sendJson(res, 201, { ok: true, customer: publicProfile(customer), recoveryCode });
       }
 
