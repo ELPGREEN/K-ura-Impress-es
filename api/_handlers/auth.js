@@ -46,6 +46,7 @@ module.exports = async function handler(req, res) {
         await recordAudit(req, {
           actor: 'staff',
           actorEmail: staff.email,
+          role: normalizeRole(staff.role),
           action: 'admin.logout',
           entity: 'admin',
           entityId: staff.email,
@@ -67,6 +68,7 @@ module.exports = async function handler(req, res) {
           await recordAudit(req, {
             actor: 'staff',
             actorEmail: staff.email,
+            role: normalizeRole(staff.role),
             action: 'admin.logout',
             entity: 'admin',
             entityId: staff.email,
@@ -114,6 +116,7 @@ module.exports = async function handler(req, res) {
         await recordAudit(req, {
           actor: 'anonymous',
           actorEmail: email,
+          role: 'anonymous',
           action: 'admin.login.failed',
           entity: 'admin',
           entityId: 'admin',
@@ -137,6 +140,7 @@ module.exports = async function handler(req, res) {
       await recordAudit(req, {
         actor: 'staff',
         actorEmail: staff.email,
+        role,
         action: 'admin.login',
         entity: 'admin',
         entityId: staff.email,
