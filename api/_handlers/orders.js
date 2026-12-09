@@ -130,7 +130,9 @@ function normalizeItems(items) {
       const unitPrice = it.unitPrice == null || it.unitPrice === '' ? null : Number(it.unitPrice);
       const unit = cleanStr(it.unit || '', 60);
       const image = cleanStr(it.image || '', 300);
-      return { id, name, qty, unitPrice: Number.isFinite(unitPrice) ? unitPrice : null, unit, image };
+      const supplierId = cleanStr(it.supplierId || '', 80);
+      const supplierName = cleanStr(it.supplierName || '', 160);
+      return { id, name, qty, unitPrice: Number.isFinite(unitPrice) ? unitPrice : null, unit, image, supplierId, supplierName };
     })
     .filter((it) => it.id && it.name);
 }
@@ -177,7 +179,7 @@ function orderAuditSnapshot(order) {
 function adminItem(item, includeSupplier) {
   const out = { ...item };
   if (!includeSupplier) {
-    ['supplierCost', 'supplierSource', 'mlItemId', 'mlUrl', 'mlDescription', 'mlStatus', 'mlSyncedAt', 'supplierRealCost']
+    ['supplierCost', 'supplierSource', 'supplierId', 'supplierName', 'mlItemId', 'mlUrl', 'mlDescription', 'mlStatus', 'mlSyncedAt', 'supplierRealCost']
       .forEach((field) => { delete out[field]; });
   }
   return out;

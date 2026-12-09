@@ -104,6 +104,9 @@
               <button class="admin-nav__item" id="tabBtnCatalog" type="button" role="tab" aria-selected="false" aria-controls="tabCatalog" tabindex="-1">
                 <span data-icon="layers"></span><span>Produtos &amp; Serviços</span><span class="admin-nav__badge" id="navBadgeCatalog">0</span>
               </button>
+              <button class="admin-nav__item" id="tabBtnSuppliers" type="button" role="tab" aria-selected="false" aria-controls="tabSuppliers" tabindex="-1">
+                <span data-icon="layers"></span><span>Fornecedores</span><span class="admin-nav__badge" id="navBadgeSuppliers">0</span>
+              </button>
               <button class="admin-nav__item" id="tabBtnLibrary" type="button" role="tab" aria-selected="false" aria-controls="tabLibrary" tabindex="-1">
                 <span data-icon="book"></span><span>Livraria</span><span class="admin-nav__badge" id="navBadgeLibrary">0</span>
               </button>
@@ -1794,6 +1797,30 @@
 
           <div id="contactsList" class="admin-contacts" aria-live="polite"></div>
         </div>
+
+        <div id="tabSuppliers" role="tabpanel" aria-labelledby="tabBtnSuppliers" tabindex="0" hidden>
+          <div class="admin-crm__head">
+            <div>
+              <span class="eyebrow"><span data-icon="layers"></span> Fornecedores</span>
+              <h1>Cadastro de fornecedores</h1>
+              <p class="account-muted">Centralize contato, prazo e condições de compra. Vincule o fornecedor aos itens do catálogo; os dados ficam visíveis apenas no admin.</p>
+            </div>
+            <div class="admin-order-actions">
+              <button type="button" class="btn btn--primary btn--sm" id="newSupplierBtn">+ Novo fornecedor</button>
+              <button type="button" class="btn btn--ghost btn--sm" id="refreshSuppliersBtn">Atualizar</button>
+            </div>
+          </div>
+
+          <div class="admin-toolbar">
+            <label class="search admin-search">
+              <span class="sr-only">Buscar fornecedor</span>
+              <span data-icon="search"></span>
+              <input type="search" id="suppliersSearch" placeholder="Nome, CNPJ, contato, e-mail…" autocomplete="off" />
+            </label>
+          </div>
+
+          <div id="suppliersList" class="admin-contacts" aria-live="polite"></div>
+        </div>
         </div><!-- /admin-content -->
         </div><!-- /admin-shell -->
       </section>
@@ -1938,6 +1965,41 @@
     <div id="userDialogContent"></div>
   </dialog>
 
+  <dialog id="supplierDialog" class="admin-profile-dialog" aria-labelledby="supplierDialogTitle">
+    <div class="admin-profile">
+      <div class="admin-profile__head">
+        <div>
+          <span class="eyebrow">Fornecedores</span>
+          <h2 id="supplierDialogTitle">Novo fornecedor</h2>
+          <p class="account-muted">Cadastro interno, reutilizável nos itens do catálogo.</p>
+        </div>
+        <button type="button" class="js-close-supplier" aria-label="Fechar">×</button>
+      </div>
+      <form id="supplierForm" class="account-form">
+        <input type="hidden" name="id" />
+        <label class="field"><span>Nome / razão social</span><input type="text" name="name" maxlength="120" required /></label>
+        <div class="docgen__row">
+          <label class="field"><span>CNPJ / documento</span><input type="text" name="doc" maxlength="40" /></label>
+          <label class="field"><span>Contato</span><input type="text" name="contact" maxlength="120" /></label>
+        </div>
+        <div class="docgen__row">
+          <label class="field"><span>WhatsApp / telefone</span><input type="tel" name="phone" maxlength="20" inputmode="tel" /></label>
+          <label class="field"><span>E-mail</span><input type="email" name="email" maxlength="160" /></label>
+        </div>
+        <div class="docgen__row">
+          <label class="field"><span>Prazo de entrega</span><input type="text" name="leadTime" maxlength="120" placeholder="3 a 7 dias úteis" /></label>
+          <label class="field"><span>Condições de pagamento</span><input type="text" name="paymentTerms" maxlength="160" placeholder="Pix na compra, boleto 15 dias…" /></label>
+        </div>
+        <label class="field"><span>Observações</span><textarea name="notes" rows="3" maxlength="1000"></textarea></label>
+        <label class="checkout-check"><input type="checkbox" name="active" checked /> Fornecedor ativo</label>
+        <div class="account-form__actions">
+          <button type="submit" class="btn btn--primary btn--sm">Salvar fornecedor</button>
+          <button type="button" class="btn btn--ghost btn--sm js-close-supplier">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
   <dialog id="clientFormDialog" class="admin-profile-dialog" aria-labelledby="clientFormTitle">
     <div class="admin-profile">
       <div class="admin-profile__head">
@@ -1978,6 +2040,6 @@
   <script src="assets/js/services.js?v=20261209q"></script>
   <script src="assets/js/calculadora.js?v=20261209q"></script>
   <script src="assets/js/vendor/qrcode.js?v=20261209q"></script>
-  <script src="admin.js?v=20261209w"></script>
+  <script src="admin.js?v=20261209x"></script>
 </body>
 </html>

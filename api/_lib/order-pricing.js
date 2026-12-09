@@ -24,6 +24,16 @@ async function effectiveCatalog() {
   return map;
 }
 
+async function supplierMap() {
+  try {
+    const raw = await redisGet('koura:suppliers:v1');
+    const list = raw ? (typeof raw === 'string' ? JSON.parse(raw) : raw) : [];
+    return new Map((Array.isArray(list) ? list : []).filter((s) => s && s.id).map((s) => [s.id, s]));
+  } catch {
+    return new Map();
+  }
+}
+
 function toQty(value) {
   const n = Number(value);
   if (!Number.isFinite(n)) return 1;
@@ -33,6 +43,7 @@ function toQty(value) {
 // Retorna { items } com nome/preço canônicos ou { error }.
 async function priceItems(items) {
   const catalog = await effectiveCatalog();
+  const suppliers = await supplierMap();
   const priced = [];
   for (const item of items) {
     const entry = catalog.get(item.id);
@@ -59,6 +70,8 @@ async function priceItems(items) {
       image: entry.image || (Array.isArray(entry.images) && entry.images[0]) || '',
       supplierCost: entry.supplierCost == null ? null : Number(entry.supplierCost),
       supplierSource: entry.supplierSource || '',
+      supplierId: entry.supplierId || '',
+      supplierName: entry.supplierId && suppliers.get(entry.supplierId) ? suppliers.get(entry.supplierId).name : '',
       mlItemId: entry.mlItemId || '',
       mlUrl: entry.mlUrl || '',
       stockMode: entry.stockMode || '',

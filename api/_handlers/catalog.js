@@ -174,6 +174,7 @@ function normalizeItem(body) {
       marginMode,
       marginValue,
       supplierSource,
+      supplierId: cleanStr(body.supplierId, 80),
       mlItemId,
       mlUrl,
       mlDescription,
@@ -251,7 +252,7 @@ function catalogAuditSnapshot(item) {
     'id', 'name', 'category', 'price', 'unit', 'active', 'hidden',
     'archived', 'featured', 'featuredOrder', 'image', 'images', 'icon', 'badge', 'base',
     'book', 'stock', 'condition', 'sku', 'author', 'publisher', 'isbn', 'pages',
-    'supplierCost', 'marginMode', 'marginValue', 'mlItemId', 'stockMode', 'leadTime',
+    'supplierCost', 'supplierId', 'marginMode', 'marginValue', 'mlItemId', 'stockMode', 'leadTime',
   ]);
 }
 

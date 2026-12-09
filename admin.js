@@ -29,6 +29,8 @@
   let newsData = { banner: null, items: [] };
   let registeredCustomers = [];
   let clientsLoaded = false;
+  let suppliers = [];
+  let suppliersLoaded = false;
   let newsFilter = 'all';
   let auditLoaded = false;
   let auditEntries = [];
@@ -50,6 +52,7 @@
     orders: 'orders:read',
     contacts: 'customers:read',
     catalog: 'catalog:read',
+    suppliers: 'catalog:read',
     affiliates: 'affiliates:read',
     mercadopago: '*',
     news: 'news:read',
@@ -383,6 +386,7 @@
     if (canCap('finance:read')) loadExpenses();
     if (canCap('customers:read')) loadClients();
     loadCatalogAdmin();
+    if (canCap('catalog:read')) loadSuppliers();
     if (canCap('affiliates:read')) loadAffiliatesAdmin();
     if (window.__kouraLoadClients) window.__kouraLoadClients();
     updateHoursWarning();
@@ -667,6 +671,7 @@
     const isDocs = which === 'docs';
     const isContacts = which === 'contacts';
     const isCatalog = which === 'catalog';
+    const isSuppliers = which === 'suppliers';
     const isNews = which === 'news';
     const isAudit = which === 'audit';
     const isTeam = which === 'team';
@@ -681,6 +686,7 @@
     const btnDocs = $('#tabBtnDocs');
     const btnContacts = $('#tabBtnContacts');
     const btnCatalog = $('#tabBtnCatalog');
+    const btnSuppliers = $('#tabBtnSuppliers');
     const btnNews = $('#tabBtnNews');
     const btnAudit = $('#tabBtnAudit');
     const btnTeam = $('#tabBtnTeam');
@@ -695,6 +701,7 @@
     const panelDocs = $('#tabDocs');
     const panelContacts = $('#tabContacts');
     const panelCatalog = $('#tabCatalog');
+    const panelSuppliers = $('#tabSuppliers');
     const panelNews = $('#tabNews');
     const panelAudit = $('#tabAudit');
     const panelTeam = $('#tabTeam');
@@ -710,6 +717,7 @@
     btnDocs.classList.toggle('is-active', isDocs);
     if (btnContacts) btnContacts.classList.toggle('is-active', isContacts);
     if (btnCatalog) btnCatalog.classList.toggle('is-active', isCatalog);
+    if (btnSuppliers) btnSuppliers.classList.toggle('is-active', isSuppliers);
     if (btnNews) btnNews.classList.toggle('is-active', isNews);
     if (btnAudit) btnAudit.classList.toggle('is-active', isAudit);
     if (btnTeam) btnTeam.classList.toggle('is-active', isTeam);
@@ -724,6 +732,7 @@
     btnDocs.setAttribute('aria-selected', isDocs ? 'true' : 'false');
     if (btnContacts) btnContacts.setAttribute('aria-selected', isContacts ? 'true' : 'false');
     if (btnCatalog) btnCatalog.setAttribute('aria-selected', isCatalog ? 'true' : 'false');
+    if (btnSuppliers) btnSuppliers.setAttribute('aria-selected', isSuppliers ? 'true' : 'false');
     if (btnNews) btnNews.setAttribute('aria-selected', isNews ? 'true' : 'false');
     if (btnAudit) btnAudit.setAttribute('aria-selected', isAudit ? 'true' : 'false');
     if (btnTeam) btnTeam.setAttribute('aria-selected', isTeam ? 'true' : 'false');
@@ -738,6 +747,7 @@
     panelDocs.hidden = !isDocs;
     if (panelContacts) panelContacts.hidden = !isContacts;
     if (panelCatalog) panelCatalog.hidden = !isCatalog;
+    if (panelSuppliers) panelSuppliers.hidden = !isSuppliers;
     if (panelNews) panelNews.hidden = !isNews;
     if (panelAudit) panelAudit.hidden = !isAudit;
     if (panelTeam) panelTeam.hidden = !isTeam;
@@ -746,13 +756,14 @@
     if (panelLibrary) panelLibrary.hidden = !isLibrary;
     if (panelMercadopago) panelMercadopago.hidden = !isMercadopago;
     if (panelAffiliates) panelAffiliates.hidden = !isAffiliates;
-    [btnOverview, btnFinance, btnOrders, btnDocs, btnContacts, btnCatalog, btnNews, btnAudit, btnTeam, btnHelp, btnPrices, btnLibrary, btnMercadopago, btnAffiliates].forEach((btn) => {
+    [btnOverview, btnFinance, btnOrders, btnDocs, btnContacts, btnCatalog, btnSuppliers, btnNews, btnAudit, btnTeam, btnHelp, btnPrices, btnLibrary, btnMercadopago, btnAffiliates].forEach((btn) => {
       if (btn) btn.tabIndex = btn.classList.contains('is-active') ? 0 : -1;
     });
     if (isOverview) renderDashboard();
     if (isFinance) { renderFinance(); renderExpenses(); }
     if (isContacts) { if (!clientsLoaded) loadClients(); else { renderContacts(); renderDashboard(); } }
-    if (isCatalog) { loadCatalogAdmin(); loadMercadoLivreStatus(); }
+    if (isCatalog) { loadCatalogAdmin(); loadMercadoLivreStatus(); loadSuppliers(); }
+    if (isSuppliers) loadSuppliers();
     if (isLibrary) { loadCatalogAdmin(); }
     if (isMercadopago) loadMercadoPago();
     if (isAffiliates) loadAffiliatesAdmin();
@@ -762,7 +773,7 @@
     if (isDocs && window.__kouraLoadClients) window.__kouraLoadClients();
     if (isDocs && window.__kouraFitDocZoom) window.__kouraFitDocZoom();
     if (isHelp && typeof window.__kouraApplyHelpFilters === 'function') window.__kouraApplyHelpFilters();
-    const activeBtn = [btnOverview, btnFinance, btnOrders, btnContacts, btnCatalog, btnNews, btnDocs, btnAudit, btnTeam, btnHelp, btnPrices, btnLibrary, btnMercadopago, btnAffiliates]
+    const activeBtn = [btnOverview, btnFinance, btnOrders, btnContacts, btnCatalog, btnSuppliers, btnNews, btnDocs, btnAudit, btnTeam, btnHelp, btnPrices, btnLibrary, btnMercadopago, btnAffiliates]
       .find((b) => b && b.classList.contains('is-active'));
     if (activeBtn && window.matchMedia('(max-width: 1100px)').matches) {
       activeBtn.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
@@ -1286,7 +1297,7 @@
     }).join('');
 
     const supplierItems = (order.items || []).filter((it) =>
-      it && (it.mlItemId || it.mlUrl || Number(it.supplierCost) > 0)
+      it && (it.supplierId || it.mlItemId || it.mlUrl || Number(it.supplierCost) > 0)
     );
     const showSupplier = supplierItems.length > 0 && (canCap('catalog:write') || canCap('finance:write'));
     let supplierBlock = '';
@@ -1309,11 +1320,15 @@
         const link = /^https?:\/\//i.test(String(it.mlUrl || ''))
           ? `<a class="btn btn--ghost btn--xs" href="${escapeHtml(it.mlUrl)}" target="_blank" rel="noopener">Abrir anúncio do fornecedor</a>`
           : '';
+        const sup = it.supplierId ? supplierById(it.supplierId) : null;
+        const supplierName = it.supplierName || (sup && sup.name) || '';
+        const supplierMeta = sup ? [sup.contact, sup.phone, sup.email].filter(Boolean).join(' · ') : '';
         return `<li class="supplier-backstage__item">
           <div class="supplier-backstage__item-head">
             <strong>${escapeHtml(it.name)}</strong>
             <span>${qty}x</span>
           </div>
+          ${supplierName ? `<p class="account-muted supplier-backstage__supplier">Fornecedor: <strong>${escapeHtml(supplierName)}</strong>${supplierMeta ? ' · ' + escapeHtml(supplierMeta) : ''}</p>` : ''}
           <div class="supplier-backstage__metrics">
             <span>Vendido: <strong>${fmtMoney(sold)}</strong></span>
             <span>Custo previsto: <strong>${fmtMoney(predicted)}</strong></span>
@@ -2260,6 +2275,140 @@
     }
   }
 
+  /* ---------------- Fornecedores ---------------- */
+
+  function supplierById(id) {
+    return suppliers.find((s) => s.id === id) || null;
+  }
+
+  async function loadSuppliers(force = false) {
+    if (suppliersLoaded && !force) return suppliers;
+    try {
+      const data = await api('/api/suppliers');
+      suppliers = Array.isArray(data.suppliers) ? data.suppliers : [];
+      suppliersLoaded = true;
+    } catch (err) {
+      suppliers = [];
+      suppliersLoaded = false;
+      if (err.status !== 401) showAlert('Não foi possível carregar fornecedores: ' + err.message, 'error');
+    }
+    const badge = document.getElementById('navBadgeSuppliers');
+    if (badge) badge.textContent = String(suppliers.length);
+    renderSuppliers();
+    return suppliers;
+  }
+
+  function renderSuppliers() {
+    const wrap = document.getElementById('suppliersList');
+    if (!wrap) return;
+    const q = (document.getElementById('suppliersSearch')?.value || '').trim().toLowerCase();
+    const list = suppliers.filter((s) => !q || `${s.name} ${s.doc} ${s.contact} ${s.phone} ${s.email} ${s.leadTime}`.toLowerCase().includes(q));
+    if (!suppliers.length) {
+      wrap.innerHTML = '<p class="account-muted">Nenhum fornecedor cadastrado. Use “+ Novo fornecedor”.</p>';
+      return;
+    }
+    if (!list.length) {
+      wrap.innerHTML = '<p class="account-muted">Nenhum fornecedor encontrado.</p>';
+      return;
+    }
+    wrap.innerHTML = list.map((s) => {
+      const meta = [s.doc, s.contact, s.phone, s.email].filter(Boolean).map(escapeHtml).join(' · ');
+      return `<article class="contact-card ${s.active === false ? 'is-legacy' : 'is-registered'}">
+        <div class="contact-card__head">
+          <div><strong>${escapeHtml(s.name)}</strong><span class="contact-origin ${s.active === false ? '' : 'is-registered'}">${s.active === false ? 'Inativo' : 'Ativo'}</span></div>
+          <span class="contact-card__last">${escapeHtml(s.leadTime || 'Prazo não informado')}</span>
+        </div>
+        <p class="contact-card__meta">${meta || 'Sem dados de contato'}</p>
+        <div class="contact-card__stats">
+          <span>Pagamento: <strong>${escapeHtml(s.paymentTerms || '—')}</strong></span>
+          ${s.notes ? `<span>${escapeHtml(String(s.notes).slice(0, 80))}</span>` : ''}
+        </div>
+        <div class="contact-card__actions">
+          <button type="button" class="btn btn--ghost btn--xs js-supplier-edit" data-id="${escapeHtml(s.id)}">Editar</button>
+          <button type="button" class="btn btn--ghost btn--xs js-supplier-delete" data-id="${escapeHtml(s.id)}">Excluir</button>
+        </div>
+      </article>`;
+    }).join('');
+  }
+
+  function openSupplierDialog(id) {
+    const dialog = document.getElementById('supplierDialog');
+    const form = document.getElementById('supplierForm');
+    if (!dialog || !form) return;
+    const s = id ? supplierById(id) : null;
+    const field = (name) => form.querySelector(`[name="${name}"]`);
+    form.reset();
+    field('id').value = s ? s.id : '';
+    field('name').value = s ? (s.name || '') : '';
+    field('doc').value = s ? (s.doc || '') : '';
+    field('contact').value = s ? (s.contact || '') : '';
+    field('phone').value = s ? (s.phone || '') : '';
+    field('email').value = s ? (s.email || '') : '';
+    field('leadTime').value = s ? (s.leadTime || '') : '';
+    field('paymentTerms').value = s ? (s.paymentTerms || '') : '';
+    field('notes').value = s ? (s.notes || '') : '';
+    field('active').checked = !s || s.active !== false;
+    const title = document.getElementById('supplierDialogTitle');
+    if (title) title.textContent = s ? 'Editar fornecedor' : 'Novo fornecedor';
+    if (typeof dialog.showModal === 'function') dialog.showModal();
+    else dialog.setAttribute('open', '');
+    field('name').focus();
+  }
+
+  function closeSupplierDialog() {
+    const dialog = document.getElementById('supplierDialog');
+    if (dialog && typeof dialog.close === 'function' && dialog.open) dialog.close();
+    else if (dialog) dialog.removeAttribute('open');
+  }
+
+  async function submitSupplierForm(ev) {
+    ev.preventDefault();
+    const form = ev.currentTarget;
+    const field = (name) => form.querySelector(`[name="${name}"]`);
+    const id = field('id').value;
+    const payload = {
+      name: field('name').value.trim(),
+      doc: field('doc').value.trim(),
+      contact: field('contact').value.trim(),
+      phone: field('phone').value.trim(),
+      email: field('email').value.trim().toLowerCase(),
+      leadTime: field('leadTime').value.trim(),
+      paymentTerms: field('paymentTerms').value.trim(),
+      notes: field('notes').value.trim(),
+      active: field('active').checked,
+    };
+    if (payload.name.length < 2) return showAlert('Informe o nome do fornecedor.', 'error');
+    if (payload.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.email)) return showAlert('E-mail do fornecedor inválido.', 'error');
+    const btn = form.querySelector('button[type="submit"]');
+    if (btn) btn.disabled = true;
+    try {
+      await api('/api/suppliers', {
+        method: id ? 'PATCH' : 'POST',
+        body: JSON.stringify(id ? { id, ...payload } : payload),
+      });
+      closeSupplierDialog();
+      showAlert(id ? 'Fornecedor atualizado.' : 'Fornecedor cadastrado.', 'success');
+      await loadSuppliers(true);
+    } catch (err) {
+      showAlert(err.message, 'error');
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+
+  async function deleteSupplier(id) {
+    const s = supplierById(id);
+    if (!s) return;
+    if (!window.confirm(`Excluir o fornecedor “${s.name}”?`)) return;
+    try {
+      await api('/api/suppliers?id=' + encodeURIComponent(id), { method: 'DELETE' });
+      showAlert('Fornecedor removido.', 'success');
+      await loadSuppliers(true);
+    } catch (err) {
+      showAlert(err.message, 'error');
+    }
+  }
+
   /* ---------------- Contatos ---------------- */
 
   function clientPaidValue(o) {
@@ -3116,9 +3265,11 @@
       const badge = catalogStatusLabel(status);
       const badgeClass = archived ? 'is-archived' : hidden ? 'is-off' : 'is-on';
       const statusHint = archived ? 'fora da loja' : hidden ? 'fora da vitrine' : 'na loja';
+      const linkedSupplier = s.supplierId ? supplierById(s.supplierId) : null;
+      const supplierLabel = linkedSupplier ? ' · ' + escapeHtml(linkedSupplier.name) : '';
       const supplierInfo = s.supplierSource === 'mercadolivre'
-        ? `MLB ${escapeHtml(s.mlItemId || '')}${s.supplierCost != null ? ' · custo ' + fmtMoney(s.supplierCost) : ''}${s.active === false ? ' · Rascunho' : ''}`
-        : `${s.base ? 'Base' : 'Novo'}${s.active === false ? ' · Rascunho' : ''}`;
+        ? `MLB ${escapeHtml(s.mlItemId || '')}${s.supplierCost != null ? ' · custo ' + fmtMoney(s.supplierCost) : ''}${s.active === false ? ' · Rascunho' : ''}${supplierLabel}`
+        : `${s.base ? 'Base' : 'Novo'}${s.active === false ? ' · Rascunho' : ''}${supplierLabel}`;
       return `
       <article class="catalog-row ${archived ? 'is-archived' : hidden ? 'is-paused' : ''}">
         <div class="catalog-row__id">
@@ -3152,7 +3303,8 @@
     return base ? { ...base, base: true, active: true } : null;
   }
 
-  function openCatalogDialog(idOrItem) {
+  async function openCatalogDialog(idOrItem) {
+    if (!suppliersLoaded) await loadSuppliers();
     const item = idOrItem && typeof idOrItem === "object"
       ? idOrItem
       : (idOrItem ? catalogItemById(idOrItem) : null);
@@ -3163,6 +3315,9 @@
     const cats = (window.CATEGORIES || [])
       .filter((c) => c.id !== 'livros' || isBook)
       .map((c) => `<option value="${c.id}" ${item && item.category === c.id ? 'selected' : ''}>${escapeHtml(c.name)}</option>`)
+      .join('');
+    const supplierOptions = ['<option value="">— Sem fornecedor vinculado —</option>']
+      .concat(suppliers.map((sup) => `<option value="${escapeHtml(sup.id)}" ${item && item.supplierId === sup.id ? 'selected' : ''}>${escapeHtml(sup.name)}${sup.active === false ? ' (inativo)' : ''}</option>`))
       .join('');
     const details = item && Array.isArray(item.details) ? item.details.join('\n') : '';
     // Biblioteca de imagens locais: serviços e categorias, sem repetir caminhos.
@@ -3227,6 +3382,10 @@
 
           <details class="catalog-supplier" ${item && item.mlItemId ? 'open' : ''}>
             <summary>Fornecedor / Mercado Livre (visível apenas no admin)</summary>
+            <label class="field"><span>Fornecedor cadastrado</span>
+              <select name="supplierId" id="catalogSupplierId">${supplierOptions}</select>
+              <small>Gerencie em <b>Fornecedores</b>. O vínculo é interno e não aparece na loja.</small>
+            </label>
             <div class="docgen__row">
               <label class="field"><span>Custo do fornecedor (R$)</span><input type="text" name="supplierCost" inputmode="decimal" value="${item && item.supplierCost != null ? escapeHtml(String(item.supplierCost).replace('.', ',')) : ''}" placeholder="0,00" /></label>
               <label class="field"><span>MLB ID</span><input type="text" name="mlItemId" maxlength="40" value="${item ? escapeHtml(item.mlItemId || '') : ''}" ${item && item.mlItemId ? 'readonly' : ''} placeholder="MLB1234567890" /></label>
@@ -3434,6 +3593,7 @@
         stockMode: form.stockMode ? form.stockMode.value : undefined,
         pickup: form.pickup ? form.pickup.checked : undefined,
         mlItemId: form.mlItemId ? form.mlItemId.value.trim() : undefined,
+        supplierId: form.supplierId ? form.supplierId.value : undefined,
       };
       if (form.category.value === 'livros') {
         payload.book = true;
@@ -3762,6 +3922,8 @@
     if (btnDocs) btnDocs.addEventListener('click', () => showTab('docs'));
     if (btnContacts) btnContacts.addEventListener('click', () => showTab('contacts'));
     if (btnCatalog) btnCatalog.addEventListener('click', () => showTab('catalog'));
+    const btnSuppliers = $('#tabBtnSuppliers');
+    if (btnSuppliers) btnSuppliers.addEventListener('click', () => showTab('suppliers'));
     if (btnNews) btnNews.addEventListener('click', () => showTab('news'));
     if (btnAudit) btnAudit.addEventListener('click', () => showTab('audit'));
     if (btnTeam) btnTeam.addEventListener('click', () => showTab('team'));
@@ -4533,6 +4695,15 @@
     $$('.js-close-client-form').forEach((btn) => btn.addEventListener('click', closeClientForm));
     const clientForm = document.getElementById('clientForm');
     if (clientForm) clientForm.addEventListener('submit', submitClientForm);
+    const newSupplierBtn = $('#newSupplierBtn');
+    if (newSupplierBtn) newSupplierBtn.addEventListener('click', () => openSupplierDialog(''));
+    const refreshSuppliersBtn = $('#refreshSuppliersBtn');
+    if (refreshSuppliersBtn) refreshSuppliersBtn.addEventListener('click', () => loadSuppliers(true));
+    const suppliersSearch = $('#suppliersSearch');
+    if (suppliersSearch) suppliersSearch.addEventListener('input', renderSuppliers);
+    $$('.js-close-supplier').forEach((btn) => btn.addEventListener('click', closeSupplierDialog));
+    const supplierForm = document.getElementById('supplierForm');
+    if (supplierForm) supplierForm.addEventListener('submit', submitSupplierForm);
     const exportClients = $('#exportClientsBtn');
     if (exportClients) exportClients.addEventListener('click', exportClientsCsv);
 
@@ -4841,6 +5012,11 @@
       if (userEdit) { openUserDialog(userEdit.getAttribute('data-email')); return; }
       const userDelete = e.target.closest('.js-user-delete');
       if (userDelete) { deleteUser(userDelete.getAttribute('data-email'), userDelete.getAttribute('data-name')); return; }
+
+      const supplierEdit = e.target.closest('.js-supplier-edit');
+      if (supplierEdit) { openSupplierDialog(supplierEdit.getAttribute('data-id')); return; }
+      const supplierDelete = e.target.closest('.js-supplier-delete');
+      if (supplierDelete) { deleteSupplier(supplierDelete.getAttribute('data-id')); return; }
 
       const clientBtn = e.target.closest('.js-client');
       if (clientBtn) { openClientProfile(clientBtn); return; }

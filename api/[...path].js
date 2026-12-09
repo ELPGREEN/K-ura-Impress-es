@@ -21,6 +21,7 @@ const ROUTES = {
   orders: require('./_handlers/orders'),
   'print-orders': require('./_handlers/print-orders'),
   settings: require('./_handlers/settings'),
+  suppliers: require('./_handlers/suppliers'),
   users: require('./_handlers/users'),
 };
 

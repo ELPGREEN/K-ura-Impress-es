@@ -5231,6 +5231,7 @@ body.is-auth-screen .portal-actions { margin-left: auto; }
   background: #fff;
 }
 .supplier-backstage__item-head { display: flex; justify-content: space-between; gap: 8px; font-size: 0.9rem; }
+.supplier-backstage__supplier { margin: 4px 0 6px; font-size: 0.78rem; }
 .supplier-backstage__metrics { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.79rem; color: #5e6e6a; }
 .supplier-backstage__metrics .is-positive { color: #137a55; }
 .supplier-backstage__metrics .is-negative { color: #b3261e; }
