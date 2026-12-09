@@ -15,6 +15,7 @@ const charge = require('../_lib/mp-charge');
 const supplierCosts = require('../_lib/supplier-costs');
 const { recordAudit } = require('../_lib/audit');
 const { hasCap, touchesFinance, touchesOperations } = require('../_lib/rbac');
+const { normalizePhoneBR, localPhoneBR } = require('../_lib/phone');
 
 const PAYMENT_METHODS = ['pix', 'dinheiro', 'cartao', 'isento', ''];
 const PAYMENT_PREFERENCES = ['a_combinar', 'pix', 'dinheiro', 'cartao'];
@@ -70,19 +71,7 @@ function cleanStr(v, max) {
 }
 
 function cleanPhone(v) {
-  const raw = String(v || '').replace(/\D/g, '').slice(0, 20);
-  if (!raw) return '';
-  let prefix = '';
-  let local = raw;
-  if (local.startsWith('55') && (local.length === 12 || local.length === 13)) {
-    prefix = '55';
-    local = local.slice(2);
-  }
-  // Números móveis antigos (8 dígitos começando com 9) ganham o nono dígito.
-  if (local.length === 10 && local.charAt(2) === '9') {
-    local = local.slice(0, 2) + '9' + local.slice(2);
-  }
-  return prefix + local;
+  return normalizePhoneBR(v);
 }
 
 function nowIso() {
@@ -351,14 +340,14 @@ module.exports = async function handler(req, res) {
           const raw = await redisGet(`koura:customer:${email}`);
           if (raw) {
             const c = typeof raw === 'string' ? JSON.parse(raw) : raw;
-            profilePhone = String(c.whatsapp || '').replace(/\D/g, '').replace(/^55/, '');
+            profilePhone = localPhoneBR(c.whatsapp);
           }
         } catch { profilePhone = ''; }
 
         const mine = orders
           .filter((o) => {
             if (normalizeEmail(o.email) === email) return true;
-            const oPhone = String(o.whatsapp || '').replace(/\D/g, '').replace(/^55/, '');
+            const oPhone = localPhoneBR(o.whatsapp);
             return Boolean(profilePhone && oPhone && oPhone === profilePhone);
           })
           .slice()

@@ -5,6 +5,7 @@ const mp = require('./mercadopago');
 const store = require('./mp-store');
 const { saveOrder } = require('./orders-store');
 const { recordAudit } = require('./audit');
+const { localPhoneBR } = require('./phone');
 
 function nowIso() {
   return new Date().toISOString();
@@ -247,7 +248,7 @@ async function createCharge(order, options = {}) {
   };
   const email = String(order.email || '').trim().toLowerCase();
   if (email.includes('@')) {
-    const digits = String(order.whatsapp || '').replace(/\D/g, '').replace(/^55/, '');
+    const digits = localPhoneBR(order.whatsapp);
     preference.payer = {
       name: order.customerName || '',
       email,

@@ -13,6 +13,7 @@ const { rateLimit, getClientIp, hasRedis, redisGet, redisCommand } = require('..
 const { getOrder, saveOrder } = require('../_lib/orders-store');
 const { recordAudit } = require('../_lib/audit');
 const { hasCap } = require('../_lib/rbac');
+const { localPhoneBR } = require('../_lib/phone');
 const mp = require('../_lib/mercadopago');
 const store = require('../_lib/mp-store');
 const charge = require('../_lib/mp-charge');
@@ -69,9 +70,9 @@ async function denyPaymentAccess(req, res, staff, cap = '*') {
 }
 
 function whatsappChargeUrl(phone, protocol, link) {
-  const digits = String(phone || '').replace(/\D/g, '');
-  if (!digits) return '';
-  const full = digits.startsWith('55') ? digits : '55' + digits;
+  const local = localPhoneBR(phone);
+  if (!local) return '';
+  const full = '55' + local;
   const message = [
     `Olá! Segue o link para pagamento do pedido ${protocol}:`,
     link,
@@ -328,7 +329,7 @@ async function publicConfig(req, res) {
 
 async function ownsOrder(order, customer, body) {
   const orderEmail = normalizeEmail(order.email);
-  const orderPhone = String(order.whatsapp || '').replace(/\D/g, '').replace(/^55/, '');
+  const orderPhone = localPhoneBR(order.whatsapp);
 
   if (customer && customer.email) {
     const email = normalizeEmail(customer.email);
@@ -336,7 +337,7 @@ async function ownsOrder(order, customer, body) {
     try {
       const raw = await redisGet(`koura:customer:${email}`);
       const profile = raw ? (typeof raw === 'string' ? JSON.parse(raw) : raw) : null;
-      const profilePhone = String((profile && profile.whatsapp) || '').replace(/\D/g, '').replace(/^55/, '');
+      const profilePhone = localPhoneBR(profile && profile.whatsapp);
       if (profilePhone && orderPhone && profilePhone === orderPhone) return true;
     } catch {
       // Sem o perfil, ainda tenta e-mail/telefone informados no pedido.
@@ -346,7 +347,7 @@ async function ownsOrder(order, customer, body) {
   const providedEmail = normalizeEmail(body.email);
   if (providedEmail && orderEmail === providedEmail) return true;
 
-  const providedPhone = String(body.whatsapp || '').replace(/\D/g, '').replace(/^55/, '');
+  const providedPhone = localPhoneBR(body.whatsapp);
   if (orderPhone && providedPhone && orderPhone === providedPhone) return true;
   return false;
 }

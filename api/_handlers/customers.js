@@ -4,6 +4,7 @@ const { authorize } = require('../_lib/rbac');
 const { redisGet, redisSet, redisUnlink, redisCommand, hasRedis } = require('../_lib/redis');
 const { listOrders, saveOrder } = require('../_lib/orders-store');
 const { recordAudit, pick } = require('../_lib/audit');
+const { normalizePhoneBR, localPhoneBR } = require('../_lib/phone');
 
 const MAX_CUSTOMERS = 5000;
 const MGET_CHUNK = 100;
@@ -18,7 +19,7 @@ function customerAuditSnapshot(customer) {
 
 // Telefone canônico: DDD + número com 55 (ex.: 5511995425863).
 function phoneKey(v) {
-  let d = digits(v).replace(/^0+/, '');
+  let d = localPhoneBR(v).replace(/^0+/, '');
   if (d.length === 10 || d.length === 11) d = '55' + d;
   return d;
 }
@@ -271,7 +272,7 @@ module.exports = async function handler(req, res) {
         customer = { email, name: '', whatsapp: '', notes: '', profile: {}, createdAt: now, updatedAt: now, sessionVersion: 0 };
       }
       if (body.name !== undefined) customer.name = cleanStr(body.name, 120);
-      if (body.whatsapp !== undefined) customer.whatsapp = digits(body.whatsapp).slice(0, 20);
+      if (body.whatsapp !== undefined) customer.whatsapp = normalizePhoneBR(body.whatsapp);
       if (body.notes !== undefined) customer.notes = cleanStr(body.notes, 1000);
       if (body.profile !== undefined) customer.profile = cleanProfile(body.profile);
       customer.updatedAt = now;

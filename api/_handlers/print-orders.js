@@ -13,6 +13,7 @@ const charge = require('../_lib/mp-charge');
 const { getPrices, savePrices, resetPrices, normalize, calculateQuote } = require('../_lib/print-prices');
 const { recordAudit, pick } = require('../_lib/audit');
 const { authorize } = require('../_lib/rbac');
+const { normalizePhoneBR } = require('../_lib/phone');
 
 function cleanStr(v, max) {
   return String(v == null ? '' : v).trim().slice(0, max);
@@ -100,7 +101,7 @@ module.exports = async function handler(req, res) {
 
     const body = await readJsonBody(req);
     const name = cleanStr(body.name, 120);
-    const whatsapp = digits(body.whatsapp);
+    const whatsapp = normalizePhoneBR(body.whatsapp);
     const email = normalizeEmail(body.email);
     if (name.length < 2) return sendJson(res, 400, { error: 'Informe seu nome.' });
     if (whatsapp.length < 10) return sendJson(res, 400, { error: 'Informe o WhatsApp com DDD.' });

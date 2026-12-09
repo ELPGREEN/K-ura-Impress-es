@@ -1542,7 +1542,10 @@
   }
 
   function normalizePhone(v) {
-    return digits(v).replace(/^55/, '');
+    let d = digits(v);
+    if ((d.length === 12 || d.length === 13) && d.startsWith('55')) d = d.slice(2);
+    if (d.length === 10 && d.charAt(2) === '9') d = d.slice(0, 2) + '9' + d.slice(2);
+    return d;
   }
 
   function normalizeSearch(v) {
