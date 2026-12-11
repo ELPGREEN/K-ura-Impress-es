@@ -5519,8 +5519,11 @@
     declYear: $('#docDeclYear'), declPeriod: $('#docDeclPeriod'),
     cvEmpresa: $('#docCvEmpresa'), cvVaga: $('#docCvVaga'), cvBody: $('#docCvBody'),
     cvCity: $('#docCvCity'), cvDate: $('#docCvDate'),
-    ctContratante: $('#docCtContratante'), ctDoc: $('#docCtDoc'), ctObjeto: $('#docCtObjeto'),
-    ctValor: $('#docCtValor'), ctPrazo: $('#docCtPrazo'), ctCity: $('#docCtCity'), ctDate: $('#docCtDate'),
+    ctContratante: $('#docCtContratante'), ctDoc: $('#docCtDoc'), ctEndereco: $('#docCtEndereco'), ctEmail: $('#docCtEmail'),
+    ctContratadaNome: $('#docCtContratadaNome'), ctContratadaDoc: $('#docCtContratadaDoc'), ctContratadaEnd: $('#docCtContratadaEnd'),
+    ctObjeto: $('#docCtObjeto'), ctEscopo: $('#docCtEscopo'), ctValor: $('#docCtValor'), ctPagamento: $('#docCtPagamento'),
+    ctPrazo: $('#docCtPrazo'), ctInicio: $('#docCtInicio'), ctMulta: $('#docCtMulta'), ctForo: $('#docCtForo'), ctRescisao: $('#docCtRescisao'),
+    ctCity: $('#docCtCity'), ctDate: $('#docCtDate'),
     t21Job: $('#doc21Job'), t21Birth: $('#doc21Birth'), t21Address: $('#doc21Address'),
     t21Site: $('#doc21Site'), t21Linkedin: $('#doc21Linkedin'), t21Github: $('#doc21Github'),
     t21Skype: $('#doc21Skype'), t21Stack: $('#doc21Stack'), t21Phone: $('#doc21Phone'),
@@ -5534,23 +5537,39 @@
     vincAdmissao: $('#docVincAdmissao'), vincJornada: $('#docVincJornada'), vincSalario: $('#docVincSalario'), vincCity: $('#docVincCity'), vincDate: $('#docVincDate'),
     demEmpresa: $('#docDemEmpresa'), demCargo: $('#docDemCargo'), demAdmissao: $('#docDemAdmissao'), demUltimoDia: $('#docDemUltimoDia'),
     demAviso: $('#docDemAviso'), demMotivo: $('#docDemMotivo'), demCity: $('#docDemCity'), demDate: $('#docDemDate'),
-    locLocador: $('#docLocLocador'), locLocadorDoc: $('#docLocLocadorDoc'), locLocatario: $('#docLocLocatario'), locLocatarioDoc: $('#docLocLocatarioDoc'),
-    locImovel: $('#docLocImovel'), locPrazo: $('#docLocPrazo'), locAluguel: $('#docLocAluguel'), locGarantia: $('#docLocGarantia'), locCity: $('#docLocCity'), locDate: $('#docLocDate'),
+    locLocador: $('#docLocLocador'), locLocadorDoc: $('#docLocLocadorDoc'), locLocadorEnd: $('#docLocLocadorEnd'), locLocadorEmail: $('#docLocLocadorEmail'),
+    locLocatario: $('#docLocLocatario'), locLocatarioDoc: $('#docLocLocatarioDoc'), locLocatarioEnd: $('#docLocLocatarioEnd'),
+    locImovel: $('#docLocImovel'), locMatricula: $('#docLocMatricula'), locFinalidade: $('#docLocFinalidade'),
+    locPrazo: $('#docLocPrazo'), locInicio: $('#docLocInicio'), locFim: $('#docLocFim'), locAluguel: $('#docLocAluguel'),
+    locVencimento: $('#docLocVencimento'), locReajuste: $('#docLocReajuste'), locEncargos: $('#docLocEncargos'),
+    locGarantia: $('#docLocGarantia'), locGarantiaDetalhe: $('#docLocGarantiaDetalhe'), locMulta: $('#docLocMulta'), locVistoria: $('#docLocVistoria'),
+    locForo: $('#docLocForo'), locCity: $('#docLocCity'), locDate: $('#docLocDate'),
     reqOrgao: $('#docReqOrgao'), reqDoc: $('#docReqDoc'), reqAssunto: $('#docReqAssunto'), reqTexto: $('#docReqTexto'), reqAnexos: $('#docReqAnexos'), reqCity: $('#docReqCity'), reqDate: $('#docReqDate'),
-    ndaParte1: $('#docNdaParte1'), ndaParte1Doc: $('#docNdaParte1Doc'), ndaParte2: $('#docNdaParte2'), ndaParte2Doc: $('#docNdaParte2Doc'),
-    ndaObjeto: $('#docNdaObjeto'), ndaPrazo: $('#docNdaPrazo'), ndaCity: $('#docNdaCity'), ndaDate: $('#docNdaDate'),
+    ndaParte1: $('#docNdaParte1'), ndaParte1Doc: $('#docNdaParte1Doc'), ndaParte1End: $('#docNdaParte1End'),
+    ndaParte2: $('#docNdaParte2'), ndaParte2Doc: $('#docNdaParte2Doc'), ndaParte2End: $('#docNdaParte2End'),
+    ndaTipo: $('#docNdaTipo'), ndaObjeto: $('#docNdaObjeto'), ndaFinalidade: $('#docNdaFinalidade'), ndaPrazo: $('#docNdaPrazo'), ndaMulta: $('#docNdaMulta'), ndaForo: $('#docNdaForo'), ndaCity: $('#docNdaCity'), ndaDate: $('#docNdaDate'),
     loiDestinatario: $('#docLoiDestinatario'), loiDestinatarioDoc: $('#docLoiDestinatarioDoc'), loiObjeto: $('#docLoiObjeto'),
-    loiCondicoes: $('#docLoiCondicoes'), loiPrazo: $('#docLoiPrazo'), loiCity: $('#docLoiCity'), loiDate: $('#docLoiDate'),
-    notDestinatario: $('#docNotDestinatario'), notDestinatarioDoc: $('#docNotDestinatarioDoc'), notContrato: $('#docNotContrato'),
-    notFatos: $('#docNotFatos'), notPedido: $('#docNotPedido'), notPrazo: $('#docNotPrazo'), notCity: $('#docNotCity'), notDate: $('#docNotDate'),
-    ofDestinatario: $('#docOfDestinatario'), ofOrgao: $('#docOfOrgao'), ofAssunto: $('#docOfAssunto'), ofTexto: $('#docOfTexto'), ofAnexos: $('#docOfAnexos'), ofCity: $('#docOfCity'), ofDate: $('#docOfDate'),
-    repRepresentada: $('#docRepRepresentada'), repRepresentadaDoc: $('#docRepRepresentadaDoc'), repRepresentante: $('#docRepRepresentante'), repRepresentanteDoc: $('#docRepRepresentanteDoc'),
-    compraVendedor: $('#docCompraVendedor'), compraVendedorDoc: $('#docCompraVendedorDoc'), compraComprador: $('#docCompraComprador'), compraCompradorDoc: $('#docCompraCompradorDoc'), compraBem: $('#docCompraBem'), compraValor: $('#docCompraValor'), compraPagamento: $('#docCompraPagamento'), compraCity: $('#docCompraCity'), compraDate: $('#docCompraDate'),
-    repZona: $('#docRepZona'), repPoderes: $('#docRepPoderes'), repComissao: $('#docRepComissao'), repPrazo: $('#docRepPrazo'), repCity: $('#docRepCity'), repDate: $('#docRepDate'),
+    loiCondicoes: $('#docLoiCondicoes'), loiExclusividade: $('#docLoiExclusividade'), loiPrazo: $('#docLoiPrazo'), loiForo: $('#docLoiForo'), loiCity: $('#docLoiCity'), loiDate: $('#docLoiDate'),
+    notNotificanteDoc: $('#docNotNotificanteDoc'), notNotificanteEnd: $('#docNotNotificanteEnd'),
+    notDestinatario: $('#docNotDestinatario'), notDestinatarioDoc: $('#docNotDestinatarioDoc'), notDestinatarioEnd: $('#docNotDestinatarioEnd'),
+    notContrato: $('#docNotContrato'), notBase: $('#docNotBase'), notValor: $('#docNotValor'),
+    notFatos: $('#docNotFatos'), notPedido: $('#docNotPedido'), notPrazo: $('#docNotPrazo'), notAnexos: $('#docNotAnexos'), notCity: $('#docNotCity'), notDate: $('#docNotDate'),
+    ofNumero: $('#docOfNumero'), ofDestinatario: $('#docOfDestinatario'), ofOrgao: $('#docOfOrgao'), ofCargo: $('#docOfCargo'),
+    ofAssunto: $('#docOfAssunto'), ofTexto: $('#docOfTexto'), ofAnexos: $('#docOfAnexos'), ofContato: $('#docOfContato'), ofCity: $('#docOfCity'), ofDate: $('#docOfDate'),
+    repRepresentada: $('#docRepRepresentada'), repRepresentadaDoc: $('#docRepRepresentadaDoc'), repRepresentadaEnd: $('#docRepRepresentadaEnd'),
+    repRepresentante: $('#docRepRepresentante'), repRepresentanteDoc: $('#docRepRepresentanteDoc'), repRepresentanteEnd: $('#docRepRepresentanteEnd'),
+    repProdutos: $('#docRepProdutos'), repZona: $('#docRepZona'), repExclusividade: $('#docRepExclusividade'), repPoderes: $('#docRepPoderes'),
+    repComissao: $('#docRepComissao'), repPagamento: $('#docRepPagamento'), repPrazo: $('#docRepPrazo'), repIndenizacao: $('#docRepIndenizacao'),
+    repAviso: $('#docRepAviso'), repObrigacoes: $('#docRepObrigacoes'), repForo: $('#docRepForo'), repCity: $('#docRepCity'), repDate: $('#docRepDate'),
+    compraVendedor: $('#docCompraVendedor'), compraVendedorDoc: $('#docCompraVendedorDoc'), compraVendedorEnd: $('#docCompraVendedorEnd'), compraVendedorEmail: $('#docCompraVendedorEmail'),
+    compraComprador: $('#docCompraComprador'), compraCompradorDoc: $('#docCompraCompradorDoc'), compraCompradorEnd: $('#docCompraCompradorEnd'),
+    compraTipo: $('#docCompraTipo'), compraBem: $('#docCompraBem'), compraVeiculoDados: $('#docCompraVeiculoDados'),
+    compraValor: $('#docCompraValor'), compraPagamento: $('#docCompraPagamento'), compraEntrega: $('#docCompraEntrega'),
+    compraOnus: $('#docCompraOnus'), compraGarantia: $('#docCompraGarantia'), compraForo: $('#docCompraForo'), compraCity: $('#docCompraCity'), compraDate: $('#docCompraDate'),
   };
 
   const COMMON = ['name', 'city', 'phone', 'email', 'linkedin', 'document', 'docFontFamily', 'docFontSize'];
-  const NEW_DATE_IDS = ['procDate', 'vincDate', 'demDate', 'locDate', 'reqDate', 'ndaDate', 'loiDate', 'notDate', 'ofDate', 'repDate', 'compraDate'];
+  const NEW_DATE_IDS = ['procDate', 'vincDate', 'demDate', 'locDate', 'reqDate', 'ndaDate', 'loiDate', 'notDate', 'ofDate', 'repDate', 'compraDate', 'ctInicio'];
 
   const TEMPLATE_FIELDS = {
     classic: ['objetivo', 'resumo', 'experiencia', 'formacao', 'competencias'],
@@ -5558,20 +5577,20 @@
     firstjob: ['fjObjetivo', 'fjCursos', 'fjDisponibilidade', 'fjHabilidades'],
     cover: ['cvEmpresa', 'cvVaga', 'cvBody', 'cvCity', 'cvDate'],
     declaration: ['declType', 'declBody', 'declDoc', 'declCity', 'declDate', 'declYear', 'declPeriod'],
-    contract: ['ctContratante', 'ctDoc', 'ctObjeto', 'ctValor', 'ctPrazo', 'ctCity', 'ctDate'],
+    contract: ['ctContratante', 'ctDoc', 'ctEndereco', 'ctEmail', 'ctContratadaNome', 'ctContratadaDoc', 'ctContratadaEnd', 'ctObjeto', 'ctEscopo', 'ctValor', 'ctPagamento', 'ctPrazo', 'ctInicio', 'ctMulta', 'ctForo', 'ctRescisao', 'ctCity', 'ctDate'],
     twenty: ['t21Job', 't21Birth', 't21Address', 't21Site', 't21Linkedin', 't21Github', 't21Skype', 't21Stack', 't21Phone', 't21About', 't21Other', 't21QrUrl'],
     receipt: ['protocol', 'serviceDesc', 'amount', 'pay', 'recCity', 'recDate'],
     procuracao: ['procOutorganteDoc', 'procOutorgado', 'procOutorgadoDoc', 'procPoderes', 'procFinalidade', 'procCity', 'procDate'],
     vinculo: ['vincEmpresa', 'vincCnpj', 'vincCpf', 'vincCargo', 'vincAdmissao', 'vincJornada', 'vincSalario', 'vincCity', 'vincDate'],
     demissao: ['demEmpresa', 'demCargo', 'demAdmissao', 'demUltimoDia', 'demAviso', 'demMotivo', 'demCity', 'demDate'],
-    locacao: ['locLocador', 'locLocadorDoc', 'locLocatario', 'locLocatarioDoc', 'locImovel', 'locPrazo', 'locAluguel', 'locGarantia', 'locCity', 'locDate'],
+    locacao: ['locLocador', 'locLocadorDoc', 'locLocadorEnd', 'locLocadorEmail', 'locLocatario', 'locLocatarioDoc', 'locLocatarioEnd', 'locImovel', 'locMatricula', 'locFinalidade', 'locPrazo', 'locInicio', 'locFim', 'locAluguel', 'locVencimento', 'locReajuste', 'locEncargos', 'locGarantia', 'locGarantiaDetalhe', 'locMulta', 'locVistoria', 'locForo', 'locCity', 'locDate'],
     requerimento: ['reqOrgao', 'reqDoc', 'reqAssunto', 'reqTexto', 'reqAnexos', 'reqCity', 'reqDate'],
-    nda: ['ndaParte1', 'ndaParte1Doc', 'ndaParte2', 'ndaParte2Doc', 'ndaObjeto', 'ndaPrazo', 'ndaCity', 'ndaDate'],
-    loi: ['loiDestinatario', 'loiDestinatarioDoc', 'loiObjeto', 'loiCondicoes', 'loiPrazo', 'loiCity', 'loiDate'],
-    notificacao: ['notDestinatario', 'notDestinatarioDoc', 'notContrato', 'notFatos', 'notPedido', 'notPrazo', 'notCity', 'notDate'],
-    oficio: ['ofDestinatario', 'ofOrgao', 'ofAssunto', 'ofTexto', 'ofAnexos', 'ofCity', 'ofDate'],
-    'compra-venda': ['compraVendedor', 'compraVendedorDoc', 'compraComprador', 'compraCompradorDoc', 'compraBem', 'compraValor', 'compraPagamento', 'compraCity', 'compraDate'],
-    representacao: ['repRepresentada', 'repRepresentadaDoc', 'repRepresentante', 'repRepresentanteDoc', 'repZona', 'repPoderes', 'repComissao', 'repPrazo', 'repCity', 'repDate'],
+    nda: ['ndaParte1', 'ndaParte1Doc', 'ndaParte1End', 'ndaParte2', 'ndaParte2Doc', 'ndaParte2End', 'ndaTipo', 'ndaObjeto', 'ndaFinalidade', 'ndaPrazo', 'ndaMulta', 'ndaForo', 'ndaCity', 'ndaDate'],
+    loi: ['loiDestinatario', 'loiDestinatarioDoc', 'loiObjeto', 'loiCondicoes', 'loiExclusividade', 'loiPrazo', 'loiForo', 'loiCity', 'loiDate'],
+    notificacao: ['notNotificanteDoc', 'notNotificanteEnd', 'notDestinatario', 'notDestinatarioDoc', 'notDestinatarioEnd', 'notContrato', 'notBase', 'notValor', 'notFatos', 'notPedido', 'notPrazo', 'notAnexos', 'notCity', 'notDate'],
+    oficio: ['ofNumero', 'ofDestinatario', 'ofOrgao', 'ofCargo', 'ofAssunto', 'ofTexto', 'ofAnexos', 'ofContato', 'ofCity', 'ofDate'],
+    'compra-venda': ['compraVendedor', 'compraVendedorDoc', 'compraVendedorEnd', 'compraVendedorEmail', 'compraComprador', 'compraCompradorDoc', 'compraCompradorEnd', 'compraTipo', 'compraBem', 'compraVeiculoDados', 'compraValor', 'compraPagamento', 'compraEntrega', 'compraOnus', 'compraGarantia', 'compraForo', 'compraCity', 'compraDate'],
+    representacao: ['repRepresentada', 'repRepresentadaDoc', 'repRepresentadaEnd', 'repRepresentante', 'repRepresentanteDoc', 'repRepresentanteEnd', 'repProdutos', 'repZona', 'repExclusividade', 'repPoderes', 'repComissao', 'repPagamento', 'repPrazo', 'repIndenizacao', 'repAviso', 'repObrigacoes', 'repForo', 'repCity', 'repDate'],
   };
 
   /* ---------- utilidades ---------- */
@@ -5940,13 +5959,40 @@
     setAccent('#0b1b33');
   }
 
+  /* Campos indispensáveis para a validade e a clareza de cada minuta. */
+  const LEGAL_REQUIRED = {
+    contract: [['ctContratante', 'Contratante'], ['ctObjeto', 'Objeto'], ['ctValor', 'Valor'], ['ctPrazo', 'Prazo']],
+    locacao: [['locLocador', 'Locador'], ['locLocatario', 'Locatário'], ['locImovel', 'Imóvel'], ['locAluguel', 'Aluguel'], ['locPrazo', 'Prazo']],
+    'compra-venda': [['compraVendedor', 'Vendedor'], ['compraComprador', 'Comprador'], ['compraBem', 'Bem'], ['compraValor', 'Valor']],
+    nda: [['ndaParte1', 'Parte 1'], ['ndaParte2', 'Parte 2'], ['ndaObjeto', 'Objeto']],
+    loi: [['name', 'Remetente'], ['loiDestinatario', 'Destinatário'], ['loiObjeto', 'Objeto']],
+    notificacao: [['name', 'Notificante'], ['notDestinatario', 'Notificado'], ['notFatos', 'Fatos']],
+    oficio: [['name', 'Remetente'], ['ofDestinatario', 'Destinatário'], ['ofAssunto', 'Assunto'], ['ofTexto', 'Texto']],
+    representacao: [['repRepresentada', 'Representada'], ['repRepresentante', 'Representante'], ['repProdutos', 'Produtos'], ['repZona', 'Zona'], ['repComissao', 'Comissão'], ['repPrazo', 'Prazo']],
+  };
+
+  /* Campos monetários que precisam ser numéricos para não gerar valores zerados. */
+  const LEGAL_MONEY = {
+    contract: [['ctValor', 'Valor do contrato']],
+    locacao: [['locAluguel', 'Aluguel']],
+    'compra-venda': [['compraValor', 'Valor da compra e venda']],
+    nda: [['ndaMulta', 'Multa do NDA']],
+    notificacao: [['notValor', 'Valor em aberto']],
+  };
+
   /* Valida valores numéricos digitados com vírgula/ponto antes de gerar. */
   function validateDoc() {
     const tpl = currentTemplate();
-    const valueFields = tpl === 'receipt' ? [['amount', 'Valor do recibo']] : tpl === 'contract' ? [['ctValor', 'Valor do contrato']] : [];
+    const missing = (LEGAL_REQUIRED[tpl] || []).filter(([key]) => !val(key)).map(([, label]) => label);
+    if (missing.length) {
+      setStatus('Preencha os campos obrigatórios: ' + missing.join(', ') + '.');
+      return false;
+    }
+    const valueFields = tpl === 'receipt' ? [['amount', 'Valor do recibo']] : (LEGAL_MONEY[tpl] || []);
     for (const [key, label] of valueFields) {
-      const n = parseNumber(val(key));
-      if (n !== null && (!Number.isFinite(n) || n < 0)) {
+      const raw = val(key);
+      const n = parseNumber(raw);
+      if (raw !== '' && (n === null || !Number.isFinite(n) || n < 0)) {
         setStatus(label + ' inválido. Use um número como 150,00.');
         return false;
       }
@@ -5968,10 +6014,11 @@
     const name = val('name');
     const city = val('city') || 'São Paulo/SP';
     const doc = val('document');
-    const party = { locLocatario: name, ndaParte1: name, repRepresentante: name, compraComprador: name };
-    const partyDoc = { procOutorganteDoc: doc, vincCpf: doc, reqDoc: doc, ndaParte1Doc: doc, compraCompradorDoc: doc, locLocatarioDoc: doc, repRepresentanteDoc: doc };
+    const party = { ctContratante: name, locLocatario: name, ndaParte1: name, repRepresentante: name, compraComprador: name };
+    const partyDoc = { ctDoc: doc, procOutorganteDoc: doc, vincCpf: doc, reqDoc: doc, ndaParte1Doc: doc, compraCompradorDoc: doc, locLocatarioDoc: doc, repRepresentanteDoc: doc };
     Object.keys(partyDoc).forEach((k) => { if (!val(k) && partyDoc[k]) setVal(k, partyDoc[k]); });
     Object.keys(party).forEach((k) => { if (!val(k) && party[k]) setVal(k, party[k]); });
+    if (!val('ctEmail') && val('email')) setVal('ctEmail', val('email'));
     ['procCity', 'vincCity', 'demCity', 'locCity', 'reqCity', 'ndaCity', 'loiCity', 'notCity', 'ofCity', 'repCity', 'compraCity']
       .forEach((k) => { if (!val(k)) setVal(k, city); });
     if (!val('docFontFamily')) setVal('docFontFamily', 'Inter');
@@ -6540,52 +6587,93 @@
       </article>`;
   }
 
+  /* ---------- base dos documentos legais ---------- */
+  function legalText(html, cls) {
+    return `<p class="${cls || 'doc-legal__text'}">${html}</p>`;
+  }
+  function legalClause(num, title, html) {
+    return `<section class="doc-legal__clause"><h2>${esc(num)}. ${esc(title)}</h2>${html}</section>`;
+  }
+  function legalList(items) {
+    const list = (items || []).filter(Boolean);
+    return list.length ? `<ul class="doc-legal__list">${list.map((t) => `<li>${t}</li>`).join('')}</ul>` : '';
+  }
+  function legalParty(label, name, doc, address, email) {
+    const bits = [];
+    if (doc) bits.push('inscrito(a) no CPF/CNPJ sob nº ' + esc(doc));
+    if (address) bits.push(esc(address));
+    if (email) bits.push('e-mail ' + esc(email));
+    return `<p class="doc-legal__text"><strong>${esc(label)}:</strong> ${esc(name || '—')}${bits.length ? ', ' + bits.join(', ') : ''}.</p>`;
+  }
+  function legalSign2(a, b) {
+    const one = (p) => `<div><span class="doc-decl__line"></span><strong>${esc((p && p.name) || '—')}</strong>${p && p.doc ? `<span>${esc(p.doc)}</span>` : ''}${p && p.role ? `<span>${esc(p.role)}</span>` : ''}</div>`;
+    return `<div class="doc-contract__sign doc-legal__sign2">${one(a || {})}${one(b || {})}</div>`;
+  }
+  function legalTitleBlock(title, subtitle) {
+    return `<header class="doc-legal__head"><h1 class="doc-contract__title">${esc(title)}</h1>${subtitle ? `<p class="doc-legal__sub">${esc(subtitle)}</p>` : ''}</header>`;
+  }
+  function legalWitnesses() {
+    return `<div class="doc-legal__witnesses"><p class="doc-legal__witness-title">TESTEMUNHAS</p><div class="doc-legal__witness-grid"><div><span class="doc-decl__line"></span><span>Nome: ______________________________</span><span>CPF: ____________________</span></div><div><span class="doc-decl__line"></span><span>Nome: ______________________________</span><span>CPF: ____________________</span></div></div></div>`;
+  }
+
   function renderContract() {
     const contratante = val('ctContratante') || 'Contratante';
-    const doc = val('ctDoc');
+    const cDoc = val('ctDoc');
+    const cEnd = val('ctEndereco');
+    const cMail = val('ctEmail') || val('email');
+    const contratada = val('ctContratadaNome') || 'Kōura Impressões';
+    const kDoc = val('ctContratadaDoc');
+    const kEnd = val('ctContratadaEnd');
     const objeto = val('ctObjeto');
-    const valor = val('ctValor');
-    const valorNumber = parseNumber(valor);
-    const valorText = valor !== '' && Number.isFinite(valorNumber) ? money(valorNumber) : 'R$ —';
-    const prazo = val('ctPrazo');
+    const escopo = val('ctEscopo');
+    const valorText = val('ctValor') ? money(val('ctValor')) : 'valor a ser ajustado entre as partes';
+    const pagamento = val('ctPagamento') || 'à vista, mediante aprovação do orçamento';
+    const prazo = val('ctPrazo') || 'a ser definido entre as partes';
+    const inicio = shortDate(val('ctInicio'));
+    const multa = val('ctMulta') || '2% (dois por cento) sobre o valor total';
+    const foro = val('ctForo') || val('ctCity') || 'São Paulo/SP';
+    const rescisao = val('ctRescisao');
     const city = val('ctCity') || 'São Paulo/SP';
-    const date = shortDate(val('ctDate'));
+    const date = shortDate(val('ctDate')) || shortDate(todayISO());
 
-    return `
-      <article class="doc-sheet doc-contract">
-        <h1 class="doc-contract__title">CONTRATO DE PRESTAÇÃO DE SERVIÇOS</h1>
-
-        <h2>1. DAS PARTES</h2>
-        <p><strong>CONTRATANTE:</strong> ${esc(contratante)}${doc ? ', inscrito(a) no CPF/CNPJ sob nº ' + esc(doc) : ''}.</p>
-        <p><strong>CONTRATADA:</strong> Kōura Impressões, atendimento exclusivo via WhatsApp — +55 11 99542-5863.</p>
-
-        <h2>2. DO OBJETO</h2>
-        <p>${objeto ? esc(objeto) : 'Prestação de serviços administrativos, documentos e impressão.'}</p>
-
-        <h2>3. DO VALOR</h2>
-        <p>Pelo serviço descrito, a CONTRATANTE pagará à CONTRATADA o valor de <strong>${valorText}</strong>.</p>
-
-        <h2>4. DO PRAZO</h2>
-        <p>O prazo de execução é de ${prazo ? esc(prazo) : '—'}, contado do recebimento dos documentos necessários.</p>
-
-        <h2>5. DAS DISPOSIÇÕES GERAIS</h2>
-        <p>Os documentos serão enviados e o atendimento será realizado exclusivamente via WhatsApp. O pagamento e o prazo poderão ser ajustados por acordo entre as partes. Fica eleito o foro da comarca de ${esc(city)} para dirimir eventuais dúvidas.</p>
-
-        <p class="doc-contract__city">${esc(city)}, ${esc(date)}.</p>
-
-        <div class="doc-contract__sign">
-          <div>
-            <span class="doc-decl__line"></span>
-            <strong>${esc(contratante)}</strong>
-            <span>CONTRATANTE</span>
-          </div>
-          <div>
-            <span class="doc-decl__line"></span>
-            <strong>Kōura Impressões</strong>
-            <span>CONTRATADA</span>
-          </div>
-        </div>
-      </article>`;
+    return `<article class="doc-sheet doc-contract doc-legal">
+      ${legalTitleBlock('CONTRATO DE PRESTAÇÃO DE SERVIÇOS', 'Instrumento particular de prestação de serviços')}
+      ${legalText('Pelo presente instrumento particular, as partes abaixo qualificadas celebram contrato de prestação de serviços, que se regerá pelos arts. 104, 107, 421, 422, 425 e 593 a 609 do Código Civil, pela Lei nº 8.078/1990 (CDC), quando aplicável, e pela Lei nº 13.709/2018 (LGPD).')}
+      ${legalClause('1', 'DAS PARTES', `${legalParty('CONTRATANTE', contratante, cDoc, cEnd, cMail)}${legalParty('CONTRATADA', contratada, kDoc, kEnd, '')}${legalText('As partes declaram que são capazes e que possuem poderes para celebrar este contrato.')}`)}
+      ${legalClause('2', 'DO OBJETO', `${legalText(`A CONTRATADA prestará à CONTRATANTE o serviço de <strong>${esc(objeto || '—')}</strong>.`)}${escopo ? legalText(`<strong>Escopo e entregáveis:</strong> ${esc(escopo)}`) : ''}`)}
+      ${legalClause('3', 'DO PRAZO E DA EXECUÇÃO', `${legalText(`O prazo de execução é de <strong>${esc(prazo)}</strong>${inicio ? `, com início previsto em <strong>${esc(inicio)}</strong>` : ''}, contado do recebimento dos documentos e informações necessários, não podendo exceder 4 (quatro) anos, nos termos do art. 598 do Código Civil.`)}${legalText('Alterações de escopo serão previamente orçadas e somente produzirão efeitos após aprovação escrita da CONTRATANTE.')}`)}
+      ${legalClause('4', 'DO PREÇO E DA FORMA DE PAGAMENTO', `${legalText(`Pelo serviço descrito, a CONTRATANTE pagará à CONTRATADA o valor de <strong>${esc(valorText)}</strong>, ${esc(pagamento)}.`)}${legalText('O atraso no pagamento sujeitará a parte inadimplente a correção monetária, juros de mora de 1% (um por cento) ao mês e multa de 2% (dois por cento), sem prejuízo de perdas e danos.')}`)}
+      ${legalClause('5', 'DAS OBRIGAÇÕES DA CONTRATADA', legalList([
+        'executar os serviços com diligência, qualidade e dentro do prazo ajustado;',
+        'manter sigilo sobre as informações e os documentos da CONTRATANTE;',
+        'tratar dados pessoais apenas para a finalidade deste contrato, adotando medidas de segurança, nos termos da LGPD;',
+        'comunicar à CONTRATANTE eventuais impedimentos, atrasos ou necessidade de ajustes;',
+        'entregar os arquivos finais na forma e no formato combinados;',
+        'emitir recibo e/ou nota fiscal pelos valores recebidos.'
+      ]))}
+      ${legalClause('6', 'DAS OBRIGAÇÕES DA CONTRATANTE', legalList([
+        'fornecer as informações, os documentos e os materiais necessários à execução dos serviços;',
+        'efetuar o pagamento na forma e no prazo ajustados;',
+        'conferir e aprovar os entregáveis dentro de prazo razoável;',
+        'responder pela veracidade, legalidade e titularidade dos documentos e conteúdos fornecidos;',
+        'não utilizar materiais de terceiros sem a devida autorização.'
+      ]))}
+      ${legalClause('7', 'DA PROPRIEDADE INTELECTUAL', legalText('Os materiais produzidos pela CONTRATADA serão entregues à CONTRATANTE para a finalidade deste contrato após o pagamento integral. A CONTRATADA poderá utilizar o trabalho em seu portfólio, salvo oposição escrita da CONTRATANTE. Materiais, marcas e conteúdos de terceiros permanecem de titularidade de seus respectivos donos.'))}
+      ${legalClause('8', 'DA CONFIDENCIALIDADE E PROTEÇÃO DE DADOS', legalText('As partes manterão sigilo das informações confidenciais a que tiverem acesso e as utilizarão exclusivamente para a execução deste contrato. O tratamento de dados pessoais observará a Lei nº 13.709/2018 (LGPD), limitado às finalidades necessárias, com adoção de medidas técnicas e administrativas de segurança e comunicação de incidentes às partes e à autoridade competente, quando cabível.'))}
+      ${legalClause('9', 'DA RESCISÃO', `${legalText(rescisao ? esc(rescisao) : 'Qualquer parte poderá rescindir este contrato mediante comunicação escrita com antecedência mínima de 15 (quinze) dias. Havendo descumprimento de obrigação essencial, a parte lesada poderá pleitear a resolução, nos termos dos arts. 474 e 475 do Código Civil, sem prejuízo de perdas e danos.')}${legalText('Em caso de rescisão por iniciativa da CONTRATANTE sem justa causa, os serviços já executados serão pagos proporcionalmente ao trabalho realizado.')}${legalText('Quando a contratação ocorrer fora do estabelecimento comercial e a CONTRATANTE for consumidora, ela poderá exercer o direito de arrependimento no prazo de 7 (sete) dias, nos termos do art. 49 do CDC, com restituição dos valores pagos na forma da lei.')}`)}
+      ${legalClause('10', 'DA CLÁUSULA PENAL', legalText(`O descumprimento das obrigações deste contrato sujeitará a parte infratora ao pagamento de multa de <strong>${esc(multa)}</strong>, sem prejuízo de perdas e danos. A multa observará os arts. 408 a 416 do Código Civil e poderá ser reduzida pelo juiz, nos termos do art. 413, se manifestamente excessiva.`))}
+      ${legalClause('11', 'DAS DISPOSIÇÕES GERAIS', legalList([
+        'a tolerância de qualquer das partes quanto ao descumprimento de obrigação não importará novação ou renúncia;',
+        'as comunicações por e-mail ou WhatsApp serão consideradas válidas para fins deste contrato, desde que comprovado o envio e a ciência;',
+        'as partes admitem a assinatura eletrônica deste instrumento, nos termos do art. 10, §2º, da MP nº 2.200-2/2001;',
+        'este contrato substitui os entendimentos anteriores sobre o mesmo objeto.'
+      ]))}
+      ${legalClause('12', 'DO FORO', legalText(`Fica eleito o foro da comarca de <strong>${esc(foro)}</strong> para dirimir eventuais controvérsias, ressalvada a competência legal do domicílio do consumidor, quando aplicável.`))}
+      ${legalText(`${esc(city)}, ${esc(date)}.`, 'doc-decl__city')}
+      ${legalSign2({ name: contratante, doc: cDoc, role: 'CONTRATANTE' }, { name: contratada, doc: kDoc, role: 'CONTRATADA' })}
+      ${legalWitnesses()}
+      ${legalText('Documento gerado eletronicamente. As partes declaram ter lido e aceito as condições acima.', 'doc-legal__small')}
+    </article>`;
   }
 
 
@@ -6663,27 +6751,58 @@
 
   function renderLocacao() {
     const locador = val('locLocador') || 'Locador';
+    const lDoc = val('locLocadorDoc');
+    const lEnd = val('locLocadorEnd');
+    const lMail = val('locLocadorEmail');
     const locatario = val('locLocatario') || val('name') || 'Locatário';
+    const tDoc = val('locLocatarioDoc');
+    const tEnd = val('locLocatarioEnd');
+    const imovel = val('locImovel');
+    const matricula = val('locMatricula');
+    const finalidade = val('locFinalidade') || 'Residencial';
+    const comercial = /comercial/i.test(finalidade);
+    const prazo = val('locPrazo') || '—';
+    const inicio = shortDate(val('locInicio'));
+    const fim = shortDate(val('locFim'));
+    const aluguel = val('locAluguel') ? money(val('locAluguel')) : '—';
+    const vencimento = val('locVencimento') || 'até o 5º dia útil do mês';
+    const reajuste = val('locReajuste') || 'IPCA, anualmente, na data-base do contrato';
+    const encargos = val('locEncargos') || 'IPTU (art. 22, VIII), despesas ordinárias de condomínio (art. 23, XII) e consumo de água, luz e gás (art. 23, VIII)';
+    const garantia = val('locGarantia') || 'Sem garantia';
+    const garantiaDet = val('locGarantiaDetalhe');
+    const multa = val('locMulta') || 'multa proporcional ao período restante, nos termos do art. 4º da Lei nº 8.245/91';
+    const vistoria = val('locVistoria');
+    const foro = val('locForo') || val('locCity') || 'São Paulo/SP';
+    const city = val('locCity') || 'São Paulo/SP';
+    const date = shortDate(val('locDate')) || shortDate(todayISO());
+    const caução = /cau[cç][aã]o/i.test(garantia);
+    const fianca = /fiador|fian[cç]a/i.test(garantia);
+
     return `<article class="doc-sheet doc-contract doc-legal">
-      <h1 class="doc-contract__title">CONTRATO DE LOCAÇÃO DE IMÓVEL</h1>
-      <h2>1. DAS PARTES</h2>
-      <p><strong>LOCADOR:</strong> ${esc(locador)}${val('locLocadorDoc') ? ', CPF/CNPJ ' + esc(val('locLocadorDoc')) : ''}.</p>
-      <p><strong>LOCATÁRIO:</strong> ${esc(locatario)}${val('locLocatarioDoc') ? ', CPF/CNPJ ' + esc(val('locLocatarioDoc')) : ''}.</p>
-      <h2>2. DO IMÓVEL</h2>
-      <p>${esc(val('locImovel') || 'Imóvel a ser descrito pelas partes.')}</p>
-      <h2>3. DO PRAZO</h2>
-      <p>O presente contrato tem prazo de ${esc(val('locPrazo') || '—')}, contado da assinatura, podendo ser prorrogado por acordo escrito entre as partes.</p>
-      <h2>4. DO ALUGUEL</h2>
-      <p>O aluguel mensal é de <strong>${docMoney(val('locAluguel'))}</strong>, a ser pago até o dia combinado entre as partes.</p>
-      <h2>5. DA GARANTIA</h2>
-      <p>${esc(val('locGarantia') || 'Sem garantia')}.</p>
-      <h2>6. DAS DISPOSIÇÕES GERAIS</h2>
-      <p>O locatário obriga-se a conservar o imóvel e a cumprir a legislação aplicável. Fica eleito o foro da comarca de ${esc(val('locCity') || 'São Paulo/SP')} para dirimir eventuais dúvidas.</p>
-      ${legalEnding(val('locCity'), shortDate(val('locDate')))}
-      <div class="doc-contract__sign">
-        <div><span class="doc-decl__line"></span><strong>${esc(locador)}</strong><span>LOCADOR</span></div>
-        <div><span class="doc-decl__line"></span><strong>${esc(locatario)}</strong><span>LOCATÁRIO</span></div>
-      </div>
+      ${legalTitleBlock('CONTRATO DE LOCAÇÃO DE IMÓVEL URBANO', `Locação ${comercial ? 'não residencial' : 'residencial'}`)}
+      ${legalText('Pelo presente instrumento particular, as partes abaixo qualificadas celebram contrato de locação do imóvel adiante descrito, que se regerá pela Lei nº 8.245/1991 (Lei do Inquilinato) e, subsidiariamente, pelos arts. 565 a 578 do Código Civil.')}
+      ${legalClause('1', 'DAS PARTES', `${legalParty('LOCADOR(A)', locador, lDoc, lEnd, lMail)}${legalParty('LOCATÁRIO(A)', locatario, tDoc, tEnd, '')}`)}
+      ${legalClause('2', 'DO IMÓVEL', legalText(`O objeto da locação é o imóvel situado em <strong>${esc(imovel || '—')}</strong>${matricula ? `, matrícula/IPTU nº ${esc(matricula)}` : ''}, destinado ao uso <strong>${esc(finalidade.toLowerCase())}</strong>.`))}
+      ${legalClause('3', 'DO PRAZO', `${legalText(`A locação vigorará por <strong>${esc(prazo)}</strong>${inicio ? `, com início em <strong>${esc(inicio)}</strong>` : ''}${fim ? ` e término em <strong>${esc(fim)}</strong>` : ''}.`)}${legalText('Findo o prazo, se o locatário permanecer no imóvel por mais de 30 (trinta) dias sem oposição do locador, a locação presumir-se-á prorrogada por prazo indeterminado, mantidas as demais condições, nos termos do art. 46, §1º, ou do art. 56, parágrafo único, da Lei nº 8.245/91, conforme a destinação do imóvel.')}`)}
+      ${legalClause('4', 'DO ALUGUEL E DOS ENCARGOS', `${legalText(`O aluguel mensal é de <strong>${esc(aluguel)}</strong>, a ser pago <strong>${esc(vencimento)}</strong>.`)}${legalText(`Além do aluguel, incumbem ao locatário os seguintes encargos: ${esc(encargos)}.`)}${legalText('O atraso no pagamento sujeitará o locatário a multa, juros e correção monetária, nos termos da lei e deste contrato.')}`)}
+      ${legalClause('5', 'DO REAJUSTE', legalText(`O aluguel será reajustado anualmente pelo índice <strong>${esc(reajuste)}</strong>, observada a periodicidade legal e a legislação aplicável, inclusive a Lei nº 10.192/2001.`))}
+      ${legalClause('6', 'DA GARANTIA', `${legalText(`A garantia locatícia escolhida é <strong>${esc(garantia)}</strong>${garantiaDet ? `: ${esc(garantiaDet)}` : ''}.`)}${legalText('As partes declaram que foi ajustada uma única modalidade de garantia, sendo vedada a cumulação de mais de uma, sob pena de nulidade, nos termos do art. 37, parágrafo único, e do art. 43, II, da Lei nº 8.245/91.')}${caução ? legalText('A caução em dinheiro não poderá exceder o equivalente a 3 (três) meses de aluguel, nos termos do art. 38, §2º, da Lei nº 8.245/91.') : ''}${fianca ? legalText('Sendo a garantia fiança, o fiador casado deverá ter a assinatura do cônjuge, salvo regime de separação absoluta de bens, nos termos dos arts. 1.647, III, e 1.649 do Código Civil.') : ''}`)}
+      ${legalClause('7', 'DAS OBRIGAÇÕES DO LOCADOR', legalText('O locador obriga-se, entre outros deveres, a entregar o imóvel em estado de servir ao uso convencionado, garantir o uso pacífico, responder pelos vícios anteriores à locação, fornecer recibo discriminado e cumprir o disposto no art. 22 da Lei nº 8.245/91.'))}
+      ${legalClause('8', 'DAS OBRIGAÇÕES DO LOCATÁRIO', legalText('O locatário obriga-se a pagar pontualmente o aluguel e os encargos, usar o imóvel conforme sua destinação, conservá-lo como se seu fosse, restituí-lo no estado em que o recebeu, salvo desgaste natural, e cumprir o disposto no art. 23 da Lei nº 8.245/91.'))}
+      ${legalClause('9', 'DA VISTORIA E CONSERVAÇÃO', `${legalText(vistoria ? esc(vistoria) : 'As partes realizarão vistoria de entrada e de saída do imóvel, com registro do estado de conservação e dos eventuais defeitos existentes.')}${legalText('O locatário não poderá modificar a forma interna ou externa do imóvel sem consentimento prévio e escrito do locador.')}`)}
+      ${legalClause('10', 'DA RESCISÃO E DA MULTA', legalText(`A rescisão antecipada pelo locatário sujeitá-lo-á ao pagamento de ${esc(multa)}, sem prejuízo dos aluguéis e encargos vencidos. A rescisão por descumprimento de obrigação legal ou contratual observará o art. 9º da Lei nº 8.245/91 e os arts. 474 e 475 do Código Civil.`))}
+      ${legalClause('11', 'DA DENÚNCIA E DA RENOVAÇÃO', legalText(comercial ? 'Nas locações não residenciais, aplicam-se as regras dos arts. 51 a 57 da Lei nº 8.245/91, inclusive o direito de renovação quando preenchidos os requisitos legais e observado o prazo para a ação renovatória.' : 'Nas locações residenciais, aplicam-se as regras dos arts. 46 a 50 da Lei nº 8.245/91, inclusive as hipóteses de denúncia e de retomada previstas em lei.'))}
+      ${legalClause('12', 'DAS DISPOSIÇÕES GERAIS', legalList([
+        'a tolerância de qualquer das partes não importará novação ou renúncia;',
+        'as comunicações poderão ser feitas por escrito, inclusive por meio eletrônico, desde que comprovada a ciência;',
+        'as partes admitem a assinatura eletrônica deste instrumento, nos termos do art. 10, §2º, da MP nº 2.200-2/2001;',
+        'o locatário declara ter recebido o imóvel em condições de uso, ressalvado o que constar da vistoria.'
+      ]))}
+      ${legalClause('13', 'DO FORO', legalText(`Fica eleito o foro da comarca de <strong>${esc(foro)}</strong>, preferencialmente o do lugar da situação do imóvel, nos termos do art. 58, II, da Lei nº 8.245/91, ressalvadas as regras de competência legal.`))}
+      ${legalText(`${esc(city)}, ${esc(date)}.`, 'doc-decl__city')}
+      ${legalSign2({ name: locador, doc: lDoc, role: 'LOCADOR(A)' }, { name: locatario, doc: tDoc, role: 'LOCATÁRIO(A)' })}
+      ${legalWitnesses()}
+      ${legalText('Documento gerado eletronicamente. As partes declaram ter lido e aceito as condições acima.', 'doc-legal__small')}
     </article>`;
   }
 
@@ -6704,114 +6823,239 @@
 
   function renderNda() {
     const p1 = val('ndaParte1') || val('name') || 'Parte 1';
+    const p1Doc = val('ndaParte1Doc');
+    const p1End = val('ndaParte1End');
     const p2 = val('ndaParte2') || 'Parte 2';
+    const p2Doc = val('ndaParte2Doc');
+    const p2End = val('ndaParte2End');
+    const bilateral = /bilateral|m[uú]tuo/i.test(val('ndaTipo'));
+    const objeto = val('ndaObjeto') || 'avaliação de proposta, parceria ou projeto entre as partes';
+    const finalidade = val('ndaFinalidade') || 'avaliar a viabilidade de negócio entre as partes';
+    const prazo = val('ndaPrazo') || '5 (cinco) anos';
+    const multa = val('ndaMulta');
+    const foro = val('ndaForo') || val('ndaCity') || 'São Paulo/SP';
+    const city = val('ndaCity') || 'São Paulo/SP';
+    const date = shortDate(val('ndaDate')) || shortDate(todayISO());
+    const obrigacoes = bilateral
+      ? ['não divulgar as informações confidenciais a terceiros;', 'utilizá-las exclusivamente para a finalidade deste acordo;', 'adotar o mesmo zelo que dispensa às suas próprias informações confidenciais;', 'restringir o acesso às pessoas que efetivamente precisem conhecê-las;', 'não copiar, reproduzir ou explorar comercialmente as informações sem autorização escrita;', 'comunicar imediatamente a outra parte qualquer uso ou divulgação não autorizada.']
+      : ['não divulgar as informações confidenciais a terceiros;', 'utilizá-las exclusivamente para a finalidade deste acordo;', 'adotar o mesmo zelo que dispensa às suas próprias informações confidenciais;', 'restringir o acesso às pessoas que efetivamente precisem conhecê-las;', 'não copiar, reproduzir ou explorar comercialmente as informações sem autorização escrita;', 'devolver ou destruir as informações ao término deste acordo.'];
+    const partiesClause = bilateral
+      ? `${legalParty('PARTE 1', p1, p1Doc, p1End, '')}${legalParty('PARTE 2', p2, p2Doc, p2End, '')}${legalText('As partes declaram que trocarão informações confidenciais e que as obrigações deste acordo são recíprocas.')}`
+      : `${legalParty('PARTE DIVULGADORA', p1, p1Doc, p1End, '')}${legalParty('PARTE RECEBEDORA', p2, p2Doc, p2End, '')}${legalText('A PARTE DIVULGADORA poderá revelar à PARTE RECEBEDORA informações confidenciais, exclusivamente para a finalidade deste acordo.')}`;
+
     return `<article class="doc-sheet doc-contract doc-legal">
-      <h1 class="doc-contract__title">ACORDO DE CONFIDENCIALIDADE E NÃO DIVULGAÇÃO</h1>
-      <h2>1. DAS PARTES</h2>
-      <p><strong>PARTE DIVULGADORA:</strong> ${esc(p1)}${val('ndaParte1Doc') ? ', CPF/CNPJ ' + esc(val('ndaParte1Doc')) : ''}.</p>
-      <p><strong>PARTE RECEBEDORA:</strong> ${esc(p2)}${val('ndaParte2Doc') ? ', CPF/CNPJ ' + esc(val('ndaParte2Doc')) : ''}.</p>
-      <h2>2. DO OBJETO</h2>
-      <p>${esc(val('ndaObjeto') || 'Avaliação de proposta, parceria ou projeto entre as partes.')}</p>
-      <h2>3. DAS OBRIGAÇÕES</h2>
-      <p>A parte recebedora obriga-se a manter sigilo das informações confidenciais, usá-las apenas para a finalidade deste acordo e não divulgá-las a terceiros sem autorização escrita.</p>
-      <h2>4. DO PRAZO</h2>
-      <p>O dever de confidencialidade vigora por ${esc(val('ndaPrazo') || '5 anos')}, contados da assinatura.</p>
-      <h2>5. DO FORO</h2>
-      <p>Fica eleito o foro da comarca de ${esc(val('ndaCity') || 'São Paulo/SP')} para dirimir eventuais dúvidas.</p>
-      ${legalEnding(val('ndaCity'), shortDate(val('ndaDate')))}
-      <div class="doc-contract__sign">
-        <div><span class="doc-decl__line"></span><strong>${esc(p1)}</strong><span>PARTE DIVULGADORA</span></div>
-        <div><span class="doc-decl__line"></span><strong>${esc(p2)}</strong><span>PARTE RECEBEDORA</span></div>
-      </div>
+      ${legalTitleBlock('ACORDO DE CONFIDENCIALIDADE E NÃO DIVULGAÇÃO', 'NDA — instrumento particular')}
+      ${legalText('Pelo presente instrumento particular, as partes abaixo qualificadas celebram acordo de confidencialidade, que se regerá pelos arts. 104, 186, 187, 421, 422 e 425 do Código Civil, pelos arts. 408 a 416 do Código Civil e, quando aplicável, pela Lei nº 9.279/1996 e pela Lei nº 13.709/2018 (LGPD).')}
+      ${legalClause('1', 'DAS PARTES', partiesClause)}
+      ${legalClause('2', 'DO CONTEXTO E DA FINALIDADE', legalText(`As partes pretendem ${esc(objeto)} e, para tanto, poderão trocar informações confidenciais com a finalidade exclusiva de ${esc(finalidade)}.`))}
+      ${legalClause('3', 'DAS INFORMAÇÕES CONFIDENCIAIS', `${legalText('Consideram-se confidenciais as informações técnicas, comerciais, financeiras, estratégicas, operacionais, contratuais, cadastrais e de clientes, inclusive as contidas em documentos, e-mails, mensagens, sistemas, reuniões, apresentações, códigos-fonte, métodos e know-how, desde que identificadas como confidenciais ou que, pela sua natureza, devam ser assim tratadas.')}${legalList(['informações de domínio público ou que se tornem públicas sem culpa da parte receptora;', 'informações que a parte receptora já detinha legitimamente antes da revelação, comprovadas por registro;', 'informações obtidas de terceiro sem dever de sigilo;', 'informações cuja divulgação seja exigida por lei, ordem judicial ou autoridade competente, mediante comunicação prévia à outra parte, quando possível.'])}`)}
+      ${legalClause('4', 'DAS OBRIGAÇÕES', `${legalText(bilateral ? 'As partes obrigam-se, reciprocamente, a:' : 'A PARTE RECEBEDORA obriga-se a:')}${legalList(obrigacoes)}`)}
+      ${legalClause('5', 'DO PRAZO', legalText(`O dever de confidencialidade vigorará por <strong>${esc(prazo)}</strong>, contados da assinatura deste acordo, e permanecerá após o término das tratativas ou do contrato principal, enquanto a informação conservar caráter sigiloso.`))}
+      ${legalClause('6', 'DA DEVOLUÇÃO OU DESTRUIÇÃO', legalText(bilateral ? 'Ao término das tratativas ou do contrato principal, ou quando solicitado por escrito, cada parte deverá devolver ou destruir as informações confidenciais recebidas, incluindo cópias e arquivos eletrônicos, confirmando a providência por escrito, ressalvadas as obrigações legais de retenção.' : 'Ao término das tratativas ou do contrato principal, ou quando solicitado por escrito, a PARTE RECEBEDORA deverá devolver ou destruir as informações confidenciais recebidas, incluindo cópias e arquivos eletrônicos, confirmando a providência por escrito, ressalvadas as obrigações legais de retenção.'))}
+      ${legalClause('7', 'DA CLÁUSULA PENAL', multa ? legalText(`A violação de qualquer obrigação deste acordo sujeitará a parte infratora ao pagamento de multa de <strong>${money(multa)}</strong>, sem prejuízo de perdas e danos, observados os arts. 408 a 416 do Código Civil. A multa poderá ser reduzida pelo juiz, nos termos do art. 413, se manifestamente excessiva.` ) : legalText('A violação de qualquer obrigação deste acordo obriga a parte infratora a reparar integralmente as perdas e danos comprovados, sem prejuízo das medidas judiciais cabíveis, nos termos dos arts. 186, 187 e 927 do Código Civil.'))}
+      ${legalClause('8', 'DA PROTEÇÃO DE DADOS', legalText('Quando as informações incluírem dados pessoais, as partes tratarão tais dados apenas para a finalidade deste acordo, em conformidade com a LGPD, adotando medidas de segurança e comunicando eventuais incidentes à outra parte e à autoridade competente, quando cabível. Este acordo não substitui as obrigações legais de cada parte como agente de tratamento.'))}
+      ${legalClause('9', 'DAS DISPOSIÇÕES GERAIS', legalList([
+        'este acordo não concede licença, cessão ou direito de propriedade intelectual sobre as informações;',
+        'a revelação de informações não cria obrigação de celebrar qualquer contrato entre as partes;',
+        'as partes admitem a assinatura eletrônica deste instrumento, nos termos do art. 10, §2º, da MP nº 2.200-2/2001;',
+        'a tolerância de qualquer das partes não importará novação ou renúncia.'
+      ]))}
+      ${legalClause('10', 'DO FORO', legalText(`Fica eleito o foro da comarca de <strong>${esc(foro)}</strong> para dirimir eventuais controvérsias, ressalvada a competência legal.`))}
+      ${legalText(`${esc(city)}, ${esc(date)}.`, 'doc-decl__city')}
+      ${legalSign2({ name: p1, doc: p1Doc, role: bilateral ? 'PARTE 1' : 'PARTE DIVULGADORA' }, { name: p2, doc: p2Doc, role: bilateral ? 'PARTE 2' : 'PARTE RECEBEDORA' })}
+      ${legalText('Documento gerado eletronicamente. As partes declaram ter lido e aceito as condições acima.', 'doc-legal__small')}
     </article>`;
   }
 
   function renderLoi() {
     const remetente = val('name') || 'Remetente';
+    const destinatario = val('loiDestinatario') || 'Destinatário';
+    const destDoc = val('loiDestinatarioDoc');
+    const objeto = val('loiObjeto') || 'estabelecer uma parceria comercial';
+    const condicoes = val('loiCondicoes');
+    const exclusividade = val('loiExclusividade') || 'sem';
+    const prazo = val('loiPrazo') || '30 (trinta) dias';
+    const foro = val('loiForo') || val('loiCity') || 'São Paulo/SP';
+    const city = val('loiCity') || 'São Paulo/SP';
+    const date = shortDate(val('loiDate')) || shortDate(todayISO());
     return `<article class="doc-sheet doc-decl doc-legal">
-      <p class="doc-decl__city">${esc(val('loiCity') || 'São Paulo/SP')}, ${esc(shortDate(val('loiDate')) || shortDate(todayISO()))}.</p>
-      <p class="doc-decl__body"><strong>Ao(À)</strong><br/>${esc(val('loiDestinatario') || 'Destinatário')}${val('loiDestinatarioDoc') ? '<br/>CPF/CNPJ ' + esc(val('loiDestinatarioDoc')) : ''}</p>
-      ${legalTitle('CARTA DE INTENÇÃO')}
-      <p class="doc-decl__body">Prezados,</p>
-      <p class="doc-decl__body">Manifestamos nosso interesse em ${esc(val('loiObjeto') || 'estabelecer uma parceria comercial')}.</p>
-      ${val('loiCondicoes') ? lines(val('loiCondicoes')).map((t) => `<p class="doc-decl__body">${esc(t)}</p>`).join('') : ''}
-      <p class="doc-decl__body">Esta carta é uma manifestação preliminar de intenção e não constitui obrigação definitiva entre as partes. Validade: ${esc(val('loiPrazo') || '30 dias')}.</p>
+      ${legalTitleBlock('CARTA DE INTENÇÃO (LOI)', 'Documento preliminar e não vinculante')}
+      ${legalText(`<strong>De:</strong> ${esc(remetente)}<br/><strong>Para:</strong> ${esc(destinatario)}${destDoc ? `, inscrito(a) no CPF/CNPJ sob nº ${esc(destDoc)}` : ''}`)}
+      ${legalText(`${esc(city)}, ${esc(date)}.`, 'doc-decl__city')}
+      ${legalText('A presente carta é regida pelos arts. 421, 422 e 427 a 429 do Código Civil, sem prejuízo das demais normas aplicáveis.')}
+      ${legalText('Prezados,')}
+      ${legalText(`Manifestamos nosso interesse em <strong>${esc(objeto)}</strong>, nos termos e condições preliminares abaixo.`)}
+      ${legalClause('1', 'DAS CONDIÇÕES PRELIMINARES', condicoes ? lines(condicoes).map((t) => legalText(esc(t))).join('') : legalText('As condições comerciais, técnicas e financeiras serão detalhadas nas negociações e, se aprovadas, formalizadas em contrato definitivo.'))}
+      ${legalClause('2', 'DA NATUREZA NÃO VINCULANTE', legalText('Esta carta é uma manifestação preliminar de intenção e não constitui proposta irrevogável nem obrigação definitiva entre as partes, salvo quanto às cláusulas de confidencialidade, exclusividade, boa-fé e ressarcimento de despesas, que prevalecerão pelo prazo indicado. A eventual celebração de contrato dependerá de aprovação das partes e da documentação aplicável.'))}
+      ${legalClause('3', 'DA EXCLUSIVIDADE', legalText(exclusividade === 'com' ? 'Durante o prazo de validade desta carta, as partes negociarão com exclusividade, comprometendo-se a não manter tratativas paralelas com terceiros sobre o mesmo objeto.' : 'Esta carta não confere exclusividade a nenhuma das partes, que permanecem livres para manter outras negociações.'))}
+      ${legalClause('4', 'DA VALIDADE', legalText(`Esta carta é válida por <strong>${esc(prazo)}</strong>, contados da data desta carta, salvo prorrogação escrita.`))}
+      ${legalClause('5', 'DAS DISPOSIÇÕES GERAIS', legalList([
+        'as despesas de cada parte com a negociação serão suportadas pela própria parte, salvo ajuste escrito em contrário;',
+        'as informações trocadas serão tratadas como confidenciais, nos termos dos arts. 421 e 422 do Código Civil;',
+        'as partes admitem a assinatura eletrônica deste documento, nos termos do art. 10, §2º, da MP nº 2.200-2/2001.'
+      ]))}
+      ${legalClause('6', 'DO FORO', legalText(`Fica eleito o foro da comarca de <strong>${esc(foro)}</strong> para dirimir eventuais controvérsias, ressalvada a competência legal.`))}
       ${legalSign(remetente, '', 'REMETENTE')}
+      ${legalText('Documento gerado eletronicamente. Esta carta não substitui a análise jurídica do caso concreto.', 'doc-legal__small')}
     </article>`;
   }
 
   function renderNotificacao() {
     const notificante = val('name') || 'Notificante';
+    const nDoc = val('notNotificanteDoc') || val('document');
+    const nEnd = val('notNotificanteEnd');
+    const dest = val('notDestinatario') || '—';
+    const dDoc = val('notDestinatarioDoc');
+    const dEnd = val('notDestinatarioEnd');
+    const contrato = val('notContrato');
+    const base = val('notBase') || 'mora';
+    const valor = val('notValor') ? money(val('notValor')) : '';
+    const fatos = val('notFatos');
+    const pedido = val('notPedido') || 'a regularização da situação';
+    const prazo = val('notPrazo') || '5 (cinco) dias úteis';
+    const anexos = val('notAnexos');
+    const city = val('notCity') || 'São Paulo/SP';
+    const date = shortDate(val('notDate')) || shortDate(todayISO());
+    const baseText = base === 'rescisao'
+      ? 'Nos termos dos arts. 474 e 475 do Código Civil, o descumprimento de obrigação essencial autoriza a parte lesada a pleitear a resolução do contrato ou exigir o seu cumprimento, com perdas e danos.'
+      : base === 'denuncia'
+      ? 'Nos termos do art. 473 do Código Civil, a resilição unilateral, nos casos em que a lei ou o contrato a permitem, opera mediante denúncia notificada à outra parte.'
+      : base === 'mora'
+      ? 'Nos termos do art. 397, parágrafo único, do Código Civil, não havendo termo certo, a mora se constitui mediante interpelação judicial ou extrajudicial.'
+      : 'A presente notificação tem por base o contrato e a legislação aplicável.';
+
     return `<article class="doc-sheet doc-decl doc-legal">
-      <p class="doc-decl__city">${esc(val('notCity') || 'São Paulo/SP')}, ${esc(shortDate(val('notDate')) || shortDate(todayISO()))}.</p>
-      <p class="doc-decl__body"><strong>NOTIFICADO(A):</strong> ${esc(val('notDestinatario') || '—')}${val('notDestinatarioDoc') ? ', CPF/CNPJ ' + esc(val('notDestinatarioDoc')) : ''}</p>
-      ${legalTitle('NOTIFICAÇÃO EXTRAJUDICIAL')}
-      <p class="doc-decl__body">O(A) notificante <strong>${esc(notificante)}</strong> vem, por meio desta, notificar o(a) destinatário(a) em razão de ${esc(val('notContrato') || 'descumprimento de obrigação contratual')}.</p>
-      ${val('notFatos') ? lines(val('notFatos')).map((t) => `<p class="doc-decl__body">${esc(t)}</p>`).join('') : ''}
-      <p class="doc-decl__body">Solicita-se que ${esc(val('notPedido') || 'a situação seja regularizada')} no prazo de ${esc(val('notPrazo') || '5 dias úteis')}, contados do recebimento desta.</p>
-      <p class="doc-decl__body">O não atendimento poderá ensejar as medidas cabíveis, inclusive judiciais.</p>
-      ${legalSign(notificante, '', 'NOTIFICANTE')}
+      ${legalTitleBlock('NOTIFICAÇÃO EXTRAJUDICIAL', 'Interpelação e comunicação formal')}
+      ${legalText(`${esc(city)}, ${esc(date)}.`, 'doc-decl__city')}
+      ${legalClause('1', 'DO NOTIFICANTE', legalParty('NOTIFICANTE', notificante, nDoc, nEnd, ''))}
+      ${legalClause('2', 'DO NOTIFICADO', legalParty('NOTIFICADO(A)', dest, dDoc, dEnd, ''))}
+      ${legalClause('3', 'DO VÍNCULO E DA OBRIGAÇÃO', legalText(contrato ? `A presente notificação refere-se ao contrato/obrigação: <strong>${esc(contrato)}</strong>.` : 'A presente notificação refere-se à relação jurídica existente entre as partes.'))}
+      ${legalClause('4', 'DOS FATOS', `${fatos ? lines(fatos).map((t) => legalText(esc(t))).join('') : legalText('Descreva os fatos, as datas e os valores envolvidos no formulário.')}${valor ? legalText(`O valor atualizado em aberto é de <strong>${esc(valor)}</strong>, sem prejuízo de correção e juros legais.`) : ''}`)}
+      ${legalClause('5', 'DO FUNDAMENTO LEGAL', `${legalText(baseText)}${legalText('A presente notificação observa, conforme o caso, os arts. 397, 473, 474 e 475 do Código Civil, sem prejuízo das demais normas aplicáveis.')}`)}
+      ${legalClause('6', 'DA PROVIDÊNCIA SOLICITADA', legalText(`Solicita-se que ${esc(pedido)} no prazo de <strong>${esc(prazo)}</strong>, contados do recebimento desta notificação.`))}
+      ${legalClause('7', 'DAS CONSEQUÊNCIAS', `${legalText('O não atendimento poderá ensejar a adoção das medidas judiciais e extrajudiciais cabíveis, inclusive cobrança, resolução contratual e perdas e danos, sem que esta notificação importe renúncia a qualquer direito.')}${legalText('A presente notificação não interrompe a prescrição, salvo se houver reconhecimento inequívoco da dívida pelo devedor, nos termos do art. 202, VI, do Código Civil.', 'doc-legal__small')}`)}
+      ${anexos ? legalClause('8', 'DOS ANEXOS', legalText(esc(anexos))) : ''}
+      ${legalText('Atenciosamente,', 'doc-legal__text')}
+      ${legalSign(notificante, nDoc, 'NOTIFICANTE')}
+      ${legalText('Documento gerado eletronicamente. Recomenda-se enviar com comprovante de recebimento (AR, e-mail ou meio eletrônico idôneo).', 'doc-legal__small')}
     </article>`;
   }
 
   function renderOficio() {
     const remetente = val('name') || 'Remetente';
+    const numero = val('ofNumero');
+    const destinatario = val('ofDestinatario') || '—';
+    const orgao = val('ofOrgao');
+    const cargo = val('ofCargo');
+    const assunto = val('ofAssunto') || '—';
+    const texto = val('ofTexto');
+    const anexos = val('ofAnexos');
+    const contato = val('ofContato') || 'WhatsApp +55 11 99542-5863';
+    const city = val('ofCity') || 'São Paulo/SP';
+    const date = shortDate(val('ofDate')) || shortDate(todayISO());
+    const titulo = numero ? `OFÍCIO Nº ${numero}` : 'OFÍCIO';
     return `<article class="doc-sheet doc-decl doc-legal">
-      <p class="doc-decl__body"><strong>OFÍCIO</strong></p>
-      <p class="doc-decl__city">${esc(val('ofCity') || 'São Paulo/SP')}, ${esc(shortDate(val('ofDate')) || shortDate(todayISO()))}.</p>
-      <p class="doc-decl__body"><strong>Ao(À):</strong> ${esc(val('ofDestinatario') || '—')}<br/><strong>Órgão/empresa:</strong> ${esc(val('ofOrgao') || '—')}</p>
-      <p class="doc-decl__body"><strong>Assunto:</strong> ${esc(val('ofAssunto') || '—')}</p>
-      <p class="doc-decl__body">Senhor(a),</p>
-      ${val('ofTexto') ? lines(val('ofTexto')).map((t) => `<p class="doc-decl__body">${esc(t)}</p>`).join('') : '<p class="doc-decl__body">Escreva o texto do ofício no formulário.</p>'}
-      ${val('ofAnexos') ? `<p class="doc-decl__body"><strong>Anexos:</strong> ${esc(val('ofAnexos'))}</p>` : ''}
-      <p class="doc-decl__body">Respeitosamente,</p>
+      ${legalTitleBlock(titulo, 'Correspondência oficial')}
+      ${legalText(`${esc(city)}, ${esc(date)}.`, 'doc-decl__city')}
+      ${legalText(`<strong>Ao(À):</strong> ${esc(destinatario)}${orgao ? `<br/><strong>Órgão/empresa:</strong> ${esc(orgao)}` : ''}${cargo ? `<br/><strong>Cargo:</strong> ${esc(cargo)}` : ''}`)}
+      ${legalText(`<strong>Assunto:</strong> ${esc(assunto)}`)}
+      ${legalText('Senhor(a),')}
+      ${texto ? lines(texto).map((t) => legalText(esc(t))).join('') : legalText('Escreva o texto do ofício no formulário.')}
+      ${anexos ? legalText(`<strong>Anexos:</strong> ${esc(anexos)}`) : ''}
+      ${legalText('Respeitosamente,', 'doc-legal__text')}
       ${legalSign(remetente, '', 'REMETENTE')}
+      ${legalText(`Contato: ${esc(contato)}`, 'doc-legal__small')}
     </article>`;
   }
 
   function renderCompraVenda() {
     const vendedor = val('compraVendedor') || 'Vendedor';
+    const vDoc = val('compraVendedorDoc');
+    const vEnd = val('compraVendedorEnd');
+    const vMail = val('compraVendedorEmail');
     const comprador = val('compraComprador') || val('name') || 'Comprador';
+    const cDoc = val('compraCompradorDoc');
+    const cEnd = val('compraCompradorEnd');
+    const tipo = val('compraTipo') || 'outro';
+    const bem = val('compraBem');
+    const veiculo = tipo === 'veiculo' || /ve[ií]culo|carro|moto|autom[oó]vel/i.test(String(bem || ''));
+    const veiculoDados = val('compraVeiculoDados');
+    const valor = val('compraValor') ? money(val('compraValor')) : '—';
+    const pagamento = val('compraPagamento') || 'a combinar entre as partes';
+    const entrega = val('compraEntrega') || 'na data e no local combinados entre as partes';
+    const onus = val('compraOnus');
+    const garantia = val('compraGarantia');
+    const foro = val('compraForo') || val('compraCity') || 'São Paulo/SP';
+    const city = val('compraCity') || 'São Paulo/SP';
+    const date = shortDate(val('compraDate')) || shortDate(todayISO());
+
     return `<article class="doc-sheet doc-contract doc-legal">
-      <h1 class="doc-contract__title">CONTRATO DE COMPRA E VENDA</h1>
-      <h2>1. DAS PARTES</h2>
-      <p><strong>VENDEDOR:</strong> ${esc(vendedor)}${val('compraVendedorDoc') ? ', CPF/CNPJ ' + esc(val('compraVendedorDoc')) : ''}.</p>
-      <p><strong>COMPRADOR:</strong> ${esc(comprador)}${val('compraCompradorDoc') ? ', CPF/CNPJ ' + esc(val('compraCompradorDoc')) : ''}.</p>
-      <h2>2. DO OBJETO</h2>
-      <p>${esc(val('compraBem') || 'Bem a ser descrito pelas partes.')}</p>
-      <h2>3. DO PREÇO E PAGAMENTO</h2>
-      <p>O valor total é de <strong>${docMoney(val('compraValor'))}</strong>, a ser pago da seguinte forma: ${esc(val('compraPagamento') || 'a combinar entre as partes')}.</p>
-      <h2>4. DAS DISPOSIÇÕES GERAIS</h2>
-      <p>As partes declaram que o bem é transferido livre de ônus, salvo os informados neste contrato. Fica eleito o foro da comarca de ${esc(val('compraCity') || 'São Paulo/SP')} para dirimir eventuais dúvidas.</p>
-      ${legalEnding(val('compraCity'), shortDate(val('compraDate')))}
-      <div class="doc-contract__sign">
-        <div><span class="doc-decl__line"></span><strong>${esc(vendedor)}</strong><span>VENDEDOR</span></div>
-        <div><span class="doc-decl__line"></span><strong>${esc(comprador)}</strong><span>COMPRADOR</span></div>
-      </div>
+      ${legalTitleBlock('CONTRATO DE COMPRA E VENDA', 'Instrumento particular de compra e venda')}
+      ${legalText('Pelo presente instrumento particular, as partes abaixo qualificadas celebram contrato de compra e venda, que se regerá pelos arts. 481 a 532 do Código Civil e, quando aplicável, pela Lei nº 8.078/1990 (CDC).')}
+      ${legalClause('1', 'DAS PARTES', `${legalParty('VENDEDOR(A)', vendedor, vDoc, vEnd, vMail)}${legalParty('COMPRADOR(A)', comprador, cDoc, cEnd, '')}`)}
+      ${legalClause('2', 'DO OBJETO', `${legalText(`O vendedor transfere ao comprador, e este adquire, o seguinte bem: <strong>${esc(bem || '—')}</strong>.`)}${veiculoDados ? legalText(`<strong>Dados do veículo:</strong> ${esc(veiculoDados)}`) : ''}`)}
+      ${legalClause('3', 'DO PREÇO E DA FORMA DE PAGAMENTO', legalText(`O preço total é de <strong>${esc(valor)}</strong>, a ser pago da seguinte forma: ${esc(pagamento)}.`))}
+      ${legalClause('4', 'DA ENTREGA E DA TRADIÇÃO', legalText(`A entrega do bem ocorrerá em <strong>${esc(entrega)}</strong>, momento em que se opera a tradição, nos termos do art. 1.267 do Código Civil. O vendedor entregará os documentos e acessórios de que dispuser.`))}
+      ${legalClause('5', 'DAS DECLARAÇÕES E DOS ÔNUS', `${legalText(`O vendedor declara que o bem está livre de ônus, gravames, penhoras, alienações fiduciárias e débitos, salvo o que constar expressamente deste contrato${onus ? `: ${esc(onus)}` : '.'}`)}${veiculo ? legalText('O vendedor declara, ainda, que o veículo não possui restrições judiciais ou administrativas ocultas e que informou ao comprador o histórico de multas, sinistros e débitos de que tinha conhecimento.') : ''}`)}
+      ${legalClause('6', 'DOS VÍCIOS E DA EVICÇÃO', `${legalText(garantia ? esc(garantia) : 'O comprador declara ter examinado o bem e o recebido no estado em que se encontra, ressalvados os vícios ocultos e os defeitos preexistentes que o vendedor conhecia ou deveria conhecer.')}${legalText('O vendedor responde pelos vícios redibitórios e pela evicção, nos termos dos arts. 441 a 446 e 447 a 457 do Código Civil, sem prejuízo das garantias legais e contratuais aplicáveis.')}`)}
+      ${veiculo ? legalClause('7', 'DA TRANSFERÊNCIA DO VEÍCULO', legalText('O comprador compromete-se a providenciar a transferência do veículo perante o órgão de trânsito no prazo de 30 (trinta) dias, nos termos do art. 123, §1º, do Código de Trânsito Brasileiro. Se o comprador não o fizer, o vendedor comunicará a venda no prazo de 60 (sessenta) dias, nos termos do art. 134 do CTB. As despesas de tradição e de registro observarão o art. 490 do Código Civil, salvo ajuste em contrário.')) : legalClause('7', 'DO REGISTRO', legalText('As despesas de tradição e de registro observarão o art. 490 do Código Civil, salvo ajuste em contrário. Tratando-se de imóvel de valor superior a 30 (trinta) salários mínimos, será lavrada escritura pública, nos termos do art. 108 do Código Civil.'))}
+      ${legalClause('8', 'DA RESCISÃO', legalText('O descumprimento de obrigação essencial autoriza a parte lesada a pleitear a resolução do contrato, nos termos dos arts. 474 e 475 do Código Civil, com restituição das prestações e perdas e danos, sem prejuízo da cláusula penal eventualmente ajustada.'))}
+      ${legalClause('9', 'DAS DISPOSIÇÕES GERAIS', legalList([
+        'a tolerância de qualquer das partes não importará novação ou renúncia;',
+        'as partes admitem a assinatura eletrônica deste instrumento, nos termos do art. 10, §2º, da MP nº 2.200-2/2001;',
+        'este contrato substitui os entendimentos anteriores sobre o mesmo objeto.'
+      ]))}
+      ${legalClause('10', 'DO FORO', legalText(`Fica eleito o foro da comarca de <strong>${esc(foro)}</strong> para dirimir eventuais controvérsias, ressalvada a competência legal do domicílio do consumidor, quando aplicável.`))}
+      ${legalText(`${esc(city)}, ${esc(date)}.`, 'doc-decl__city')}
+      ${legalSign2({ name: vendedor, doc: vDoc, role: 'VENDEDOR(A)' }, { name: comprador, doc: cDoc, role: 'COMPRADOR(A)' })}
+      ${legalWitnesses()}
+      ${legalText('Documento gerado eletronicamente. As partes declaram ter lido e aceito as condições acima.', 'doc-legal__small')}
     </article>`;
   }
 
   function renderRepresentacao() {
     const repda = val('repRepresentada') || 'Representada';
+    const rDoc = val('repRepresentadaDoc');
+    const rEnd = val('repRepresentadaEnd');
     const rep = val('repRepresentante') || val('name') || 'Representante';
+    const pDoc = val('repRepresentanteDoc');
+    const pEnd = val('repRepresentanteEnd');
+    const produtos = val('repProdutos');
+    const zona = val('repZona');
+    const exclusividade = val('repExclusividade') || 'sem';
+    const poderes = val('repPoderes') || 'agenciar propostas e representar a representada';
+    const comissao = val('repComissao');
+    const pagamento = val('repPagamento') || 'até o dia 15 do mês subsequente ao pagamento dos pedidos, nos termos do art. 32, §1º, da Lei nº 4.886/65';
+    const prazo = val('repPrazo') || '12 (doze) meses';
+    const indenizacao = val('repIndenizacao') || '1/12 (um doze avos) do total da retribuição auferida durante a representação, conforme art. 27, “j”, da Lei nº 4.886/65';
+    const aviso = val('repAviso') || '30 (trinta) dias ou 1/3 (um terço) das comissões auferidas nos três meses anteriores, nos termos do art. 34 da Lei nº 4.886/65';
+    const obrigacoes = val('repObrigacoes');
+    const foro = val('repForo') || val('repCity') || 'São Paulo/SP';
+    const city = val('repCity') || 'São Paulo/SP';
+    const date = shortDate(val('repDate')) || shortDate(todayISO());
+
     return `<article class="doc-sheet doc-contract doc-legal">
-      <h1 class="doc-contract__title">CONTRATO DE REPRESENTAÇÃO COMERCIAL</h1>
-      <h2>1. DAS PARTES</h2>
-      <p><strong>REPRESENTADA:</strong> ${esc(repda)}${val('repRepresentadaDoc') ? ', CNPJ ' + esc(val('repRepresentadaDoc')) : ''}.</p>
-      <p><strong>REPRESENTANTE:</strong> ${esc(rep)}${val('repRepresentanteDoc') ? ', CPF/CNPJ ' + esc(val('repRepresentanteDoc')) : ''}.</p>
-      <h2>2. DA ZONA E DOS PODERES</h2>
-      <p>O representante atuará na zona de ${esc(val('repZona') || '—')}, com poderes para ${esc(val('repPoderes') || 'agenciar propostas e representar a representada')}.</p>
-      <h2>3. DA COMISSÃO</h2>
-      <p>A remuneração do representante será de ${esc(val('repComissao') || '—')}, conforme os negócios efetivamente concluídos.</p>
-      <h2>4. DO PRAZO E RESCISÃO</h2>
-      <p>O contrato vigora por ${esc(val('repPrazo') || '12 meses')}, podendo ser rescindido por acordo ou pelas hipóteses previstas em lei.</p>
-      <h2>5. DO FORO</h2>
-      <p>Fica eleito o foro da comarca de ${esc(val('repCity') || 'São Paulo/SP')} para dirimir eventuais dúvidas.</p>
-      ${legalEnding(val('repCity'), shortDate(val('repDate')))}
-      <div class="doc-contract__sign">
-        <div><span class="doc-decl__line"></span><strong>${esc(repda)}</strong><span>REPRESENTADA</span></div>
-        <div><span class="doc-decl__line"></span><strong>${esc(rep)}</strong><span>REPRESENTANTE</span></div>
-      </div>
+      ${legalTitleBlock('CONTRATO DE REPRESENTAÇÃO COMERCIAL', 'Instrumento particular de representação comercial')}
+      ${legalText('Pelo presente instrumento particular, as partes abaixo qualificadas celebram contrato de representação comercial, que se regerá pela Lei nº 4.886/1965, com as alterações da Lei nº 8.420/1992, e, subsidiariamente, pelo Código Civil.')}
+      ${legalClause('1', 'DAS PARTES', `${legalParty('REPRESENTADA', repda, rDoc, rEnd, '')}${legalParty('REPRESENTANTE', rep, pDoc, pEnd, '')}`)}
+      ${legalClause('2', 'DO OBJETO E DOS PRODUTOS', legalText(`O representante atuará na comercialização dos seguintes produtos/serviços da representada: <strong>${esc(produtos || '—')}</strong>, observadas as condições e os requisitos gerais da representação.`))}
+      ${legalClause('3', 'DA ZONA E DA EXCLUSIVIDADE', `${legalText(`A representação será exercida na zona/território de <strong>${esc(zona || '—')}</strong>.`)}${legalText(exclusividade === 'com' ? 'A representação é concedida com exclusividade de zona, nos termos do art. 27, "e", e do art. 31 da Lei nº 4.886/65, fazendo jus o representante à comissão pelos negócios realizados na zona, ainda que diretamente pela representada ou por intermédio de terceiros.' : 'A representação é concedida sem exclusividade de zona, permanecendo a representada livre para negociar diretamente na área, nos termos do art. 27, "e", da Lei nº 4.886/65.')}`)}
+      ${legalClause('4', 'DOS PODERES E LIMITES', legalText(`O representante terá poderes para ${esc(poderes)}, vedado conceder abatimentos, descontos ou dilatações sem autorização expressa da representada, nos termos do art. 29 da Lei nº 4.886/65.`))}
+      ${legalClause('5', 'DA COMISSÃO E DO PAGAMENTO', `${legalText(`A remuneração do representante será de <strong>${esc(comissao || '—')}</strong>, calculada sobre os negócios efetivamente concluídos e pagos, nos termos do art. 32 da Lei nº 4.886/65.`)}${legalText(`O pagamento das comissões será efetuado ${esc(pagamento)}. As comissões pagas fora do prazo serão corrigidas monetariamente.`)}`)}
+      ${legalClause('6', 'DAS OBRIGAÇÕES E RESPONSABILIDADES', `${legalText(obrigacoes ? esc(obrigacoes) : 'O representante obriga-se a divulgar os produtos, visitar clientes, transmitir pedidos e prestar contas dos negócios, agindo com diligência e boa-fé. A representada obriga-se a fornecer informações, preços e condições comerciais, analisar os pedidos e pagar as comissões devidas.')}${legalText('O representante não poderá representar produtos concorrentes diretos da representada durante a vigência deste contrato, salvo autorização escrita.')}`)}
+      ${legalClause('7', 'DO PRAZO E DA RESCISÃO', `${legalText(`O contrato vigorará por <strong>${esc(prazo)}</strong>, contado da assinatura, podendo ser prorrogado por escrito.`)}${legalText(`A denúncia sem causa justificada observará o aviso prévio de <strong>${esc(aviso)}</strong>. Constituem justo motivo para rescisão as hipóteses do art. 35 e do art. 36 da Lei nº 4.886/65.`)}`)}
+      ${legalClause('8', 'DA INDENIZAÇÃO', legalText(`Em caso de rescisão pela representada fora das hipóteses de justo motivo, o representante fará jus à indenização de <strong>${esc(indenizacao)}</strong>, sem prejuízo das comissões pendentes e do aviso prévio, nos termos dos arts. 27, “j”, e 34 da Lei nº 4.886/65. Nos contratos a prazo certo, aplica-se, ainda, o critério do art. 27, §1º, da mesma lei.`))}
+      ${legalClause('9', 'DAS DISPOSIÇÕES GERAIS', legalList([
+        'a tolerância de qualquer das partes não importará novação ou renúncia;',
+        'as comunicações poderão ser feitas por escrito, inclusive por meio eletrônico, desde que comprovada a ciência;',
+        'as partes admitem a assinatura eletrônica deste instrumento, nos termos do art. 10, §2º, da MP nº 2.200-2/2001;',
+        'este contrato substitui os entendimentos anteriores sobre o mesmo objeto.'
+      ]))}
+      ${legalClause('10', 'DO FORO', legalText(`Fica eleito o foro da comarca de <strong>${esc(foro)}</strong> para dirimir eventuais controvérsias, ressalvada a competência legal.`))}
+      ${legalText(`${esc(city)}, ${esc(date)}.`, 'doc-decl__city')}
+      ${legalSign2({ name: repda, doc: rDoc, role: 'REPRESENTADA' }, { name: rep, doc: pDoc, role: 'REPRESENTANTE' })}
+      ${legalWitnesses()}
+      ${legalText('Documento gerado eletronicamente. As partes declaram ter lido e aceito as condições acima.', 'doc-legal__small')}
     </article>`;
   }
 
@@ -6879,6 +7123,22 @@ body { font-family: Inter, "Segoe UI", Arial, sans-serif; font-size: 11pt; line-
 .doc-contract__sign .doc-decl__line { width: 100%; margin-bottom: 2mm; }
 .doc-contract__sign strong { display: block; }
 .doc-contract__sign span:last-child { color: #4b5450; font-size: 8.5pt; letter-spacing: .06em; }
+.doc-legal { font-size: 10.4pt; }
+.doc-legal__head { text-align: center; margin-bottom: 5mm; }
+.doc-legal__sub { text-align: center; color: #4b5450; font-size: 9.4pt; margin-top: 2mm !important; }
+.doc-legal .doc-legal__text { text-align: justify; line-height: 1.55; margin: 0 0 2.2mm !important; }
+.doc-legal .doc-legal__clause { margin-top: 4.2mm; break-inside: avoid; }
+.doc-legal .doc-legal__clause h2 { margin-top: 0; margin-bottom: 1.6mm; }
+.doc-legal .doc-legal__list { margin: 1mm 0 2mm; padding-left: 5mm; }
+.doc-legal .doc-legal__list li { margin: 0.8mm 0; text-align: justify; line-height: 1.5; }
+.doc-legal .doc-legal__small { font-size: 8.4pt; color: #5b6663; margin-top: 3mm !important; }
+.doc-legal .doc-legal__sign2 { margin-top: 12mm; break-inside: avoid; }
+.doc-legal .doc-legal__witnesses { margin-top: 9mm; break-inside: avoid; }
+.doc-legal .doc-legal__witness-title { font-size: 8.4pt; letter-spacing: .08em; font-weight: 800; color: #4b5450; margin: 0 0 2mm !important; }
+.doc-legal .doc-legal__witness-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10mm; }
+.doc-legal .doc-legal__witness-grid .doc-decl__line { width: 100%; margin-bottom: 2mm; }
+.doc-legal .doc-legal__witness-grid span { display: block; font-size: 8.4pt; color: #4b5450; }
+.doc-legal .doc-decl__city { margin-top: 8mm !important; }
 .doc-modern__head { border-bottom: 3px solid #0f4a3f; padding-bottom: 8px; }
 .doc-modern__head h1 { font-size: 23pt; color: #0a3d35; }
 .doc-modern__contact { margin-top: 6px !important; color: #3c4541; font-size: 9.8pt; }
