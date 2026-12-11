@@ -7,7 +7,7 @@
   <meta name="robots" content="noindex, nofollow" />
   <meta name="theme-color" content="#0e4b45" />
   <link rel="icon" href="favicon.png?v=20261209q" type="image/png" sizes="64x64" />
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261209q" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261211a" />
 </head>
 <body class="admin-body">
   <a class="skip-link" href="#admin-main">Ir para o conteúdo principal</a>
@@ -853,6 +853,24 @@
                     <input type="color" id="docAccentCustom" value="#0b1b33" aria-label="Cor personalizada" />
                   </div>
                 </div>
+                <div class="docgen__row">
+                  <label class="field"><span>Fonte do currículo</span>
+                    <select id="docFontFamily">
+                      <option value="Inter">Inter (recomendada)</option>
+                      <option value="Arial">Arial</option>
+                      <option value="Georgia">Georgia</option>
+                      <option value="'Times New Roman', Times, serif">Times New Roman</option>
+                    </select>
+                  </label>
+                  <label class="field"><span>Tamanho do texto</span>
+                    <select id="docFontSize">
+                      <option value="9.5pt">9,5 pt (compacto)</option>
+                      <option value="10pt">10 pt</option>
+                      <option value="10.5pt" selected>10,5 pt (padrão)</option>
+                      <option value="11pt">11 pt</option>
+                    </select>
+                  </label>
+                </div>
                 <div class="field">
                   <span>Foto do currículo (opcional)</span>
                   <div class="docgen__photo">
@@ -976,26 +994,7 @@
                 </div>
                 <label class="field"><span>Sobre mim</span><textarea id="doc21About" rows="3" placeholder="Breve apresentação profissional."></textarea></label>
                 <label class="field"><span>QR code da página 2 (site, LinkedIn ou portfólio)</span><input type="url" id="doc21QrUrl" placeholder="https://seusite.com" autocomplete="off" /></label>
-                <p class="account-muted field__hint">O modelo Twenty One Seconds gera sempre 2 páginas A4: coluna esquerda navy independente, foto circular na página 1, barras de 0–6 na página 2 e QR dinâmico no topo direito da página 2.</p>
-                <div class="docgen__row">
-                  <label class="field"><span>Fonte do currículo</span>
-                    <select id="docFontFamily">
-                      <option value="Inter">Inter (recomendada)</option>
-                      <option value="Arial">Arial</option>
-                      <option value="Georgia">Georgia</option>
-                      <option value="'Times New Roman', Times, serif">Times New Roman</option>
-                    </select>
-                  </label>
-                  <label class="field"><span>Tamanho do texto</span>
-                    <select id="docFontSize">
-                      <option value="9.5pt">9,5 pt (compacto)</option>
-                      <option value="10pt">10 pt</option>
-                      <option value="10.5pt" selected>10,5 pt (padrão)</option>
-                      <option value="11pt">11 pt</option>
-                    </select>
-                  </label>
-                </div>
-
+                <p class="account-muted field__hint">O modelo Twenty One Seconds gera sempre 2 páginas A4: coluna lateral com fundo claro na cor de destaque, foto circular na página 1, barras de 0–6 na página 2 e QR dinâmico no topo direito da página 2. O papel permanece claro para impressão.</p>
                 <div class="docgen__repeat">
                   <div class="docgen__repeat-head"><span>Formação</span><button type="button" class="btn btn--ghost btn--xs" data-add-row="edu">Adicionar formação</button></div>
                   <div id="docEduRows" class="docgen__items-rows"></div>
@@ -2040,6 +2039,6 @@
   <script src="assets/js/services.js?v=20261209q"></script>
   <script src="assets/js/calculadora.js?v=20261209q"></script>
   <script src="assets/js/vendor/qrcode.js?v=20261209q"></script>
-  <script src="admin.js?v=20261209x"></script>
+  <script src="admin.js?v=20261211a"></script>
 </body>
 </html>

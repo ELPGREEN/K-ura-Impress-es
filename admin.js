@@ -5548,7 +5548,7 @@
     repZona: $('#docRepZona'), repPoderes: $('#docRepPoderes'), repComissao: $('#docRepComissao'), repPrazo: $('#docRepPrazo'), repCity: $('#docRepCity'), repDate: $('#docRepDate'),
   };
 
-  const COMMON = ['name', 'city', 'phone', 'email', 'linkedin', 'document'];
+  const COMMON = ['name', 'city', 'phone', 'email', 'linkedin', 'document', 'docFontFamily', 'docFontSize'];
   const NEW_DATE_IDS = ['procDate', 'vincDate', 'demDate', 'locDate', 'reqDate', 'ndaDate', 'loiDate', 'notDate', 'ofDate', 'repDate', 'compraDate'];
 
   const TEMPLATE_FIELDS = {
@@ -5558,7 +5558,7 @@
     cover: ['cvEmpresa', 'cvVaga', 'cvBody', 'cvCity', 'cvDate'],
     declaration: ['declType', 'declBody', 'declDoc', 'declCity', 'declDate', 'declYear', 'declPeriod'],
     contract: ['ctContratante', 'ctDoc', 'ctObjeto', 'ctValor', 'ctPrazo', 'ctCity', 'ctDate'],
-    twenty: ['t21Job', 't21Birth', 't21Address', 't21Site', 't21Linkedin', 't21Github', 't21Skype', 't21Stack', 't21Phone', 't21About', 't21Other', 't21QrUrl', 'docFontFamily', 'docFontSize'],
+    twenty: ['t21Job', 't21Birth', 't21Address', 't21Site', 't21Linkedin', 't21Github', 't21Skype', 't21Stack', 't21Phone', 't21About', 't21Other', 't21QrUrl'],
     receipt: ['protocol', 'serviceDesc', 'amount', 'pay', 'recCity', 'recDate'],
     procuracao: ['procOutorganteDoc', 'procOutorgado', 'procOutorgadoDoc', 'procPoderes', 'procFinalidade', 'procCity', 'procDate'],
     vinculo: ['vincEmpresa', 'vincCnpj', 'vincCpf', 'vincCargo', 'vincAdmissao', 'vincJornada', 'vincSalario', 'vincCity', 'vincDate'],
@@ -5921,6 +5921,8 @@
     COMMON.forEach((k) => setVal(k, ''));
     clearTemplateFields();
     setPhoto('');
+    setVal('docFontFamily', 'Inter');
+    setVal('docFontSize', '10.5pt');
     setAccent('#0b1b33');
   }
 
@@ -6042,7 +6044,7 @@
     }).join('');
 
     return `
-      <article class="doc-sheet doc-classic" style="${accentStyle()}">
+      <article class="doc-sheet doc-classic" style="${accentStyle()}${cvFontStyle()}">
         <header class="doc-head-row">
           <div class="doc-head-row__main">
             <h1>${esc(name)}</h1>
@@ -6074,7 +6076,7 @@
     }).join('');
 
     return `
-      <article class="doc-sheet doc-modern" style="${accentStyle()}">
+      <article class="doc-sheet doc-modern" style="${accentStyle()}${cvFontStyle()}">
         <header class="doc-modern__head doc-head-row">
           <div class="doc-head-row__main">
             <h1>${esc(name)}</h1>
@@ -6286,7 +6288,7 @@
     const hab = splitList(val('fjHabilidades'));
 
     return `
-      <article class="doc-sheet doc-fj" style="${accentStyle()}">
+      <article class="doc-sheet doc-fj" style="${accentStyle()}${cvFontStyle()}">
         <header class="doc-head-row">
           <div class="doc-head-row__main">
             <h1>${esc(name)}</h1>
@@ -7174,7 +7176,7 @@ body { font-family: Inter, "Segoe UI", Arial, sans-serif; font-size: 11pt; line-
         pageStyle.id = 'printPageStyle';
         document.head.appendChild(pageStyle);
       }
-      // Currículo de 2 páginas: margem zero para a coluna navy encostar na borda.
+      // Currículo de 2 páginas: margem zero para a coluna lateral encostar na borda.
       pageStyle.textContent = '@page { size: A4; margin: 0; }';
     }
     const oldTitle = document.title;
