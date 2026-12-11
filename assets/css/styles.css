@@ -5715,3 +5715,16 @@ body.is-auth-screen .portal-actions { margin-left: auto; }
   #printRoot .doc-21__side,
   #printRoot .doc-21__main { min-height: 297mm; }
 }
+
+/* =========================================================
+   Polimento responsivo: safe-area, tipografia e conteúdo
+========================================================= */
+/* Inset das notch/home-indicator em elementos fixos. */
+.fab { bottom: calc(22px + env(safe-area-inset-bottom)); }
+.cart-drawer { right: env(safe-area-inset-right); }
+/* Títulos equilibram o parágrafo quando há espaço. */
+h1, h2, h3, h4 { text-wrap: balance; }
+/* Quebras seguras para URLs/longos sem espaços. */
+body { overflow-wrap: break-word; }
+/* Ícones nunca devem estourar a tela. */
+svg { max-width: 100%; }
