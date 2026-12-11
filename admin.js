@@ -771,6 +771,7 @@
     if (isAudit && !auditLoaded) loadAudit();
     if (isTeam && !teamLoaded) loadUsers();
     if (isDocs && window.__kouraLoadClients) window.__kouraLoadClients();
+    if (isDocs && window.__kouraFitTwentySheets) window.__kouraFitTwentySheets();
     if (isDocs && window.__kouraFitDocZoom) window.__kouraFitDocZoom();
     if (isHelp && typeof window.__kouraApplyHelpFilters === 'function') window.__kouraApplyHelpFilters();
     const activeBtn = [btnOverview, btnFinance, btnOrders, btnContacts, btnCatalog, btnSuppliers, btnNews, btnDocs, btnAudit, btnTeam, btnHelp, btnPrices, btnLibrary, btnMercadopago, btnAffiliates]
@@ -5618,6 +5619,19 @@
   }
   function setStatus(msg) { if (statusEl) statusEl.textContent = msg || ''; }
   function accentStyle() { return '--cv-accent:' + accent + ';'; }
+  function hexToRgb(hex) {
+    const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || '').trim());
+    if (!m) return null;
+    const n = parseInt(m[1], 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+  function mixHex(hex, withHex, weight) {
+    const a = hexToRgb(hex); const b = hexToRgb(withHex);
+    if (!a || !b) return String(hex || '#0b1b33').replace('#', '').toUpperCase();
+    const w = Math.max(0, Math.min(1, Number(weight) || 0));
+    return a.map((v, i) => Math.round(v * w + b[i] * (1 - w)))
+      .map((v) => v.toString(16).padStart(2, '0')).join('').toUpperCase();
+  }
   function photoTag(cls, alt) {
     if (!photoData) return '';
     return `<img class="${cls}" src="${photoData}" alt="${esc(alt || 'Foto do currículo')}" />`;
@@ -6023,7 +6037,38 @@
       : renderReceipt();
     updateItemsTotal();
     preview.innerHTML = html;
+    if (t === 'twenty') fitTwentySheets();
   }
+
+  /* Mantém o currículo de 2 colunas dentro das 2 páginas A4: se a coluna
+     lateral da página 1 passar da altura, move os cartões marcados para a
+     página 2; se ainda faltar espaço, aplica o modo compacto. */
+  function fitTwentySheets() {
+    const sheets = preview.querySelectorAll('.doc-sheet.doc-21');
+    if (sheets.length < 2) return;
+    const side1 = sheets[0].querySelector('.doc-21__side');
+    const side2 = sheets[1].querySelector('.doc-21__side');
+    const footer2 = side2 ? side2.querySelector('.doc-21__footer') : null;
+    if (side1 && side2 && footer2 && side1.clientHeight > 0) {
+      const movable = $$('[data-cv-move]', side1);
+      const moved = [];
+      for (let i = movable.length - 1; i >= 0; i -= 1) {
+        if (side1.scrollHeight <= side1.clientHeight + 1) break;
+        moved.unshift(movable[i]);
+        movable[i].remove();
+      }
+      const anchor = side2.querySelector('.doc-21__card--anchor') || footer2;
+      moved.forEach((card) => side2.insertBefore(card, anchor));
+    }
+    [side1, side2].forEach((side) => {
+      if (side && side.clientHeight > 0 && side.scrollHeight > side.clientHeight + 1) side.classList.add('is-dense');
+    });
+    sheets.forEach((sheet) => {
+      const main = sheet.querySelector('.doc-21__main');
+      if (main && main.clientHeight > 0 && main.scrollHeight > main.clientHeight + 1) main.classList.add('is-dense');
+    });
+  }
+  window.__kouraFitTwentySheets = fitTwentySheets;
 
   function contactSpans() {
     return [val('city'), fmtPhone(val('phone')), val('email'), val('linkedin')]
@@ -6114,6 +6159,18 @@
   function cvDisplayUrl(value) {
     return String(value || '').replace(/^https?:\/\//i, '').replace(/\/$/, '');
   }
+  /* Número brasileiro -> wa.me. Aceita +55, DDD e máscara. Só considera que
+     o número já tem o país quando passa de 11 dígitos (evita confundir DDD 55). */
+  function cvWaNumber(value) {
+    const digits = String(value || '').replace(/\D/g, '');
+    if (digits.length < 10) return '';
+    if (digits.length >= 12 && digits.startsWith('55')) return digits;
+    return '55' + digits;
+  }
+  function cvWaLink(value) {
+    const number = cvWaNumber(value);
+    return number ? 'https://wa.me/' + number : '';
+  }
   const CV_ICONS = {
     phone: '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>',
     mail: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/>',
@@ -6139,14 +6196,15 @@
       ? `<a class="doc-21__contact" href="${esc(href)}"${external ? ' target="_blank" rel="noopener noreferrer"' : ''}>${inner}</a>`
       : `<div class="doc-21__contact">${inner}</div>`;
   }
-  function cvQr(url) {
+  function cvQr(url, label) {
     const target = cvUrl(url) || 'https://kouradigital.com';
     if (typeof qrcode !== 'function') return '';
     try {
       const qr = qrcode(0, 'M');
       qr.addData(target);
       qr.make();
-      return `<div class="doc-21__qr"><a href="${esc(target)}" target="_blank" rel="noopener noreferrer" aria-label="Abrir ${esc(cvDisplayUrl(target))}">${qr.createSvgTag({ cellSize: 3, margin: 0, scalable: true, alt: 'QR code para ' + target })}</a><span>${esc(cvDisplayUrl(target))}</span></div>`;
+      const caption = label || cvDisplayUrl(target);
+      return `<div class="doc-21__qr"><a href="${esc(target)}" target="_blank" rel="noopener noreferrer" aria-label="Abrir ${esc(caption)}" title="${esc(caption)}">${qr.createSvgTag({ cellSize: 3, margin: 1, scalable: true, alt: 'QR code para ' + target })}</a><span>${esc(caption)}</span></div>`;
     } catch { return ''; }
   }
   function cvHead(pt, alt) {
@@ -6161,7 +6219,7 @@
       <div class="doc-21__entry-body">
         ${title ? `<strong class="doc-21__entry-title">${esc(title)}</strong>` : ''}
         ${it.org ? `<span class="doc-21__org">${esc(it.org)}</span>` : ''}
-        ${it.focus ? `<p class="doc-21__focus"><strong>Focus:</strong> ${esc(it.focus)}</p>` : ''}
+        ${it.focus ? `<p class="doc-21__focus"><strong>Foco:</strong> ${esc(it.focus)}</p>` : ''}
         ${desc ? `<p class="doc-21__desc">${esc(desc)}</p>` : ''}
         ${it.text ? `<p class="doc-21__desc">${esc(it.text)}</p>` : ''}
       </div>
@@ -6194,8 +6252,7 @@
     const stack = val('t21Stack');
     const birth = val('t21Birth');
     const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('');
-    const phoneDigits = String(phone || '').replace(/\D/g, '');
-    const waPhone = phoneDigits.length >= 10 ? (phoneDigits.startsWith('55') ? phoneDigits : '55' + phoneDigits) : '';
+    const waLink = cvWaLink(phone);
 
     const edu = readRows('edu').filter((r) => r.title || r.org || r.desc || r.period);
     const exp = readRows('exp').filter((r) => r.title || r.org || r.desc || r.period || r.focus);
@@ -6208,12 +6265,21 @@
     const sides = readRows('side').filter((s) => s.title || s.text);
 
     const expPage1 = exp.slice(0, 3);
-    const expPage2 = exp.slice(2);
+    const expPage2 = exp.slice(3);
     const eduPage1 = edu.slice(0, 2);
     const eduPage2 = edu.slice(2);
 
+    const qrInput = val('t21QrUrl');
+    const qrInputIsPhone = Boolean(qrInput) && /^[+\d\s().-]+$/.test(qrInput) && Boolean(cvWaNumber(qrInput));
+    let qrTarget = '';
+    let qrLabel = '';
+    if (qrInput && qrInputIsPhone) { qrTarget = cvWaLink(qrInput); qrLabel = 'WhatsApp'; }
+    else if (qrInput) { qrTarget = cvUrl(qrInput); qrLabel = cvDisplayUrl(qrTarget); }
+    else if (waLink) { qrTarget = waLink; qrLabel = 'WhatsApp'; }
+    else { qrTarget = cvUrl(site) || cvUrl(linkedin) || 'https://kouradigital.com'; qrLabel = cvDisplayUrl(qrTarget); }
+
     const contacts = [
-      phone ? cvContact('phone', 'Telefone / WhatsApp', phone, waPhone ? 'https://wa.me/' + waPhone : '') : '',
+      phone ? cvContact('phone', 'Telefone / WhatsApp', phone, waLink) : '',
       mail ? cvContact('mail', 'E-mail', mail, 'mailto:' + mail) : '',
       birth ? cvContact('calendar', 'Nascimento', birth, '') : '',
       address ? cvContact('pin', 'Endereço', address, 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(address)) : '',
@@ -6224,7 +6290,7 @@
       stack ? cvContact('layers', 'Stack Overflow', stack, cvUrl(stack)) : '',
     ].filter(Boolean).join('');
 
-    const footer = (n) => `<div class="doc-21__footer"><span>${esc(name)} · Currículo</span><span>Page ${n} of 2</span></div>`;
+    const footer = (n) => `<div class="doc-21__footer"><span>${esc(name)} · Currículo</span><span>Página ${n} de 2</span></div>`;
     const photo = photoData
       ? `<div class="doc-21__photo"><img src="${photoData}" alt="Foto de ${esc(name)}" /></div>`
       : `<div class="doc-21__photo doc-21__photo--initials" aria-hidden="true">${esc(initials || 'K')}</div>`;
@@ -6236,7 +6302,7 @@
 
     const page2Main = `
       ${cert.length ? `<section class="doc-21__section">${cvHead('Certificações', 'Certifications')}${cert.map((it) => cvEntry(it, { titleFromDesc: true })).join('')}</section>` : ''}
-      ${projects.length ? `<section class="doc-21__section">${cvHead('Projetos', 'Progetti')}${projects.map((it) => cvEntry(it)).join('')}</section>` : ''}
+      ${projects.length ? `<section class="doc-21__section">${cvHead('Projetos', 'Projects')}${projects.map((it) => cvEntry(it)).join('')}</section>` : ''}
       ${expPage2.length ? `<section class="doc-21__section">${cvHead('Experiências', 'Experiences')}${expPage2.map((it) => cvEntry(it)).join('')}</section>` : ''}
       ${eduPage2.length ? `<section class="doc-21__section">${cvHead('Formação', 'Education')}${eduPage2.map((it) => cvEntry(it, { titleFromDesc: true })).join('')}</section>` : ''}
       ${awards.length ? `<section class="doc-21__section">${cvHead('Prêmios', 'Awards')}${awards.map((it) => cvEntry(it, { titleFromDesc: true })).join('')}</section>` : ''}
@@ -6244,11 +6310,10 @@
       ${!cert.length && !projects.length && !expPage2.length && !eduPage2.length && !awards.length && !other ? `<section class="doc-21__section">${cvHead('Certificações', 'Certifications')}<p class="doc-21__empty">Adicione certificações, projetos e experiências complementares para preencher a página 2.</p></section>` : ''}`;
 
     const page2Side = `
-      ${skills.length ? `<section class="doc-21__card">${cvHead('Habilidades', 'Skills')}${skills.map((s) => cvBars(s.name, s.level)).join('')}</section>` : ''}
-      ${langs.length ? `<section class="doc-21__card">${cvHead('Idiomas', 'Lingue')}${langs.map((s) => cvBars(s.name, s.level, s.note)).join('')}</section>` : ''}
-      ${avail.length ? `<section class="doc-21__card">${cvHead('Disponibilidade', 'Disponibilità')}${avail.map((a) => `<p class="doc-21__avail"><strong>${esc(a.title || '')}</strong>${a.text ? `<br/>${esc(a.text)}` : ''}</p>`).join('')}</section>` : ''}
+      ${avail.length ? `<section class="doc-21__card">${cvHead('Disponibilidade', 'Availability')}${avail.map((a) => `<p class="doc-21__avail"><strong>${esc(a.title || '')}</strong>${a.text ? `<br/>${esc(a.text)}` : ''}</p>`).join('')}</section>` : ''}
       ${sides.map((s) => `<section class="doc-21__card">${cvHead(s.title || 'Informação', 'Info')}<p class="doc-21__desc">${esc(s.text || '')}</p></section>`).join('')}
-      ${!skills.length && !langs.length && !avail.length && !sides.length ? `<section class="doc-21__card">${cvHead('Habilidades', 'Skills')}<p class="doc-21__empty">Inclua habilidades e idiomas com nível de 0 a 6 para exibir as barras nesta página.</p></section>` : ''}
+      ${contacts ? `<section class="doc-21__card doc-21__card--anchor"><h2>Contato</h2><div class="doc-21__contacts">${contacts}</div></section>` : ''}
+      ${!contacts && !avail.length && !sides.length ? `<section class="doc-21__card">${cvHead('Habilidades', 'Skills')}<p class="doc-21__empty">Inclua habilidades e idiomas com nível de 0 a 6 para exibir as barras nesta página.</p></section>` : ''}
       ${footer(2)}`;
 
     return `
@@ -6259,7 +6324,9 @@
           <h1>${esc(name)}</h1>
           ${job ? `<p class="doc-21__job">${esc(job)}</p>` : ''}
           ${about ? `<section class="doc-21__card"><h2>Sobre mim</h2><p class="doc-21__desc">${esc(about)}</p></section>` : ''}
-          ${contacts ? `<section class="doc-21__card"><h2>Contato</h2><div class="doc-21__contacts">${contacts}</div></section>` : ''}
+          ${skills.length ? `<section class="doc-21__card" data-cv-move>${cvHead('Habilidades', 'Skills')}${skills.map((s) => cvBars(s.name, s.level)).join('')}</section>` : ''}
+          ${langs.length ? `<section class="doc-21__card" data-cv-move>${cvHead('Idiomas', 'Languages')}${langs.map((s) => cvBars(s.name, s.level, s.note)).join('')}</section>` : ''}
+          ${contacts ? `<section class="doc-21__card doc-21__card--anchor"><h2>Contato</h2><div class="doc-21__contacts">${contacts}</div></section>` : ''}
           ${footer(1)}
         </aside>
         <main class="doc-21__main">${page1Main}</main>
@@ -6273,7 +6340,7 @@
               <h1>${esc(name)}</h1>
               ${job ? `<p class="doc-21__job">${esc(job)}</p>` : ''}
             </div>
-            ${cvQr(val('t21QrUrl') || site || linkedin || 'https://kouradigital.com')}
+            ${cvQr(qrTarget, qrLabel)}
           </div>
           ${page2Main}
         </main>
@@ -6929,25 +6996,27 @@ body { font-family: Inter, "Segoe UI", Arial, sans-serif; font-size: 11pt; line-
     const w = width || 3100;
     return `<w:tbl><w:tblPr><w:tblW w:w="${w}" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblBorders><w:top w:val="nil"/><w:left w:val="nil"/><w:bottom w:val="nil"/><w:right w:val="nil"/><w:insideH w:val="nil"/><w:insideV w:val="nil"/></w:tblBorders><w:tblCellMar><w:top w:w="90" w:type="dxa"/><w:left w:w="140" w:type="dxa"/><w:bottom w:w="90" w:type="dxa"/><w:right w:w="140" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid><w:gridCol w:w="${w}"/></w:tblGrid><w:tr><w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/><w:shd w:val="clear" w:color="auto" w:fill="FFFFFF"/></w:tcPr>${paragraphs}</w:tc></w:tr></w:tbl>`;
   }
-  function docxPage(leftXml, rightXml) {
-    return `<w:tbl><w:tblPr><w:tblW w:w="11906" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblBorders><w:top w:val="nil"/><w:left w:val="nil"/><w:bottom w:val="nil"/><w:right w:val="nil"/><w:insideH w:val="nil"/><w:insideV w:val="nil"/></w:tblBorders><w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="0" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:right w:w="0" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid><w:gridCol w:w="3931"/><w:gridCol w:w="7975"/></w:tblGrid><w:tr><w:trHeight w:val="16838" w:hRule="exact"/><w:tc><w:tcPr><w:tcW w:w="3931" w:type="dxa"/><w:shd w:val="clear" w:color="auto" w:fill="0F2544"/><w:tcMar><w:top w:w="480" w:type="dxa"/><w:left w:w="380" w:type="dxa"/><w:bottom w:w="300" w:type="dxa"/><w:right w:w="380" w:type="dxa"/></w:tcMar></w:tcPr>${leftXml}</w:tc><w:tc><w:tcPr><w:tcW w:w="7975" w:type="dxa"/><w:shd w:val="clear" w:color="auto" w:fill="FFFFFF"/><w:tcMar><w:top w:w="480" w:type="dxa"/><w:left w:w="520" w:type="dxa"/><w:bottom w:w="300" w:type="dxa"/><w:right w:w="520" w:type="dxa"/></w:tcMar></w:tcPr>${rightXml}</w:tc></w:tr></w:tbl>`;
+  function docxPage(leftXml, rightXml, sideFill) {
+    return `<w:tbl><w:tblPr><w:tblW w:w="11906" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblBorders><w:top w:val="nil"/><w:left w:val="nil"/><w:bottom w:val="nil"/><w:right w:val="nil"/><w:insideH w:val="nil"/><w:insideV w:val="nil"/></w:tblBorders><w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="0" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:right w:w="0" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid><w:gridCol w:w="3931"/><w:gridCol w:w="7975"/></w:tblGrid><w:tr><w:trHeight w:val="16838" w:hRule="exact"/><w:tc><w:tcPr><w:tcW w:w="3931" w:type="dxa"/><w:shd w:val="clear" w:color="auto" w:fill="${sideFill || 'F3F6F4'}"/><w:tcMar><w:top w:w="480" w:type="dxa"/><w:left w:w="380" w:type="dxa"/><w:bottom w:w="300" w:type="dxa"/><w:right w:w="380" w:type="dxa"/></w:tcMar></w:tcPr>${leftXml}</w:tc><w:tc><w:tcPr><w:tcW w:w="7975" w:type="dxa"/><w:shd w:val="clear" w:color="auto" w:fill="FFFFFF"/><w:tcMar><w:top w:w="480" w:type="dxa"/><w:left w:w="520" w:type="dxa"/><w:bottom w:w="300" w:type="dxa"/><w:right w:w="520" w:type="dxa"/></w:tcMar></w:tcPr>${rightXml}</w:tc></w:tr></w:tbl>`;
   }
   function docxEntry(it, opts) {
     const o = opts || {};
+    const ink = o.ink || '0F2544';
     const title = it.title || (o.titleFromDesc ? it.desc : '');
     const desc = it.title ? it.desc : (o.descFallback ? it.desc : '');
     let out = '';
     if (it.period) out += docxPara(it.period, { size: 16, color: '6B7788', before: 40, after: 0 });
-    if (title) out += docxPara(title, { bold: true, size: 20, color: '0F2544', before: 20, after: 0 });
+    if (title) out += docxPara(title, { bold: true, size: 20, color: ink, before: 20, after: 0 });
     if (it.org) out += docxPara(it.org, { size: 17, color: '44546A', after: 0 });
-    if (it.focus) out += docxPara('Focus: ' + it.focus, { bold: false, italic: true, size: 17, color: '0F2544', after: 0 });
+    if (it.focus) out += docxPara('Foco: ' + it.focus, { bold: false, italic: true, size: 17, color: ink, after: 0 });
     if (desc) out += docxPara(desc, { size: 17, color: '334155', after: 60 });
     if (it.text) out += docxPara(it.text, { size: 17, color: '334155', after: 60 });
     return out;
   }
   function docxSection(title, alt, rows, opts) {
     if (!rows.length) return '';
-    return docxPara(title + '  ·  ' + alt, { bold: true, size: 18, color: '0F2544', before: 150, after: 60, border: true, keepNext: true })
+    const ink = (opts && opts.ink) || '0F2544';
+    return docxPara(title + '  ·  ' + alt, { bold: true, size: 18, color: ink, before: 150, after: 60, border: true, keepNext: true })
       + rows.map((it) => docxEntry(it, opts)).join('');
   }
   function crc32(bytes) {
@@ -7047,12 +7116,16 @@ body { font-family: Inter, "Segoe UI", Arial, sans-serif; font-size: 11pt; line-
       : fontKey.indexOf('Times New Roman') !== -1 ? 'Times New Roman' : (fontKey || 'Arial');
     const sizeMatch = /^([0-9.]+)pt$/.exec(val('docFontSize'));
     docxTypeScale = sizeMatch ? Math.max(0.8, Math.min(1.25, Number(sizeMatch[1]) / 10.5)) : 1;
+    const accentSafe = /^#[0-9a-f]{6}$/i.test(accent) ? accent : '#0b1b33';
+    const docxSideFill = mixHex(accentSafe, '#ffffff', 0.09);
+    const docxInk = mixHex(accentSafe, '#0b1220', 0.6);
     const name = val('name') || 'Currículo';
     const job = val('t21Job');
     const about = val('t21About');
     const other = val('t21Other');
     const mail = val('email');
     const phone = val('t21Phone') || fmtPhone(val('phone'));
+    const waLink = cvWaLink(phone);
     const address = val('t21Address');
     const site = val('t21Site');
     const linkedin = val('t21Linkedin');
@@ -7070,10 +7143,14 @@ body { font-family: Inter, "Segoe UI", Arial, sans-serif; font-size: 11pt; line-
     const avail = readRows('avail').filter((a) => a.title || a.text);
     const sides = readRows('side').filter((s) => s.title || s.text);
     const expPage1 = exp.slice(0, 3);
-    const expPage2 = exp.slice(2);
+    const expPage2 = exp.slice(3);
     const eduPage1 = edu.slice(0, 2);
     const eduPage2 = edu.slice(2);
-    const qrTarget = cvUrl(val('t21QrUrl') || site || linkedin || 'https://kouradigital.com');
+    const qrInput = val('t21QrUrl');
+    const qrInputIsPhone = Boolean(qrInput) && /^[+\d\s().-]+$/.test(qrInput) && Boolean(cvWaNumber(qrInput));
+    let qrTarget = '';
+    if (qrInput) qrTarget = qrInputIsPhone ? cvWaLink(qrInput) : cvUrl(qrInput);
+    if (!qrTarget) qrTarget = waLink || cvUrl(site) || cvUrl(linkedin) || 'https://kouradigital.com';
     let qrData = '';
     if (typeof qrcode === 'function') {
       try {
@@ -7096,34 +7173,38 @@ body { font-family: Inter, "Segoe UI", Arial, sans-serif; font-size: 11pt; line-
       skype ? 'Skype: ' + skype : '',
       stack ? 'Stack Overflow: ' + stack : '',
     ].filter(Boolean);
-    const footer = (n) => docxPara(`${name} · Currículo          Page ${n} of 2`, { size: 14, color: '9AA8BC', before: 180, after: 0, align: 'center' });
-    const left1 = `${photo ? docxImage(photoData, 'rIdPhoto', 1020000, 1020000, 'center', 'ellipse') : ''}
-      ${docxPara(name, { bold: true, size: 36, color: 'FFFFFF', before: 100, after: 20 })}
-      ${job ? docxPara(job, { size: 19, color: 'D7E1F2', after: 80 }) : ''}
-      ${about ? docxCard(docxPara('SOBRE MIM', { bold: true, size: 15, color: '0F2544', after: 40 }) + docxPara(about, { size: 17, color: '1E293B' })) : ''}
-      ${contacts.length ? docxCard(docxPara('CONTATO', { bold: true, size: 15, color: '0F2544', after: 40 }) + contacts.map((c) => docxPara(c, { size: 15, color: '1E293B', after: 30 })).join('')) : ''}
-      ${footer(1)}`;
-    const right1 = `${docxSection('EXPERIÊNCIAS', 'Experiences', expPage1)}
-      ${docxSection('FORMAÇÃO', 'Education', eduPage1, { titleFromDesc: true })}`;
-    const left2 = `${skills.length ? docxCard(docxPara('HABILIDADES · SKILLS', { bold: true, size: 15, color: '0F2544', after: 40 }) + skills.map((s) => {
+    const footer = (n) => docxPara(`${name} · Currículo          Página ${n} de 2`, { size: 14, color: '9AA8BC', before: 180, after: 0, align: 'center' });
+    const skillsXml = skills.length ? docxCard(docxPara('HABILIDADES · SKILLS', { bold: true, size: 15, color: docxInk, after: 40 }) + skills.map((s) => {
       const lvl = Math.max(0, Math.min(6, Number(s.level) || 0));
       return docxPara(`${s.name}  ${'■'.repeat(Math.round(lvl))}${'□'.repeat(6 - Math.round(lvl))}`, { size: 16, color: '1E293B', after: 30 });
-    }).join('')) : ''}
-      ${langs.length ? docxCard(docxPara('IDIOMAS · LINGUE', { bold: true, size: 15, color: '0F2544', after: 40 }) + langs.map((s) => {
-        const lvl = Math.max(0, Math.min(6, Number(s.level) || 0));
-        return docxPara(`${s.name}${s.note ? ' · ' + s.note : ''}  ${'■'.repeat(Math.round(lvl))}${'□'.repeat(6 - Math.round(lvl))}`, { size: 16, color: '1E293B', after: 30 });
-      }).join('')) : ''}
-      ${avail.length ? docxCard(docxPara('DISPONIBILIDADE · DISPONIBILITÀ', { bold: true, size: 15, color: '0F2544', after: 40 }) + avail.map((a) => docxPara(`${a.title || ''}${a.text ? ' — ' + a.text : ''}`, { size: 16, color: '1E293B', after: 30 })).join('')) : ''}
-      ${sides.map((s) => docxCard(docxPara(String(s.title || 'INFORMAÇÃO').toUpperCase(), { bold: true, size: 15, color: '0F2544', after: 40 }) + docxPara(s.text || '', { size: 16, color: '1E293B' }))).join('')}
+    }).join('')) : '';
+    const langsXml = langs.length ? docxCard(docxPara('IDIOMAS · LANGUAGES', { bold: true, size: 15, color: docxInk, after: 40 }) + langs.map((s) => {
+      const lvl = Math.max(0, Math.min(6, Number(s.level) || 0));
+      return docxPara(`${s.name}${s.note ? ' · ' + s.note : ''}  ${'■'.repeat(Math.round(lvl))}${'□'.repeat(6 - Math.round(lvl))}`, { size: 16, color: '1E293B', after: 30 });
+    }).join('')) : '';
+    const contactXml = contacts.length ? docxCard(docxPara('CONTATO', { bold: true, size: 15, color: docxInk, after: 40 }) + contacts.map((c) => docxPara(c, { size: 15, color: '1E293B', after: 30 })).join('')) : '';
+    const left1 = `${photo ? docxImage(photoData, 'rIdPhoto', 1020000, 1020000, 'center', 'ellipse') : ''}
+      ${docxPara(name, { bold: true, size: 36, color: docxInk, before: 100, after: 20 })}
+      ${job ? docxPara(job, { size: 19, color: '475569', after: 80 }) : ''}
+      ${about ? docxCard(docxPara('SOBRE MIM', { bold: true, size: 15, color: docxInk, after: 40 }) + docxPara(about, { size: 17, color: '1E293B' })) : ''}
+      ${skillsXml}
+      ${langsXml}
+      ${contactXml}
+      ${footer(1)}`;
+    const right1 = `${docxSection('EXPERIÊNCIAS', 'Experiences', expPage1, { ink: docxInk })}
+      ${docxSection('FORMAÇÃO', 'Education', eduPage1, { titleFromDesc: true, ink: docxInk })}`;
+    const left2 = `${avail.length ? docxCard(docxPara('DISPONIBILIDADE · AVAILABILITY', { bold: true, size: 15, color: docxInk, after: 40 }) + avail.map((a) => docxPara(`${a.title || ''}${a.text ? ' — ' + a.text : ''}`, { size: 16, color: '1E293B', after: 30 })).join('')) : ''}
+      ${sides.map((s) => docxCard(docxPara(String(s.title || 'INFORMAÇÃO').toUpperCase(), { bold: true, size: 15, color: docxInk, after: 40 }) + docxPara(s.text || '', { size: 16, color: '1E293B' }))).join('')}
+      ${contactXml}
       ${footer(2)}`;
-    const right2 = `<w:tbl><w:tblPr><w:tblW w:w="6975" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblBorders><w:top w:val="nil"/><w:left w:val="nil"/><w:bottom w:val="nil"/><w:right w:val="nil"/><w:insideH w:val="nil"/><w:insideV w:val="nil"/></w:tblBorders><w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="0" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:right w:w="0" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid><w:gridCol w:w="5250"/><w:gridCol w:w="1725"/></w:tblGrid><w:tr><w:tc><w:tcPr><w:tcW w:w="5250" w:type="dxa"/></w:tcPr>${docxPara('CURRÍCULO · PÁGINA 2', { size: 15, color: '6B7788', after: 20 })}${docxPara(name, { bold: true, size: 30, color: '0F2544', after: 20 })}${job ? docxPara(job, { size: 18, color: '44546A' }) : ''}</w:tc><w:tc><w:tcPr><w:tcW w:w="1725" w:type="dxa"/></w:tcPr>${qrPic ? docxImage(qrData, 'rIdQr', 680000, 680000, 'right') : ''}</w:tc></w:tr></w:tbl>
-      ${docxSection('CERTIFICAÇÕES', 'Certifications', cert, { titleFromDesc: true })}
-      ${docxSection('PROJETOS', 'Progetti', projects)}
-      ${docxSection('EXPERIÊNCIAS', 'Experiences', expPage2)}
-      ${docxSection('FORMAÇÃO', 'Education', eduPage2, { titleFromDesc: true })}
-      ${docxSection('PRÊMIOS', 'Awards', awards, { titleFromDesc: true })}
-      ${other ? docxPara('OUTRAS INFORMAÇÕES · OTHER INFORMATION', { bold: true, size: 18, color: '0F2544', before: 150, after: 60, border: true, keepNext: true }) + docxPara(other, { size: 17, color: '334155' }) : ''}`;
-    const body = `${docxPage(left1, right1)}<w:p><w:r><w:br w:type="page"/></w:r></w:p>${docxPage(left2, right2)}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="0" w:right="0" w:bottom="0" w:left="0" w:header="0" w:footer="0" w:gutter="0"/><w:cols w:space="0"/><w:docGrid w:linePitch="360"/></w:sectPr>`;
+    const right2 = `<w:tbl><w:tblPr><w:tblW w:w="6975" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblBorders><w:top w:val="nil"/><w:left w:val="nil"/><w:bottom w:val="nil"/><w:right w:val="nil"/><w:insideH w:val="nil"/><w:insideV w:val="nil"/></w:tblBorders><w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="0" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:right w:w="0" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid><w:gridCol w:w="5250"/><w:gridCol w:w="1725"/></w:tblGrid><w:tr><w:tc><w:tcPr><w:tcW w:w="5250" w:type="dxa"/></w:tcPr>${docxPara('CURRÍCULO · PÁGINA 2', { size: 15, color: '6B7788', after: 20 })}${docxPara(name, { bold: true, size: 30, color: docxInk, after: 20 })}${job ? docxPara(job, { size: 18, color: '44546A' }) : ''}</w:tc><w:tc><w:tcPr><w:tcW w:w="1725" w:type="dxa"/></w:tcPr>${qrPic ? docxImage(qrData, 'rIdQr', 680000, 680000, 'right') : ''}</w:tc></w:tr></w:tbl>
+      ${docxSection('CERTIFICAÇÕES', 'Certifications', cert, { titleFromDesc: true, ink: docxInk })}
+      ${docxSection('PROJETOS', 'Projects', projects, { ink: docxInk })}
+      ${docxSection('EXPERIÊNCIAS', 'Experiences', expPage2, { ink: docxInk })}
+      ${docxSection('FORMAÇÃO', 'Education', eduPage2, { titleFromDesc: true, ink: docxInk })}
+      ${docxSection('PRÊMIOS', 'Awards', awards, { titleFromDesc: true, ink: docxInk })}
+      ${other ? docxPara('OUTRAS INFORMAÇÕES · OTHER INFORMATION', { bold: true, size: 18, color: docxInk, before: 150, after: 60, border: true, keepNext: true }) + docxPara(other, { size: 17, color: '334155' }) : ''}`;
+    const body = `${docxPage(left1, right1, docxSideFill)}<w:p><w:r><w:br w:type="page"/></w:r></w:p>${docxPage(left2, right2, docxSideFill)}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="0" w:right="0" w:bottom="0" w:left="0" w:header="0" w:footer="0" w:gutter="0"/><w:cols w:space="0"/><w:docGrid w:linePitch="360"/></w:sectPr>`;
     const documentXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><w:body>${body}</w:body></w:document>`;
     const stylesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
