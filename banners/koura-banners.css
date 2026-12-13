@@ -1186,3 +1186,14 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* =========================================================
+   Banners com imagem (novas imagens de baners)
+========================================================= */
+.kb-banner__img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 18px;
+  box-shadow: 0 24px 60px -30px rgba(10, 61, 53, 0.55);
+}

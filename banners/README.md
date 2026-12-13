@@ -1,6 +1,6 @@
 # Banners — Kōura Impressões
 
-Conjunto de 3 banners responsivos para as páginas da Kōura Impressões, com foco em atendimento pelo WhatsApp.
+Conjunto de 9 banners responsivos para as páginas da Kōura Impressões, com foco em atendimento pelo WhatsApp.
 
 ## Arquivos
 
