@@ -5994,7 +5994,9 @@ svg { max-width: 100%; }
 /* =========================================================
    Como funciona — acabamento profissional (escopo .how-page)
 ========================================================= */
-.how-page .page-hero {
+.how-page .page-hero,
+.about-page .page-hero,
+.cats-page .page-hero {
   background-image:
     linear-gradient(rgba(255, 255, 255, 0.055) 1px, transparent 1px),
     linear-gradient(90deg, rgba(255, 255, 255, 0.055) 1px, transparent 1px),
@@ -6125,6 +6127,25 @@ svg { max-width: 100%; }
   .how-page .step__arrow { display: none; }
   .how-faq { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* =========================================================
+   Sobre e Categorias — mesmo acabamento do Como funciona
+========================================================= */
+.about-page .about__img {
+  border: 1px solid var(--gold-line, rgba(229, 165, 66, 0.35));
+  box-shadow: var(--shadow);
+}
+.about-page .about__gallery img {
+  aspect-ratio: 4 / 3;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  border: 1px solid var(--line);
+}
+.about-page .about__badge { box-shadow: var(--shadow); }
+.cats-page .cat-grid { gap: 22px; }
+.cats-page .cat-card { box-shadow: var(--shadow-sm); }
+.cats-page .cat-card:hover { box-shadow: var(--shadow); }
 
 /* =========================================================
    Livraria — bloco do Banner 4 (Impressão de livros)

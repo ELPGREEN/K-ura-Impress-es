@@ -20,10 +20,10 @@ window.SITE_CONFIG = {
   // E-mail (deixe vazio para ocultar os links de e-mail)
   email: "",
 
-  address: "Atendimento exclusivo via WhatsApp",
+  address: "R. Rangel Pestana, 177 - Centro, Itatiba - SP, 13250-250",
   hours: "Seg a sex, 8:30 às 18h · Sáb, 9h às 13h",
   instagram: "https://www.instagram.com/kouraimpressoes",
-  mapsUrl: "",
+  mapsUrl: "https://www.google.com/maps/search/?api=1&query=R.+Rangel+Pestana,+177+-+Centro,+Itatiba+-+SP,+13250-250",
 
   // Assinatura curta exibida no rodapé
   footerNote: "Documentos, impressão e serviços digitais com atendimento humano",
