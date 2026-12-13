@@ -4198,6 +4198,12 @@
     try {
       applyNavCollapsed(localStorage.getItem('koura-admin-nav-collapsed') === '1', false);
     } catch { /* ignore */ }
+    const fitAdminTopbar = () => {
+      const tb = document.querySelector('.admin-topbar');
+      if (tb) document.documentElement.style.setProperty('--admin-topbar-h', tb.getBoundingClientRect().height + 'px');
+    };
+    fitAdminTopbar();
+    addEventListener('resize', fitAdminTopbar);
     if (navToggle) navToggle.addEventListener('click', () => {
       applyNavCollapsed(!(adminShell && adminShell.classList.contains('is-nav-collapsed')));
     });
