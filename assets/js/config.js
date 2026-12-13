@@ -21,7 +21,7 @@ window.SITE_CONFIG = {
   email: "",
 
   address: "Atendimento exclusivo via WhatsApp",
-  hours: "09:00 às 13:00 · atendimento exclusivo via WhatsApp",
+  hours: "Seg a sex, 8:30 às 18h · Sáb, 9h às 13h",
   instagram: "https://www.instagram.com/kouraimpressoes",
   mapsUrl: "",
 

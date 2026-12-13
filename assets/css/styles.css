@@ -5964,37 +5964,31 @@ svg { max-width: 100%; }
 }
 
 /* =========================================================
-   Hero de página com banner (Contato)
+   Hero do Contato — banner como fundo (faixa), sem imagem sobreposta
 ========================================================= */
-.page-hero__split {
-  display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
-  gap: clamp(24px, 4vw, 56px);
-  align-items: center;
+.page-hero--contact {
+  background-color: var(--emerald-900);
+  background-image:
+    linear-gradient(92deg, rgba(6, 45, 40, 0.94) 0%, rgba(8, 61, 54, 0.84) 48%, rgba(8, 61, 54, 0.42) 80%, rgba(8, 61, 54, 0.6) 100%),
+    image-set(
+      url("../img/banners/Koura-contact-faixa.webp") type("image/webp"),
+      url("../img/banners/Koura-contact-faixa.jpg") type("image/jpeg")
+    );
+  background-size: cover;
+  background-position: center 32%;
 }
-.page-hero__copy { min-width: 0; }
-.page-hero__media {
-  margin: 0;
-  width: 100%;
-  max-width: 520px;
-  justify-self: end;
-  border-radius: var(--media-radius);
-  overflow: hidden;
-  border: var(--media-border);
-  box-shadow: 0 34px 70px -38px rgba(0, 0, 0, 0.65);
-  background: rgba(255, 255, 255, 0.06);
-}
-.page-hero__media img {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 16 / 9;
-  object-fit: cover;
-  object-position: center;
-}
+.page-hero--contact h1 { text-shadow: 0 2px 18px rgba(4, 32, 28, 0.45); }
+.page-hero--contact .page-hero__desc { text-shadow: 0 1px 10px rgba(4, 32, 28, 0.5); }
 @media (max-width: 900px) {
-  .page-hero__split { grid-template-columns: minmax(0, 1fr); }
-  .page-hero__media { justify-self: start; max-width: 480px; }
+  .page-hero--contact {
+    background-image:
+      linear-gradient(180deg, rgba(6, 45, 40, 0.9) 0%, rgba(8, 61, 54, 0.78) 62%, rgba(8, 61, 54, 0.66) 100%),
+      image-set(
+        url("../img/banners/Koura-contact-faixa.webp") type("image/webp"),
+        url("../img/banners/Koura-contact-faixa.jpg") type("image/jpeg")
+      );
+    background-position: center 28%;
+  }
 }
 
 /* =========================================================

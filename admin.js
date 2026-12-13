@@ -1374,7 +1374,7 @@
     const hist = historyCount(phone);
 
     const itemsSummary = (order.items || []).map((i) => `${i.qty}x ${i.name}`).join(', ') || 'serviços solicitados';
-    const hours = 'Atendimento: 09:00 às 13:00 (exclusivo via WhatsApp).';
+    const hours = 'Atendimento: seg a sex, 8:30 às 18h; sáb, 9h às 13h (exclusivo via WhatsApp).';
     const msgData = `Olá${name ? ', ' + name : ''}! Recebemos seu pedido ${order.protocol} na Kōura Impressões.\n\nItens: ${itemsSummary}.\n\nPara dar andamento, envie por aqui os documentos/dados necessários. ${hours}`;
     const total = orderTotal(order);
     const svc = order.serviceValue != null ? `Serviço: ${fmtMoney(order.serviceValue)}` : '';
@@ -1998,7 +1998,7 @@
         </div>
         <ul class="admin-profile__list">
           ${list.map((c) => {
-            const msg = `Olá${c.name ? ', ' + c.name : ''}! Sobre seus pedidos na Kōura Impressões: saldo em aberto de ${fmtMoney(c.balance)}. ${pixKey ? 'Chave Pix: ' + pixKey + '. ' : ''}Pode enviar o comprovante por aqui. Atendimento 09:00 às 13:00.`;
+            const msg = `Olá${c.name ? ', ' + c.name : ''}! Sobre seus pedidos na Kōura Impressões: saldo em aberto de ${fmtMoney(c.balance)}. ${pixKey ? 'Chave Pix: ' + pixKey + '. ' : ''}Pode enviar o comprovante por aqui. Atendimento seg a sex, 8:30 às 18h; sáb, 9h às 13h.`;
             return `<li><span>${escapeHtml(c.name || 'Cliente')}<br/><small>${escapeHtml(formatPhoneBR(c.phone))} · Saldo ${fmtMoney(c.balance)}</small></span><a class="btn btn--whatsapp btn--xs" href="${waLink(c.phone, msg)}" target="_blank" rel="noopener">Cobrar</a></li>`;
           }).join('')}
         </ul>
@@ -2586,13 +2586,16 @@
   function updateHoursWarning() {
     const now = new Date();
     const minutes = now.getHours() * 60 + now.getMinutes();
-    const open = minutes >= 9 * 60 && minutes < 13 * 60;
+    const day = now.getDay(); // 0 dom · 6 sáb
+    const weekday = day >= 1 && day <= 5 && minutes >= 8 * 60 + 30 && minutes < 18 * 60;
+    const saturday = day === 6 && minutes >= 9 * 60 && minutes < 13 * 60;
+    const open = weekday || saturday;
     const warning = document.getElementById('hoursWarning');
     if (warning) warning.hidden = open;
     const chip = document.getElementById('adminHoursStatus');
     const label = document.getElementById('adminHoursLabel');
     if (chip) chip.classList.toggle('is-open', open);
-    if (label) label.textContent = (open ? 'Atendimento ativo' : 'Fora do horário') + ' · 09:00 às 13:00';
+    if (label) label.textContent = (open ? 'Atendimento ativo' : 'Fora do horário') + ' · seg a sex 8:30–18h · sáb 9–13h';
   }
 
   /* ---------------- Editar pedido ---------------- */

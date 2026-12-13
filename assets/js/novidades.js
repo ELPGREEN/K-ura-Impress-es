@@ -6,7 +6,7 @@
   const CFG = window.SITE_CONFIG || {};
   const WA = String(CFG.whatsapp || "5511995425863").replace(/\D/g, "");
   const WA_DISPLAY = CFG.whatsappDisplay || "+55 11 99542-5863";
-  const HOURS = "09:00 às 13:00";
+  const HOURS = "Seg a sex, 8:30 às 18h · Sáb, 9h às 13h";
 
   const TYPE = {
     promo: { label: "Promoção", title: "Promoções", desc: "Condições especiais por tempo limitado.", fallback: "assets/img/services/curriculo.webp" },
@@ -18,7 +18,7 @@
     banner: {
       badge: "Novidade",
       title: "Novidades, promoções e avisos da Kōura",
-      subtitle: "Condições especiais, novos serviços e recados importantes — tudo em um só lugar, com atendimento humano pelo WhatsApp das 09:00 às 13:00.",
+      subtitle: "Condições especiais, novos serviços e recados importantes — tudo em um só lugar, com atendimento humano pelo WhatsApp: seg a sex, 8:30 às 18h; sáb, 9h às 13h.",
       image: "assets/img/hero-woman.webp",
       ctaType: "whatsapp",
       ctaLabel: "Falar no WhatsApp",
@@ -198,9 +198,30 @@
     }
   }
 
+  function renderHomeNews(items) {
+    const grid = $("#homeNewsGrid");
+    if (!grid) return;
+    const list = Array.isArray(items) ? items : [];
+    const picked = [];
+    ["promo", "news", "ad"].forEach((type) => {
+      const item = list.find((i) => i.type === type);
+      if (item) picked.push(item);
+    });
+    const section = $("#novidades-destaque");
+    if (!picked.length) {
+      // Home: a faixa de destaques usa os itens padrão quando nada foi publicado.
+      FALLBACK.items.forEach((item) => {
+        if (!picked.some((p) => p.type === item.type)) picked.push(item);
+      });
+    }
+    if (section) section.hidden = false;
+    grid.innerHTML = picked.map(cardHtml).join("");
+  }
+
   async function init() {
     renderBanner(FALLBACK.banner);
     renderItems(FALLBACK.items);
+    renderHomeNews(FALLBACK.items);
     try {
       const res = await fetch("/api/news", { headers: { Accept: "application/json" }, credentials: "same-origin" });
       if (!res.ok) return;
@@ -208,6 +229,7 @@
       renderBanner(data.banner || FALLBACK.banner);
       // A página passa a refletir exatamente o que o admin publicou (inclusive zero itens).
       renderItems(Array.isArray(data.items) ? data.items : []);
+      renderHomeNews(Array.isArray(data.items) ? data.items : []);
     } catch (err) {
       // mantém o fallback estático
       console.warn("novidades: usando conteúdo padrão", err);
