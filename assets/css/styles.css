@@ -6457,6 +6457,75 @@ svg { max-width: 100%; }
 .legal-page .legal a { color: var(--emerald-700); font-weight: 600; }
 
 /* =========================================================
+   Serviços, Calculadora, Livraria e Categorias — acabamento tecnológico
+========================================================= */
+.page-servicos .section--soft,
+.page-calculadora .section--soft,
+.page-livraria-page .section--soft,
+.page-category .section--soft {
+  background-image:
+    linear-gradient(rgba(20, 83, 66, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(20, 83, 66, 0.045) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+.page-servicos .eyebrow::before,
+.page-calculadora .eyebrow::before,
+.page-livraria-page .eyebrow::before,
+.page-category .eyebrow::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex: none;
+  background: var(--emerald-500);
+  box-shadow: 0 0 0 3px rgba(83, 192, 168, 0.18);
+}
+/* Filete gradiente no hover dos cards principais */
+.page-servicos .service-card,
+.page-category .service-card,
+.page-livraria-page .book-card,
+.page-calculadora .account-card,
+.page-livraria-page .account-card { position: relative; }
+.page-servicos .service-card::before,
+.page-category .service-card::before,
+.page-livraria-page .book-card::before,
+.page-calculadora .account-card::before,
+.page-livraria-page .account-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 3;
+  background: linear-gradient(90deg, var(--emerald-600), var(--gold));
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.35s ease;
+  pointer-events: none;
+}
+.page-servicos .service-card:hover::before,
+.page-category .service-card:hover::before,
+.page-livraria-page .book-card:hover::before,
+.page-calculadora .account-card:hover::before,
+.page-livraria-page .account-card:hover::before { transform: scaleX(1); }
+.page-calculadora .account-card,
+.page-livraria-page .account-card { overflow: hidden; }
+/* Toolbar do catálogo: vidro fosco */
+.page-servicos .catalog-toolbar {
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-sm);
+}
+.page-calculadora .page-card { transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease; }
+.page-calculadora .page-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--emerald-300, #8fd8c3);
+  box-shadow: var(--shadow);
+}
+
+/* =========================================================
    Livraria — bloco do Banner 4 (Impressão de livros)
 ========================================================= */
 .livraria-banner img {
