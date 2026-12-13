@@ -6537,6 +6537,69 @@ svg { max-width: 100%; }
 .page-category .cat-hero__panel::before { display: none; }
 
 /* =========================================================
+   Ritmo tipográfico único + moldura padrão de mídia
+========================================================= */
+.section { padding: clamp(56px, 7vw, 84px) 0; }
+.section--tight { padding: clamp(44px, 5vw, 64px) 0; }
+.section-head h2 {
+  font-size: clamp(1.65rem, 3.2vw, 2.35rem);
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+}
+.about__img,
+.about-page .about__gallery img,
+.livraria-banner img {
+  border: var(--media-border);
+  border-radius: var(--media-radius);
+  box-shadow: var(--media-shadow);
+}
+.about-page .about__gallery img { transition: filter 0.4s ease; }
+.about-page .about__gallery img:hover { filter: saturate(1.08); }
+
+/* =========================================================
+   Home — contadores do hero + CTA fixo no mobile
+========================================================= */
+.hero__stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 36px;
+  margin: 26px 0 4px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+.hero__stat strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1.55rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--emerald-800);
+  font-variant-numeric: tabular-nums;
+}
+.hero__stat span { font-size: 0.78rem; font-weight: 600; color: var(--muted); }
+.mobile-cta { display: none; }
+@media (max-width: 720px) {
+  .mobile-cta {
+    display: flex;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 880;
+    gap: 10px;
+    padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px));
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-top: 1px solid var(--line);
+    box-shadow: 0 -10px 30px -18px rgba(10, 61, 53, 0.35);
+  }
+  .mobile-cta .btn { flex: 1 1 0; justify-content: center; }
+  body:has(.mobile-cta) { padding-bottom: 70px; }
+  body:has(.mobile-cta) .fab { display: none; }
+}
+
+/* =========================================================
    Livraria — bloco do Banner 4 (Impressão de livros)
 ========================================================= */
 .livraria-banner img {

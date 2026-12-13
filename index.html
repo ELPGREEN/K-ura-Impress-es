@@ -42,7 +42,7 @@
   <link rel="dns-prefetch" href="//api.whatsapp.com" />
   <link rel="preload" href="assets/fonts/Urbanist-Regular.ttf" as="font" type="font/ttf" crossorigin />
   <link rel="preload" href="assets/img/hero-woman.webp" as="image" fetchpriority="high" />
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261213s" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261213t" />
 </head>
 <body>
   <div class="scroll-progress" aria-hidden="true"></div>
@@ -166,6 +166,11 @@
           <div class="hero__actions">
             <a class="btn btn--whatsapp js-wa" href="#" target="_blank" rel="noopener"><span data-icon="whatsapp"></span> Falar no WhatsApp</a>
             <a class="btn btn--ghost" href="/servicos">Ver catálogo <span data-icon="arrow"></span></a>
+          </div>
+          <div class="hero__stats" aria-label="Números da Kōura Impressões">
+            <div class="hero__stat"><strong data-count="30" data-suffix="+">30+</strong><span>serviços no catálogo</span></div>
+            <div class="hero__stat"><strong data-count="6" data-suffix="">6</strong><span>categorias de atendimento</span></div>
+            <div class="hero__stat"><strong data-count="100" data-suffix="%">100%</strong><span>atendimento pelo WhatsApp</span></div>
           </div>
           <p class="hero__meta">
             <span data-icon="clock"></span> Seg a sex, 8:30 às 18h · Sáb, 9h às 13h
@@ -373,23 +378,29 @@
           <h2>Como funciona em 3 passos</h2>
           <p>Sem filas e sem complicação: você resolve tudo pelo WhatsApp.</p>
         </div>
-        <div class="steps" data-reveal>
+        <div class="steps how-steps" data-reveal>
           <article class="step">
-            <span class="step__num">01</span>
+            <span class="step__ghost" aria-hidden="true">01</span>
+            <span class="step__icon"><span data-icon="search"></span></span>
             <h3>Escolha o serviço</h3>
             <p>Veja o catálogo, confira o preço e adicione ao carrinho o que precisa.</p>
+            <p class="step__meta"><span data-icon="check"></span> Preço exibido no catálogo, antes de pedir</p>
             <span class="step__arrow"><span data-icon="arrow"></span></span>
           </article>
           <article class="step">
-            <span class="step__num">02</span>
+            <span class="step__ghost" aria-hidden="true">02</span>
+            <span class="step__icon"><span data-icon="whatsapp"></span></span>
             <h3>Envie os documentos</h3>
             <p>Finalize pelo WhatsApp e envie fotos ou PDFs dos documentos solicitados.</p>
+            <p class="step__meta"><span data-icon="check"></span> Fotos ou PDFs, direto na conversa</p>
             <span class="step__arrow"><span data-icon="arrow"></span></span>
           </article>
           <article class="step">
-            <span class="step__num">03</span>
+            <span class="step__ghost" aria-hidden="true">03</span>
+            <span class="step__icon"><span data-icon="check"></span></span>
             <h3>Receba e acompanhe</h3>
             <p>Confirmamos prazo e valor, executamos o serviço e avisamos quando estiver pronto.</p>
+            <p class="step__meta"><span data-icon="check"></span> Prazo e valor confirmados antes de começar</p>
           </article>
         </div>
         <p class="home-steps__link"><a class="btn btn--ghost" href="/como-funciona">Entenda o atendimento <span data-icon="arrow"></span></a></p>
@@ -502,6 +513,10 @@
   </footer>
 
   <!-- ================= WHATSAPP FLUTUANTE ================= -->
+  <nav class="mobile-cta" aria-label="Ações rápidas">
+    <a class="btn btn--whatsapp js-wa" href="#" target="_blank" rel="noopener" data-wa-message="Olá! Vim pelo site da Kōura Impressões e gostaria de atendimento."><span data-icon="whatsapp"></span> WhatsApp</a>
+    <a class="btn btn--primary" href="/servicos">Ver serviços</a>
+  </nav>
   <a class="fab js-wa" href="#" target="_blank" rel="noopener" aria-label="Falar no WhatsApp — abre em nova aba"><span data-icon="whatsapp"></span></a>
 
   <!-- ================= CARRINHO ================= -->
@@ -738,6 +753,34 @@
       if (!ticking) { ticking = true; requestAnimationFrame(up); }
     }, { passive: true });
     up();
+  })();
+  </script>
+  <script>
+  (function () {
+    var nums = document.querySelectorAll(".hero__stat strong[data-count]");
+    if (!nums.length) return;
+    var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    function fmt(el, v) { el.textContent = Math.round(v) + (el.dataset.suffix || ""); }
+    function run(el) {
+      var target = parseFloat(el.dataset.count || "0");
+      if (reduce || !target) { fmt(el, target); return; }
+      var t0 = null;
+      function tick(t) {
+        if (!t0) t0 = t;
+        var p = Math.min((t - t0) / 1100, 1);
+        fmt(el, target * (1 - Math.pow(1 - p, 3)));
+        if (p < 1) requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    }
+    if ("IntersectionObserver" in window) {
+      var io = new IntersectionObserver(function (es) {
+        es.forEach(function (e) { if (e.isIntersecting) { run(e.target); io.unobserve(e.target); } });
+      }, { threshold: 0.4 });
+      nums.forEach(function (el) { io.observe(el); });
+    } else {
+      nums.forEach(run);
+    }
   })();
   </script>
 </body>
