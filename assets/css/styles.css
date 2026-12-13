@@ -6812,6 +6812,91 @@ svg { max-width: 100%; }
 }
 
 /* =========================================================
+   Admin v2 — padrão SaaS profissional (login premium + CRM refinado)
+========================================================= */
+/* --- Login em tela cheia escura --- */
+.admin-body:has(#adminLoginPanel:not([hidden])) {
+  background:
+    radial-gradient(820px 460px at 82% 8%, rgba(229, 165, 66, 0.16), transparent 60%),
+    radial-gradient(760px 520px at 8% 96%, rgba(57, 163, 135, 0.22), transparent 55%),
+    linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(160deg, #06251f 0%, #0a3d35 58%, #07231d 100%);
+  background-size: auto, auto, 44px 44px, 44px 44px, auto;
+}
+.admin-body:has(#adminLoginPanel:not([hidden])) .admin-topbar {
+  background: rgba(6, 37, 31, 0.72);
+  border-bottom-color: rgba(255, 255, 255, 0.1);
+  box-shadow: none;
+}
+.admin-body:has(#adminLoginPanel:not([hidden])) .admin-brand { color: #fff; }
+.admin-body:has(#adminLoginPanel:not([hidden])) .admin-brand:hover { color: #fff; }
+.admin-body:has(#adminLoginPanel:not([hidden])) .admin-brand__tag { color: rgba(255, 255, 255, 0.62); }
+.admin-body:has(#adminLoginPanel:not([hidden])) .admin-topbar .btn--ghost { color: #e8f4ef; border-color: rgba(255, 255, 255, 0.35); }
+.admin-body:has(#adminLoginPanel:not([hidden])) .admin-topbar .btn--ghost:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
+.admin-body .admin-login {
+  min-height: calc(100dvh - var(--header-h, 74px));
+  place-items: center;
+  padding: 40px 20px 64px;
+}
+.admin-body .admin-login__card {
+  width: min(100%, 440px);
+  padding: 36px 34px 30px;
+  border-radius: 22px;
+  box-shadow: 0 40px 80px -32px rgba(0, 0, 0, 0.55);
+}
+.admin-body .admin-login__card h1 { font-size: 1.65rem; letter-spacing: -0.02em; color: var(--emerald-950); }
+
+/* --- CRM: largura de trabalho real --- */
+.admin-body .admin-crm {
+  width: 100%;
+  max-width: 1560px;
+  margin-inline: auto;
+  padding: 28px clamp(16px, 3vw, 40px) 72px;
+}
+.admin-body .admin-main { padding-top: 0; }
+.admin-body .admin-crm__head h1 { font-size: clamp(1.45rem, 2.4vw, 1.9rem); }
+
+/* --- Sidebar: grade sutil sobre o degradê --- */
+.admin-body .admin-sidebar {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(170deg, #06251f 0%, #0a3d35 55%, #0e4f43 100%);
+  background-size: 28px 28px, 28px 28px, auto;
+}
+.admin-body .admin-nav__item { min-height: 44px; border-radius: 12px; }
+
+/* --- Métricas com numerais em degradê --- */
+.admin-body .admin-stat strong,
+.admin-body .admin-kpi strong {
+  background: linear-gradient(120deg, var(--emerald-800) 10%, var(--emerald-600) 52%, #a97e28 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* --- Gráficos: barras em degradê esmeralda->dourado --- */
+.admin-body .bar-fill {
+  background: linear-gradient(180deg, var(--gold) 0%, var(--emerald-500) 38%, var(--emerald-800) 100%);
+  border-radius: 8px 8px 0 0;
+}
+.admin-body .bar-track { box-shadow: inset 0 1px 3px rgba(10, 61, 53, 0.08); }
+.admin-body .hbar i { background: linear-gradient(90deg, var(--emerald-600), var(--gold)); }
+.admin-body .hbar { box-shadow: inset 0 1px 2px rgba(10, 61, 53, 0.08); }
+
+/* --- Pedidos: protocolo tabular e seletor em pílula --- */
+.admin-body .order-card__protocol { letter-spacing: 0.01em; font-variant-numeric: tabular-nums; }
+.admin-body .admin-status-select { border-radius: 999px; padding-inline: 14px; font-weight: 600; }
+
+/* --- Diálogos --- */
+.admin-body dialog::backdrop {
+  background: rgba(4, 32, 28, 0.55);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+/* =========================================================
    Livraria — bloco do Banner 4 (Impressão de livros)
 ========================================================= */
 .livraria-banner img {
