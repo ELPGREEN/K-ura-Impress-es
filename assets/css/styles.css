@@ -6676,6 +6676,142 @@ svg { max-width: 100%; }
 }
 
 /* =========================================================
+   Admin — acabamento profissional/tecnológico (escopo .admin-body)
+========================================================= */
+.admin-body {
+  background-color: var(--soft);
+  background-image:
+    linear-gradient(rgba(20, 83, 66, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(20, 83, 66, 0.04) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+.admin-body ::-webkit-scrollbar { width: 10px; height: 10px; }
+.admin-body ::-webkit-scrollbar-thumb { background: #b9d5cb; border-radius: 999px; border: 2px solid var(--soft); }
+.admin-body ::-webkit-scrollbar-thumb:hover { background: var(--emerald-600); }
+.admin-body ::-webkit-scrollbar-track { background: transparent; }
+.admin-body :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+/* Topbar em vidro */
+.admin-body .admin-topbar {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(16px) saturate(1.4);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  border-bottom: 1px solid rgba(14, 75, 69, 0.12);
+  box-shadow: 0 10px 30px -22px rgba(10, 61, 53, 0.35);
+}
+.admin-body .admin-brand__name { letter-spacing: -0.02em; }
+
+/* Sidebar escura tecnológica */
+.admin-body .admin-sidebar {
+  background: linear-gradient(170deg, #06251f 0%, #0a3d35 55%, #0e4f43 100%);
+  border: 1px solid rgba(229, 165, 66, 0.28);
+  box-shadow: 0 28px 54px -28px rgba(4, 32, 28, 0.6);
+}
+.admin-body .admin-sidebar__head { border-bottom-color: rgba(255, 255, 255, 0.12); }
+.admin-body .admin-sidebar__eyebrow { color: #8fd8c3; }
+.admin-body .admin-sidebar__head strong { color: #fff; }
+.admin-body .admin-nav-toggle { color: #cfe8de; }
+.admin-body .admin-nav-toggle:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
+.admin-body .admin-nav__item { color: #cbe2d8; }
+.admin-body .admin-nav__item .icon { color: #7fd4bd; }
+.admin-body .admin-nav__item:hover { background: rgba(255, 255, 255, 0.07); color: #fff; }
+.admin-body .admin-nav__item.is-active {
+  background: linear-gradient(90deg, rgba(57, 163, 135, 0.38), rgba(229, 165, 66, 0.16));
+  color: #fff;
+  box-shadow: inset 3px 0 0 var(--gold), 0 12px 24px -14px rgba(0, 0, 0, 0.55);
+}
+.admin-body .admin-nav__item.is-active .icon { color: #ffd98d; }
+.admin-body .admin-nav__badge { background: rgba(255, 255, 255, 0.14); color: #e8f4ef; }
+.admin-body .admin-nav__item.is-active .admin-nav__badge { background: var(--gold); color: #241a08; }
+.admin-body .admin-sidebar__foot { border-top-color: rgba(255, 255, 255, 0.12); }
+.admin-body .admin-sidebar__foot span { color: #fff; }
+.admin-body .admin-sidebar__foot small { color: rgba(255, 255, 255, 0.62); }
+
+/* Cards e KPIs: sombra suave + filete tecnológico permanente */
+.admin-body .account-card,
+.admin-body .admin-chart-card,
+.admin-body .admin-stat,
+.admin-body .admin-kpi {
+  position: relative;
+  border: 1px solid rgba(14, 75, 69, 0.1);
+  border-radius: 18px;
+  box-shadow: 0 1px 2px rgba(10, 61, 53, 0.04), 0 18px 36px -26px rgba(10, 61, 53, 0.22);
+}
+.admin-body .account-card::before,
+.admin-body .admin-chart-card::before,
+.admin-body .admin-stat::before,
+.admin-body .admin-kpi::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 16px;
+  right: 16px;
+  height: 3px;
+  border-radius: 0 0 3px 3px;
+  background: linear-gradient(90deg, var(--emerald-600), var(--gold));
+  pointer-events: none;
+}
+.admin-body .admin-stat strong,
+.admin-body .admin-kpi strong { font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.admin-body .order-card {
+  border: 1px solid rgba(14, 75, 69, 0.1);
+  border-radius: 16px;
+  box-shadow: 0 1px 2px rgba(10, 61, 53, 0.04), 0 16px 32px -24px rgba(10, 61, 53, 0.2);
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.admin-body .order-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(57, 163, 135, 0.45);
+}
+
+/* Campos e botões primários */
+.admin-body .field input,
+.admin-body .field textarea,
+.admin-body .field select,
+.admin-body .admin-status-select,
+.admin-body input:not([type="checkbox"]):not([type="radio"]),
+.admin-body select,
+.admin-body textarea {
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+.admin-body .field input:focus,
+.admin-body .field textarea:focus,
+.admin-body .field select:focus,
+.admin-body .admin-status-select:focus,
+.admin-body input:not([type="checkbox"]):not([type="radio"]):focus,
+.admin-body select:focus,
+.admin-body textarea:focus {
+  border-color: var(--emerald-500);
+  box-shadow: 0 0 0 3px rgba(57, 163, 135, 0.16);
+  outline: none;
+}
+.admin-body .btn--primary {
+  background: linear-gradient(135deg, var(--emerald-700), var(--emerald-500));
+  box-shadow: 0 10px 22px -12px rgba(14, 83, 66, 0.55);
+}
+.admin-body .btn--primary:hover { filter: brightness(1.06); }
+
+/* Títulos e LED */
+.admin-body .admin-crm__head h1 { letter-spacing: -0.02em; }
+.admin-body .eyebrow::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex: none;
+  background: var(--emerald-500);
+  box-shadow: 0 0 0 3px rgba(83, 192, 168, 0.18);
+}
+
+/* Login premium */
+.admin-body .admin-login { padding-top: 56px; }
+.admin-body .admin-login__card {
+  border: 1px solid rgba(14, 75, 69, 0.1);
+  border-radius: 20px;
+  box-shadow: 0 30px 60px -30px rgba(10, 61, 53, 0.35);
+}
+
+/* =========================================================
    Livraria — bloco do Banner 4 (Impressão de livros)
 ========================================================= */
 .livraria-banner img {
