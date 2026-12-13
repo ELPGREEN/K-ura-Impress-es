@@ -7018,6 +7018,8 @@ svg { max-width: 100%; }
   color: var(--emerald-900);
 }
 .admin-body .docgen__paper {
+  overflow-x: hidden;
+  scrollbar-gutter: stable;
   background: linear-gradient(180deg, #e4ece9, #dde7e3);
   border: 1px solid rgba(14, 75, 69, 0.12);
   border-radius: 18px;

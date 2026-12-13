@@ -7752,15 +7752,16 @@ body { font-family: Inter, "Segoe UI", Arial, sans-serif; font-size: 11pt; line-
     const zoomLabel = $('#docZoomLabel');
     let docZoom = 1;
     let docZoomFit = false;
+    const fitZoomValue = () => Math.min(1, Math.max(240, preview.clientWidth - 52 - 15) / 794);
     const applyDocZoom = (value, fit = false) => {
-      docZoom = Math.max(0.4, Math.min(1.6, Number(value) || 1));
+      const maxZoom = Math.max(0.4, fitZoomValue());
+      docZoom = Math.max(0.4, Math.min(maxZoom, Number(value) || 1));
       docZoomFit = fit;
       preview.style.setProperty('--doc-zoom', String(docZoom));
       if (zoomLabel) zoomLabel.textContent = Math.round(docZoom * 100) + '%';
     };
     const fitDocZoom = () => {
-      const available = Math.max(240, preview.clientWidth - 52);
-      applyDocZoom(Math.min(1, available / 794), true);
+      applyDocZoom(fitZoomValue(), true);
     };
     $$('[data-doc-zoom]').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -7771,7 +7772,7 @@ body { font-family: Inter, "Segoe UI", Arial, sans-serif; font-size: 11pt; line-
         else applyDocZoom(Number(action));
       });
     });
-    window.addEventListener('resize', () => { if (docZoomFit) fitDocZoom(); });
+    window.addEventListener('resize', () => { if (docZoomFit) fitDocZoom(); else applyDocZoom(docZoom); });
     // A prévia sempre começa ajustada à coluna: a folha A4 (210mm) nunca
     // estoura para fora do painel. Os botões de zoom continuam valendo.
     window.__kouraFitDocZoom = () => { if (docZoomFit) fitDocZoom(); };
