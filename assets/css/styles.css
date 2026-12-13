@@ -494,23 +494,6 @@ button { cursor: pointer; }
 }
 .hero__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 30px; }
 
-.hero__trust {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px 22px;
-    padding-top: 22px;
-    border-top: 1px solid var(--line);
-}
-.hero__trust li {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 0.86rem;
-    font-weight: 600;
-    color: var(--emerald-800);
-}
-.hero__trust .icon { width: 18px; height: 18px; color: var(--emerald-500); }
-
 .hero__media { position: relative; }
 .hero__panel {
     position: relative;
@@ -542,34 +525,6 @@ button { cursor: pointer; }
     border-radius: 18px;
     box-shadow: 0 18px 34px -22px rgba(6, 45, 42, 0.35);
 }
-
-.float-card {
-    position: absolute;
-    display: flex;
-    align-items: center;
-    gap: 11px;
-    padding: 12px 15px;
-    background: rgba(255, 255, 255, 0.97);
-    border-radius: 14px;
-    box-shadow: 0 18px 40px -20px rgba(0, 0, 0, 0.45);
-    font-size: 0.8rem;
-    font-weight: 600;
-    color: var(--emerald-800);
-    z-index: 3;
-    line-height: 1.25;
-}
-.float-card small { display: block; font-weight: 500; color: var(--muted); font-size: 0.72rem; }
-.float-card__icon {
-    width: 38px; height: 38px;
-    border-radius: 11px;
-    display: grid; place-items: center;
-    background: rgba(229, 165, 66, 0.1);
-    border: 1px solid rgba(229, 165, 66, 0.3);
-    color: var(--gold);
-}
-.float-card__icon .icon { width: 20px; height: 20px; }
-.float-card--tl { top: 26px; left: 22px; }
-.float-card--br { bottom: 26px; right: 20px; }
 
 /* ---------- Seções ---------- */
 .section { padding: 84px 0; }
@@ -1544,9 +1499,6 @@ dialog.service-dialog::backdrop {
 .hero__lead { font-size: 1rem; }
 .hero__actions .btn { flex: 1 1 auto; }
 .hero__panel { min-height: 340px; border-radius: 22px; }
-.float-card--tl { top: 14px; left: 12px; padding: 9px 11px; font-size: 0.72rem; }
-.float-card--br { bottom: 14px; right: 12px; }
-.float-card__icon { width: 32px; height: 32px; }
 
 .cat-grid { grid-template-columns: 1fr; }
 .service-grid { grid-template-columns: 1fr; }
@@ -6041,8 +5993,10 @@ svg { max-width: 100%; }
 ========================================================= */
 .livraria-banner img {
   display: block;
-  width: 100%;
-  max-width: 960px;
+  width: auto;
+  max-width: min(100%, 960px);
+  max-height: min(520px, 58svh);
+  height: auto;
   margin: 0 auto;
   border-radius: 18px;
   box-shadow: var(--shadow);
@@ -6052,11 +6006,12 @@ svg { max-width: 100%; }
 .cat-hero__panel-img--banner {
   position: static;
   width: 100%;
+  max-width: 340px;
   height: auto;
   object-fit: contain;
   border-radius: 16px;
   box-shadow: var(--shadow);
-  margin: 14px 0;
+  margin: 14px auto;
 }
 }
 
