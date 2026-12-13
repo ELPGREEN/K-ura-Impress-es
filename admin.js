@@ -759,6 +759,10 @@
     [btnOverview, btnFinance, btnOrders, btnDocs, btnContacts, btnCatalog, btnSuppliers, btnNews, btnAudit, btnTeam, btnHelp, btnPrices, btnLibrary, btnMercadopago, btnAffiliates].forEach((btn) => {
       if (btn) btn.tabIndex = btn.classList.contains('is-active') ? 0 : -1;
     });
+    const activeNavBtn = document.querySelector('#adminNav .admin-nav__item.is-active');
+    if (activeNavBtn && window.matchMedia('(max-width: 1100px)').matches) {
+      activeNavBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    }
     if (isOverview) renderDashboard();
     if (isFinance) { renderFinance(); renderExpenses(); }
     if (isContacts) { if (!clientsLoaded) loadClients(); else { renderContacts(); renderDashboard(); } }
@@ -837,7 +841,7 @@
 
   async function loadAudit() {
     const list = $('#auditList');
-    if (list) list.innerHTML = '<p class="account-muted">Carregando eventos…</p>';
+    if (list) list.innerHTML = '<div class="admin-skeleton" aria-hidden="true"><div class="admin-skeleton__row"></div><div class="admin-skeleton__row"></div><div class="admin-skeleton__row"></div></div>';
     try {
       const params = new URLSearchParams({ limit: '300' });
       const q = ($('#auditSearch') && $('#auditSearch').value || '').trim();
@@ -910,7 +914,7 @@
 
   async function loadUsers() {
     const wrap = $('#teamList');
-    if (wrap) wrap.innerHTML = '<p class="account-muted">Carregando equipe…</p>';
+    if (wrap) wrap.innerHTML = '<div class="admin-skeleton" aria-hidden="true"><div class="admin-skeleton__row"></div><div class="admin-skeleton__row"></div><div class="admin-skeleton__row"></div></div>';
     try {
       const data = await api('/api/users', { method: 'GET' });
       teamUsers = data.users || [];
@@ -1014,7 +1018,7 @@
   }
 
   async function loadOrders() {
-    ordersList.innerHTML = '<p class="account-muted">Carregando pedidos…</p>';
+    ordersList.innerHTML = '<div class="admin-skeleton" aria-hidden="true"><div class="admin-skeleton__row"></div><div class="admin-skeleton__row"></div><div class="admin-skeleton__row"></div></div>';
     try {
       const data = await api('/api/orders?scope=admin', { method: 'GET' });
       allOrders = data.orders || [];
@@ -1688,7 +1692,7 @@
 
   async function loadExpenses() {
     const list = document.getElementById('expensesList');
-    if (list) list.innerHTML = '<p class="account-muted">Carregando gastos…</p>';
+    if (list) list.innerHTML = '<div class="admin-skeleton" aria-hidden="true"><div class="admin-skeleton__row"></div><div class="admin-skeleton__row"></div><div class="admin-skeleton__row"></div></div>';
     try {
       const data = await api('/api/expenses', { method: 'GET' });
       expenses = Array.isArray(data.expenses) ? data.expenses : [];
@@ -3705,7 +3709,7 @@
 
   async function loadNewsAdmin(includeBanner = true) {
     const wrap = document.getElementById('newsList');
-    if (wrap) wrap.innerHTML = '<p class="account-muted">Carregando novidades…</p>';
+    if (wrap) wrap.innerHTML = '<div class="admin-skeleton" aria-hidden="true"><div class="admin-skeleton__row"></div><div class="admin-skeleton__row"></div><div class="admin-skeleton__row"></div></div>';
     try {
       const data = await api('/api/news');
       newsData = { banner: data.banner || null, items: data.items || [] };

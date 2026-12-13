@@ -6648,6 +6648,34 @@ svg { max-width: 100%; }
 }
 
 /* =========================================================
+   Admin — skeletons de carregamento + nav mobile
+========================================================= */
+.admin-skeleton { display: grid; gap: 10px; padding: 6px 0; }
+.admin-skeleton__row {
+  height: 64px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: linear-gradient(100deg, #edf2f0 30%, #f8fbfa 50%, #edf2f0 70%);
+  background-size: 200% 100%;
+  animation: adminShimmer 1.3s ease-in-out infinite;
+}
+@keyframes adminShimmer { to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .admin-skeleton__row { animation: none; }
+}
+@media (max-width: 1100px) {
+  .admin-sidebar {
+    position: relative;
+    z-index: 30;
+    box-shadow: 0 16px 30px -20px rgba(10, 61, 53, 0.35);
+  }
+  .admin-nav {
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
+  }
+}
+
+/* =========================================================
    Livraria — bloco do Banner 4 (Impressão de livros)
 ========================================================= */
 .livraria-banner img {
