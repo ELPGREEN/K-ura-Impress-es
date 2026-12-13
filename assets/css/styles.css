@@ -6525,6 +6525,17 @@ svg { max-width: 100%; }
   box-shadow: var(--shadow);
 }
 
+/* Categorias — painel do hero limpo: só ícone + contagem, sem foto sobreposta */
+.page-category .cat-hero__panel {
+  min-height: 0;
+  padding: 30px 28px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.04));
+  border: 1px solid rgba(229, 165, 66, 0.38);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.page-category .cat-hero__panel::before { display: none; }
+
 /* =========================================================
    Livraria — bloco do Banner 4 (Impressão de livros)
 ========================================================= */
