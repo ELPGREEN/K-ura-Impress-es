@@ -7761,7 +7761,8 @@ body { font-family: Inter, "Segoe UI", Arial, sans-serif; font-size: 11pt; line-
     };
     const applyDocZoom = (value, fit = false) => {
       const maxZoom = Math.max(0.4, fitZoomValue());
-      docZoom = Math.max(0.4, Math.min(maxZoom, Number(value) || 1));
+      const floorZoom = fit ? 0.2 : 0.4;
+      docZoom = Math.max(floorZoom, Math.min(maxZoom, Number(value) || 1));
       docZoomFit = fit;
       preview.dataset.mode = fit ? 'fit' : 'zoom';
       preview.style.setProperty('--doc-zoom', String(docZoom));

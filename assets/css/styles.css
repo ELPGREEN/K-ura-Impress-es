@@ -3213,17 +3213,6 @@ body.is-expanding { overflow: hidden; }
   .docgen__form { position: static; }
   .docgen__paper { max-height: none; }
 }
-/* Em telas largas o gerador usa a margem do container: a folha A4 (210mm)
-   cabe na prévia sem cortar as laterais. */
-@media (min-width: 1280px) {
-  #tabDocs .docgen { margin-right: -60px; }
-}
-@media (min-width: 1366px) {
-  #tabDocs .docgen { margin-right: -100px; }
-}
-@media (min-width: 1500px) {
-  #tabDocs .docgen { margin-right: -160px; }
-}
 @media (max-width: 560px) {
   .docgen__row { grid-template-columns: 1fr; }
   .docgen__paper { padding: 10px; }
@@ -6948,6 +6937,7 @@ svg { max-width: 100%; }
 .admin-body .admin-content {
   height: 100%;
   min-height: 0;
+  overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-gutter: stable;
