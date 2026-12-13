@@ -7028,7 +7028,7 @@ svg { max-width: 100%; }
 }
 
 /* Pré-visualização A4: modo "Ajustar" = folha inteira fixa, sem rolagem */
-.admin-body .docgen__paper[data-mode="fit"] { overflow: hidden; }
+.admin-body .docgen__paper[data-mode="fit"] { overflow-y: auto; }
 .admin-body .docgen__preview-head { row-gap: 8px; }
 @media (max-width: 640px) {
   .admin-body .docgen__zoom .btn { padding: 4px 7px; font-size: 0.72rem; }
