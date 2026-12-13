@@ -71,16 +71,18 @@
 
     // Hero claro (home): rede em tons de verde sobre branco, sem brilho aditivo.
     var light = hero.classList.contains("hero--home");
+    // Hero com foto (Contato/Novidades/Indicações): rede clara discreta sobre a foto.
+    var photo = hero.classList.contains("page-hero--contact") || hero.classList.contains("news-hero");
 
     // Pontos quadrados = pixels digitais
     var pointsMat = new THREE.PointsMaterial({
-      color: light ? 0x1e6b5a : 0x8fd8c3,
+      color: light ? 0x1e6b5a : (photo ? 0xcff5e4 : 0x8fd8c3),
       size: small ? 0.11 : 0.09,
       sizeAttenuation: true,
       transparent: true,
-      opacity: light ? 0.4 : 0.55,
+      opacity: light ? 0.4 : (photo ? 0.5 : 0.55),
       depthWrite: false,
-      blending: light ? THREE.NormalBlending : THREE.AdditiveBlending
+      blending: (light || photo) ? THREE.NormalBlending : THREE.AdditiveBlending
     });
     var points = new THREE.Points(pointsGeo, pointsMat);
 
@@ -91,11 +93,11 @@
     linesGeo.setAttribute("position", new THREE.BufferAttribute(linePositions, 3));
     linesGeo.setDrawRange(0, 0);
     var linesMat = new THREE.LineBasicMaterial({
-      color: light ? 0x2b8a72 : 0x3fae90,
+      color: light ? 0x2b8a72 : (photo ? 0x9fe8cf : 0x3fae90),
       transparent: true,
-      opacity: light ? 0.12 : 0.16,
+      opacity: light ? 0.12 : (photo ? 0.12 : 0.16),
       depthWrite: false,
-      blending: light ? THREE.NormalBlending : THREE.AdditiveBlending
+      blending: (light || photo) ? THREE.NormalBlending : THREE.AdditiveBlending
     });
     var lines = new THREE.LineSegments(linesGeo, linesMat);
 
@@ -210,10 +212,9 @@
   }
 
   function init() {
-    var heroes = document.querySelectorAll(".hero--home, .page-hero, .cat-hero");
+    var heroes = document.querySelectorAll(".hero--home, .page-hero, .cat-hero, .news-hero");
     var started = 0;
     heroes.forEach(function (hero) {
-      if (hero.classList.contains("page-hero--contact")) return;
       if (hero.querySelector(".gl-fx")) return;
       if (started >= 2) return;
       try {

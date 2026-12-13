@@ -6366,6 +6366,97 @@ svg { max-width: 100%; }
 }
 
 /* =========================================================
+   Contato, Novidades, Indicações, Conta, Privacidade e Termos
+   Acabamento tecnológico sem alterar nenhuma imagem
+========================================================= */
+/* Véu mais leve sobre os heros com foto (a rede aparece sobre a imagem) */
+.news-hero .gl-fx::after,
+.page-hero--contact .gl-fx::after {
+  background:
+    linear-gradient(90deg, rgba(8, 61, 54, 0.45) 0%, rgba(8, 61, 54, 0.16) 48%, transparent 72%),
+    linear-gradient(180deg, transparent 55%, rgba(8, 61, 54, 0.3) 100%);
+}
+/* Grade digital fina nas faixas claras destas páginas */
+.page-conta .section--soft,
+.page-contato .section--soft,
+.page-news .news-list,
+.page-affiliates .news-list {
+  background-image:
+    linear-gradient(rgba(20, 83, 66, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(20, 83, 66, 0.045) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+/* LED nos rótulos destas páginas */
+.page-conta .eyebrow::before,
+.page-contato .eyebrow::before,
+.page-news .eyebrow::before,
+.page-affiliates .eyebrow::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex: none;
+  background: var(--emerald-500);
+  box-shadow: 0 0 0 3px rgba(83, 192, 168, 0.18);
+}
+/* Conta: cards com filete tecnológico no topo */
+.page-conta .account-card {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+.page-conta .account-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--emerald-600), var(--gold));
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.35s ease;
+  pointer-events: none;
+}
+.page-conta .account-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(57, 163, 135, 0.45);
+  box-shadow: 0 22px 40px -22px rgba(20, 83, 66, 0.3);
+}
+.page-conta .account-card:hover::before { transform: scaleX(1); }
+/* Privacidade e Termos: documento em card sobre grade digital */
+.legal-page {
+  background-color: var(--soft);
+  background-image:
+    linear-gradient(rgba(20, 83, 66, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(20, 83, 66, 0.045) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+.legal-page .legal {
+  max-width: 820px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: var(--shadow-sm);
+  padding: clamp(24px, 4vw, 44px);
+}
+.legal-page .legal h1 {
+  margin: 0 0 10px;
+  font-size: clamp(1.7rem, 3.4vw, 2.3rem);
+  color: var(--emerald-950);
+  letter-spacing: -0.02em;
+}
+.legal-page .legal h2 {
+  margin: 30px 0 10px;
+  padding-left: 12px;
+  border-left: 3px solid var(--gold);
+  font-size: 1.12rem;
+  color: var(--emerald-900);
+}
+.legal-page .legal p { margin: 0 0 14px; line-height: 1.75; color: var(--ink-2); font-size: 0.95rem; }
+.legal-page .legal a { color: var(--emerald-700); font-weight: 600; }
+
+/* =========================================================
    Livraria — bloco do Banner 4 (Impressão de livros)
 ========================================================= */
 .livraria-banner img {
