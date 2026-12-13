@@ -70,7 +70,7 @@
     pointsGeo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
 
     // Hero claro (home): rede em tons de verde sobre branco, sem brilho aditivo.
-    var light = hero.classList.contains("hero--home");
+    var light = hero.classList.contains("hero--home") || hero.classList.contains("page-hero--how");
     // Hero com foto (Contato/Novidades/Indicações): rede clara discreta sobre a foto.
     var photo = hero.classList.contains("page-hero--contact") || hero.classList.contains("news-hero");
 

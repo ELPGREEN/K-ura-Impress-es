@@ -6600,6 +6600,54 @@ svg { max-width: 100%; }
 }
 
 /* =========================================================
+   Como funciona — hero claro tecnológico (mesmo padrão da home)
+========================================================= */
+.how-page .page-hero--how {
+  color: var(--ink);
+  background-image:
+    linear-gradient(rgba(20, 83, 66, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(20, 83, 66, 0.05) 1px, transparent 1px),
+    radial-gradient(900px 480px at 88% 8%, rgba(83, 192, 168, 0.14) 0%, transparent 62%),
+    radial-gradient(720px 440px at 0% 100%, rgba(229, 165, 66, 0.1) 0%, transparent 60%),
+    linear-gradient(180deg, #ffffff 0%, #f7faf9 72%, #ffffff 100%);
+  background-size: 44px 44px, 44px 44px, auto, auto, auto;
+}
+.how-page .page-hero--how h1 { color: var(--emerald-950); text-shadow: none; }
+.how-page .page-hero--how .page-hero__desc { color: var(--muted); text-shadow: none; }
+.how-page .page-hero--how .eyebrow { color: var(--emerald-700); }
+.how-page .page-hero--how .eyebrow .icon { color: #a97e28; }
+.how-page .page-hero--how .breadcrumb { color: var(--muted-2); }
+.how-page .page-hero--how .breadcrumb a { color: var(--emerald-700); }
+.how-page .page-hero--how .breadcrumb [aria-current="page"] { color: var(--ink); }
+.how-page .page-hero--how .btn--ghost-light {
+  border-color: var(--line-strong);
+  color: var(--emerald-800);
+  background: #fff;
+}
+.how-page .page-hero--how .btn--ghost-light:hover { border-color: var(--emerald-500); background: var(--soft); color: var(--emerald-900); }
+.page-hero--how .gl-fx { opacity: 0.85; }
+.page-hero--how .gl-fx::after {
+  background:
+    linear-gradient(90deg, rgba(255, 255, 255, 0.8) 0%, rgba(255, 255, 255, 0.4) 45%, transparent 72%),
+    linear-gradient(180deg, transparent 55%, rgba(255, 255, 255, 0.55) 100%);
+}
+.how-page .section--soft {
+  background-image:
+    linear-gradient(rgba(20, 83, 66, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(20, 83, 66, 0.045) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+.how-page .eyebrow::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex: none;
+  background: var(--emerald-500);
+  box-shadow: 0 0 0 3px rgba(83, 192, 168, 0.18);
+}
+
+/* =========================================================
    Livraria — bloco do Banner 4 (Impressão de livros)
 ========================================================= */
 .livraria-banner img {
