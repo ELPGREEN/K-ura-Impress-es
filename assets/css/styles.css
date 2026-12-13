@@ -7037,6 +7037,14 @@ svg { max-width: 100%; }
   .admin-body .docgen__paper { max-height: none; overflow: visible; padding: 16px; }
 }
 
+/* Pré-visualização A4: modo "Ajustar" = folha inteira fixa, sem rolagem */
+.admin-body .docgen__paper[data-mode="fit"] { overflow: hidden; }
+.admin-body .docgen__preview-head { row-gap: 8px; }
+@media (max-width: 640px) {
+  .admin-body .docgen__zoom .btn { padding: 4px 7px; font-size: 0.72rem; }
+  .admin-body .docgen__zoom-label { min-width: 40px; }
+}
+
 /* =========================================================
    Livraria — bloco do Banner 4 (Impressão de livros)
 ========================================================= */

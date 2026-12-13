@@ -7753,15 +7753,22 @@ body { font-family: Inter, "Segoe UI", Arial, sans-serif; font-size: 11pt; line-
     let docZoom = 1;
     let docZoomFit = false;
     const fitZoomValue = () => Math.min(1, Math.max(240, preview.clientWidth - 52 - 15) / 794);
+    const fitPaneZoom = () => {
+      const fw = fitZoomValue();
+      if (!window.matchMedia('(min-width: 1025px)').matches) return fw;
+      const availH = Math.max(200, window.innerHeight - 190 - 56);
+      return Math.min(fw, availH / 1123);
+    };
     const applyDocZoom = (value, fit = false) => {
       const maxZoom = Math.max(0.4, fitZoomValue());
       docZoom = Math.max(0.4, Math.min(maxZoom, Number(value) || 1));
       docZoomFit = fit;
+      preview.dataset.mode = fit ? 'fit' : 'zoom';
       preview.style.setProperty('--doc-zoom', String(docZoom));
       if (zoomLabel) zoomLabel.textContent = Math.round(docZoom * 100) + '%';
     };
     const fitDocZoom = () => {
-      applyDocZoom(fitZoomValue(), true);
+      applyDocZoom(fitPaneZoom(), true);
     };
     $$('[data-doc-zoom]').forEach((btn) => {
       btn.addEventListener('click', () => {
