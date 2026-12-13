@@ -6156,6 +6156,16 @@ svg { max-width: 100%; }
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
+  opacity: 0.55;
+}
+/* Véu sobre o canvas: reforça o contraste atrás do texto (lado esquerdo) */
+.gl-fx::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(5, 38, 33, 0.62) 0%, rgba(5, 38, 33, 0.28) 46%, transparent 72%),
+    linear-gradient(180deg, transparent 55%, rgba(5, 38, 33, 0.4) 100%);
 }
 .gl-fx canvas { display: block; width: 100%; height: 100%; }
 .hero--home > .container,

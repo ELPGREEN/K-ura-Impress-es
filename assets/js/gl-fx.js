@@ -1,6 +1,8 @@
 /* gl-fx.js — camada WebGL global nos heros escuros (Three.js)
-   Grade de pontos animada (verde-esmeralda → dourado) com parallax do mouse.
-   Leve: DPR limitado, pausa fora da tela/aba oculta, respeita reduced-motion.
+   Rede digital: pixels (pontos quadrados) conectados por linhas finas,
+   profundidade suave e parallax do mouse. Discreta: opacidade baixa e
+   véu escuro atrás do texto para preservar a leitura.
+   Leve: pausa fora da tela/aba oculta, respeita reduced-motion.
    Se o CDN falhar ou WebGL não existir, os degradês CSS permanecem. */
 (function () {
   "use strict";
@@ -17,38 +19,6 @@
     glOk = !!(testCanvas.getContext("webgl") || testCanvas.getContext("experimental-webgl"));
   } catch (e) { glOk = false; }
   if (!glOk) return;
-
-  var VERT = [
-    "uniform float uTime;",
-    "uniform float uSize;",
-    "uniform vec2 uPointer;",
-    "varying float vElev;",
-    "void main() {",
-    "  vec3 p = position;",
-    "  float wave = sin(p.x * 0.55 + uTime * 1.05) * 0.55 + cos(p.y * 0.72 + uTime * 0.8) * 0.45;",
-    "  float d = length(p.xy - uPointer * vec2(13.0, 7.0));",
-    "  float ripple = exp(-d * 0.32) * sin(uTime * 2.0 - d * 1.6) * 0.85;",
-    "  p.z += wave + ripple;",
-    "  vElev = p.z;",
-    "  vec4 mv = modelViewMatrix * vec4(p, 1.0);",
-    "  gl_PointSize = uSize * (60.0 / -mv.z);",
-    "  gl_Position = projectionMatrix * mv;",
-    "}"
-  ].join("\n");
-
-  var FRAG = [
-    "varying float vElev;",
-    "void main() {",
-    "  float dist = length(gl_PointCoord - vec2(0.5));",
-    "  if (dist > 0.5) discard;",
-    "  float alpha = smoothstep(0.5, 0.05, dist);",
-    "  vec3 deep = vec3(0.30, 0.88, 0.70);",
-    "  vec3 gold = vec3(0.98, 0.80, 0.45);",
-    "  float t = clamp((vElev + 1.3) / 2.6, 0.0, 1.0);",
-    "  vec3 col = mix(deep, gold, pow(t, 1.6));",
-    "  gl_FragColor = vec4(col, alpha * 0.8);",
-    "}"
-  ].join("\n");
 
   function createFx(hero) {
     var wrap = document.createElement("div");
@@ -70,29 +40,63 @@
 
     var scene = new THREE.Scene();
     var camera = new THREE.PerspectiveCamera(55, 1, 0.1, 100);
-    camera.position.set(0, 3.1, 11.5);
+    camera.position.set(0, 0.4, 15);
 
     var small = window.matchMedia("(max-width: 700px)").matches;
-    var segX = small ? 60 : 110;
-    var segY = small ? 34 : 58;
-    var geo = new THREE.PlaneGeometry(30, 17, segX, segY);
-    var mat = new THREE.ShaderMaterial({
-      vertexShader: VERT,
-      fragmentShader: FRAG,
-      uniforms: {
-        uTime: { value: 0 },
-        uSize: { value: small ? 1.35 : 1.7 },
-        uPointer: { value: new THREE.Vector2(0, 0) }
-      },
+    var COUNT = small ? 42 : 82;
+    var BOUND = { x: 15, y: 7.5, z: 5 };
+    var LINK = 4.4;
+
+    // Nós (pixels) com deriva lenta e profundidade
+    var positions = new Float32Array(COUNT * 3);
+    var velocities = [];
+    var seed = 7;
+    function rnd() {
+      seed = (seed * 16807) % 2147483647;
+      return (seed - 1) / 2147483646;
+    }
+    for (var i = 0; i < COUNT; i++) {
+      positions[i * 3] = (rnd() * 2 - 1) * BOUND.x;
+      positions[i * 3 + 1] = (rnd() * 2 - 1) * BOUND.y;
+      positions[i * 3 + 2] = (rnd() * 2 - 1) * BOUND.z;
+      velocities.push({
+        x: (rnd() - 0.5) * 0.22,
+        y: (rnd() - 0.5) * 0.16,
+        z: (rnd() - 0.5) * 0.1
+      });
+    }
+
+    var pointsGeo = new THREE.BufferGeometry();
+    pointsGeo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+
+    // Pontos quadrados = pixels digitais
+    var pointsMat = new THREE.PointsMaterial({
+      color: 0x8fd8c3,
+      size: small ? 0.11 : 0.09,
+      sizeAttenuation: true,
       transparent: true,
+      opacity: 0.55,
+      depthWrite: false
+    });
+    var points = new THREE.Points(pointsGeo, pointsMat);
+
+    // Linhas finas entre nós próximos (buffer reutilizado)
+    var MAX_SEG = COUNT * 10;
+    var linePositions = new Float32Array(MAX_SEG * 2 * 3);
+    var linesGeo = new THREE.BufferGeometry();
+    linesGeo.setAttribute("position", new THREE.BufferAttribute(linePositions, 3));
+    linesGeo.setDrawRange(0, 0);
+    var linesMat = new THREE.LineBasicMaterial({
+      color: 0x3fae90,
+      transparent: true,
+      opacity: 0.16,
       depthWrite: false,
       blending: THREE.AdditiveBlending
     });
-    var points = new THREE.Points(geo, mat);
-    points.rotation.x = -1.02;
-    points.position.set(0, -1.7, -1.2);
+    var lines = new THREE.LineSegments(linesGeo, linesMat);
 
     var group = new THREE.Group();
+    group.add(lines);
     group.add(points);
     scene.add(group);
 
@@ -105,6 +109,40 @@
     }
     if (window.matchMedia("(pointer: fine)").matches) {
       hero.addEventListener("pointermove", onPointer, { passive: true });
+    }
+
+    function stepNodes(dt) {
+      for (var i = 0; i < COUNT; i++) {
+        var j = i * 3;
+        positions[j] += velocities[i].x * dt;
+        positions[j + 1] += velocities[i].y * dt;
+        positions[j + 2] += velocities[i].z * dt;
+        if (positions[j] > BOUND.x) positions[j] = -BOUND.x;
+        if (positions[j] < -BOUND.x) positions[j] = BOUND.x;
+        if (positions[j + 1] > BOUND.y) positions[j + 1] = -BOUND.y;
+        if (positions[j + 1] < -BOUND.y) positions[j + 1] = BOUND.y;
+        if (positions[j + 2] > BOUND.z) velocities[i].z *= -1;
+        if (positions[j + 2] < -BOUND.z) velocities[i].z *= -1;
+      }
+      pointsGeo.attributes.position.needsUpdate = true;
+
+      var seg = 0;
+      for (var a = 0; a < COUNT; a++) {
+        for (var b = a + 1; b < COUNT; b++) {
+          if (seg >= MAX_SEG) break;
+          var ax = positions[a * 3], ay = positions[a * 3 + 1], az = positions[a * 3 + 2];
+          var bx = positions[b * 3], by = positions[b * 3 + 1], bz = positions[b * 3 + 2];
+          var dx = ax - bx, dy = ay - by, dz = az - bz;
+          if (dx * dx + dy * dy + dz * dz < LINK * LINK) {
+            var o = seg * 6;
+            linePositions[o] = ax; linePositions[o + 1] = ay; linePositions[o + 2] = az;
+            linePositions[o + 3] = bx; linePositions[o + 4] = by; linePositions[o + 5] = bz;
+            seg++;
+          }
+        }
+      }
+      linesGeo.setDrawRange(0, seg * 2);
+      linesGeo.attributes.position.needsUpdate = true;
     }
 
     function resize() {
@@ -121,15 +159,15 @@
     var clock = new THREE.Clock();
     function frame() {
       raf = requestAnimationFrame(frame);
-      var t = clock.getElapsedTime();
-      mat.uniforms.uTime.value = t;
-      pointer.x += (pointer.tx - pointer.x) * 0.045;
-      pointer.y += (pointer.ty - pointer.y) * 0.045;
-      mat.uniforms.uPointer.value.set(pointer.x, pointer.y);
-      group.rotation.y = Math.sin(t * 0.12) * 0.06 + pointer.x * 0.07;
-      camera.position.x = pointer.x * 0.7;
-      camera.position.y = 3.1 - pointer.y * 0.45;
-      camera.lookAt(0, 0.3, 0);
+      var dt = Math.min(clock.getDelta(), 0.05);
+      var t = clock.elapsedTime;
+      stepNodes(dt);
+      pointer.x += (pointer.tx - pointer.x) * 0.04;
+      pointer.y += (pointer.ty - pointer.y) * 0.04;
+      group.rotation.y = Math.sin(t * 0.05) * 0.1 + pointer.x * 0.14;
+      group.rotation.x = pointer.y * 0.06;
+      camera.position.x = pointer.x * 0.8;
+      camera.lookAt(0, 0, 0);
       renderer.render(scene, camera);
     }
     function start() {

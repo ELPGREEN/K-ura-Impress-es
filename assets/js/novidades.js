@@ -9,9 +9,9 @@
   const HOURS = "Seg a sex, 8:30 às 18h · Sáb, 9h às 13h";
 
   const TYPE = {
-    promo: { label: "Promoção", title: "Promoções", desc: "Condições especiais por tempo limitado.", fallback: "assets/img/services/curriculo.webp" },
-    news: { label: "Novidade", title: "Novidades", desc: "Novos serviços, melhorias e avisos da Kōura.", fallback: "assets/img/services/senha-gov.webp" },
-    ad: { label: "Propaganda", title: "Propagandas", desc: "Dicas e serviços em destaque.", fallback: "assets/img/services/acessorios.webp" },
+    promo: { label: "Promoção", title: "Promoções", desc: "Condições especiais por tempo limitado.", fallback: "assets/img/services/laser-a3.webp" },
+    news: { label: "Novidade", title: "Novidades", desc: "Novos serviços, melhorias e avisos da Kōura.", fallback: "assets/img/services/site-institucional.webp" },
+    ad: { label: "Propaganda", title: "Propagandas", desc: "Dicas e serviços em destaque.", fallback: "assets/img/services/loja-virtual.webp" },
   };
 
   const FALLBACK = {
@@ -26,37 +26,40 @@
     },
     items: [
       {
-        id: "fallback-curriculo",
+        id: "fallback-impressao",
         type: "promo",
-        title: "Currículo Objetivo com condição especial",
-        description: "Currículo pronto para ATS, revisado pela equipe e entregue em PDF pelo WhatsApp.",
-        image: "assets/img/services/curriculo.webp",
+        title: "Impressão a laser tamanho A3",
+        description: "Impressão A3 em preto e branco ou colorida, com envio de arquivo pelo WhatsApp.",
+        image: "assets/img/services/laser-a3.webp",
         badge: "Carro-Chefe",
+        meta: "Carros-chefe",
         ctaType: "whatsapp",
         ctaLabel: "Falar no WhatsApp",
-        ctaUrl: "Olá! Quero aproveitar a promoção do currículo.",
+        ctaUrl: "Olá! Quero um orçamento de impressão com a Kōura Impressões.",
       },
       {
-        id: "fallback-gov",
+        id: "fallback-site",
         type: "news",
-        title: "Suporte Gov.br sem sair de casa",
-        description: "Ajuda com senha, nível da conta e acesso a serviços públicos pelo WhatsApp.",
-        image: "assets/img/services/senha-gov.webp",
-        badge: "Novo",
+        title: "Criação de site institucional",
+        description: "Site profissional responsivo para empresas, com páginas essenciais e botão de WhatsApp.",
+        image: "assets/img/services/site-institucional.webp",
+        badge: "Carro-Chefe",
+        meta: "Carros-chefe",
         ctaType: "link",
         ctaLabel: "Ver serviço",
-        ctaUrl: "/servicos",
+        ctaUrl: "/servicos-digitais",
       },
       {
-        id: "fallback-impressao",
+        id: "fallback-loja",
         type: "ad",
-        title: "Impressão e papelaria no mesmo lugar",
-        description: "Impressões, cópias, encadernação e acessórios com atendimento rápido.",
-        image: "assets/img/services/acessorios.webp",
-        badge: "",
+        title: "Criação de loja virtual e catálogo online",
+        description: "Loja virtual ou catálogo online com carrinho e pedidos pelo WhatsApp.",
+        image: "assets/img/services/loja-virtual.webp",
+        badge: "Carro-Chefe",
+        meta: "Carros-chefe",
         ctaType: "link",
         ctaLabel: "Ver catálogo",
-        ctaUrl: "/servicos",
+        ctaUrl: "/servicos-digitais",
       },
     ],
   };
@@ -159,7 +162,7 @@
         "</div>" +
         '<div class="news-card__body">' +
           '<div class="news-card__meta">' +
-            '<span class="news-type">' + esc(t.label) + "</span>" +
+            '<span class="news-type">' + esc(item.meta || t.label) + "</span>" +
             (valid ? '<span class="news-valid">' + esc(valid) + "</span>" : "") +
           "</div>" +
           "<h4>" + esc(item.title) + "</h4>" +
