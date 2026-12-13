@@ -6916,6 +6916,60 @@ svg { max-width: 100%; }
 }
 
 /* =========================================================
+   Admin logado: app-shell — menu fixo, só o conteúdo rola
+========================================================= */
+.admin-body:has(#adminCrmPanel:not([hidden])) {
+  height: 100dvh;
+  overflow: hidden;
+}
+.admin-body:has(#adminCrmPanel:not([hidden])) .admin-main {
+  height: calc(100dvh - var(--admin-topbar-h, 77px));
+  overflow: hidden;
+  padding-bottom: 0;
+}
+.admin-body:has(#adminCrmPanel:not([hidden])) .admin-main > .container { height: 100%; }
+.admin-body:has(#adminCrmPanel:not([hidden])) .admin-crm {
+  height: 100%;
+  overflow: hidden;
+  padding: 0 clamp(16px, 3vw, 40px);
+}
+.admin-body:has(#adminCrmPanel:not([hidden])) .admin-shell { height: 100%; }
+.admin-body .admin-sidebar {
+  position: relative;
+  top: auto;
+  height: 100%;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.admin-body .admin-content {
+  height: 100%;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  padding: 28px 0 72px;
+}
+@media (max-width: 1100px) {
+  .admin-body .admin-shell { display: flex; flex-direction: column; }
+  .admin-body .admin-sidebar {
+    position: relative;
+    height: auto;
+    flex: none;
+    overflow: visible;
+  }
+  .admin-body .admin-content { flex: 1; min-height: 0; }
+}
+@media print {
+  .admin-body:has(#adminCrmPanel:not([hidden])) { height: auto; overflow: visible; }
+  .admin-body .admin-main,
+  .admin-body .admin-crm,
+  .admin-body .admin-shell,
+  .admin-body .admin-content,
+  .admin-body .admin-sidebar { height: auto; overflow: visible; }
+}
+
+/* =========================================================
    Livraria — bloco do Banner 4 (Impressão de livros)
 ========================================================= */
 .livraria-banner img {
