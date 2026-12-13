@@ -42,9 +42,10 @@
   <link rel="dns-prefetch" href="//api.whatsapp.com" />
   <link rel="preload" href="assets/fonts/Urbanist-Regular.ttf" as="font" type="font/ttf" crossorigin />
   <link rel="preload" href="assets/img/hero-woman.webp" as="image" fetchpriority="high" />
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261213n" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261213o" />
 </head>
 <body>
+  <div class="scroll-progress" aria-hidden="true"></div>
   <!-- Sprite de ícones dos banners (Kōura Impressões) -->
   <svg aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden">
       <defs>
@@ -146,7 +147,7 @@
     </div>
   </header>
 
-  <main id="inicio" tabindex="-1">
+  <main id="inicio" tabindex="-1" class="home-page">
     <!-- ================= HERO ÚNICO ================= -->
     <section class="hero hero--home" aria-labelledby="home-title">
       <div class="container hero__grid">
@@ -180,6 +181,10 @@
         </div>
       </div>
     </section>
+
+    <div class="tech-marquee" aria-hidden="true">
+      <div class="tech-marquee__track"><span>Currículo Objetivo</span><i aria-hidden="true"></i><span>Gov.br</span><i aria-hidden="true"></i><span>Passaporte</span><i aria-hidden="true"></i><span>MEI</span><i aria-hidden="true"></i><span>Certidões</span><i aria-hidden="true"></i><span>Impressão A3</span><i aria-hidden="true"></i><span>Plastificação</span><i aria-hidden="true"></i><span>Encadernação</span><i aria-hidden="true"></i><span>Site institucional</span><i aria-hidden="true"></i><span>Loja virtual</span><i aria-hidden="true"></i><span>Landing page</span><i aria-hidden="true"></i><span>Cartão digital</span><i aria-hidden="true"></i><span>Currículo Objetivo</span><i aria-hidden="true"></i><span>Gov.br</span><i aria-hidden="true"></i><span>Passaporte</span><i aria-hidden="true"></i><span>MEI</span><i aria-hidden="true"></i><span>Certidões</span><i aria-hidden="true"></i><span>Impressão A3</span><i aria-hidden="true"></i><span>Plastificação</span><i aria-hidden="true"></i><span>Encadernação</span><i aria-hidden="true"></i><span>Site institucional</span><i aria-hidden="true"></i><span>Loja virtual</span><i aria-hidden="true"></i><span>Landing page</span><i aria-hidden="true"></i><span>Cartão digital</span><i aria-hidden="true"></i></div>
+    </div>
 
     <!-- ================= DESTAQUES ================= -->
     <section class="section section--tight" id="destaques">
@@ -717,6 +722,23 @@
   <script src="assets/js/app.js?v=20261213e" defer></script>
   <script src="assets/js/calculadora.js?v=20261209q" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
-  <script src="assets/js/gl-fx.js?v=20261213n" defer></script>
+  <script src="assets/js/gl-fx.js?v=20261213o" defer></script>
+  <script>
+  (function () {
+    var bar = document.querySelector(".scroll-progress");
+    if (!bar) return;
+    var ticking = false;
+    function up() {
+      var h = document.documentElement;
+      var m = h.scrollHeight - h.clientHeight;
+      bar.style.transform = "scaleX(" + (m > 0 ? h.scrollTop / m : 0) + ")";
+      ticking = false;
+    }
+    addEventListener("scroll", function () {
+      if (!ticking) { ticking = true; requestAnimationFrame(up); }
+    }, { passive: true });
+    up();
+  })();
+  </script>
 </body>
 </html>

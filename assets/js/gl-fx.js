@@ -69,14 +69,18 @@
     var pointsGeo = new THREE.BufferGeometry();
     pointsGeo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
 
+    // Hero claro (home): rede em tons de verde sobre branco, sem brilho aditivo.
+    var light = hero.classList.contains("hero--home");
+
     // Pontos quadrados = pixels digitais
     var pointsMat = new THREE.PointsMaterial({
-      color: 0x8fd8c3,
+      color: light ? 0x1e6b5a : 0x8fd8c3,
       size: small ? 0.11 : 0.09,
       sizeAttenuation: true,
       transparent: true,
-      opacity: 0.55,
-      depthWrite: false
+      opacity: light ? 0.4 : 0.55,
+      depthWrite: false,
+      blending: light ? THREE.NormalBlending : THREE.AdditiveBlending
     });
     var points = new THREE.Points(pointsGeo, pointsMat);
 
@@ -87,11 +91,11 @@
     linesGeo.setAttribute("position", new THREE.BufferAttribute(linePositions, 3));
     linesGeo.setDrawRange(0, 0);
     var linesMat = new THREE.LineBasicMaterial({
-      color: 0x3fae90,
+      color: light ? 0x2b8a72 : 0x3fae90,
       transparent: true,
-      opacity: 0.16,
+      opacity: light ? 0.12 : 0.16,
       depthWrite: false,
-      blending: THREE.AdditiveBlending
+      blending: light ? THREE.NormalBlending : THREE.AdditiveBlending
     });
     var lines = new THREE.LineSegments(linesGeo, linesMat);
 
