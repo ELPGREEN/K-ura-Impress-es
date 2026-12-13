@@ -6928,8 +6928,11 @@ svg { max-width: 100%; }
   padding-bottom: 0;
 }
 .admin-body:has(#adminCrmPanel:not([hidden])) .admin-main > .container { height: 100%; }
+.admin-body:has(#adminCrmPanel:not([hidden])) .admin-main > .container { max-width: none; padding-inline: 0; }
 .admin-body:has(#adminCrmPanel:not([hidden])) .admin-crm {
   height: 100%;
+  max-width: none;
+  margin: 0;
   overflow: hidden;
   padding: 0 clamp(16px, 3vw, 40px);
 }
