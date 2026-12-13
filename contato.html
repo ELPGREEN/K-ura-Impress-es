@@ -42,7 +42,7 @@
   <link rel="dns-prefetch" href="//api.whatsapp.com" />
   <link rel="preload" href="assets/fonts/Urbanist-Regular.ttf" as="font" type="font/ttf" crossorigin />
   <link rel="preload" href="assets/img/hero-woman.webp" as="image" fetchpriority="high" />
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261213b" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261213e" />
 </head>
 <body class="page-contato">
   <!-- Sprite de ícones dos banners (Kōura Impressões) -->
@@ -157,7 +157,7 @@
         <h1>Fale com a Kōura</h1>
         <p class="page-hero__desc">Tire dúvidas, peça um orçamento ou envie seus documentos. Atendimento humano pelo WhatsApp, das 09:00 às 13:00.</p>
         <div class="page-hero__actions">
-          <a class="btn btn--whatsapp js-wa" href="#" target="_blank" rel="noopener"><span data-icon="whatsapp"></span> Falar no WhatsApp</a>
+          <a class="btn btn--whatsapp js-wa" href="#" target="_blank" rel="noopener" data-wa-message="Olá! Vim pela página de contato e gostaria de falar com a equipe da Kōura Impressões."><span data-icon="whatsapp"></span> Falar no WhatsApp</a>
           <a class="btn btn--ghost-light" href="/servicos">Ver serviços <span data-icon="arrow"></span></a>
         </div>
       </div>
@@ -193,26 +193,30 @@
           </div>
         </div>
 
-        <form class="form" id="contactForm" data-reveal aria-describedby="contactNote">
+        <form class="form" id="contactForm" data-reveal aria-describedby="contactNote" novalidate>
           <div class="form__row">
             <div class="field">
               <label for="contactName">Seu nome</label>
-              <input id="contactName" name="name" type="text" required placeholder="Como podemos chamar você?" />
+              <input id="contactName" name="name" type="text" required aria-describedby="contactNameError" placeholder="Como podemos chamar você?" />
+              <p class="field__error" id="contactNameError" role="alert" hidden>Informe seu nome para continuar.</p>
             </div>
             <div class="field">
-              <label for="contactPhone">Telefone</label>
-              <input id="contactPhone" name="phone" type="tel" placeholder="(00) 00000-0000" />
+              <label for="contactPhone">Telefone <span class="field__optional">(opcional)</span></label>
+              <input id="contactPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" aria-describedby="contactPhoneError" placeholder="(00) 00000-0000" />
+              <p class="field__error" id="contactPhoneError" role="alert" hidden>Informe um telefone com DDD (10 ou 11 dígitos) ou deixe em branco.</p>
             </div>
           </div>
           <div class="field">
-            <label for="contactService">Serviço de interesse</label>
+            <label for="contactService">Serviço de interesse <span class="field__optional">(opcional)</span></label>
             <select id="contactService" name="service"><option value="">Selecione (opcional)</option></select>
           </div>
           <div class="field">
-            <label for="contactMessage">Mensagem</label>
-            <textarea id="contactMessage" name="message" placeholder="Conte o que você precisa, dúvidas ou detalhes do serviço."></textarea>
+            <label for="contactMessage">Mensagem <span class="field__optional">(opcional)</span></label>
+            <textarea id="contactMessage" name="message" aria-describedby="contactMessageError" placeholder="Conte o que você precisa, dúvidas ou detalhes do serviço."></textarea>
+            <p class="field__error" id="contactMessageError" role="alert" hidden>Descreva brevemente o que você precisa (até 1.000 caracteres).</p>
           </div>
           <button class="btn btn--primary btn--block" type="submit"><span data-icon="whatsapp"></span> Enviar pelo WhatsApp</button>
+          <div class="form__confirm" id="contactConfirm" role="status" hidden></div>
           <p class="form__note" id="contactNote">Ao enviar, abrimos o WhatsApp com sua mensagem já preenchida. Nenhum dado é armazenado neste site.</p>
         </form>
       </div>
@@ -495,7 +499,7 @@
   <script src="assets/js/icons.js?v=20261209q" defer></script>
   <script src="assets/js/livraria-data.js?v=20261209q" defer></script>
   <script src="assets/js/services.js?v=20261209q" defer></script>
-  <script src="assets/js/app.js?v=20261209q" defer></script>
+  <script src="assets/js/app.js?v=20261213e" defer></script>
   <script src="assets/js/calculadora.js?v=20261209q" defer></script>
 </body>
 </html>

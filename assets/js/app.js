@@ -676,6 +676,7 @@
     if (checkout) checkout.disabled = state.cart.length === 0;
     if (checkoutPay) checkoutPay.disabled = state.cart.length === 0;
     updatePaymentModeUI();
+    updateCartNextStep();
     if (clear) clear.hidden = state.cart.length === 0;
     const identify = $("#cartIdentify");
     if (identify) identify.hidden = state.cart.length === 0;
@@ -941,6 +942,7 @@
       mercadoPagoAvailable = false;
     }
     updatePaymentModeUI();
+    updateCartNextStep();
   }
 
   function updatePaymentModeUI() {
@@ -969,10 +971,14 @@
         "<p>" + window.icon("pin") + " <span><strong>Pagar direto na loja:</strong> retirada/balcão. O pedido fica registrado como <em>Não pago</em> e você pode pagar online depois em <a href=\"/conta\">Minha conta</a>.</span></p>";
       note.insertAdjacentElement("afterend", box);
     }
+  }
+
+  function updateCartNextStep() {
     const cartNote = $("#cartNote");
-    if (cartNote) {
-      cartNote.textContent = "Pague online com cartão de crédito/débito ou Pix, ou finalize e pague direto na loja. O pedido fica registrado em Minha conta.";
-    }
+    if (!cartNote) return;
+    cartNote.textContent = mercadoPagoAvailable
+      ? "Pague online com cartão de crédito/débito ou Pix, ou finalize e pague direto na loja. O pedido fica registrado em Minha conta."
+      : "Finalize pelo WhatsApp com o resumo do pedido. O pagamento (Pix, dinheiro ou cartão) é combinado no atendimento.";
   }
 
   function showCheckoutPix(payment) {
@@ -1242,7 +1248,9 @@
           (priced ? " Adicionar ao carrinho" : " Adicionar orçamento") +
           "</button>" +
           "</div>") +
-      '<p class="dialog__pay">Pague online com <strong>cartão de crédito/débito ou Pix</strong>, ou retire e pague direto na loja.</p>' +
+      (mercadoPagoAvailable
+        ? '<p class="dialog__pay">Pague online com <strong>cartão de crédito/débito ou Pix</strong>, ou pague direto na loja.</p>'
+        : '<p class="dialog__pay">Pagamento combinado no atendimento: <strong>Pix, dinheiro ou cartão</strong>.</p>') +
       '<div class="dialog__actions">' +
       '<a class="btn btn--ghost btn--sm" href="' +
       esc(waLink("Olá! Tenho uma dúvida sobre: " + service.name + ".")) +
@@ -1341,19 +1349,54 @@
       ).join("");
   }
 
+  function setFieldError(input, errorEl, message) {
+    if (!input) return;
+    if (message) {
+      input.setAttribute("aria-invalid", "true");
+      if (errorEl) {
+        errorEl.textContent = message;
+        errorEl.hidden = false;
+      }
+    } else {
+      input.removeAttribute("aria-invalid");
+      if (errorEl) errorEl.hidden = true;
+    }
+  }
+
   function handleContact(e) {
     e.preventDefault();
     const form = e.currentTarget;
+    const nameInput = $("#contactName");
+    const phoneInput = $("#contactPhone");
+    const messageInput = $("#contactMessage");
     const name = String((form.name && form.name.value) || "").trim();
     const phone = String((form.phone && form.phone.value) || "").trim();
     const serviceId = String((form.service && form.service.value) || "").trim();
     const message = String((form.message && form.message.value) || "").trim();
     const service = serviceId ? byId(serviceId) : null;
+    const phoneDigits = phone.replace(/\D/g, "");
+    const confirmBox = $("#contactConfirm");
 
-    if (!name) {
-      toast("Informe seu nome para continuar.");
-      const nameInput = $("#contactName");
-      if (nameInput) nameInput.focus();
+    let firstInvalid = null;
+    setFieldError(nameInput, $("#contactNameError"), name ? "" : "Informe seu nome para continuar.");
+    if (!name) firstInvalid = nameInput;
+
+    const phoneInvalid = Boolean(phone) && (phoneDigits.length < 10 || phoneDigits.length > 11);
+    setFieldError(phoneInput, $("#contactPhoneError"), phoneInvalid ? "Informe um telefone com DDD (10 ou 11 dígitos) ou deixe em branco." : "");
+    if (phoneInvalid && !firstInvalid) firstInvalid = phoneInput;
+
+    const messageInvalid = message.length > 1000;
+    setFieldError(messageInput, $("#contactMessageError"), messageInvalid ? "Descreva brevemente o que você precisa (até 1.000 caracteres)." : "");
+    if (messageInvalid && !firstInvalid) firstInvalid = messageInput;
+
+    if (confirmBox) {
+      confirmBox.hidden = true;
+      confirmBox.innerHTML = "";
+    }
+
+    if (firstInvalid) {
+      toast("Confira os campos destacados antes de enviar.");
+      firstInvalid.focus();
       return;
     }
 
@@ -1363,9 +1406,22 @@
     if (service) lines.push("*Serviço:* " + service.name);
     if (message) lines.push("", "*Mensagem:*", message);
 
-    window.open(waLink(lines.join("\n")), "_blank", "noopener");
-    toast("Mensagem aberta no WhatsApp.");
-    form.reset();
+    const url = waLink(lines.join("\n"));
+    const opened = window.open(url, "_blank", "noopener");
+
+    if (confirmBox) {
+      confirmBox.innerHTML =
+        "<strong>Mensagem pronta!</strong> " +
+        (opened
+          ? "Abrimos o WhatsApp em outra aba com seus dados preenchidos."
+          : "Não conseguimos abrir a nova aba automaticamente.") +
+        ' Se o WhatsApp não aparecer, <a href="' +
+        esc(url) +
+        '" target="_blank" rel="noopener">toque aqui para abrir</a>.';
+      confirmBox.hidden = false;
+      confirmBox.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    }
+    toast("Mensagem pronta no WhatsApp.");
   }
 
   /* ---------------- Busca / filtros ---------------- */
@@ -1407,30 +1463,45 @@
     const nav = $("#nav");
     if (!toggle || !nav) return;
 
-    const close = () => {
+    const canLockScroll = window.matchMedia("(max-width: 1120px)");
+    const setLock = (open) => {
+      const shouldLock = open && canLockScroll.matches;
+      document.body.classList.toggle("no-scroll", shouldLock);
+    };
+
+    const close = (restoreFocus) => {
+      if (!nav.classList.contains("is-open")) return;
       nav.classList.remove("is-open");
       toggle.setAttribute("aria-expanded", "false");
       toggle.setAttribute("aria-label", "Abrir menu");
+      setLock(false);
+      if (restoreFocus) toggle.focus();
     };
 
     toggle.addEventListener("click", () => {
       const open = nav.classList.toggle("is-open");
       toggle.setAttribute("aria-expanded", String(open));
       toggle.setAttribute("aria-label", open ? "Fechar menu" : "Abrir menu");
+      setLock(open);
     });
 
     nav.addEventListener("click", (e) => {
-      if (e.target.closest("a")) close();
+      if (e.target.closest("a")) close(false);
     });
 
     document.addEventListener("click", (e) => {
       if (!nav.classList.contains("is-open")) return;
       if (nav.contains(e.target) || toggle.contains(e.target)) return;
-      close();
+      close(false);
     });
 
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") close();
+      if (e.key === "Escape") close(true);
+    });
+
+    canLockScroll.addEventListener("change", (e) => {
+      if (!e.matches) close(false);
+      else if (nav.classList.contains("is-open")) setLock(true);
     });
 
     let ticking = false;
@@ -1638,6 +1709,13 @@
 
     const form = $("#contactForm");
     if (form) form.addEventListener("submit", handleContact);
+    [["contactName", "contactNameError"], ["contactPhone", "contactPhoneError"], ["contactMessage", "contactMessageError"]].forEach(
+      (pair) => {
+        const input = $("#" + pair[0]);
+        if (!input) return;
+        input.addEventListener("input", () => setFieldError(input, $("#" + pair[1]), ""));
+      }
+    );
 
     document.addEventListener("keydown", (e) => {
       if (e.key !== "Escape") return;
