@@ -6816,24 +6816,15 @@ svg { max-width: 100%; }
 ========================================================= */
 /* --- Login em tela cheia escura --- */
 .admin-body:has(#adminLoginPanel:not([hidden])) {
-  background:
-    radial-gradient(820px 460px at 82% 8%, rgba(229, 165, 66, 0.16), transparent 60%),
-    radial-gradient(760px 520px at 8% 96%, rgba(57, 163, 135, 0.22), transparent 55%),
-    linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
-    linear-gradient(160deg, #06251f 0%, #0a3d35 58%, #07231d 100%);
+  background-color: #ffffff;
+  background-image:
+    radial-gradient(820px 460px at 82% 8%, rgba(229, 165, 66, 0.14), transparent 60%),
+    radial-gradient(760px 520px at 8% 96%, rgba(57, 163, 135, 0.16), transparent 55%),
+    linear-gradient(rgba(20, 83, 66, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(20, 83, 66, 0.05) 1px, transparent 1px),
+    linear-gradient(180deg, #ffffff 0%, #f4f8f6 100%);
   background-size: auto, auto, 44px 44px, 44px 44px, auto;
 }
-.admin-body:has(#adminLoginPanel:not([hidden])) .admin-topbar {
-  background: rgba(6, 37, 31, 0.72);
-  border-bottom-color: rgba(255, 255, 255, 0.1);
-  box-shadow: none;
-}
-.admin-body:has(#adminLoginPanel:not([hidden])) .admin-brand { color: #fff; }
-.admin-body:has(#adminLoginPanel:not([hidden])) .admin-brand:hover { color: #fff; }
-.admin-body:has(#adminLoginPanel:not([hidden])) .admin-brand__tag { color: rgba(255, 255, 255, 0.62); }
-.admin-body:has(#adminLoginPanel:not([hidden])) .admin-topbar .btn--ghost { color: #e8f4ef; border-color: rgba(255, 255, 255, 0.35); }
-.admin-body:has(#adminLoginPanel:not([hidden])) .admin-topbar .btn--ghost:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
 .admin-body .admin-login {
   min-height: calc(100dvh - var(--header-h, 74px));
   place-items: center;
