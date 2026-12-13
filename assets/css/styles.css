@@ -6973,6 +6973,69 @@ svg { max-width: 100%; }
 }
 
 /* =========================================================
+   Admin — pré-visualização A4 premium
+========================================================= */
+.admin-body .docgen__preview-head > span:first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.admin-body .docgen__preview-head > span:first-child::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex: none;
+  background: var(--emerald-500);
+  box-shadow: 0 0 0 3px rgba(83, 192, 168, 0.18);
+}
+.admin-body .docgen__zoom {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 3px;
+  box-shadow: 0 1px 2px rgba(10, 61, 53, 0.05);
+}
+.admin-body .docgen__zoom .btn {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--emerald-800);
+  border-radius: 999px;
+  padding: 4px 10px;
+  min-height: 28px;
+}
+.admin-body .docgen__zoom .btn:hover { background: var(--soft); }
+.admin-body .docgen__zoom-label {
+  min-width: 46px;
+  text-align: center;
+  font-size: 0.78rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--emerald-900);
+}
+.admin-body .docgen__paper {
+  background: linear-gradient(180deg, #e4ece9, #dde7e3);
+  border: 1px solid rgba(14, 75, 69, 0.12);
+  border-radius: 18px;
+  padding: 26px;
+  max-height: calc(100dvh - 190px);
+}
+.admin-body .docgen__paper .doc-sheet {
+  border-radius: 3px;
+  box-shadow: 0 1px 2px rgba(16, 42, 37, 0.08), 0 12px 32px -12px rgba(16, 42, 37, 0.28), 0 32px 64px -32px rgba(16, 42, 37, 0.2);
+}
+@media (min-width: 1025px) {
+  .admin-body .docgen__preview { position: sticky; top: 92px; }
+}
+@media (max-width: 1024px) {
+  .admin-body .docgen__paper { max-height: none; overflow: visible; padding: 16px; }
+}
+
+/* =========================================================
    Livraria — bloco do Banner 4 (Impressão de livros)
 ========================================================= */
 .livraria-banner img {

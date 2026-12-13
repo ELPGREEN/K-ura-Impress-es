@@ -7759,7 +7759,7 @@ body { font-family: Inter, "Segoe UI", Arial, sans-serif; font-size: 11pt; line-
       if (zoomLabel) zoomLabel.textContent = Math.round(docZoom * 100) + '%';
     };
     const fitDocZoom = () => {
-      const available = Math.max(240, preview.clientWidth - 36);
+      const available = Math.max(240, preview.clientWidth - 52);
       applyDocZoom(Math.min(1, available / 794), true);
     };
     $$('[data-doc-zoom]').forEach((btn) => {
