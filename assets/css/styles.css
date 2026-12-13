@@ -5992,6 +5992,141 @@ svg { max-width: 100%; }
 }
 
 /* =========================================================
+   Como funciona — acabamento profissional (escopo .how-page)
+========================================================= */
+.how-page .page-hero {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.055) 1px, transparent 1px),
+    radial-gradient(circle at 88% 18%, rgba(229, 165, 66, 0.18), transparent 38%),
+    linear-gradient(120deg, #083d36 0%, #0e4b45 58%, #176b59 100%);
+  background-size: 44px 44px, 44px 44px, auto, auto;
+}
+.how-steps { position: relative; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.how-steps::before {
+  content: "";
+  position: absolute;
+  top: 50px;
+  left: 14%;
+  right: 14%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--emerald-300, #8fd8c3), var(--gold-soft), transparent);
+  z-index: 0;
+}
+.how-page .step {
+  z-index: 1;
+  padding: 26px 24px 22px;
+  border-radius: 20px;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.how-page .step:hover {
+  transform: translateY(-4px);
+  border-color: var(--emerald-300, #8fd8c3);
+  box-shadow: var(--shadow);
+}
+.step__ghost {
+  position: absolute;
+  top: 12px;
+  right: 16px;
+  font-family: var(--font-display);
+  font-size: 2.6rem;
+  font-weight: 800;
+  line-height: 1;
+  color: rgba(20, 83, 66, 0.1);
+  pointer-events: none;
+}
+.step__icon {
+  display: inline-grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  margin-bottom: 16px;
+  background: linear-gradient(145deg, var(--emerald-700), var(--emerald-500));
+  border: 1px solid rgba(229, 165, 66, 0.35);
+  color: #fff;
+  box-shadow: 0 12px 24px -14px rgba(10, 61, 53, 0.6);
+}
+.step__icon .icon { width: 22px; height: 22px; }
+.how-page .step h3 { font-size: 1.12rem; }
+.how-page .step p { font-size: 0.9rem; line-height: 1.6; }
+.step__meta {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--line-strong);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--emerald-700);
+}
+.step__meta .icon { width: 15px; height: 15px; flex: none; margin-top: 2px; color: var(--gold-600, #6a4a37); }
+.how-card { transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease; }
+.how-card:hover { transform: translateY(-3px); border-color: var(--emerald-300, #8fd8c3); box-shadow: var(--shadow); }
+.how-card__icon {
+  display: inline-grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 13px;
+  margin-bottom: 14px;
+  background: linear-gradient(145deg, #eef7f3, #fdf6e9);
+  border: 1px solid var(--gold-line, rgba(229, 165, 66, 0.35));
+  color: var(--emerald-700);
+}
+.how-card__icon .icon { width: 22px; height: 22px; }
+.how-faq {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: clamp(28px, 4vw, 56px);
+  align-items: start;
+}
+.how-faq .faq { max-width: none; margin: 0; }
+.how-faq__help {
+  margin-top: 22px;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: var(--shadow-sm);
+}
+.how-faq__help h3 { margin: 0 0 8px; font-size: 1.05rem; color: var(--ink); }
+.how-faq__help p { margin: 0; font-size: 0.9rem; line-height: 1.6; color: var(--muted); }
+.how-faq__help .btn { margin-top: 16px; }
+.how-page .faq details {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: var(--shadow-sm);
+}
+.how-page .faq summary { padding: 18px 52px 18px 20px; font-weight: 600; color: var(--ink); }
+.how-page .faq details p { padding: 0 20px 18px; }
+.how-cta .home-trust {
+  background: linear-gradient(135deg, #0a3d35 0%, #12604f 58%, #0a3d35 100%);
+  border-color: rgba(229, 165, 66, 0.35);
+  box-shadow: 0 30px 60px -30px rgba(10, 61, 53, 0.55);
+}
+.how-cta .home-trust__copy h2 { color: #fff; }
+.how-cta .home-trust__copy p { color: rgba(255, 255, 255, 0.82); }
+.how-cta .eyebrow { color: #ffd98d; }
+.how-cta .eyebrow .icon { color: #ffd98d; }
+.how-cta .home-trust__cta {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+}
+@media (min-width: 901px) {
+  .how-faq__intro { position: sticky; top: calc(var(--header-h, 74px) + 20px); }
+}
+@media (max-width: 900px) {
+  .how-steps { grid-template-columns: minmax(0, 1fr); }
+  .how-steps::before { display: none; }
+  .how-page .step__arrow { display: none; }
+  .how-faq { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* =========================================================
    Livraria — bloco do Banner 4 (Impressão de livros)
 ========================================================= */
 .livraria-banner img {
