@@ -6887,6 +6887,26 @@ svg { max-width: 100%; }
   -webkit-backdrop-filter: blur(6px);
 }
 
+/* Admin — marca no login e raios unificados (16px trabalho / 22px login) */
+.admin-body .admin-login__brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 18px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--line);
+}
+.admin-body .admin-login__brand img { height: 44px; width: auto; flex: none; }
+.admin-body .admin-login__brand strong { display: block; font-size: 1.02rem; letter-spacing: -0.01em; color: var(--emerald-950); }
+.admin-body .admin-login__brand span { display: block; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.admin-body .admin-login__card { padding: 30px 34px 26px; }
+.admin-body .account-card,
+.admin-body .admin-chart-card,
+.admin-body .admin-stat,
+.admin-body .admin-kpi,
+.admin-body .admin-skeleton__row { border-radius: 16px; }
+.admin-body .admin-login__card { border-radius: 22px; }
+
 /* =========================================================
    Livraria — bloco do Banner 4 (Impressão de livros)
 ========================================================= */
