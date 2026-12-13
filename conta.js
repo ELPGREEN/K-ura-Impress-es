@@ -882,6 +882,30 @@
 
     $('#refreshOrdersBtn').addEventListener('click', loadOrders);
 
+    // alternância Entrar / Criar conta (card único)
+    const authTabLogin = $('#authTabLogin');
+    const authTabRegister = $('#authTabRegister');
+    const authLoginView = $('#authLoginView');
+    const authRegisterView = $('#authRegisterView');
+    const authSwitch = document.querySelector('.auth-switch');
+    function setAuthView(which) {
+      const login = which === 'login';
+      if (authSwitch) authSwitch.dataset.view = login ? 'login' : 'register';
+      if (authTabLogin) { authTabLogin.classList.toggle('is-active', login); authTabLogin.setAttribute('aria-selected', String(login)); authTabLogin.tabIndex = login ? 0 : -1; }
+      if (authTabRegister) { authTabRegister.classList.toggle('is-active', !login); authTabRegister.setAttribute('aria-selected', String(!login)); authTabRegister.tabIndex = login ? -1 : 0; }
+      if (authLoginView) authLoginView.hidden = !login;
+      if (authRegisterView) authRegisterView.hidden = login;
+    }
+    if (authTabLogin) authTabLogin.addEventListener('click', () => setAuthView('login'));
+    if (authTabRegister) authTabRegister.addEventListener('click', () => setAuthView('register'));
+    if (authSwitch) authSwitch.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      const toLogin = !!(authLoginView && authLoginView.hidden);
+      setAuthView(toLogin ? 'login' : 'register');
+      const target = toLogin ? authTabLogin : authTabRegister;
+      if (target) target.focus();
+    });
+
     // recuperação de senha por código
     const showRecover = $('#showRecoverBtn');
     const recoverForm = $('#recoverForm');

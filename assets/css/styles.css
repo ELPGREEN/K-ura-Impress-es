@@ -7036,6 +7036,57 @@ svg { max-width: 100%; }
 }
 
 /* =========================================================
+   Conta — card único de acesso (alternância Entrar / Criar conta)
+========================================================= */
+.page-conta .auth-wrap { max-width: 520px; margin-inline: auto; }
+.page-conta .auth-card { padding: 30px 32px 32px; }
+.page-conta .auth-switch {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: var(--soft-2);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 4px;
+  margin-bottom: 24px;
+}
+.page-conta .auth-switch__btn {
+  position: relative;
+  z-index: 1;
+  border: 0;
+  background: transparent;
+  padding: 10px 14px;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+.page-conta .auth-switch__btn.is-active { color: #fff; }
+.page-conta .auth-switch__indicator {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  height: calc(100% - 8px);
+  width: calc((100% - 8px) / 2);
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--emerald-700), var(--emerald-500));
+  box-shadow: 0 8px 18px -10px rgba(14, 83, 66, 0.6);
+  transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+  pointer-events: none;
+}
+.page-conta .auth-switch[data-view="register"] .auth-switch__indicator { transform: translateX(100%); }
+.page-conta .auth-card h2 { margin-top: 0; }
+@media (max-width: 560px) {
+  .page-conta .auth-card { padding: 24px 20px 26px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-conta .auth-switch__indicator { transition: none; }
+}
+
+/* =========================================================
    Livraria — bloco do Banner 4 (Impressão de livros)
 ========================================================= */
 .livraria-banner img {

@@ -9,7 +9,7 @@
   <meta name="robots" content="noindex, nofollow" />
   <link rel="icon" href="favicon.png?v=20261209q" type="image/png" sizes="64x64" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261209q" />
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261213ai" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261213aj" />
 </head>
 <body class="page-conta is-auth-screen">
   <a class="skip-link" href="#conta-main">Ir para o conteúdo principal</a>
@@ -58,8 +58,14 @@
         <div id="accountAlert" class="account-alert" role="status" aria-live="polite" hidden></div>
 
         <!-- AUTH (login/cadastro) -->
-        <div id="authPanel" class="account-grid">
-          <div class="account-card">
+        <div id="authPanel" class="auth-wrap">
+          <div class="account-card auth-card">
+            <div class="auth-switch" data-view="login" role="tablist" aria-label="Acesso à conta">
+              <button type="button" class="auth-switch__btn is-active" id="authTabLogin" role="tab" aria-selected="true" aria-controls="authLoginView">Entrar</button>
+              <button type="button" class="auth-switch__btn" id="authTabRegister" role="tab" aria-selected="false" aria-controls="authRegisterView" tabindex="-1">Criar conta</button>
+              <span class="auth-switch__indicator" aria-hidden="true"></span>
+            </div>
+            <div id="authLoginView" role="tabpanel" aria-labelledby="authTabLogin">
             <h2>Entrar</h2>
             <p class="account-muted">Já tem conta? Acesse com seu e-mail e senha.</p>
             <form id="loginForm" class="account-form" novalidate>
@@ -99,9 +105,9 @@
                 <button type="button" class="btn btn--ghost btn--sm" id="cancelRecoverBtn">Cancelar</button>
               </div>
             </form>
-          </div>
+            </div>
 
-          <div class="account-card">
+          <div id="authRegisterView" role="tabpanel" aria-labelledby="authTabRegister" hidden>
             <h2>Criar conta</h2>
             <p class="account-muted">Cadastre-se para acompanhar pedidos e salvar seus dados.</p>
             <form id="registerForm" class="account-form" novalidate>
@@ -126,6 +132,7 @@
               </label>
               <button type="submit" class="btn btn--primary">Criar conta</button>
             </form>
+          </div>
           </div>
         </div>
 
@@ -284,7 +291,7 @@
   <script src="assets/js/services.js?v=20261209q"></script>
   <script src="assets/js/vendor/qrcode.js?v=20261209q"></script>
   <script src="assets/js/pix.js?v=20261209q"></script>
-  <script src="conta.js?v=20261209q"></script>
+  <script src="conta.js?v=20261213aj"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
   <script src="assets/js/gl-fx.js?v=20261213u" defer></script>
 </body>
