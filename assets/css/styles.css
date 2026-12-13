@@ -6252,7 +6252,6 @@ svg { max-width: 100%; }
   background-size: 44px 44px, 44px 44px, auto, auto, auto;
 }
 .home-page .hero__panel {
-  background: linear-gradient(160deg, #e9f4ef 0%, #f7fbf9 100%);
   border: 1px solid rgba(229, 165, 66, 0.35);
   box-shadow: 0 30px 60px -32px rgba(10, 61, 53, 0.35);
 }
