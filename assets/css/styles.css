@@ -536,8 +536,8 @@ button { cursor: pointer; }
     transform: translateX(-50%);
     width: min(430px, 84%);
     height: 96%;
-    object-fit: contain;
-    object-position: bottom center;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
     filter: drop-shadow(0 24px 30px rgba(0, 0, 0, 0.3));
 }
 
@@ -832,7 +832,7 @@ button { cursor: pointer; }
 
 .service-card__art {
     position: relative;
-    height: 148px;
+    aspect-ratio: 16 / 10;
     display: grid;
     place-items: center;
     overflow: hidden;
@@ -5728,3 +5728,32 @@ h1, h2, h3, h4 { text-wrap: balance; }
 body { overflow-wrap: break-word; }
 /* Ícones nunca devem estourar a tela. */
 svg { max-width: 100%; }
+
+/* =========================================================
+   Imagens adicionais: Sobre e Contato
+========================================================= */
+.about__gallery {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 18px;
+}
+.about__gallery img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+}
+.contact__media {
+  display: grid;
+  gap: 14px;
+  margin-top: 26px;
+}
+.contact__media img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+}
