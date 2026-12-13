@@ -42,7 +42,7 @@
   <link rel="dns-prefetch" href="//api.whatsapp.com" />
   <link rel="preload" href="assets/fonts/Urbanist-Regular.ttf" as="font" type="font/ttf" crossorigin />
   <link rel="preload" href="assets/img/hero-woman.webp" as="image" fetchpriority="high" />
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261213e" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261213f" />
 </head>
 <body class="page-contato">
   <!-- Sprite de ícones dos banners (Kōura Impressões) -->
@@ -119,13 +119,12 @@
       <nav class="nav" id="nav" aria-label="Navegação principal">
         <ul>
           <li><a href="/">Início</a></li>
+          <li><a href="/sobre">Sobre</a></li>
           <li><a href="/servicos">Serviços</a></li>
           <li hidden data-livraria-link><a href="/livraria">Livraria</a></li>
-          <li><a href="/calculadora">Calculadora</a></li>
           <li><a href="/novidades">Novidades</a></li>
           <li><a href="/indicacoes">Indicações</a></li>
           <li><a href="/como-funciona">Como funciona</a></li>
-          <li><a href="/sobre">Sobre</a></li>
           <li><a href="/contato" aria-current="page">Contato</a></li>
           <li><a href="/conta" class="nav__account">Minha conta</a></li>
         </ul>
@@ -148,17 +147,24 @@
   </header>
 
   <main id="inicio" tabindex="-1">
-    <section class="page-hero">
+    <section class="page-hero page-hero--contact">
       <div class="container">
         <nav class="breadcrumb" aria-label="Você está aqui">
           <a href="/">Início</a><span aria-hidden="true">/</span><span aria-current="page">Contato</span>
         </nav>
-        <span class="eyebrow"><span data-icon="whatsapp"></span> Contato</span>
-        <h1>Fale com a Kōura</h1>
-        <p class="page-hero__desc">Tire dúvidas, peça um orçamento ou envie seus documentos. Atendimento humano pelo WhatsApp, das 09:00 às 13:00.</p>
-        <div class="page-hero__actions">
-          <a class="btn btn--whatsapp js-wa" href="#" target="_blank" rel="noopener" data-wa-message="Olá! Vim pela página de contato e gostaria de falar com a equipe da Kōura Impressões."><span data-icon="whatsapp"></span> Falar no WhatsApp</a>
-          <a class="btn btn--ghost-light" href="/servicos">Ver serviços <span data-icon="arrow"></span></a>
+        <div class="page-hero__split">
+          <div class="page-hero__copy">
+            <span class="eyebrow"><span data-icon="whatsapp"></span> Contato</span>
+            <h1>Fale com a Kōura</h1>
+            <p class="page-hero__desc">Tire dúvidas, peça um orçamento ou envie seus documentos. Atendimento humano pelo WhatsApp, das 09:00 às 13:00.</p>
+            <div class="page-hero__actions">
+              <a class="btn btn--whatsapp js-wa" href="#" target="_blank" rel="noopener" data-wa-message="Olá! Vim pela página de contato e gostaria de falar com a equipe da Kōura Impressões."><span data-icon="whatsapp"></span> Falar no WhatsApp</a>
+              <a class="btn btn--ghost-light" href="/servicos">Ver serviços <span data-icon="arrow"></span></a>
+            </div>
+          </div>
+          <figure class="page-hero__media">
+            <img src="assets/img/banners/Koura-contact-banner.jpg" alt="Atendimento e contato da Kōura Impressões pelo WhatsApp" width="2816" height="1584" decoding="async" />
+          </figure>
         </div>
       </div>
     </section>
@@ -186,10 +192,6 @@
               <span data-icon="clock"></span>
               <div><strong>Horário</strong><span data-bind="hours">09:00 às 13:00 · atendimento exclusivo via WhatsApp</span></div>
             </div>
-          </div>
-          <div class="contact__media">
-            <img src="assets/img/banners/Koura-whatsapp-support.jpg" alt="Suporte pelo WhatsApp da Kōura Impressões" loading="lazy" />
-            <img src="assets/img/banners/Koura-contact-banner.jpg" alt="Banner de contato da Kōura Impressões" loading="lazy" />
           </div>
         </div>
 

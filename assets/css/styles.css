@@ -5763,18 +5763,6 @@ svg { max-width: 100%; }
   border-radius: 14px;
   box-shadow: var(--shadow);
 }
-.contact__media {
-  display: grid;
-  gap: 14px;
-  margin-top: 26px;
-}
-.contact__media img {
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  object-fit: cover;
-  border-radius: 14px;
-  box-shadow: var(--shadow);
-}
 
 /* =========================================================
    Hero da home — composição do Banner 1
@@ -5813,69 +5801,6 @@ svg { max-width: 100%; }
   font-size: 0.78rem;
   color: var(--muted);
 }
-.hero__servicecard {
-  background: linear-gradient(160deg, #ffffff 0%, #f7faf9 100%);
-  border: 1px solid rgba(20, 83, 66, 0.12);
-  border-radius: 22px;
-  padding: 22px;
-  box-shadow: var(--shadow);
-  display: grid;
-  gap: 16px;
-}
-.hero__servicecard__top {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding-bottom: 14px;
-  border-bottom: 1px solid var(--line);
-}
-.hero__servicecard__kmark {
-  width: 40px;
-  height: 40px;
-  flex: none;
-  border-radius: 12px;
-  display: grid;
-  place-items: center;
-  background: linear-gradient(150deg, var(--emerald-700), var(--emerald-900));
-  color: #fff;
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 1.1rem;
-}
-.hero__servicecard__id { flex: 1; min-width: 0; }
-.hero__servicecard__id strong { display: block; font-family: var(--font-display); font-size: 1rem; color: var(--emerald-950); }
-.hero__servicecard__id span { font-size: 0.78rem; color: var(--muted); }
-.hero__servicecard__open {
-  flex: none;
-  font-size: 0.72rem;
-  font-weight: 700;
-  color: var(--gold-700);
-  background: var(--gold-soft);
-  border: 1px solid rgba(229, 165, 66, 0.3);
-  padding: 4px 10px;
-  border-radius: 999px;
-}
-.hero__servicecard ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-.hero__servicecard ul li { display: flex; gap: 10px; align-items: baseline; }
-.hero__servicecard ul li > span:first-child {
-  width: 24px;
-  flex: none;
-  display: inline-grid;
-  place-items: center;
-  margin-top: 1px;
-  color: var(--emerald-600);
-}
-.hero__servicecard ul li div { flex: 1; min-width: 0; }
-.hero__servicecard ul li strong { display: block; font-size: 0.9rem; color: var(--ink-2); }
-.hero__servicecard ul li span:last-child { font-size: 0.78rem; color: var(--muted); }
-.hero__servicecard__foot {
-  padding-top: 14px;
-  border-top: 1px solid var(--line);
-  font-size: 0.85rem;
-  color: var(--muted);
-}
-
-
 /* =========================================================
    Home — Banner 2 (Destaque Currículo Objetivo)
 ========================================================= */
@@ -6059,6 +5984,59 @@ svg { max-width: 100%; }
 }
 
 /* =========================================================
+   Home — foto do hero com altura controlada
+   (sem sobrepor caixa branca; proporção natural preservada)
+========================================================= */
+/* A foto ocupa o painel inteiro: remove os anéis decorativos que ficariam sobre ela. */
+.hero--home .hero__panel::before,
+.hero--home .hero__panel::after { display: none; }
+
+@media (max-width: 1180px) {
+  .hero--home .hero__media { max-width: 390px; justify-self: end; }
+}
+@media (max-width: 900px) {
+  .hero--home .hero__media {
+    max-width: 380px;
+    justify-self: center;
+    margin-inline: auto;
+  }
+}
+
+/* =========================================================
+   Hero de página com banner (Contato)
+========================================================= */
+.page-hero__split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: clamp(24px, 4vw, 56px);
+  align-items: center;
+}
+.page-hero__copy { min-width: 0; }
+.page-hero__media {
+  margin: 0;
+  width: 100%;
+  max-width: 520px;
+  justify-self: end;
+  border-radius: 20px;
+  overflow: hidden;
+  border: 1px solid rgba(229, 165, 66, 0.28);
+  box-shadow: 0 34px 70px -38px rgba(0, 0, 0, 0.65);
+  background: rgba(255, 255, 255, 0.06);
+}
+.page-hero__media img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  object-position: center;
+}
+@media (max-width: 900px) {
+  .page-hero__split { grid-template-columns: minmax(0, 1fr); }
+  .page-hero__media { justify-self: start; max-width: 480px; }
+}
+
+/* =========================================================
    Livraria — bloco do Banner 4 (Impressão de livros)
 ========================================================= */
 .livraria-banner img {
@@ -6069,9 +6047,6 @@ svg { max-width: 100%; }
   border-radius: 18px;
   box-shadow: var(--shadow);
 }
-
-/* Espaçamento entre a foto do hero e o servicecard */
-.hero__panel > .hero__servicecard { margin-top: 20px; }
 
 /* Imagem de banner (Cartão de presentes) no painel de categoria — proporção natural */
 .cat-hero__panel-img--banner {
