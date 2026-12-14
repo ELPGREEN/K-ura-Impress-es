@@ -1509,10 +1509,13 @@ dialog.service-dialog::backdrop {
 .sort { margin-left: 0; width: 100%; }
 .sort select { flex: 1; }
 
-.about__badge { right: 10px; bottom: -16px; }
-.stats { grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.stat strong { font-size: 1.35rem; }
-.stat span { font-size: 0.7rem; }
+.about__img { order: 1; }
+.about__badge { position: relative; right: auto; bottom: auto; margin: -18px 14px 0 auto; max-width: min(250px, calc(100% - 28px)); order: 2; }
+.about__gallery { order: 3; }
+.about__media { display: flex; flex-direction: column; }
+.stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.stat strong { font-size: 1.3rem; }
+.stat span { font-size: 0.7rem; line-height: 1.35; }
 .form__row { grid-template-columns: 1fr; }
 .form { padding: 20px; }
 .digital-band { padding: 26px 22px; border-radius: 20px; }
