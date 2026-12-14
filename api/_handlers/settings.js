@@ -10,14 +10,66 @@ const { recordAudit } = require('../_lib/audit');
 const { hasCap } = require('../_lib/rbac');
 
 const KEY = 'koura:store:settings:v1';
-const DEFAULTS = { livrariaEnabled: false };
+const DEFAULTS = {
+  livrariaEnabled: false,
+  brand: "Kōura Impressões",
+  siteUrl: "https://kouradigital.com",
+  whatsapp: "5511995425863",
+  whatsappDisplay: "(11) 99542-5863",
+  email: "",
+  address: "R. Rangel Pestana, 177 - Centro, Itatiba - SP, 13250-250",
+  hours: "Seg a sex, 8:30 às 18h · Sáb, 9h às 13h",
+  instagram: "https://www.instagram.com/kouraimpressoes",
+  pixKey: "",
+  footerNote: "Documentos, impressão e serviços digitais com atendimento humano",
+  defaultMessage: "Olá! Vim pelo site da Kōura Impressões e gostaria de atendimento.",
+};
+
+function cleanStr(v, max) {
+  if (typeof v !== 'string') return null;
+  const s = v.trim();
+  if (!s) return '';
+  return s.slice(0, max);
+}
+function cleanPhone(v) {
+  if (typeof v !== 'string') return null;
+  const digits = v.replace(/\D/g, '');
+  if (!digits) return '';
+  // aceita 55+DDD+numero ou só DDD+numero
+  if (digits.length === 10 || digits.length === 11) return '55' + digits;
+  if (digits.length === 12 || digits.length === 13) return digits;
+  return null; // inválido: sinaliza erro
+}
+
+function normalizeSettings(data) {
+  const src = (data && typeof data === 'object') ? data : {};
+  const out = { ...DEFAULTS };
+  // booleans
+  if (typeof src.livrariaEnabled === 'boolean') out.livrariaEnabled = src.livrariaEnabled;
+  // arrays
+  for (const key of ['livrariaHiddenCategories', 'livrariaFeaturedCategories']) {
+    if (Array.isArray(src[key])) out[key] = [...new Set(src[key].map((v) => String(v || '').trim()).filter(Boolean))].slice(0, 50);
+  }
+  // strings
+  const strFields = [
+    ['brand', 80], ['siteUrl', 200], ['whatsappDisplay', 30], ['email', 120],
+    ['address', 200], ['hours', 120], ['instagram', 200], ['pixKey', 120],
+    ['footerNote', 200], ['defaultMessage', 300],
+  ];
+  strFields.forEach(([k, max]) => { if (typeof src[k] === 'string') out[k] = src[k].trim().slice(0, max); });
+  if (typeof src.whatsapp === 'string') {
+    const d = src.whatsapp.replace(/\D/g, '');
+    if (d.length >= 10 && d.length <= 13) out.whatsapp = d.length <= 11 ? ('55' + d) : d;
+  }
+  return out;
+}
 
 async function readSettings() {
   const raw = await redisGet(KEY);
   if (!raw) return { ...DEFAULTS };
   try {
     const data = typeof raw === 'string' ? JSON.parse(raw) : raw;
-    return { ...DEFAULTS, ...(data && typeof data === 'object' ? data : {}) };
+    return normalizeSettings(data);
   } catch {
     return { ...DEFAULTS };
   }
@@ -66,14 +118,44 @@ module.exports = async function handler(req, res) {
       changed = true;
     }
 
+    // Campos de contato/site (texto)
+    const textMap = [
+      ['brand', 80], ['whatsappDisplay', 30], ['email', 120], ['address', 200],
+      ['hours', 120], ['instagram', 200], ['pixKey', 120], ['footerNote', 200], ['defaultMessage', 300],
+    ];
+    for (const [k, max] of textMap) {
+      if (body[k] === undefined) continue;
+      if (typeof body[k] !== 'string') return sendJson(res, 400, { error: `${k} inválido.` });
+      settings[k] = body[k].trim().slice(0, max);
+      changed = true;
+    }
+    if (body.whatsapp !== undefined) {
+      if (typeof body.whatsapp !== 'string') return sendJson(res, 400, { error: 'WhatsApp inválido.' });
+      const digits = body.whatsapp.replace(/\D/g, '');
+      if (digits && (digits.length < 10 || digits.length > 13)) {
+        return sendJson(res, 400, { error: 'WhatsApp inválido. Use DDD + número (ex.: 11999998888).' });
+      }
+      if (digits) settings.whatsapp = digits.length <= 11 ? ('55' + digits) : digits;
+      else settings.whatsapp = '';
+      changed = true;
+    }
+    if (body.siteUrl !== undefined) {
+      if (typeof body.siteUrl !== 'string') return sendJson(res, 400, { error: 'URL do site inválida.' });
+      const v = body.siteUrl.trim().slice(0, 200);
+      if (v && !/^https?:\/\//i.test(v)) return sendJson(res, 400, { error: 'URL do site deve começar com https://.' });
+      settings.siteUrl = v.replace(/\/+$/, '');
+      changed = true;
+    }
+
     if (!changed) {
-      return sendJson(res, 400, { error: 'Informe livrariaEnabled ou as categorias da livraria.' });
+      return sendJson(res, 400, { error: 'Nenhuma alteração informada.' });
     }
 
     await redisSet(KEY, JSON.stringify(settings));
-    const summary = typeof body.livrariaEnabled === 'boolean'
+    const touched = Object.keys(body || {}).filter((k) => body[k] !== undefined);
+    const summary = touched.length === 1 && touched[0] === 'livrariaEnabled'
       ? (settings.livrariaEnabled ? 'Livraria ativada na loja.' : 'Livraria ocultada da loja.')
-      : 'Categorias da livraria atualizadas.';
+      : 'Configurações do site atualizadas.';
     await recordAudit(req, {
       actor: 'staff',
       actorEmail: staff.email,

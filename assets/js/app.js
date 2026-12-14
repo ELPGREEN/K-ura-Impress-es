@@ -5,7 +5,7 @@
 (function () {
   "use strict";
 
-  const CFG = window.SITE_CONFIG || {};
+  let CFG = window.SITE_CONFIG || {};
   const CATEGORIES = window.CATEGORIES || [];
   const SERVICES = window.SERVICES || [];
 
@@ -1961,23 +1961,71 @@
     } catch (e) { /* ignore */ }
   }
 
-  function applyStoreSettings(settings) {
-    const enabled = Boolean(settings && settings.livrariaEnabled === true);
+  function applySiteSettings(settings) {
+    if (!settings || typeof settings !== "object") return;
+    // merge safe fields into CFG so waLink/footer/messages use them
+    const keys = ["brand","siteUrl","whatsapp","whatsappDisplay","email","address","hours","instagram","pixKey","footerNote","defaultMessage"];
+    keys.forEach((k) => { if (typeof settings[k] === "string") CFG[k] = settings[k]; });
+    window.SITE_CONFIG = CFG;
+
+    // livraria visibility
+    const enabled = Boolean(settings.livrariaEnabled === true);
     const category = CATEGORIES.find((cat) => cat.id === "livros");
     if (category) category.hidden = !enabled;
     $$("[data-livraria-link]").forEach((el) => { el.hidden = !enabled; });
     const home = document.getElementById("livraria-home");
     if (home) home.hidden = !enabled;
+
+    // rebind texts/contacts
+    $$('[data-bind="phone"]').forEach((el) => {
+      el.textContent = CFG.whatsappDisplay || "";
+      if (el.tagName === "A") {
+        el.href = waLink(CFG.defaultMessage);
+        el.target = "_blank";
+        el.rel = "noopener";
+      }
+    });
+    const mail = (CFG.email || "").trim();
+    $$('[data-bind="email"]').forEach((el) => {
+      if (!mail) { el.hidden = true; return; }
+      el.hidden = false;
+      el.textContent = mail;
+      if (el.tagName === "A") el.href = "mailto:" + mail;
+    });
+    $$('[data-bind="address"]').forEach((el) => { if (CFG.address) el.textContent = CFG.address; });
+    $$('[data-bind="hours"]').forEach((el) => { if (CFG.hours) el.textContent = CFG.hours; });
+    const ig = $("#footerInstagram");
+    if (ig && CFG.instagram) { ig.href = CFG.instagram; ig.hidden = false; }
+    // footer note (text node or element)
+    $$("[data-bind=\"footerNote\"]").forEach((el) => { if (CFG.footerNote) el.textContent = CFG.footerNote; });
+    // any generic data-bind
+    $$("[data-bind]").forEach((el) => {
+      const k = el.getAttribute("data-bind");
+      if (["phone","email","address","hours","footerNote"].includes(k)) return;
+      if (typeof CFG[k] === "string" && CFG[k]) el.textContent = CFG[k];
+    });
+    // refresh wa links that use default (no custom data-wa-message) - keep custom ones
+    $$(".js-wa").forEach((a) => {
+      const msg = a.getAttribute("data-wa-message");
+      a.href = waLink(msg || CFG.defaultMessage);
+      a.target = "_blank";
+      a.rel = "noopener";
+      a.setAttribute("aria-label", (a.getAttribute("aria-label") || "Falar no WhatsApp") );
+    });
+    // update contact page trust line / any element marked data-bind-hours-inline already handled
+    // meta/structured brand is static at build; dynamic text is enough
   }
 
   async function loadStoreSettings() {
+    // aplica defaults locais primeiro (garante bind mesmo offline)
+    try { applySiteSettings({ ...CFG }); } catch (e) { /* ignore */ }
     try {
       const res = await fetch("/api/settings", { cache: "no-store", credentials: "same-origin" });
       if (!res.ok) return;
       const data = await res.json();
-      applyStoreSettings(data.settings || {});
+      applySiteSettings({ ...(data.settings || {}), });
     } catch (e) {
-      /* mantém a livraria oculta por padrão */
+      /* mantém defaults locais */
     }
   }
 

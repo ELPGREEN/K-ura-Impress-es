@@ -60,6 +60,7 @@
     audit: 'audit:read',
     team: 'users',
     help: '',
+    settings: '*',
     prices: 'finance:read',
   };
 
@@ -676,6 +677,7 @@
     const isAudit = which === 'audit';
     const isTeam = which === 'team';
     const isHelp = which === 'help';
+    const isSettings = which === 'settings';
     const isPrices = which === 'prices';
     const isLibrary = which === 'library';
     const isMercadopago = which === 'mercadopago';
@@ -691,6 +693,7 @@
     const btnAudit = $('#tabBtnAudit');
     const btnTeam = $('#tabBtnTeam');
     const btnHelp = $('#tabBtnHelp');
+    const btnSettings = $('#tabBtnSettings');
     const btnPrices = $('#tabBtnPrices');
     const btnLibrary = $('#tabBtnLibrary');
     const btnMercadopago = $('#tabBtnMercadopago');
@@ -706,6 +709,7 @@
     const panelAudit = $('#tabAudit');
     const panelTeam = $('#tabTeam');
     const panelHelp = $('#tabHelp');
+    const panelSettings = $('#tabSettings');
     const panelPrices = $('#tabPrices');
     const panelLibrary = $('#tabLibrary');
     const panelMercadopago = $('#tabMercadopago');
@@ -722,6 +726,7 @@
     if (btnAudit) btnAudit.classList.toggle('is-active', isAudit);
     if (btnTeam) btnTeam.classList.toggle('is-active', isTeam);
     if (btnHelp) btnHelp.classList.toggle('is-active', isHelp);
+    if (btnSettings) btnSettings.classList.toggle('is-active', isSettings);
     if (btnPrices) btnPrices.classList.toggle('is-active', isPrices);
     if (btnLibrary) btnLibrary.classList.toggle('is-active', isLibrary);
     if (btnMercadopago) btnMercadopago.classList.toggle('is-active', isMercadopago);
@@ -737,6 +742,7 @@
     if (btnAudit) btnAudit.setAttribute('aria-selected', isAudit ? 'true' : 'false');
     if (btnTeam) btnTeam.setAttribute('aria-selected', isTeam ? 'true' : 'false');
     if (btnHelp) btnHelp.setAttribute('aria-selected', isHelp ? 'true' : 'false');
+    if (btnSettings) btnSettings.setAttribute('aria-selected', isSettings ? 'true' : 'false');
     if (btnPrices) btnPrices.setAttribute('aria-selected', isPrices ? 'true' : 'false');
     if (btnLibrary) btnLibrary.setAttribute('aria-selected', isLibrary ? 'true' : 'false');
     if (btnMercadopago) btnMercadopago.setAttribute('aria-selected', isMercadopago ? 'true' : 'false');
@@ -752,11 +758,12 @@
     if (panelAudit) panelAudit.hidden = !isAudit;
     if (panelTeam) panelTeam.hidden = !isTeam;
     if (panelHelp) panelHelp.hidden = !isHelp;
+    if (panelSettings) panelSettings.hidden = !isSettings;
     if (panelPrices) panelPrices.hidden = !isPrices;
     if (panelLibrary) panelLibrary.hidden = !isLibrary;
     if (panelMercadopago) panelMercadopago.hidden = !isMercadopago;
     if (panelAffiliates) panelAffiliates.hidden = !isAffiliates;
-    [btnOverview, btnFinance, btnOrders, btnDocs, btnContacts, btnCatalog, btnSuppliers, btnNews, btnAudit, btnTeam, btnHelp, btnPrices, btnLibrary, btnMercadopago, btnAffiliates].forEach((btn) => {
+    [btnOverview, btnFinance, btnOrders, btnDocs, btnContacts, btnCatalog, btnSuppliers, btnNews, btnAudit, btnTeam, btnHelp, btnSettings, btnPrices, btnLibrary, btnMercadopago, btnAffiliates].forEach((btn) => {
       if (btn) btn.tabIndex = btn.classList.contains('is-active') ? 0 : -1;
     });
     const activeNavBtn = document.querySelector('#adminNav .admin-nav__item.is-active');
@@ -772,13 +779,14 @@
     if (isMercadopago) loadMercadoPago();
     if (isAffiliates) loadAffiliatesAdmin();
     if (isNews) loadNewsAdmin();
+    if (isSettings && typeof window.__kouraLoadSiteSettings === 'function') window.__kouraLoadSiteSettings();
     if (isAudit && !auditLoaded) loadAudit();
     if (isTeam && !teamLoaded) loadUsers();
     if (isDocs && window.__kouraLoadClients) window.__kouraLoadClients();
     if (isDocs && window.__kouraFitTwentySheets) window.__kouraFitTwentySheets();
     if (isDocs && window.__kouraFitDocZoom) window.__kouraFitDocZoom();
     if (isHelp && typeof window.__kouraApplyHelpFilters === 'function') window.__kouraApplyHelpFilters();
-    const activeBtn = [btnOverview, btnFinance, btnOrders, btnContacts, btnCatalog, btnSuppliers, btnNews, btnDocs, btnAudit, btnTeam, btnHelp, btnPrices, btnLibrary, btnMercadopago, btnAffiliates]
+    const activeBtn = [btnOverview, btnFinance, btnOrders, btnContacts, btnCatalog, btnSuppliers, btnNews, btnDocs, btnAudit, btnTeam, btnHelp, btnSettings, btnPrices, btnLibrary, btnMercadopago, btnAffiliates]
       .find((b) => b && b.classList.contains('is-active'));
     if (activeBtn && window.matchMedia('(max-width: 1100px)').matches) {
       activeBtn.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
@@ -3923,6 +3931,7 @@
     const btnAudit = $('#tabBtnAudit');
     const btnTeam = $('#tabBtnTeam');
     const btnHelp = $('#tabBtnHelp');
+    const btnSettings = $('#tabBtnSettings');
     const btnPrices = $('#tabBtnPrices');
     const btnLibrary = $('#tabBtnLibrary');
     const btnMercadopago = $('#tabBtnMercadopago');
@@ -3938,6 +3947,7 @@
     if (btnAudit) btnAudit.addEventListener('click', () => showTab('audit'));
     if (btnTeam) btnTeam.addEventListener('click', () => showTab('team'));
     if (btnHelp) btnHelp.addEventListener('click', () => showTab('help'));
+    if (btnSettings) btnSettings.addEventListener('click', () => showTab('settings'));
     if (btnPrices) btnPrices.addEventListener('click', () => showTab('prices'));
     if (btnLibrary) btnLibrary.addEventListener('click', () => showTab('library'));
     if (btnMercadopago) btnMercadopago.addEventListener('click', () => showTab('mercadopago'));
@@ -4217,6 +4227,7 @@
         if (canCap('customers:read')) await loadClients();
         if (canCap('catalog:read')) await loadCatalogAdmin();
         if (canCap('news:read')) await loadNewsAdmin();
+        if (canCap('*')) await loadSiteSettings();
         if (canCap('finance:read')) await loadExpenses();
         checkHealth();
         showAlert('Dados atualizados.', 'success');
@@ -4372,6 +4383,84 @@
       if (dialog && typeof dialog.close === 'function' && dialog.open) dialog.close();
       else if (dialog) dialog.removeAttribute('open');
     }));
+    // ======== CONFIGURAÇÕES DO SITE ========
+    const siteSettingsForm = document.getElementById('siteSettingsForm');
+    const siteSettingsStatus = document.getElementById('siteSettingsStatus');
+    const librarySettingsForm = document.getElementById('librarySettingsForm');
+    const libraryEnabledInput = document.getElementById('libraryEnabledInput');
+    const librarySettingsStatus = document.getElementById('librarySettingsStatus');
+
+    function setSiteSettingsStatus(msg, err) {
+      if (!siteSettingsStatus) return;
+      siteSettingsStatus.textContent = msg || '';
+      siteSettingsStatus.style.color = err ? '#b42318' : '';
+    }
+    function setLibrarySettingsStatus(msg, err) {
+      if (!librarySettingsStatus) return;
+      librarySettingsStatus.textContent = msg || '';
+      librarySettingsStatus.style.color = err ? '#b42318' : '';
+    }
+
+    async function loadSiteSettings() {
+      try {
+        const res = await fetch('/api/settings', { cache: 'no-store', credentials: 'same-origin' });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || 'Falha ao carregar.');
+        const st = data.settings || {};
+        if (siteSettingsForm) {
+          ['brand','whatsapp','whatsappDisplay','email','address','hours','instagram','pixKey','defaultMessage','footerNote'].forEach((k) => {
+            const el = siteSettingsForm.elements.namedItem(k);
+            const fallback = (window.SITE_CONFIG && typeof window.SITE_CONFIG[k] === 'string') ? window.SITE_CONFIG[k] : '';
+            if (el) el.value = (typeof st[k] === 'string' ? st[k] : fallback);
+          });
+        }
+        if (libraryEnabledInput) libraryEnabledInput.checked = st.livrariaEnabled === true;
+        setSiteSettingsStatus('Configurações carregadas.');
+        setLibrarySettingsStatus('');
+      } catch (err) {
+        setSiteSettingsStatus('Não foi possível carregar: ' + err.message, true);
+      }
+    }
+
+    window.__kouraLoadSiteSettings = loadSiteSettings;
+
+    if (siteSettingsForm) siteSettingsForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = siteSettingsForm.querySelector('button[type="submit"]');
+      if (btn) btn.disabled = true;
+      setSiteSettingsStatus('Salvando…');
+      try {
+        const fd = new FormData(siteSettingsForm);
+        const body = {};
+        ['brand','whatsapp','whatsappDisplay','email','address','hours','instagram','pixKey','defaultMessage','footerNote'].forEach((k) => { body[k] = String(fd.get(k) || '').trim(); });
+        const res = await fetch('/api/settings', { method: 'PUT', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || 'Falha ao salvar.');
+        setSiteSettingsStatus('Configurações salvas. O site público já vai usar esses dados.');
+      } catch (err) {
+        setSiteSettingsStatus('Erro: ' + err.message, true);
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    });
+
+    if (librarySettingsForm) librarySettingsForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = librarySettingsForm.querySelector('button[type="submit"]');
+      if (btn) btn.disabled = true;
+      setLibrarySettingsStatus('Salvando…');
+      try {
+        const res = await fetch('/api/settings', { method: 'PUT', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ livrariaEnabled: Boolean(libraryEnabledInput && libraryEnabledInput.checked) }) });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || 'Falha ao salvar.');
+        setLibrarySettingsStatus(data.settings && data.settings.livrariaEnabled ? 'Livraria ativada no site.' : 'Livraria ocultada do site.');
+      } catch (err) {
+        setLibrarySettingsStatus('Erro: ' + err.message, true);
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    });
+
     const refreshCatalog = document.getElementById('refreshCatalogBtn');
     if (refreshCatalog) refreshCatalog.addEventListener('click', () => { loadCatalogAdmin(); loadMercadoLivreStatus(); });
     const mlConnectBtn = document.getElementById('mlConnectBtn');

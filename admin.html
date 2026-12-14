@@ -132,6 +132,9 @@
               <button class="admin-nav__item" id="tabBtnTeam" type="button" role="tab" aria-selected="false" aria-controls="tabTeam" tabindex="-1">
                 <span data-icon="user"></span><span>Equipe</span>
               </button>
+              <button class="admin-nav__item" id="tabBtnSettings" type="button" role="tab" aria-selected="false" aria-controls="tabSettings" tabindex="-1">
+                <span data-icon="settings"></span><span>Configurações</span>
+              </button>
               <button class="admin-nav__item" id="tabBtnHelp" type="button" role="tab" aria-selected="false" aria-controls="tabHelp" tabindex="-1">
                 <span data-icon="info"></span><span>Ajuda</span>
               </button>
@@ -1898,6 +1901,54 @@
           </section>
         </div><!-- /tabHelp -->
 
+        <div id="tabSettings" role="tabpanel" aria-labelledby="tabBtnSettings" tabindex="0" hidden>
+          <div class="admin-crm__head">
+            <div>
+              <span class="eyebrow"><span data-icon="settings"></span> Loja</span>
+              <h2>Configurações do site</h2>
+              <p class="account-muted">O que você salvar aqui passa a valer no site público (cabeçalho, rodapé, WhatsApp, contato e loja). Sem precisar mexer em código.</p>
+            </div>
+          </div>
+
+          <section class="account-card" style="margin-bottom:18px">
+            <h2>Contato e atendimento</h2>
+            <p class="account-muted">Usado nos botões de WhatsApp, rodapé e páginas de contato.</p>
+            <form class="account-form" id="siteSettingsForm" autocomplete="off">
+              <div class="admin-news-form__grid">
+                <label class="field"><span>Nome da marca</span><input type="text" name="brand" maxlength="80" placeholder="Kōura Impressões" /></label>
+                <label class="field"><span>WhatsApp (número com DDD)</span><input type="tel" name="whatsapp" maxlength="20" inputmode="tel" placeholder="11995425863" /><small class="account-muted">Só números. Usado no link wa.me.</small></label>
+                <label class="field"><span>WhatsApp (exibição)</span><input type="text" name="whatsappDisplay" maxlength="30" placeholder="(11) 99542-5863" /></label>
+                <label class="field"><span>E-mail (opcional)</span><input type="email" name="email" maxlength="120" placeholder="contato@..." /></label>
+                <label class="field" style="grid-column:1/-1"><span>Endereço</span><input type="text" name="address" maxlength="200" placeholder="Rua, número - bairro, cidade - UF" /></label>
+                <label class="field" style="grid-column:1/-1"><span>Horário de atendimento</span><input type="text" name="hours" maxlength="120" placeholder="Seg a sex, 8:30 às 18h · Sáb, 9h às 13h" /></label>
+                <label class="field"><span>Instagram (URL)</span><input type="url" name="instagram" maxlength="200" placeholder="https://www.instagram.com/..." /></label>
+                <label class="field"><span>Chave Pix (opcional)</span><input type="text" name="pixKey" maxlength="120" placeholder="CPF, CNPJ, e-mail ou chave aleatória" /></label>
+                <label class="field" style="grid-column:1/-1"><span>Mensagem padrão do WhatsApp</span><input type="text" name="defaultMessage" maxlength="300" placeholder="Olá! Vim pelo site..." /></label>
+                <label class="field" style="grid-column:1/-1"><span>Nota do rodapé</span><input type="text" name="footerNote" maxlength="200" placeholder="Frase curta no rodapé" /></label>
+              </div>
+              <div class="account-form__actions" style="margin-top:14px">
+                <button type="submit" class="btn btn--primary">Salvar configurações</button>
+                <span id="siteSettingsStatus" class="admin-quote__price-status" role="status" aria-live="polite"></span>
+              </div>
+            </form>
+          </section>
+
+          <section class="account-card">
+            <h2>Seções da loja</h2>
+            <p class="account-muted">Ligue ou desligue seções inteiras do site público.</p>
+            <form class="account-form" id="librarySettingsForm" autocomplete="off">
+              <label class="checkout-check" style="margin-top:10px">
+                <input type="checkbox" id="libraryEnabledInput" name="livrariaEnabled" />
+                <span>Mostrar a <strong>Livraria</strong> no menu e na página inicial</span>
+              </label>
+              <div class="account-form__actions" style="margin-top:14px">
+                <button type="submit" class="btn btn--primary btn--sm">Salvar seção</button>
+                <span id="librarySettingsStatus" class="admin-quote__price-status" role="status" aria-live="polite"></span>
+              </div>
+            </form>
+          </section>
+        </div>
+
         <div id="tabContacts" role="tabpanel" aria-labelledby="tabBtnContacts" tabindex="0" hidden>
           <div class="admin-crm__head">
             <div>
@@ -2191,6 +2242,6 @@
   <script src="assets/js/services.js?v=20261209q"></script>
   <script src="assets/js/calculadora.js?v=20261209q"></script>
   <script src="assets/js/vendor/qrcode.js?v=20261209q"></script>
-  <script src="admin.js?v=20261213ar"></script>
+  <script src="admin.js?v=20261213at"></script>
 </body>
 </html>
