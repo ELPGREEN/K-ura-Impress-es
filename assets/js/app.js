@@ -94,6 +94,11 @@
     return "https://wa.me/" + digits + "?text=" + encodeURIComponent(text);
   }
 
+  function mapsLinkFor(address) {
+    const q = String(address || CFG.address || "").trim();
+    return q ? "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q) : "#";
+  }
+
   function applyConfig() {
     $$("[data-bind]").forEach((el) => {
       const key = el.getAttribute("data-bind");
@@ -102,7 +107,7 @@
       if (key === "emailLink") {
         if (CFG.email) el.setAttribute("href", "mailto:" + CFG.email);
       } else if (key === "mapsLink") {
-        el.setAttribute("href", CFG.mapsUrl || "#");
+        el.setAttribute("href", mapsLinkFor(CFG.address));
       } else if (key === "instagramLink") {
         const item = el.closest(".contact__item");
         if (!CFG.instagram) {
@@ -2004,8 +2009,12 @@
     // any generic data-bind
     $$("[data-bind]").forEach((el) => {
       const k = el.getAttribute("data-bind");
-      if (["phone","email","address","hours","footerNote"].includes(k)) return;
+      if (["phone","email","address","hours","footerNote","mapsLink"].includes(k)) return;
       if (typeof CFG[k] === "string" && CFG[k]) el.textContent = CFG[k];
+    });
+    // links de mapa acompanham o endereço salvo no painel
+    $$('[data-bind="mapsLink"]').forEach((el) => {
+      if (el.tagName === "A") el.setAttribute("href", mapsLinkFor(CFG.address));
     });
     // refresh wa links that use default (no custom data-wa-message) - keep custom ones
     $$(".js-wa").forEach((a) => {
