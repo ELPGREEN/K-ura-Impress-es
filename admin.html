@@ -1550,12 +1550,13 @@
           <section class="account-card help-checklist">
             <div class="help-section-head">
               <div><h2>Comece por aqui</h2><p class="account-muted">Marque o que já fez. O progresso fica salvo neste navegador.</p></div>
-              <span class="help-progress" id="helpProgress">0 de 6</span>
+              <span class="help-progress" id="helpProgress">0 de 7</span>
             </div>
             <div class="help-checks">
               <label class="help-check" data-help-roles="all"><input type="checkbox" data-help-check="pedidos" /> Abrir <button type="button" class="help-inline" data-help-tab="orders">Pedidos &amp; CRM</button> e conferir a fila</label>
               <label class="help-check" data-help-roles="all"><input type="checkbox" data-help-check="precos" /> Revisar a <button type="button" class="help-inline" data-help-tab="prices">tabela de preços</button></label>
               <label class="help-check" data-help-roles="all"><input type="checkbox" data-help-check="documento" /> Gerar um <button type="button" class="help-inline" data-help-tab="docs">documento A4</button> de teste</label>
+              <label class="help-check" data-help-roles="admin"><input type="checkbox" data-help-check="config" /> Revisar <button type="button" class="help-inline" data-help-tab="settings">Configurações</button> (WhatsApp, horário, endereço e Pix)</label>
               <label class="help-check" data-help-roles="admin"><input type="checkbox" data-help-check="backup" /> Conferir <button type="button" class="help-inline" data-help-tab="team">equipe</button> e <button type="button" class="help-inline" data-help-tab="audit">auditoria</button></label>
               <label class="help-check" data-help-roles="admin"><input type="checkbox" data-help-check="pagamentos" /> Conferir a conexão em <button type="button" class="help-inline" data-help-tab="mercadopago">Pagamentos online</button></label>
               <label class="help-check" data-help-roles="admin,production"><input type="checkbox" data-help-check="mlimport" /> Testar uma <button type="button" class="help-inline" data-help-tab="catalog">importação do Mercado Livre</button> como rascunho</label>
@@ -1609,6 +1610,10 @@
                 <span data-icon="receipt"></span>
                 <div><h3>Pagamentos online</h3><p>Mercado Pago, OAuth, cobranças e confirmação.</p><button type="button" data-help-tab="mercadopago">Abrir Pagamentos</button></div>
               </article>
+              <article class="help-module" data-help-roles="admin,production" data-help-keywords="configuracoes contato whatsapp horario endereco instagram pix rodape novidades banner livraria">
+                <span data-icon="settings"></span>
+                <div><h3>Configurações</h3><p>Contato, horário, Pix, textos de /novidades e seções da loja.</p><button type="button" data-help-tab="settings">Abrir Configurações</button></div>
+              </article>
               <article class="help-module" data-help-roles="admin" data-help-keywords="equipe usuarios papeis senha acesso">
                 <span data-icon="shieldcheck"></span>
                 <div><h3>Equipe</h3><p>Acessos individuais e papéis do painel.</p><button type="button" data-help-tab="team">Abrir Equipe</button></div>
@@ -1630,6 +1635,7 @@
               <button type="button" data-help-guide="indicacoes" role="tab" aria-selected="false" data-help-roles="admin,production">Indicações</button>
               <button type="button" data-help-guide="mlmodelos" role="tab" aria-selected="false">Revenda x Afiliado</button>
               <button type="button" data-help-guide="catalogo" role="tab" aria-selected="false">Catálogo &amp; Preços</button>
+              <button type="button" data-help-guide="configuracoes" role="tab" aria-selected="false" data-help-roles="admin">Configurações</button>
               <button type="button" data-help-guide="seguranca" role="tab" aria-selected="false">Segurança &amp; Equipe</button>
             </div>
 
@@ -1875,10 +1881,24 @@
               <p>Fica em <button type="button" class="help-inline" data-help-tab="prices">Calculadora &amp; Preços</button>. Edite os grupos (papel, frente/verso, acabamentos, descontos e mínimo) e clique em <b>Salvar tabela</b>. O selo mostra <b>Tabela padrão</b> ou <b>Tabela personalizada</b>.</p>
             </div>
 
+            <div class="help-guide" id="helpGuideConfiguracoes" data-help-guide-panel="configuracoes" data-help-roles="admin" data-help-keywords="configuracoes contato whatsapp horario endereco instagram pix rodape novidades banner livraria selo titulo descricao" hidden>
+              <h3>O que dá para mudar sem programador</h3>
+              <p>Abra <button type="button" class="help-inline" data-help-tab="settings">Configurações</button>. O que você salvar aqui passa a valer no site público (cabeçalho, rodapé, WhatsApp, contato e loja).</p>
+              <ul>
+                <li><b>Contato e atendimento:</b> marca, WhatsApp (número e exibição), e-mail, endereço, horário, Instagram, chave Pix, mensagem padrão do WhatsApp e nota do rodapé.</li>
+                <li><b>Textos das novidades:</b> títulos/selo/descrição das duas faixas de <code>/novidades</code>, nomes e descrições dos grupos (Promoções, Novidades, Propagandas) e o texto do botão “Ver catálogo”.</li>
+                <li><b>Seções da loja:</b> ligar/desligar a Livraria.</li>
+              </ul>
+              <h3>Novidades &amp; Banners (cards)</h3>
+              <p>Os <b>cards</b> (imagem, texto, botão, ordem) ficam em <button type="button" class="help-inline" data-help-tab="news">Novidades &amp; Banners</button>. Lá você também edita o banner principal e marca um item como <b>Publicidade</b> (seção em destaque de criação digital web).</p>
+              <p><b>Card “Impressão A3” sumiu?</b> Se não houver publicação cadastrada, o site pode mostrar cards padrão. Para controlar isso: em Configurações desmarque <b>“Mostrar os cards padrão…”</b> ou, em Novidades &amp; Banners, clique em <b>“Adicionar Carro-Chefe A3”</b> para transformá-lo em item editável.</p>
+              <p class="account-muted"><b>Dica:</b> ao trocar o endereço, o link do mapa é atualizado automaticamente. O campo Pix aqui preenche a chave exibida nas cobranças; a conexão de pagamento online fica em <button type="button" class="help-inline" data-help-tab="mercadopago">Pagamentos</button>.</p>
+            </div>
+
             <div class="help-guide" id="helpGuideSeguranca" data-help-guide-panel="seguranca" data-help-keywords="equipe auditoria senha seguranca acesso" hidden>
               <h3>Equipe e auditoria</h3>
               <ul><li>Crie um acesso individual em <button type="button" class="help-inline" data-help-tab="team">Equipe</button>; não compartilhe sua senha.</li><li>Papéis: Administrador, Financeiro, Produção/Arte e Atendimento.</li><li><button type="button" class="help-inline" data-help-tab="audit">Auditoria</button> mostra quem alterou o quê.</li><li>Sessão de 12h; use <b>Sair</b> em computador compartilhado.</li></ul>
-              <details class="help-admin-only" data-help-roles="admin"><summary>Administração e infraestrutura (somente Admin)</summary><p><b>Chave Pix:</b> configure <code>pixKey</code> em <code>assets/js/config.js</code>.</p><p><b>Senha do admin:</b> fica em <code>ADMIN_PASSWORD</code> na Vercel; ao trocar, faça redeploy.</p><p><b>Preços:</b> persistidos em <code>koura:print-prices:v1</code>; API <code>/api/print-orders?prices=1</code>.</p></details>
+              <details class="help-admin-only" data-help-roles="admin"><summary>Administração e infraestrutura (somente Admin)</summary><p><b>Configurações do site:</b> WhatsApp, horário, endereço, Instagram, Pix e textos das novidades ficam em <button type="button" class="help-inline" data-help-tab="settings">Configurações</button> (sem deploy). <code>assets/js/config.js</code> é só o padrão/fallback.</p><p><b>Senha do admin:</b> fica em <code>ADMIN_PASSWORD</code> na Vercel; ao trocar, faça redeploy.</p><p><b>Preços:</b> persistidos em <code>koura:print-prices:v1</code>; API <code>/api/print-orders?prices=1</code>.</p></details>
             </div>
           </section>
 
