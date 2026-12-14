@@ -23,7 +23,31 @@ const DEFAULTS = {
   pixKey: "",
   footerNote: "Documentos, impressão e serviços digitais com atendimento humano",
   defaultMessage: "Olá! Vim pelo site da Kōura Impressões e gostaria de atendimento.",
+  newsPubEyebrow: "Novidade · Criação digital web",
+  newsPubTitle: "Seu negócio na internet, pronto para vender pelo WhatsApp",
+  newsPubDescription: "Sites, lojas virtuais e landing pages com botão de WhatsApp, layout responsivo e publicação orientada pela equipe.",
+  newsFeedEyebrow: "Fique por dentro",
+  newsFeedTitle: "Propagandas, novidades e promoções",
+  newsFeedDescription: "Publicado pela equipe da Kōura. Atualize a página para ver as novidades mais recentes.",
+  newsCatalogLabel: "Ver catálogo",
+  newsGroupPromoTitle: "Promoções",
+  newsGroupPromoDesc: "Condições especiais por tempo limitado.",
+  newsGroupNewsTitle: "Novidades",
+  newsGroupNewsDesc: "Novos serviços, melhorias e avisos da Kōura.",
+  newsGroupAdTitle: "Propagandas",
+  newsGroupAdDesc: "Dicas e serviços em destaque.",
+  newsShowFallback: true,
 };
+
+// Textos editáveis das faixas de /novidades (mesmas chaves de config.js).
+const NEWS_TEXT_FIELDS = [
+  ['newsPubEyebrow', 60], ['newsPubTitle', 140], ['newsPubDescription', 240],
+  ['newsFeedEyebrow', 60], ['newsFeedTitle', 140], ['newsFeedDescription', 240],
+  ['newsCatalogLabel', 60],
+  ['newsGroupPromoTitle', 80], ['newsGroupPromoDesc', 160],
+  ['newsGroupNewsTitle', 80], ['newsGroupNewsDesc', 160],
+  ['newsGroupAdTitle', 80], ['newsGroupAdDesc', 160],
+];
 
 function cleanStr(v, max) {
   if (typeof v !== 'string') return null;
@@ -46,6 +70,7 @@ function normalizeSettings(data) {
   const out = { ...DEFAULTS };
   // booleans
   if (typeof src.livrariaEnabled === 'boolean') out.livrariaEnabled = src.livrariaEnabled;
+  if (typeof src.newsShowFallback === 'boolean') out.newsShowFallback = src.newsShowFallback;
   // arrays
   for (const key of ['livrariaHiddenCategories', 'livrariaFeaturedCategories']) {
     if (Array.isArray(src[key])) out[key] = [...new Set(src[key].map((v) => String(v || '').trim()).filter(Boolean))].slice(0, 50);
@@ -56,7 +81,7 @@ function normalizeSettings(data) {
     ['address', 200], ['hours', 120], ['instagram', 200], ['pixKey', 120],
     ['footerNote', 200], ['defaultMessage', 300],
   ];
-  strFields.forEach(([k, max]) => { if (typeof src[k] === 'string') out[k] = src[k].trim().slice(0, max); });
+  [...strFields, ...NEWS_TEXT_FIELDS].forEach(([k, max]) => { if (typeof src[k] === 'string') out[k] = src[k].trim().slice(0, max); });
   if (typeof src.whatsapp === 'string') {
     const d = src.whatsapp.replace(/\D/g, '');
     if (d.length >= 10 && d.length <= 13) out.whatsapp = d.length <= 11 ? ('55' + d) : d;
@@ -104,6 +129,10 @@ module.exports = async function handler(req, res) {
       settings.livrariaEnabled = body.livrariaEnabled;
       changed = true;
     }
+    if (typeof body.newsShowFallback === 'boolean') {
+      settings.newsShowFallback = body.newsShowFallback;
+      changed = true;
+    }
 
     for (const key of ['livrariaHiddenCategories', 'livrariaFeaturedCategories']) {
       if (body[key] === undefined) continue;
@@ -122,6 +151,7 @@ module.exports = async function handler(req, res) {
     const textMap = [
       ['brand', 80], ['whatsappDisplay', 30], ['email', 120], ['address', 200],
       ['hours', 120], ['instagram', 200], ['pixKey', 120], ['footerNote', 200], ['defaultMessage', 300],
+      ...NEWS_TEXT_FIELDS,
     ];
     for (const [k, max] of textMap) {
       if (body[k] === undefined) continue;

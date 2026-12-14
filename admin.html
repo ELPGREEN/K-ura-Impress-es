@@ -666,6 +666,7 @@
             <div class="admin-order-actions">
               <button type="button" class="btn btn--primary btn--sm" id="newNewsItem">+ Nova publicação</button>
               <button type="button" class="btn btn--ghost btn--sm" id="seedShowcaseBtn">Adicionar Criação Digital Web</button>
+              <button type="button" class="btn btn--ghost btn--sm" id="seedCarroChefeBtn">Adicionar Carro-Chefe A3</button>
               <button type="button" class="btn btn--ghost btn--sm" id="refreshNewsBtn">Atualizar</button>
             </div>
           </div>
@@ -1933,6 +1934,44 @@
             </form>
           </section>
 
+          <section class="account-card" style="margin-bottom:18px">
+            <h2>Textos das novidades</h2>
+            <p class="account-muted">Títulos e descrições das duas faixas de <strong>/novidades</strong> e dos grupos do feed. Os cards continuam sendo editados em <strong>Novidades &amp; Banners</strong>.</p>
+            <form class="account-form" id="newsTextsForm" autocomplete="off">
+              <h3 class="account-muted" style="margin:10px 0 6px">Faixa “Criação digital web”</h3>
+              <div class="admin-news-form__grid">
+                <label class="field" style="grid-column:1/-1"><span>Selo (eyebrow)</span><input type="text" name="newsPubEyebrow" maxlength="60" placeholder="Novidade · Criação digital web" /></label>
+                <label class="field" style="grid-column:1/-1"><span>Título</span><input type="text" name="newsPubTitle" maxlength="140" placeholder="Seu negócio na internet, pronto para vender pelo WhatsApp" /></label>
+                <label class="field" style="grid-column:1/-1"><span>Descrição</span><input type="text" name="newsPubDescription" maxlength="240" placeholder="Sites, lojas virtuais e landing pages…" /></label>
+              </div>
+              <h3 class="account-muted" style="margin:14px 0 6px">Faixa “Fique por dentro”</h3>
+              <div class="admin-news-form__grid">
+                <label class="field"><span>Selo (eyebrow)</span><input type="text" name="newsFeedEyebrow" maxlength="60" placeholder="Fique por dentro" /></label>
+                <label class="field"><span>Texto do botão</span><input type="text" name="newsCatalogLabel" maxlength="60" placeholder="Ver catálogo" /></label>
+                <label class="field" style="grid-column:1/-1"><span>Título</span><input type="text" name="newsFeedTitle" maxlength="140" placeholder="Propagandas, novidades e promoções" /></label>
+                <label class="field" style="grid-column:1/-1"><span>Descrição</span><input type="text" name="newsFeedDescription" maxlength="240" placeholder="Publicado pela equipe da Kōura…" /></label>
+              </div>
+              <h3 class="account-muted" style="margin:14px 0 6px">Grupos do feed</h3>
+              <div class="admin-news-form__grid">
+                <label class="field"><span>Promoções — título</span><input type="text" name="newsGroupPromoTitle" maxlength="80" placeholder="Promoções" /></label>
+                <label class="field"><span>Promoções — descrição</span><input type="text" name="newsGroupPromoDesc" maxlength="160" placeholder="Condições especiais por tempo limitado." /></label>
+                <label class="field"><span>Novidades — título</span><input type="text" name="newsGroupNewsTitle" maxlength="80" placeholder="Novidades" /></label>
+                <label class="field"><span>Novidades — descrição</span><input type="text" name="newsGroupNewsDesc" maxlength="160" placeholder="Novos serviços, melhorias e avisos da Kōura." /></label>
+                <label class="field"><span>Propagandas — título</span><input type="text" name="newsGroupAdTitle" maxlength="80" placeholder="Propagandas" /></label>
+                <label class="field"><span>Propagandas — descrição</span><input type="text" name="newsGroupAdDesc" maxlength="160" placeholder="Dicas e serviços em destaque." /></label>
+              </div>
+              <label class="checkout-check" style="margin-top:14px">
+                <input type="checkbox" id="newsShowFallbackInput" name="newsShowFallback" checked />
+                <span>Mostrar os cards padrão (Impressão A3, site e loja) quando não houver publicação cadastrada</span>
+              </label>
+              <small class="account-muted">Desmarque para mostrar um aviso de “nenhuma novidade” em vez dos cards padrão. Na aba Novidades &amp; Banners você pode transformar o card A3 em item editável.</small>
+              <div class="account-form__actions" style="margin-top:14px">
+                <button type="submit" class="btn btn--primary">Salvar textos</button>
+                <span id="newsTextsStatus" class="admin-quote__price-status" role="status" aria-live="polite"></span>
+              </div>
+            </form>
+          </section>
+
           <section class="account-card">
             <h2>Seções da loja</h2>
             <p class="account-muted">Ligue ou desligue seções inteiras do site público.</p>
@@ -2236,12 +2275,12 @@
   <!-- Área de impressão: só o documento sai no PDF -->
   <div id="printRoot" aria-hidden="true"></div>
 
-  <script src="assets/js/config.js?v=20261213l"></script>
+  <script src="assets/js/config.js?v=20261214a"></script>
   <script src="assets/js/icons.js?v=20261209q"></script>
   <script src="assets/js/livraria-data.js?v=20261209q"></script>
   <script src="assets/js/services.js?v=20261209q"></script>
   <script src="assets/js/calculadora.js?v=20261209q"></script>
   <script src="assets/js/vendor/qrcode.js?v=20261209q"></script>
-  <script src="admin.js?v=20261213at"></script>
+  <script src="admin.js?v=20261214a"></script>
 </body>
 </html>

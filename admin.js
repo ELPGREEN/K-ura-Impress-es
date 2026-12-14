@@ -4256,6 +4256,32 @@
         seedShowcaseBtn.disabled = false;
       }
     });
+    const seedCarroChefeBtn = document.getElementById('seedCarroChefeBtn');
+    if (seedCarroChefeBtn) seedCarroChefeBtn.addEventListener('click', async () => {
+      const exists = (newsData.items || []).some((i) => i.id === 'carro-chefe-a3' || String(i.title || '').trim().toLowerCase() === 'impressão a laser tamanho a3');
+      if (exists) {
+        showAlert('O carro-chefe Impressão A3 já está cadastrado. Use “Editar” para alterar.', 'success');
+        return;
+      }
+      const payload = {
+        id: 'carro-chefe-a3', type: 'promo', title: 'Impressão a laser tamanho A3',
+        description: 'Impressão A3 em preto e branco ou colorida, com envio de arquivo pelo WhatsApp.',
+        image: 'assets/img/services/laser-a3.webp', badge: 'Carro-Chefe',
+        ctaType: 'whatsapp', ctaLabel: 'Falar no WhatsApp',
+        ctaUrl: 'Olá! Quero um orçamento de impressão com a Kōura Impressões.',
+        showcase: false, active: true, order: 0,
+      };
+      seedCarroChefeBtn.disabled = true;
+      try {
+        await api('/api/news', { method: 'POST', body: JSON.stringify(payload) });
+        showAlert('Carro-chefe Impressão A3 adicionado às publicações.', 'success');
+        await loadNewsAdmin();
+      } catch (err) {
+        showAlert(err.message, 'error');
+      } finally {
+        seedCarroChefeBtn.disabled = false;
+      }
+    });
     const refreshNews = document.getElementById('refreshNewsBtn');
     if (refreshNews) refreshNews.addEventListener('click', () => loadNewsAdmin());
     const clearNewsBanner = document.getElementById('clearNewsBanner');
@@ -4389,6 +4415,16 @@
     const librarySettingsForm = document.getElementById('librarySettingsForm');
     const libraryEnabledInput = document.getElementById('libraryEnabledInput');
     const librarySettingsStatus = document.getElementById('librarySettingsStatus');
+    const newsTextsForm = document.getElementById('newsTextsForm');
+    const newsTextsStatus = document.getElementById('newsTextsStatus');
+    const newsShowFallbackInput = document.getElementById('newsShowFallbackInput');
+    const NEWS_TEXT_KEYS = [
+      'newsPubEyebrow', 'newsPubTitle', 'newsPubDescription',
+      'newsFeedEyebrow', 'newsFeedTitle', 'newsFeedDescription', 'newsCatalogLabel',
+      'newsGroupPromoTitle', 'newsGroupPromoDesc',
+      'newsGroupNewsTitle', 'newsGroupNewsDesc',
+      'newsGroupAdTitle', 'newsGroupAdDesc',
+    ];
 
     function setSiteSettingsStatus(msg, err) {
       if (!siteSettingsStatus) return;
@@ -4413,6 +4449,16 @@
             const fallback = (window.SITE_CONFIG && typeof window.SITE_CONFIG[k] === 'string') ? window.SITE_CONFIG[k] : '';
             if (el) el.value = (typeof st[k] === 'string' ? st[k] : fallback);
           });
+        }
+        if (newsTextsForm) {
+          NEWS_TEXT_KEYS.forEach((k) => {
+            const el = newsTextsForm.elements.namedItem(k);
+            const fallback = (window.SITE_CONFIG && typeof window.SITE_CONFIG[k] === 'string') ? window.SITE_CONFIG[k] : '';
+            if (el) el.value = (typeof st[k] === 'string' ? st[k] : fallback);
+          });
+          if (newsShowFallbackInput) {
+            newsShowFallbackInput.checked = st.newsShowFallback !== false;
+          }
         }
         if (libraryEnabledInput) libraryEnabledInput.checked = st.livrariaEnabled === true;
         setSiteSettingsStatus('Configurações carregadas.');
@@ -4439,6 +4485,26 @@
         setSiteSettingsStatus('Configurações salvas. O site público já vai usar esses dados.');
       } catch (err) {
         setSiteSettingsStatus('Erro: ' + err.message, true);
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    });
+
+    if (newsTextsForm) newsTextsForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = newsTextsForm.querySelector('button[type="submit"]');
+      if (btn) btn.disabled = true;
+      if (newsTextsStatus) { newsTextsStatus.textContent = 'Salvando…'; newsTextsStatus.style.color = ''; }
+      try {
+        const fd = new FormData(newsTextsForm);
+        const body = { newsShowFallback: Boolean(newsShowFallbackInput && newsShowFallbackInput.checked) };
+        NEWS_TEXT_KEYS.forEach((k) => { body[k] = String(fd.get(k) || '').trim(); });
+        const res = await fetch('/api/settings', { method: 'PUT', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || 'Falha ao salvar.');
+        if (newsTextsStatus) newsTextsStatus.textContent = 'Textos salvos. Atualize /novidades para ver.';
+      } catch (err) {
+        if (newsTextsStatus) { newsTextsStatus.textContent = 'Erro: ' + err.message; newsTextsStatus.style.color = '#b42318'; }
       } finally {
         if (btn) btn.disabled = false;
       }

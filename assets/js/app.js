@@ -1964,8 +1964,11 @@
   function applySiteSettings(settings) {
     if (!settings || typeof settings !== "object") return;
     // merge safe fields into CFG so waLink/footer/messages use them
-    const keys = ["brand","siteUrl","whatsapp","whatsappDisplay","email","address","hours","instagram","pixKey","footerNote","defaultMessage"];
+    const keys = ["brand","siteUrl","whatsapp","whatsappDisplay","email","address","hours","instagram","pixKey","footerNote","defaultMessage",
+      "newsPubEyebrow","newsPubTitle","newsPubDescription","newsFeedEyebrow","newsFeedTitle","newsFeedDescription","newsCatalogLabel",
+      "newsGroupPromoTitle","newsGroupPromoDesc","newsGroupNewsTitle","newsGroupNewsDesc","newsGroupAdTitle","newsGroupAdDesc"];
     keys.forEach((k) => { if (typeof settings[k] === "string") CFG[k] = settings[k]; });
+    if (typeof settings.newsShowFallback === "boolean") CFG.newsShowFallback = settings.newsShowFallback;
     window.SITE_CONFIG = CFG;
 
     // livraria visibility
@@ -2012,7 +2015,8 @@
       a.rel = "noopener";
       a.setAttribute("aria-label", (a.getAttribute("aria-label") || "Falar no WhatsApp") );
     });
-    // update contact page trust line / any element marked data-bind-hours-inline already handled
+    // Avisa módulos que renderizam conteúdo dinâmico (novidades.js) para reusar os novos textos.
+    window.dispatchEvent(new CustomEvent("koura:settings", { detail: CFG }));
     // meta/structured brand is static at build; dynamic text is enough
   }
 

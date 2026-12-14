@@ -31,6 +31,23 @@ window.SITE_CONFIG = {
   // Mensagem inicial padrão dos botões de WhatsApp
   defaultMessage: "Olá! Vim pelo site da Kōura Impressões e gostaria de atendimento.",
 
+  // Textos das faixas de /novidades (editáveis em Admin → Configurações)
+  newsPubEyebrow: "Novidade · Criação digital web",
+  newsPubTitle: "Seu negócio na internet, pronto para vender pelo WhatsApp",
+  newsPubDescription: "Sites, lojas virtuais e landing pages com botão de WhatsApp, layout responsivo e publicação orientada pela equipe.",
+  newsFeedEyebrow: "Fique por dentro",
+  newsFeedTitle: "Propagandas, novidades e promoções",
+  newsFeedDescription: "Publicado pela equipe da Kōura. Atualize a página para ver as novidades mais recentes.",
+  newsCatalogLabel: "Ver catálogo",
+  newsGroupPromoTitle: "Promoções",
+  newsGroupPromoDesc: "Condições especiais por tempo limitado.",
+  newsGroupNewsTitle: "Novidades",
+  newsGroupNewsDesc: "Novos serviços, melhorias e avisos da Kōura.",
+  newsGroupAdTitle: "Propagandas",
+  newsGroupAdDesc: "Dicas e serviços em destaque.",
+  // Exibe os cards padrão quando não há nada publicado no painel.
+  newsShowFallback: true,
+
   // Valores exibidos na seção "Sobre"
   stats: [
     { value: "30+", label: "serviços disponíveis" },

@@ -77,6 +77,30 @@
     return typeof window.icon === "function" ? window.icon(name) : "";
   }
 
+  // Lê a configuração no momento do render (app.js pode atualizá-la depois do load).
+  function cfg(key, fallback) {
+    const c = window.SITE_CONFIG || {};
+    const v = c[key];
+    return (typeof v === "string" && v.trim()) ? v.trim() : fallback;
+  }
+
+  const GROUP_KEYS = { promo: "Promo", news: "News", ad: "Ad" };
+  function groupMeta(type) {
+    const base = TYPE[type] || TYPE.news;
+    const k = GROUP_KEYS[type] || "News";
+    return {
+      label: base.label,
+      fallback: base.fallback,
+      title: cfg("newsGroup" + k + "Title", base.title),
+      desc: cfg("newsGroup" + k + "Desc", base.desc),
+    };
+  }
+
+  function showFallbackItems() {
+    const c = window.SITE_CONFIG || {};
+    return c.newsShowFallback !== false;
+  }
+
   function wa(message) {
     const text = String(message || "Olá! Vim pelas novidades da Kōura e quero saber mais.").trim();
     return "https://wa.me/" + WA + "?text=" + encodeURIComponent(text);
@@ -145,7 +169,7 @@
       actions.innerHTML = parts.join("");
     }
     const hours = $(".news-hero__hours");
-    if (hours) hours.innerHTML = icon("clock") + " Atendimento " + HOURS + " · WhatsApp " + esc(WA_DISPLAY);
+    if (hours) hours.innerHTML = icon("clock") + " Atendimento " + esc(cfg("hours", HOURS)) + " · WhatsApp " + esc(WA_DISPLAY);
   }
 
   function cardHtml(item) {
@@ -184,7 +208,8 @@
       all.filter((i) => i.showcase).map((i) => String(i.title || "").trim().toLowerCase())
     );
     let list = all.filter((i) => !i.showcase);
-    if (!list.length) {
+    // Cards padrão só aparecem se o painel permitir (Configurações → Textos das novidades).
+    if (!list.length && showFallbackItems()) {
       list = FALLBACK.items.filter(
         (f) => !showcaseTitles.has(String(f.title || "").trim().toLowerCase())
       );
@@ -196,19 +221,25 @@
     });
     const order = ["promo", "news", "ad"];
     const groups = order.filter((t) => byType[t].length).map((t) => {
-      const meta = TYPE[t];
+      const meta = groupMeta(t);
       return (
         '<section class="news-group" data-type="' + t + '">' +
-          '<div class="news-group__head"><h3>' + esc(meta.title) + "</h3><span class=\"news-group__line\" aria-hidden=\"true\"></span></div>" +
-          '<p class="news-group__desc">' + esc(meta.desc) + "</p>" +
+          '<div class="news-group__head"><h3 data-bind="newsGroup' + GROUP_KEYS[t] + 'Title">' + esc(meta.title) + "</h3><span class=\"news-group__line\" aria-hidden=\"true\"></span></div>" +
+          '<p class="news-group__desc" data-bind="newsGroup' + GROUP_KEYS[t] + 'Desc">' + esc(meta.desc) + "</p>" +
           '<div class="news-grid">' + byType[t].map(cardHtml).join("") + "</div>" +
         "</section>"
       );
     });
-    wrap.innerHTML = groups.join("");
     if (!groups.length) {
-      wrap.innerHTML = '<p class="account-muted">Nenhuma novidade publicada agora. Fale com a Kōura no WhatsApp ' + esc(WA_DISPLAY) + ".</p>";
+      wrap.innerHTML =
+        '<div class="empty-state">' +
+          "<h3>Nenhuma novidade por aqui</h3>" +
+          "<p>Assim que a equipe publicar algo, aparece nesta página. Enquanto isso, fale com a Kōura pelo WhatsApp " + esc(WA_DISPLAY) + ".</p>" +
+          '<a class="btn btn--whatsapp btn--sm js-wa" data-wa-message="' + esc(cfg("defaultMessage", "Olá! Vim pelas novidades da Kōura e quero saber mais.")) + '" href="' + esc(wa("Olá! Vim pelas novidades da Kōura e quero saber mais.")) + '" target="_blank" rel="noopener">' + icon("whatsapp") + " Falar no WhatsApp</a>" +
+        "</div>";
+      return;
     }
+    wrap.innerHTML = groups.join("");
   }
 
   function renderHomeNews(items) {
@@ -228,11 +259,17 @@
       if (item) picked.push(item);
     });
     const section = $("#novidades-destaque");
-    if (!picked.length) {
-      // Home: a faixa de destaques usa os itens padrão quando nada foi publicado.
+    if (!picked.length && showFallbackItems()) {
+      // Home: a faixa de destaques usa os itens padrão apenas se o painel permitir.
       FALLBACK.items.forEach((item) => {
         if (!picked.some((p) => p.type === item.type)) picked.push(item);
       });
+    }
+    if (!picked.length) {
+      // Sem nada publicado e com cards padrão desligados: não inventar conteúdo.
+      if (section) section.hidden = true;
+      grid.innerHTML = "";
+      return;
     }
     if (section) section.hidden = false;
     grid.innerHTML = picked.map(cardHtml).join("");
@@ -372,30 +409,51 @@
     );
   }
 
-  function renderPublicity(items) {
+  function renderPublicity(items, fromApi) {
     const grid = $("#newsPubGrid");
     if (!grid) return;
+    const section = $("#novidade-criacao-digital");
     const list = (Array.isArray(items) ? items : []).filter((i) => i.showcase);
-    if (!list.length) return; // mantém a publicidade padrão (HTML estático)
+    if (!list.length) {
+      // Com API ok e nada publicado, não deixa os cards estáticos parecerem cadastrados.
+      if (fromApi && section) section.hidden = true;
+      return;
+    }
+    if (section) section.hidden = false;
     grid.innerHTML = list.map(pubCardHtml).join("");
+  }
+
+  let currentData = null;
+
+  function renderAll(data, fromApi) {
+    const items = Array.isArray(data && data.items) ? data.items : [];
+    renderBanner((data && data.banner) || FALLBACK.banner);
+    // A página passa a refletir exatamente o que o admin publicou (inclusive zero itens).
+    renderItems(items);
+    renderHomeNews(items);
+    renderPublicity(items, fromApi);
   }
 
   async function init() {
     initGallery();
+    const seedItems = showFallbackItems() ? FALLBACK.items : [];
     renderBanner(FALLBACK.banner);
-    renderItems(FALLBACK.items);
-    renderHomeNews(FALLBACK.items);
+    renderItems(seedItems);
+    renderHomeNews(seedItems);
+    // Quando as configurações chegam do painel, reaplica textos sem refetch de /api/news.
+    window.addEventListener("koura:settings", () => {
+      renderAll(
+        currentData || { banner: FALLBACK.banner, items: showFallbackItems() ? FALLBACK.items : [] },
+        Boolean(currentData)
+      );
+    });
     try {
       const res = await fetch("/api/news", { headers: { Accept: "application/json" }, credentials: "same-origin" });
       if (!res.ok) return;
-      const data = await res.json();
-      renderBanner(data.banner || FALLBACK.banner);
-      // A página passa a refletir exatamente o que o admin publicou (inclusive zero itens).
-      renderItems(Array.isArray(data.items) ? data.items : []);
-      renderHomeNews(Array.isArray(data.items) ? data.items : []);
-      renderPublicity(Array.isArray(data.items) ? data.items : []);
+      currentData = await res.json();
+      renderAll(currentData, true);
     } catch (err) {
-      // mantém o fallback estático
+      // mantém o conteúdo padrão local
       console.warn("novidades: usando conteúdo padrão", err);
     }
   }
