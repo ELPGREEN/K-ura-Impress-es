@@ -7428,6 +7428,25 @@ body:not(.admin-body) .btn--sm { min-height: 44px; }
 .admin-body .admin-kpi,
 .admin-body .order-card { transition: background 0.15s ease-out, color 0.15s ease-out, transform 0.15s ease-out, box-shadow 0.15s ease-out, border-color 0.15s ease-out; }
 
+/* Admin desktop: menu cabe na altura da tela (sem rolagem própria) */
+@media (min-width: 1101px) {
+  .admin-body .admin-sidebar { padding: 12px 14px; }
+  .admin-body .admin-nav { gap: 2px; }
+  .admin-body .admin-nav__item { min-height: 38px; padding: 6px 10px; }
+  .admin-body .admin-sidebar__head { padding: 4px 8px 10px; }
+  .admin-body .admin-nav-toggle { min-height: 36px; }
+}
+@media (min-width: 1101px) and (max-height: 860px) {
+  .admin-body .admin-sidebar__foot { display: none; }
+  .admin-body .admin-sidebar__eyebrow { display: none; }
+  .admin-body .admin-sidebar__head { padding-bottom: 6px; margin-bottom: 6px; }
+  .admin-body .admin-nav__item { min-height: 36px; }
+}
+@media (min-width: 1101px) and (max-height: 740px) {
+  .admin-body .admin-sidebar__head strong { display: none; }
+  .admin-body .admin-nav__item { min-height: 34px; padding-block: 6px; }
+}
+
 /* =========================================================
    Livraria — bloco do Banner 4 (Impressão de livros)
 ========================================================= */
