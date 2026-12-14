@@ -7165,6 +7165,43 @@ textarea { field-sizing: content; }
   }
 }
 
+/* Novidades — publicidade Criação Digital Web */
+.page-news .news-pub .flag-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.page-news .news-pub__details {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 7px;
+}
+.page-news .news-pub__details li {
+  position: relative;
+  padding-left: 24px;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+.page-news .news-pub__details li::before {
+  content: "\2713";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-weight: 800;
+  color: var(--emerald-600);
+}
+.page-news .flag-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+@media (max-width: 1150px) {
+  .page-news .news-pub .flag-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .page-news .news-pub .flag-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
 /* =========================================================
    Livraria — bloco do Banner 4 (Impressão de livros)
 ========================================================= */
