@@ -45,7 +45,6 @@
   <link rel="stylesheet" href="assets/css/styles.css?v=20261213aj" />
 </head>
 <body>
-  <div class="scroll-progress" aria-hidden="true"></div>
   <!-- Sprite de ícones dos banners (Kōura Impressões) -->
   <svg aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden">
       <defs>
@@ -734,27 +733,10 @@
   <script src="assets/js/livraria-data.js?v=20261209q" defer></script>
   <script src="assets/js/services.js?v=20261209q" defer></script>
   <script src="assets/js/novidades.js?v=20261213n" defer></script>
-  <script src="assets/js/app.js?v=20261213e" defer></script>
+  <script src="assets/js/app.js?v=20261213aj" defer></script>
   <script src="assets/js/calculadora.js?v=20261209q" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
   <script src="assets/js/gl-fx.js?v=20261213u" defer></script>
-  <script>
-  (function () {
-    var bar = document.querySelector(".scroll-progress");
-    if (!bar) return;
-    var ticking = false;
-    function up() {
-      var h = document.documentElement;
-      var m = h.scrollHeight - h.clientHeight;
-      bar.style.transform = "scaleX(" + (m > 0 ? h.scrollTop / m : 0) + ")";
-      ticking = false;
-    }
-    addEventListener("scroll", function () {
-      if (!ticking) { ticking = true; requestAnimationFrame(up); }
-    }, { passive: true });
-    up();
-  })();
-  </script>
   <script>
   (function () {
     var nums = document.querySelectorAll(".hero__stat strong[data-count]");

@@ -1732,31 +1732,6 @@
 
   /* ---------------- Efeitos visuais ---------------- */
 
-  function setupScrollProgress() {
-    if ($(".scroll-progress")) return;
-    const bar = document.createElement("div");
-    bar.className = "scroll-progress";
-    bar.setAttribute("aria-hidden", "true");
-    document.body.appendChild(bar);
-
-    let ticking = false;
-    const update = () => {
-      const doc = document.documentElement;
-      const max = doc.scrollHeight - window.innerHeight;
-      const pct = max > 0 ? (window.scrollY / max) * 100 : 0;
-      bar.style.width = pct.toFixed(2) + "%";
-      ticking = false;
-    };
-    const onScroll = () => {
-      if (ticking) return;
-      ticking = true;
-      requestAnimationFrame(update);
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll, { passive: true });
-    update();
-  }
-
   function setupParallax() {
     if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     if (!window.matchMedia || !window.matchMedia("(pointer: fine)").matches) return;
@@ -1997,7 +1972,6 @@
     bindEvents();
     setupMenu();
     setupReveal();
-    setupScrollProgress();
     setupParallax();
     setupCardExpand();
     prefillCheckoutIdentity(false);

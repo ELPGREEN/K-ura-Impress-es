@@ -1884,19 +1884,6 @@ body {
   outline-offset: 3px;
 }
 
-/* ---------- Barra de progresso dourada ---------- */
-.scroll-progress {
-  position: fixed;
-  top: 0; left: 0;
-  width: 0;
-  height: 3px;
-  z-index: 300;
-  background: var(--gold-metal);
-  box-shadow: 0 0 14px rgba(229, 165, 66, 0.55);
-  pointer-events: none;
-  transition: width 0.08s linear;
-}
-
 /* ---------- Botões ---------- */
 .btn--primary,
 .btn--gold {
@@ -6304,18 +6291,6 @@ svg { max-width: 100%; }
 .home-page .banner2 { box-shadow: 0 24px 50px -34px rgba(10, 61, 53, 0.35); }
 
 /* Home — letreiro tecnológico e barra de progresso de leitura */
-.scroll-progress {
-  position: fixed;
-  top: 0;
-  left: 0;
-  height: 3px;
-  width: 100%;
-  z-index: 1200;
-  background: linear-gradient(90deg, var(--emerald-600), var(--gold));
-  transform-origin: 0 50%;
-  transform: scaleX(0);
-  pointer-events: none;
-}
 .tech-marquee {
   overflow: hidden;
   border-top: 1px solid var(--line);
@@ -7084,6 +7059,52 @@ svg { max-width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) {
   .page-conta .auth-switch__indicator { transition: none; }
+}
+
+/* =========================================================
+   Técnicas modernas (Baseline 2026) — camada global
+   Scroll-driven animations, view transitions, tipografia
+========================================================= */
+html {
+  -webkit-tap-highlight-color: transparent;
+  scrollbar-width: thin;
+  scrollbar-color: #9fc9bb var(--soft);
+}
+html::-webkit-scrollbar { width: 10px; }
+html::-webkit-scrollbar-track { background: var(--soft); }
+html::-webkit-scrollbar-thumb { background: #9fc9bb; border-radius: 999px; border: 2px solid var(--soft); }
+html::-webkit-scrollbar-thumb:hover { background: var(--emerald-600); }
+body:not(.admin-body) :is(h1, h2, h3) { text-wrap: balance; }
+body:not(.admin-body) p { text-wrap: pretty; }
+input[type="checkbox"],
+input[type="radio"] { accent-color: var(--emerald-600); }
+
+/* Progresso de leitura 100% em CSS (scroll-driven), páginas públicas */
+@supports (animation-timeline: scroll()) {
+  body:not(.admin-body)::after {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 3px;
+    width: 100%;
+    z-index: 1300;
+    background: linear-gradient(90deg, var(--emerald-600), var(--gold));
+    box-shadow: 0 0 14px rgba(229, 165, 66, 0.5);
+    transform-origin: 0 50%;
+    pointer-events: none;
+    animation: scrollProgressFill 1ms linear both;
+    animation-timeline: scroll(root);
+  }
+  @keyframes scrollProgressFill {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+  }
+}
+
+/* Transição suave entre páginas (navegação entre documentos) */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
 }
 
 /* =========================================================
