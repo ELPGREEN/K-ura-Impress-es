@@ -7394,6 +7394,41 @@ body:not(.admin-body) .btn:active { transform: translateY(1px) scale(0.995); }
 body:not(.admin-body) .btn--sm { min-height: 44px; }
 
 /* =========================================================
+   Admin v4 — precisão Linear (Preserve): hairlines, sombras
+   neutras, ritmo de 8 e mono nos protocolos. Sem mudanças
+   de estrutura, IDs, formulários ou comportamento.
+========================================================= */
+.admin-body .account-card,
+.admin-body .admin-chart-card,
+.admin-body .admin-stat,
+.admin-body .admin-kpi,
+.admin-body .admin-toolbar,
+.admin-body .order-card {
+  border-color: rgba(16, 42, 37, 0.09);
+  box-shadow: 0 1px 2px rgba(16, 24, 20, 0.05), 0 12px 28px -24px rgba(16, 24, 20, 0.16);
+}
+.admin-body .account-card { padding: 24px; }
+.admin-body .admin-login__card { padding: 32px 32px 24px; border-radius: 16px; }
+.admin-body .admin-stat,
+.admin-body .admin-kpi { padding: 16px; }
+.admin-body .order-card { padding: 16px; }
+.admin-body .admin-toolbar { padding: 16px; }
+.admin-body .field input,
+.admin-body .field select,
+.admin-body .field textarea { border-radius: 8px; }
+.admin-body .account-card h2 { font-size: 1.12rem; letter-spacing: -0.01em; }
+.admin-body .order-card__protocol {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 0.92rem;
+  letter-spacing: 0.01em;
+}
+.admin-body .btn--primary { box-shadow: 0 1px 2px rgba(16, 24, 20, 0.18); }
+.admin-body .admin-nav__item,
+.admin-body .admin-stat,
+.admin-body .admin-kpi,
+.admin-body .order-card { transition: background 0.15s ease-out, color 0.15s ease-out, transform 0.15s ease-out, box-shadow 0.15s ease-out, border-color 0.15s ease-out; }
+
+/* =========================================================
    Livraria — bloco do Banner 4 (Impressão de livros)
 ========================================================= */
 .livraria-banner img {
