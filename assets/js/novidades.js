@@ -178,7 +178,17 @@
   function renderItems(items) {
     const wrap = $("#newsSections");
     if (!wrap) return;
-    const list = Array.isArray(items) ? items : [];
+    const all = Array.isArray(items) ? items : [];
+    // Itens de publicidade (showcase) aparecem só na seção em destaque, não no feed.
+    const showcaseTitles = new Set(
+      all.filter((i) => i.showcase).map((i) => String(i.title || "").trim().toLowerCase())
+    );
+    let list = all.filter((i) => !i.showcase);
+    if (!list.length) {
+      list = FALLBACK.items.filter(
+        (f) => !showcaseTitles.has(String(f.title || "").trim().toLowerCase())
+      );
+    }
     const byType = { promo: [], news: [], ad: [] };
     list.forEach((i) => {
       const type = byType[i.type] ? i.type : "news";
@@ -205,6 +215,13 @@
     const grid = $("#homeNewsGrid");
     if (!grid) return;
     const list = Array.isArray(items) ? items : [];
+    const showcase = list.filter((i) => i.showcase);
+    if (showcase.length >= 2) {
+      const section = $("#novidades-destaque");
+      if (section) section.hidden = false;
+      grid.innerHTML = showcase.slice(0, 3).map(cardHtml).join("");
+      return;
+    }
     const picked = [];
     ["promo", "news", "ad"].forEach((type) => {
       const item = list.find((i) => i.type === type);
