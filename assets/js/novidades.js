@@ -221,7 +221,120 @@
     grid.innerHTML = picked.map(cardHtml).join("");
   }
 
+  /* ---------- Galeria das apresentações (dialog nativo) ---------- */
+  const GALLERIES = {
+    site: {
+      title: "Criação de site institucional",
+      images: [
+        { src: "assets/img/novidades/Koura-site-institucional-desktop.webp", alt: "Site institucional em notebook e tablet durante o planejamento visual" },
+        { src: "assets/img/novidades/Koura-site-responsivo.webp", alt: "Site responsivo adaptado para celular, tablet e computador" },
+        { src: "assets/img/novidades/Koura-site-servicos-portfolio.webp", alt: "Página de serviços e portfólio em tela de monitor" },
+        { src: "assets/img/novidades/Koura-digital-projeto-planejamento.webp", alt: "Rascunhos de layout e wireframes do projeto digital" },
+        { src: "assets/img/services/site-institucional-960.webp", alt: "Exemplo de site institucional criado pela Kōura" },
+      ],
+    },
+    loja: {
+      title: "Criação de loja virtual e catálogo online",
+      images: [
+        { src: "assets/img/novidades/Koura-loja-virtual-catalogo.webp", alt: "Loja virtual com catálogo de produtos no notebook e no celular" },
+        { src: "assets/img/novidades/Koura-loja-produtos-catalogo.webp", alt: "Catálogo de produtos da loja virtual em tablet" },
+        { src: "assets/img/novidades/Koura-loja-carrinho-checkout.webp", alt: "Loja virtual com carrinho e finalização de compra" },
+        { src: "assets/img/services/loja-virtual-960.webp", alt: "Exemplo de loja virtual criada pela Kōura" },
+      ],
+    },
+    landing: {
+      title: "Criação de landing page de alta conversão",
+      images: [
+        { src: "assets/img/novidades/Koura-landing-page-campanha.webp", alt: "Landing page de campanha em monitor e celular" },
+        { src: "assets/img/novidades/Koura-landing-cta-layout.webp", alt: "Layout de landing page com chamada para ação em tablet" },
+        { src: "assets/img/novidades/Koura-landing-mobile-conversao.webp", alt: "Landing page responsiva no celular, focada em conversão" },
+        { src: "assets/img/services/landing-page-960.webp", alt: "Exemplo de landing page criada pela Kōura" },
+      ],
+    },
+  };
+
+  let galState = { title: "", images: [], index: 0 };
+
+  function openGallery(title, images) {
+    const dialog = $("#newsGalleryDialog");
+    if (!dialog || !images || !images.length || typeof dialog.showModal !== "function") return;
+    galState = { title: title || "Imagens", images, index: 0 };
+    const titleEl = $("#newsGalleryTitle");
+    if (titleEl) titleEl.textContent = galState.title;
+    renderGallery();
+    if (!dialog.open) dialog.showModal();
+  }
+
+  function renderGallery() {
+    const img = $("#newsGalleryImg");
+    const count = $("#newsGalleryCount");
+    const caption = $("#newsGalleryCaption");
+    const thumbs = $("#newsGalleryThumbs");
+    const item = galState.images[galState.index];
+    if (!item) return;
+    if (img) { img.src = item.src; img.alt = item.alt || ""; }
+    if (count) count.textContent = (galState.index + 1) + " de " + galState.images.length;
+    if (caption) caption.textContent = item.alt || "";
+    if (thumbs) {
+      thumbs.innerHTML = galState.images.map((im, i) =>
+        '<button type="button" class="news-gallery__thumb' + (i === galState.index ? " is-active" : "") + '" data-gal-thumb="' + i + '" aria-label="Imagem ' + (i + 1) + '"><img src="' + esc(im.src) + '" alt="" loading="lazy" /></button>'
+      ).join("");
+    }
+    const multi = galState.images.length > 1;
+    ["newsGalleryPrev", "newsGalleryNext"].forEach((id) => {
+      const b = document.getElementById(id);
+      if (b) b.hidden = !multi;
+    });
+  }
+
+  function stepGallery(delta) {
+    if (!galState.images.length) return;
+    galState.index = (galState.index + delta + galState.images.length) % galState.images.length;
+    renderGallery();
+  }
+
+  function initGallery() {
+    const dialog = $("#newsGalleryDialog");
+    if (!dialog) return;
+    const closeBtn = $("#newsGalleryClose");
+    const prevBtn = $("#newsGalleryPrev");
+    const nextBtn = $("#newsGalleryNext");
+    const thumbs = $("#newsGalleryThumbs");
+    if (closeBtn) closeBtn.addEventListener("click", () => dialog.close());
+    if (prevBtn) prevBtn.addEventListener("click", () => stepGallery(-1));
+    if (nextBtn) nextBtn.addEventListener("click", () => stepGallery(1));
+    if (thumbs) thumbs.addEventListener("click", (e) => {
+      const t = e.target.closest("[data-gal-thumb]");
+      if (!t) return;
+      galState.index = Number(t.dataset.galThumb) || 0;
+      renderGallery();
+    });
+    dialog.addEventListener("click", (e) => {
+      if (e.target === dialog) dialog.close();
+    });
+    dialog.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight") stepGallery(1);
+      if (e.key === "ArrowLeft") stepGallery(-1);
+    });
+    document.addEventListener("click", (e) => {
+      const trigger = e.target.closest("[data-gallery]");
+      if (trigger) {
+        const g = GALLERIES[trigger.dataset.gallery];
+        if (g) openGallery(g.title, g.images);
+        return;
+      }
+      const media = e.target.closest(".news-card__media");
+      if (media) {
+        const card = media.closest(".news-card");
+        const im = card ? card.querySelector("img") : null;
+        const title = card && card.querySelector("h4") ? card.querySelector("h4").textContent.trim() : "";
+        if (im) openGallery(title, [{ src: im.currentSrc || im.src, alt: im.alt || title }]);
+      }
+    });
+  }
+
   async function init() {
+    initGallery();
     renderBanner(FALLBACK.banner);
     renderItems(FALLBACK.items);
     renderHomeNews(FALLBACK.items);

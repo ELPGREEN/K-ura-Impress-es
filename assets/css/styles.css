@@ -7202,6 +7202,120 @@ textarea { field-sizing: content; }
   .page-news .news-pub .flag-grid { grid-template-columns: minmax(0, 1fr); }
 }
 
+/* Novidades — galeria das apresentações (dialog nativo) */
+.page-news .flag-card__zoom {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 4;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  background: rgba(10, 14, 23, 0.55);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  backdrop-filter: blur(4px);
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+.page-news .flag-card__zoom:hover { background: var(--emerald-700); transform: scale(1.08); }
+.page-news .flag-card__zoom .icon { width: 17px; height: 17px; }
+.page-news .news-card__media { cursor: zoom-in; }
+.news-gallery {
+  border: 0;
+  border-radius: 22px;
+  padding: 0;
+  width: min(960px, 94vw);
+  max-height: 94dvh;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 40px 90px -30px rgba(4, 32, 28, 0.55);
+  transition: opacity 0.25s ease, transform 0.25s ease, display 0.25s allow-discrete;
+}
+.news-gallery::backdrop {
+  background: rgba(4, 32, 28, 0.62);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+@starting-style {
+  .news-gallery[open] { opacity: 0; transform: translateY(14px) scale(0.98); }
+}
+.news-gallery__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--line);
+}
+.news-gallery__title { margin: 0; font-size: 1.02rem; font-weight: 800; color: var(--emerald-950); }
+.news-gallery__count { display: block; margin-top: 2px; font-size: 0.8rem; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+.news-gallery__close {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--soft);
+  color: var(--emerald-900);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.news-gallery__close:hover { background: var(--soft-2); }
+.news-gallery__close .icon { width: 18px; height: 18px; }
+.news-gallery__stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  background: #0a2e29;
+}
+.news-gallery__img { display: block; width: 100%; height: auto; max-height: 58dvh; object-fit: contain; }
+.news-gallery__nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  background: rgba(6, 37, 31, 0.55);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  backdrop-filter: blur(4px);
+}
+.news-gallery__nav:hover { background: var(--emerald-600); }
+.news-gallery__nav .icon { width: 20px; height: 20px; }
+.news-gallery__nav--prev { left: 14px; }
+.news-gallery__nav--prev .icon { transform: rotate(90deg); }
+.news-gallery__nav--next { right: 14px; }
+.news-gallery__nav--next .icon { transform: rotate(-90deg); }
+.news-gallery__caption { margin: 0; padding: 14px 20px 4px; color: var(--muted); font-size: 0.88rem; line-height: 1.55; }
+.news-gallery__thumbs {
+  display: flex;
+  gap: 10px;
+  padding: 12px 20px 18px;
+  overflow-x: auto;
+  background: #fff;
+}
+.news-gallery__thumb {
+  width: 92px;
+  height: 62px;
+  flex: none;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 2px solid transparent;
+  padding: 0;
+  cursor: pointer;
+  background: var(--soft);
+}
+.news-gallery__thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.news-gallery__thumb.is-active { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(229, 165, 66, 0.35); }
+
 /* =========================================================
    Livraria — bloco do Banner 4 (Impressão de livros)
 ========================================================= */
