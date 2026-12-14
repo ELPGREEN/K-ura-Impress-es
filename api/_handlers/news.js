@@ -133,6 +133,7 @@ function normalizeItem(body) {
       ...cta,
       active: body.active === undefined ? true : toBool(body.active),
       archived: toBool(body.archived),
+      showcase: toBool(body.showcase),
       updatedAt: new Date().toISOString(),
     },
   };
@@ -255,7 +256,7 @@ module.exports = async function handler(req, res) {
       const idx = data.items.findIndex((i) => i.id === id);
       if (idx === -1) return sendJson(res, 404, { error: 'Publicação não encontrada.' });
 
-      const contentFields = ['type', 'title', 'name', 'description', 'desc', 'image', 'badge', 'validUntil', 'order', 'ctaType', 'ctaLabel', 'ctaUrl'];
+      const contentFields = ['type', 'title', 'name', 'description', 'desc', 'image', 'badge', 'validUntil', 'order', 'ctaType', 'ctaLabel', 'ctaUrl', 'showcase'];
       if (contentFields.some((k) => body[k] !== undefined)) {
         const merged = normalizeItem({ ...data.items[idx], ...body });
         if (merged.error) return sendJson(res, 400, { error: merged.error });

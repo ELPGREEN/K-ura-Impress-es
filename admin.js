@@ -3693,7 +3693,7 @@
       <article class="catalog-row news-row ${archived ? 'is-archived' : paused ? 'is-paused' : ''}">
         <div class="catalog-row__id">
           <strong>${escapeHtml(i.title)}</strong>
-          <span>${escapeHtml(newsTypeLabel(i.type))}${valid} · ordem ${i.order == null ? 0 : i.order}${i.badge ? ' · ' + escapeHtml(i.badge) : ''}</span>
+          <span>${escapeHtml(newsTypeLabel(i.type))}${valid} · ordem ${i.order == null ? 0 : i.order}${i.badge ? ' · ' + escapeHtml(i.badge) : ''}${i.showcase ? ' · Publicidade' : ''}</span>
         </div>
         <span class="catalog-badge ${badgeClass}">${badge}</span>
         <span class="catalog-origin">${i.ctaType === 'whatsapp' ? 'WhatsApp' : i.ctaType === 'link' ? 'Link' : 'Sem CTA'}</span>
@@ -3787,6 +3787,7 @@
             <label class="field"><span id="newsItemCtaLabel">Mensagem do WhatsApp</span><input type="text" name="ctaUrl" maxlength="500" value="${item ? escapeHtml(item.ctaUrl || '') : ''}" placeholder="Olá! Quero aproveitar a promoção." /></label>
           </div>
           <p class="account-muted field__hint" id="newsItemCtaHint"></p>
+          <label class="checkout-check"><input type="checkbox" name="showcase" ${item && item.showcase ? 'checked' : ''} /> Exibir também na seção de publicidade em destaque de /novidades</label>
           <label class="field"><span>Status em /novidades</span>
             <select name="status">
               <option value="active" ${!item || (item.active !== false && !item.archived) ? 'selected' : ''}>Publicado — aparece na página</option>
@@ -3852,6 +3853,7 @@
         ctaUrl: f.ctaUrl.value.trim(),
         active: status === 'active' || status === 'archived',
         archived: status === 'archived',
+        showcase: f.showcase ? f.showcase.checked : false,
       };
       if (item) payload.id = item.id;
       try {
@@ -4225,6 +4227,24 @@
 
     const newNews = document.getElementById('newNewsItem');
     if (newNews) newNews.addEventListener('click', () => openNewsDialog(null));
+    const seedShowcaseBtn = document.getElementById('seedShowcaseBtn');
+    if (seedShowcaseBtn) seedShowcaseBtn.addEventListener('click', async () => {
+      const seedItems = [
+        { id: 'site-institucional', type: 'news', title: 'Criação de site institucional', description: 'Site profissional responsivo para empresas, com páginas essenciais e botão de WhatsApp.', image: 'assets/img/novidades/Koura-site-institucional-desktop.webp', badge: 'Site Institucional', ctaType: 'whatsapp', ctaLabel: 'Pedir orçamento', ctaUrl: 'Olá! Quero um orçamento de site institucional para minha empresa.', showcase: true, active: true, order: 1 },
+        { id: 'loja-virtual', type: 'news', title: 'Criação de loja virtual e catálogo online', description: 'Loja virtual ou catálogo online com carrinho e pedidos pelo WhatsApp.', image: 'assets/img/novidades/Koura-loja-virtual-catalogo.webp', badge: 'Loja Virtual', ctaType: 'whatsapp', ctaLabel: 'Pedir orçamento', ctaUrl: 'Olá! Quero criar uma loja virtual/catálogo online para meu negócio.', showcase: true, active: true, order: 2 },
+        { id: 'landing-page', type: 'news', title: 'Criação de landing page de alta conversão', description: 'Página única e rápida para divulgar produto, serviço ou campanha.', image: 'assets/img/novidades/Koura-landing-page-campanha.webp', badge: 'Landing Page', ctaType: 'whatsapp', ctaLabel: 'Pedir orçamento', ctaUrl: 'Olá! Preciso de uma landing page para divulgar meu produto/serviço.', showcase: true, active: true, order: 3 },
+      ];
+      seedShowcaseBtn.disabled = true;
+      try {
+        for (const payload of seedItems) await api('/api/news', { method: 'POST', body: JSON.stringify(payload) });
+        showAlert('Publicidade Criação Digital Web adicionada às publicações.', 'success');
+        await loadNewsAdmin();
+      } catch (err) {
+        showAlert(err.message, 'error');
+      } finally {
+        seedShowcaseBtn.disabled = false;
+      }
+    });
     const refreshNews = document.getElementById('refreshNewsBtn');
     if (refreshNews) refreshNews.addEventListener('click', () => loadNewsAdmin());
     const clearNewsBanner = document.getElementById('clearNewsBanner');

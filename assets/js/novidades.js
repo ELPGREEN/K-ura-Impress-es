@@ -333,6 +333,36 @@
     });
   }
 
+  function pubCardHtml(item) {
+    const cta = ctaFor(item);
+    const badge = String(item.badge || "").trim() || (TYPE[item.type] ? TYPE[item.type].label : "Novidade");
+    const src = imageFor(item);
+    return (
+      '<article class="flag-card">' +
+        '<span class="flag-card__media">' +
+          imageTag(src, item.title || "", "", (TYPE[item.type] || TYPE.news).fallback) +
+          '<span class="flag-card__tag">' + icon("spark") + " " + esc(badge) + "</span>" +
+        "</span>" +
+        '<div class="flag-card__body">' +
+          "<h3>" + esc(item.title) + "</h3>" +
+          (item.description ? "<p>" + esc(item.description) + "</p>" : "") +
+          '<div class="flag-card__actions">' +
+            (cta ? '<a class="btn ' + cta.cls + ' btn--sm" href="' + esc(cta.href) + '"' + (cta.external ? ' target="_blank" rel="noopener"' : "") + ">" + (cta.icon ? icon(cta.icon) : "") + esc(cta.label) + "</a>" : "") +
+            '<a class="btn btn--ghost btn--sm" href="/servicos-digitais">Ver serviços digitais</a>' +
+          "</div>" +
+        "</div>" +
+      "</article>"
+    );
+  }
+
+  function renderPublicity(items) {
+    const grid = $("#newsPubGrid");
+    if (!grid) return;
+    const list = (Array.isArray(items) ? items : []).filter((i) => i.showcase);
+    if (!list.length) return; // mantém a publicidade padrão (HTML estático)
+    grid.innerHTML = list.map(pubCardHtml).join("");
+  }
+
   async function init() {
     initGallery();
     renderBanner(FALLBACK.banner);
@@ -346,6 +376,7 @@
       // A página passa a refletir exatamente o que o admin publicou (inclusive zero itens).
       renderItems(Array.isArray(data.items) ? data.items : []);
       renderHomeNews(Array.isArray(data.items) ? data.items : []);
+      renderPublicity(Array.isArray(data.items) ? data.items : []);
     } catch (err) {
       // mantém o fallback estático
       console.warn("novidades: usando conteúdo padrão", err);
