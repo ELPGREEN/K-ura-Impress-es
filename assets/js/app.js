@@ -804,11 +804,17 @@
     trapFocus(drawer, e);
   }
 
+  const supportsCartPopover = (el) =>
+    !!el && typeof el.showPopover === "function" && window.CSS && CSS.supports && CSS.supports("selector(:popover-open)");
+
   function openCart() {
     const drawer = $("#cartDrawer");
     const overlay = $("#overlay");
     if (!drawer) return;
     drawer.classList.add("is-open");
+    if (supportsCartPopover(drawer) && !drawer.matches(":popover-open")) {
+      try { drawer.showPopover(); } catch { /* fallback: classe .is-open */ }
+    }
     drawer.removeAttribute("inert");
     drawer.setAttribute("aria-hidden", "false");
     if (overlay) overlay.classList.add("is-open");
@@ -823,6 +829,13 @@
     const overlay = $("#overlay");
     if (!drawer) return;
     drawer.classList.remove("is-open");
+    if (supportsCartPopover(drawer) && drawer.matches(":popover-open")) {
+      setTimeout(() => {
+        if (!drawer.classList.contains("is-open")) {
+          try { drawer.hidePopover(); } catch { /* já fechado */ }
+        }
+      }, 280);
+    }
     drawer.setAttribute("aria-hidden", "true");
     drawer.setAttribute("inert", "");
     if (overlay) overlay.classList.remove("is-open");
