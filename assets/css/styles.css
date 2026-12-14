@@ -7108,6 +7108,44 @@ input[type="radio"] { accent-color: var(--emerald-600); }
 }
 
 /* =========================================================
+   Técnicas modernas II — container queries, view-timeline,
+   acordeão nativo animado e campos auto-expansíveis
+========================================================= */
+/* Card responde ao próprio tamanho (não só à tela) */
+.service-card { container-type: inline-size; }
+@container (max-width: 360px) {
+  .service-card__art { height: 148px; }
+  .service-card__body { padding: 16px 18px 18px; }
+}
+
+/* Parallax suave da foto do hero ao rolar (view timeline) */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .hero__photo {
+      animation: heroParallax 1ms linear both;
+      animation-timeline: view();
+      animation-range: entry 0% exit 100%;
+    }
+    @keyframes heroParallax {
+      from { transform: scale(1.08) translateY(-14px); }
+      to { transform: scale(1.08) translateY(14px); }
+    }
+  }
+}
+
+/* FAQ: abertura animada do <details> nativo */
+html { interpolate-size: allow-keywords; }
+.faq details::details-content {
+  height: 0;
+  overflow: hidden;
+  transition: height 0.35s ease, content-visibility 0.35s allow-discrete;
+}
+.faq details[open]::details-content { height: auto; }
+
+/* Textareas que crescem com o conteúdo (progressive) */
+textarea { field-sizing: content; }
+
+/* =========================================================
    Livraria — bloco do Banner 4 (Impressão de livros)
 ========================================================= */
 .livraria-banner img {
