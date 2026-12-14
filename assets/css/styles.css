@@ -3771,7 +3771,7 @@ body.is-expanding { overflow: hidden; }
 .news-card__meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: .76rem; }
 .news-type { font-weight: 800; text-transform: uppercase; letter-spacing: .05em; color: var(--emerald-700); }
 .news-valid { color: var(--muted); }
-.news-card h4 { margin: 0; font-size: 1.12rem; line-height: 1.25; color: var(--ink); }
+.news-card h3 { margin: 0; font-size: 1.12rem; line-height: 1.25; color: var(--ink); }
 .news-card p { margin: 0; color: var(--muted); font-size: .92rem; line-height: 1.55; flex: 1; }
 .news-card .btn { align-self: flex-start; margin-top: 4px; }
 .news-admin-banner { margin-bottom: 22px; }
@@ -7315,6 +7315,17 @@ textarea { field-sizing: content; }
 }
 .news-gallery__thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .news-gallery__thumb.is-active { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(229, 165, 66, 0.35); }
+
+/* Revisão de design — alvos de toque e paridade de títulos do admin */
+.footer__links a { padding-block: 6px; }
+.btn--sm { min-height: 40px; }
+.admin-body .admin-crm__head h2 {
+  margin: 4px 0 6px;
+  color: #0a3d35;
+  font-size: clamp(1.45rem, 2.4vw, 1.9rem);
+  letter-spacing: -0.02em;
+}
+.admin-body .docgen__head h2 { margin: 0 0 6px; font-size: 1.5rem; color: #1f2d2a; }
 
 /* =========================================================
    Livraria — bloco do Banner 4 (Impressão de livros)

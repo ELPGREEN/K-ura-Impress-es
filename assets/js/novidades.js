@@ -165,7 +165,7 @@
             '<span class="news-type">' + esc(item.meta || t.label) + "</span>" +
             (valid ? '<span class="news-valid">' + esc(valid) + "</span>" : "") +
           "</div>" +
-          "<h4>" + esc(item.title) + "</h4>" +
+          "<h3>" + esc(item.title) + "</h3>" +
           (item.description ? "<p>" + esc(item.description) + "</p>" : "") +
           (cta
             ? '<a class="btn ' + cta.cls + ' btn--sm" href="' + esc(cta.href) + '"' + (cta.external ? ' target="_blank" rel="noopener"' : "") + ">" + (cta.icon ? icon(cta.icon) : "") + esc(cta.label) + "</a>"
