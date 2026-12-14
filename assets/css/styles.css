@@ -7328,6 +7328,32 @@ textarea { field-sizing: content; }
 .admin-body .docgen__head h2 { margin: 0 0 6px; font-size: 1.5rem; color: #1f2d2a; }
 
 /* =========================================================
+   Reveals por view-timeline (progressivo; IO segue como fallback)
+========================================================= */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    body:not(.admin-body) [data-reveal] {
+      animation: revealIn 1ms linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 40%;
+    }
+    @keyframes revealIn {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: none; }
+    }
+  }
+}
+
+/* Menu mobile em Popover (top layer; desktop intacto) */
+@media (max-width: 1120px) {
+  .nav:popover-open { display: block; }
+  .nav { transition: opacity 0.22s ease, transform 0.22s ease; }
+}
+@starting-style {
+  .nav:popover-open { opacity: 0; transform: translateY(-6px); }
+}
+
+/* =========================================================
    Livraria — bloco do Banner 4 (Impressão de livros)
 ========================================================= */
 .livraria-banner img {
