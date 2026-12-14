@@ -7354,6 +7354,46 @@ textarea { field-sizing: content; }
 }
 
 /* =========================================================
+   Design system v3 — engenharia de detalhe (Preserve/Extension)
+   Tokens: esmeralda #0a3d35/#1e6b5a/#39a387, dourado #e5a542,
+   raios 16/18/22, sombras em camadas, motion cubic-bezier(.22,1,.36,1)
+========================================================= */
+/* Admin: entrada do card de login */
+@keyframes adminCardIn {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+.admin-body .admin-login__card { animation: adminCardIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@media (prefers-reduced-motion: reduce) {
+  .admin-body .admin-login__card { animation: none; }
+}
+/* Admin: transições e elevação contidas */
+.admin-body .admin-nav__item { transition: background 0.18s ease, color 0.18s ease; }
+.admin-body .admin-stat,
+.admin-body .admin-kpi { transition: transform 0.2s ease, box-shadow 0.2s ease; }
+.admin-body .admin-stat:hover,
+.admin-body .admin-kpi:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 18px 34px -22px rgba(10, 61, 53, 0.28);
+}
+.admin-body .bar-fill { transition: filter 0.2s ease; }
+.admin-body .bar-col:hover .bar-fill { filter: brightness(1.12); }
+.admin-body .account-card h2 { letter-spacing: -0.01em; }
+/* Admin: toolbar em vidro */
+.admin-body .admin-toolbar {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 14px;
+  box-shadow: 0 1px 2px rgba(10, 61, 53, 0.04);
+}
+/* Público: estado pressionado dos botões + alvo mínimo de toque (44px) */
+body:not(.admin-body) .btn:active { transform: translateY(1px) scale(0.995); }
+body:not(.admin-body) .btn--sm { min-height: 44px; }
+
+/* =========================================================
    Livraria — bloco do Banner 4 (Impressão de livros)
 ========================================================= */
 .livraria-banner img {
