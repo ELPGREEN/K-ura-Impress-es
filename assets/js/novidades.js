@@ -371,6 +371,14 @@
       if (e.key === "ArrowLeft") stepGallery(-1);
     });
     document.addEventListener("click", (e) => {
+      const pubZoom = e.target.closest("[data-pub-zoom]");
+      if (pubZoom) {
+        const card = pubZoom.closest(".flag-card");
+        const im = card ? card.querySelector("img") : null;
+        const title = card && card.querySelector("h3") ? card.querySelector("h3").textContent.trim() : "";
+        if (im) openGallery(title, [{ src: im.currentSrc || im.src, alt: im.alt || title }]);
+        return;
+      }
       const trigger = e.target.closest("[data-gallery]");
       if (trigger) {
         const g = GALLERIES[trigger.dataset.gallery];
@@ -379,9 +387,10 @@
       }
       const media = e.target.closest(".news-card__media");
       if (media) {
+        if (e.target.closest("a,button,input,select,textarea,label")) return;
         const card = media.closest(".news-card");
         const im = card ? card.querySelector("img") : null;
-        const title = card && card.querySelector("h4") ? card.querySelector("h4").textContent.trim() : "";
+        const title = card && card.querySelector("h3") ? card.querySelector("h3").textContent.trim() : "";
         if (im) openGallery(title, [{ src: im.currentSrc || im.src, alt: im.alt || title }]);
       }
     });
@@ -396,6 +405,7 @@
         '<span class="flag-card__media">' +
           imageTag(src, item.title || "", "", (TYPE[item.type] || TYPE.news).fallback) +
           '<span class="flag-card__tag">' + icon("spark") + " " + esc(badge) + "</span>" +
+          '<button type="button" class="flag-card__zoom" data-pub-zoom aria-label="Ver imagem de ' + esc(item.title || "") + '">' + icon("search") + "<span>Ver imagem</span></button>" +
         "</span>" +
         '<div class="flag-card__body">' +
           "<h3>" + esc(item.title) + "</h3>" +
