@@ -127,7 +127,7 @@
     { value: 'pronto', label: 'Pronto' },
     { value: 'aguardando_pagamento', label: 'Pronto' },
     { value: 'concluido', label: 'Concluído' },
-    { value: 'cancelado', label: 'Cancelado' },
+    { value: 'cancelado', label: 'Cancelado / Desistiu' },
   ];
 
   const PAYMENT = [
@@ -1160,6 +1160,56 @@
       });
     });
 
+    // Ações rápidas: resolver o "a receber" em 1 clique, sem caçar selects.
+    // "Marcar pago e concluir" entra nas entradas; "Desistiu" cancela (reversível pelo select de status).
+    $$('.js-quick-paid', ordersList).forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const protocol = btn.getAttribute('data-protocol');
+        const current = allOrders.find((x) => x.protocol === protocol);
+        if (!current) return;
+        btn.disabled = true;
+        try {
+          const data = await api('/api/orders', {
+            method: 'PATCH',
+            body: JSON.stringify({ protocol, status: 'concluido', paymentStatus: 'paid', paymentMethod: methodOf(current) || 'pix' }),
+          });
+          const idx = allOrders.findIndex((x) => x.protocol === protocol);
+          if (idx !== -1 && data.order) allOrders[idx] = data.order;
+          renderStats(allOrders);
+          renderFinance();
+          showAlert(`Pedido ${protocol}: pago e concluído. Saiu do "A receber" e entrou nas entradas realizadas.`, 'success');
+          applyFilters();
+        } catch (err) {
+          showAlert(err.message, 'error');
+        } finally {
+          btn.disabled = false;
+        }
+      });
+    });
+
+    $$('.js-quick-giveup', ordersList).forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const protocol = btn.getAttribute('data-protocol');
+        btn.disabled = true;
+        try {
+          const data = await api('/api/orders', {
+            method: 'PATCH',
+            body: JSON.stringify({ protocol, status: 'cancelado', reason: 'Cliente desistiu (checkout abandonado)' }),
+          });
+          const idx = allOrders.findIndex((x) => x.protocol === protocol);
+          if (idx !== -1 && data.order) allOrders[idx] = data.order;
+          renderStats(allOrders);
+          renderFinance();
+          showAlert(`Pedido ${protocol} marcado como desistiu/cancelado. Saiu do "A receber".`, 'success');
+          applyFilters();
+        } catch (err) {
+          showAlert(err.message, 'error');
+        } finally {
+          btn.disabled = false;
+        }
+      });
+    });
+
     $$('.js-save-supplier', ordersList).forEach((btn) => {
       btn.addEventListener('click', async () => {
         const protocol = btn.getAttribute('data-protocol');
@@ -1541,6 +1591,8 @@
             · Estimado: ${fmtMoney(order.total)}
           </span>
           <div class="admin-order-total-actions">
+            ${order.status !== 'cancelado' && order.status !== 'concluido' && finWrite && ordersWrite ? `<button type="button" class="btn btn--primary btn--xs js-quick-paid" data-protocol="${escapeHtml(order.protocol)}">Marcar pago e concluir</button>` : ''}
+            ${order.status !== 'cancelado' && order.status !== 'concluido' && ordersWrite ? `<button type="button" class="btn btn--ghost btn--xs js-quick-giveup" data-protocol="${escapeHtml(order.protocol)}">Desistiu</button>` : ''}
             ${canMpCharge ? `<button type="button" class="btn btn--primary btn--xs js-mp-charge" data-protocol="${escapeHtml(order.protocol)}">Cobrar no Mercado Pago</button>` : ''}
             ${order.checkoutUrl ? `<button type="button" class="btn btn--ghost btn--xs js-copy-checkout" data-url="${escapeHtml(order.checkoutUrl)}">Copiar link</button>` : ''}
             ${order.pix && order.pix.copyPaste ? `<button type="button" class="btn btn--ghost btn--xs js-copy-order-pix" data-protocol="${escapeHtml(order.protocol)}">Copiar Pix</button>` : ''}
