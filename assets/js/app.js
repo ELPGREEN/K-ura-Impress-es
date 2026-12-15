@@ -1083,7 +1083,7 @@
         paymentPreference: identity.paymentPreference,
         paymentMode: online ? "online" : identity.paymentMode,
         deliveryMethod: identity.deliveryMethod,
-        deliveryNotes: identity.notes,
+        deliveryNotes: [identity.notes, briefingSummaryForCart(items)].filter(Boolean).join("\n"),
       });
       protocol = (result.order && result.order.protocol) || "";
       createdOrder = result.order || null;
@@ -1234,6 +1234,7 @@
         .map((d) => "<li>" + window.icon("check") + "<span>" + esc(d) + "</span></li>")
         .join("") +
       "</ul>" +
+      briefingHtml(service.id) +
       '<div class="dialog__foot">' +
       '<div class="dialog__price"><strong>' +
       (priced ? money(service.price) : "Sob consulta") +
@@ -1320,6 +1321,18 @@
     }));
     if (qty) qty.addEventListener("change", clamp);
     if (qty) qty.addEventListener("input", updateTotal);
+    $$("[data-dialog-add]").forEach((btn) => btn.addEventListener("click", () => {
+      const sid = btn.getAttribute("data-dialog-add");
+      saveBriefing(sid, collectBriefing(sid));
+    }));
+    $$("[data-briefing-whats]").forEach((btn) => btn.addEventListener("click", () => {
+      const sid = btn.getAttribute("data-briefing-whats");
+      const answers = collectBriefing(sid);
+      saveBriefing(sid, answers);
+      const svc = byId(sid);
+      const msg = "Olá! Montei o briefing do serviço " + (svc ? svc.name : sid) + ":\n\n" + briefingSummary(sid, answers) + "\n\nPodem me passar o orçamento?";
+      window.open(waLink(msg), "_blank", "noopener");
+    }));
     $$("[data-related-add]").forEach((btn) => btn.addEventListener("click", () => {
       addToCart(btn.getAttribute("data-related-add"), 1);
       const original = btn.textContent;
@@ -1438,6 +1451,116 @@
       wa: "Olá! Quero hospedagem anual + manutenção para o meu site criado pela Kōura.",
     },
   };
+
+  /* Briefing estruturado dos serviços web (respostas rápidas por caixas) */
+  const BRIEFING_KEY = "koura-web-briefing-v1";
+  const WEB_BRIEFINGS = {
+    "site-institucional": {
+      title: "Monte seu site em 1 minuto",
+      intro: "Marque as opções — a gente avalia o valor com o seu escopo. Sem precisar escrever nada.",
+      groups: [
+        { type: "radio", name: "paginas", label: "Quais páginas seu site precisa?", options: ["Essencial (Início, Sobre e Contato)", "Institucional completo (Início, Sobre, Serviços e Contato)", "Com Portfólio", "Com Blog"] },
+        { type: "radio", name: "conteudo", label: "Você já tem textos e fotos?", options: ["Sim, tenho tudo pronto", "Tenho parte do material", "Não — preciso de ajuda para criar/organizar"] },
+        { type: "checkbox", name: "recursos", label: "O que mais seu site precisa?", options: ["Botão de WhatsApp", "Formulário de contato", "Mapa/endereço", "Galeria de fotos", "Área do cliente (login)", "Integração com redes sociais"] },
+        { type: "radio", name: "dominio", label: "Domínio e hospedagem", options: ["Já tenho domínio e hospedagem", "Preciso registrar um domínio", "Quero hospedagem anual + manutenção com a Kōura", "Ainda não sei"] },
+      ],
+    },
+    "loja-virtual": {
+      title: "Monte sua loja em 1 minuto",
+      intro: "Marque as opções — o orçamento sai do seu escopo, sem você precisar escrever nada.",
+      groups: [
+        { type: "radio", name: "formato", label: "O que você precisa?", options: ["Catálogo para apresentar produtos", "Loja com carrinho e pedidos", "Ainda não sei — preciso de orientação"] },
+        { type: "radio", name: "produtos", label: "Quantos produtos (aproximadamente)?", options: ["Até 20", "21 a 100", "Mais de 100", "Preciso de ajuda para organizar"] },
+        { type: "checkbox", name: "recursos", label: "Recursos da loja", options: ["Pagamento online (Pix/cartão)", "Cálculo de frete/entrega", "Controle de estoque", "Cupom de desconto", "Área do cliente (acompanhar pedidos)"] },
+        { type: "radio", name: "atualizacao", label: "Quem vai atualizar os produtos?", options: ["Eu mesmo(a)", "A Kōura, na manutenção", "Ainda não sei"] },
+        { type: "radio", name: "hospedagem", label: "Domínio e hospedagem", options: ["Já tenho domínio e hospedagem", "Preciso registrar um domínio", "Quero hospedagem anual + manutenção com a Kōura", "Ainda não sei"] },
+      ],
+    },
+    "landing-page": {
+      title: "Monte sua landing page em 1 minuto",
+      intro: "Marque as opções — o orçamento sai do seu escopo, sem você precisar escrever nada.",
+      groups: [
+        { type: "radio", name: "objetivo", label: "Qual é o objetivo da página?", options: ["Divulgar um produto", "Divulgar um serviço", "Campanha ou lançamento", "Captar clientes (leads)"] },
+        { type: "radio", name: "acao", label: "Qual deve ser o próximo passo do visitante?", options: ["Falar no WhatsApp", "Preencher um formulário", "Comprar/pagar online", "Outro caminho (detalhar abaixo)"] },
+        { type: "checkbox", name: "elementos", label: "O que a página precisa ter?", options: ["Benefícios bem explicados", "Fotos do produto/serviço", "Depoimentos/prova social", "Vídeo incorporado", "Prazo/oferta por tempo limitado"] },
+        { type: "radio", name: "material", label: "Você já tem oferta, textos e fotos?", options: ["Sim, tenho tudo", "Tenho parte", "Não — preciso de ajuda"] },
+      ],
+    },
+  };
+
+  function loadBriefingStore() {
+    try { return JSON.parse(localStorage.getItem(BRIEFING_KEY) || "{}") || {}; } catch (e) { return {}; }
+  }
+
+  function briefingHtml(serviceId) {
+    const brief = WEB_BRIEFINGS[serviceId];
+    if (!brief) return "";
+    const saved = loadBriefingStore()[serviceId] || {};
+    const groups = brief.groups.map((g) => {
+      const checked = (opt) => {
+        const v = saved[g.name];
+        return Array.isArray(v) ? v.includes(opt) : v === opt;
+      };
+      return '<fieldset class="brief-group"><legend>' + esc(g.label) + "</legend>" +
+        g.options.map((opt) =>
+          '<label class="brief-opt"><input type="' + g.type + '" name="brief-' + esc(g.name) + '" value="' + esc(opt) + '"' + (checked(opt) ? " checked" : "") + " />" + esc(opt) + "</label>"
+        ).join("") +
+        "</fieldset>";
+    }).join("");
+    return '<div class="dialog__briefing"><h4>' + esc(brief.title) + '</h4><p class="dialog__briefing-intro">' + esc(brief.intro) + "</p>" + groups +
+      '<label class="field"><span>Algo diferente do padrão? Conte pra gente (opcional)</span><textarea name="brief-extra" rows="3" placeholder="Ex.: preciso de tabela de preço por cliente, área restrita, integração com...">' + esc(saved.extra || "") + "</textarea></label>" +
+      '<button type="button" class="btn btn--ghost btn--sm" data-briefing-whats="' + esc(serviceId) + '">' + window.icon("whatsapp") + " Enviar respostas pelo WhatsApp</button></div>";
+  }
+
+  function collectBriefing(serviceId) {
+    const brief = WEB_BRIEFINGS[serviceId];
+    const root = $("#dialogContent");
+    if (!brief || !root) return null;
+    const answers = {};
+    brief.groups.forEach((g) => {
+      const nodes = Array.from(root.querySelectorAll('input[name="brief-' + g.name + '"]:checked'));
+      answers[g.name] = g.type === "checkbox" ? nodes.map((n) => n.value) : (nodes.length ? nodes[0].value : "");
+    });
+    const extraEl = root.querySelector('[name="brief-extra"]');
+    answers.extra = extraEl ? extraEl.value.trim() : "";
+    return answers;
+  }
+
+  function saveBriefing(serviceId, answers) {
+    if (!serviceId || !answers) return;
+    const hasAny = Object.values(answers).some((v) => (Array.isArray(v) ? v.length : String(v || "").trim()));
+    const store = loadBriefingStore();
+    if (hasAny) store[serviceId] = answers;
+    else delete store[serviceId];
+    try { localStorage.setItem(BRIEFING_KEY, JSON.stringify(store)); } catch (e) { /* ignore */ }
+  }
+
+  function briefingSummary(serviceId, answers) {
+    const brief = WEB_BRIEFINGS[serviceId];
+    if (!brief || !answers) return "";
+    const svc = byId(serviceId);
+    const lines = ["Briefing — " + (svc ? svc.name : serviceId) + ":"];
+    brief.groups.forEach((g) => {
+      const v = answers[g.name];
+      const val = Array.isArray(v) ? v.join(", ") : String(v || "");
+      lines.push("• " + g.label.replace(/ \(opcional\)$/, "") + ": " + (val || "não informado"));
+    });
+    if (String(answers.extra || "").trim()) lines.push("• Algo diferente do padrão: " + String(answers.extra).trim());
+    return lines.join("\n");
+  }
+
+  function briefingSummaryForCart(items) {
+    const store = loadBriefingStore();
+    const parts = [];
+    (items || []).forEach((it) => {
+      const a = store[it.id];
+      if (a) {
+        const s = briefingSummary(it.id, a);
+        if (s) parts.push(s);
+      }
+    });
+    return parts.join("\n\n");
+  }
 
   function openWebDetails(key, trigger) {
     const dlg = $("#webDetailsDialog");
