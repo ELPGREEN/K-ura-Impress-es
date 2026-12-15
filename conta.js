@@ -35,6 +35,9 @@
   let mercadoPagoAvailable = false;
   let statusTimer = null;
   const lastPaymentState = new Map();
+  let lastOrders = [];
+  let ordersFilter = 'all';
+  let currentCustomer = null;
   const TRACK_STEPS = [
     { key: 'recebido', label: 'Recebido' },
     { key: 'aguardando_documentos', label: 'Documentos' },
@@ -55,6 +58,7 @@
   const PAYMENT_MODE_LABELS = { online: 'Pagar online', store: 'Pagar na loja' };
 
   const ACCOUNT_TABS = [
+    { key: 'home', hash: 'inicio', btn: 'tabBtnAccountHome', panel: 'tabAccountHome' },
     { key: 'orders', hash: 'pedidos', btn: 'tabBtnAccountOrders', panel: 'tabAccountOrders' },
     { key: 'cart', hash: 'carrinho', btn: 'tabBtnAccountCart', panel: 'tabAccountCart' },
     { key: 'profile', hash: 'dados', btn: 'tabBtnAccountProfile', panel: 'tabAccountProfile' },
@@ -280,6 +284,7 @@
       if (panel) panel.hidden = !active;
     });
     if (focus) document.getElementById(tab.btn)?.focus();
+    if (tab.key === 'home') renderOverview();
     if (tab.key === 'cart') renderAccountCart();
     if (updateHash && !dashPanel.hidden) {
       try { history.replaceState(null, '', '#' + tab.hash); } catch { /* ignore */ }
@@ -288,7 +293,7 @@
 
   function hashTab() {
     const hash = String(location.hash || '').replace('#', '');
-    return ACCOUNT_TABS.find((t) => t.hash === hash)?.key || 'orders';
+    return ACCOUNT_TABS.find((t) => t.hash === hash)?.key || 'home';
   }
 
   function showRecoveryBox(code) {
@@ -305,6 +310,7 @@
   }
 
   function showDash(customer) {
+    currentCustomer = customer || null;
     authPanel.hidden = true;
     dashPanel.hidden = false;
     setAuthChrome(false);
@@ -362,6 +368,122 @@
     }
   }
 
+  function isPendingPayment(o) {
+    return o.status !== 'cancelado'
+      && !PAID_STATUSES.includes(String(o.paymentStatus || 'unpaid'))
+      && pixBalance(o) > 0.009;
+  }
+
+  function ordersFiltered() {
+    const list = lastOrders || [];
+    switch (ordersFilter) {
+      case 'active': return list.filter((o) => !['concluido', 'cancelado'].includes(o.status));
+      case 'pending': return list.filter(isPendingPayment);
+      case 'done': return list.filter((o) => o.status === 'concluido');
+      case 'cancelled': return list.filter((o) => o.status === 'cancelado');
+      default: return list.slice();
+    }
+  }
+
+  function bindOrderActions() {
+    $$('.js-open-deliverable', ordersList).forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const proto = btn.getAttribute('data-protocol');
+        const ord = lastOrders.find((o) => o.protocol === proto);
+        openDeliverable(ord);
+      });
+    });
+    $$('.js-reorder', ordersList).forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const raw = btn.getAttribute('data-items');
+        try {
+          const items = JSON.parse(raw);
+          refazerPedido(items);
+        } catch {
+          showAlert('Não foi possível refazer este pedido.', 'error');
+        }
+      });
+    });
+    $$('.js-cancel-order', ordersList).forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const proto = btn.getAttribute('data-protocol');
+        if (proto) openCancelDialog(proto);
+      });
+    });
+    $$('.js-pix', ordersList).forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const proto = btn.getAttribute('data-protocol');
+        const ord = lastOrders.find((o) => o.protocol === proto);
+        if (ord) openPixDialog(ord);
+      });
+    });
+    $$('.js-mp', ordersList).forEach((btn) => {
+      btn.addEventListener('click', () => payWithMercadoPago(btn.getAttribute('data-protocol'), btn));
+    });
+    $$('.js-mp-pix', ordersList).forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const proto = btn.getAttribute('data-protocol');
+        const ord = lastOrders.find((o) => o.protocol === proto);
+        if (ord) openOrderPix(ord);
+      });
+    });
+    $$('.js-copy-mp-pix', ordersList).forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const proto = btn.getAttribute('data-protocol');
+        const ord = lastOrders.find((o) => o.protocol === proto);
+        const code = ord && ord.pix && ord.pix.copyPaste;
+        if (!code) return;
+        try {
+          await navigator.clipboard.writeText(code);
+          btn.textContent = 'Copiado!';
+          setTimeout(() => { btn.textContent = 'Copiar código Pix'; }, 1600);
+        } catch {
+          window.prompt('Copie o código Pix:', code);
+        }
+      });
+    });
+  }
+
+  function paintOrders() {
+    if (!ordersList) return;
+    if (!lastOrders.length) {
+      ordersList.innerHTML = `<div class="account-empty"><p>Você ainda não tem pedidos.</p><div class="account-form__actions"><a class="btn btn--primary btn--sm" href="/servicos">Ver serviços</a><a class="btn btn--ghost btn--sm" href="https://wa.me/${KOURA_WA}?text=${encodeURIComponent('Olá! Quero fazer um pedido na Kōura Impressões.')}" target="_blank" rel="noopener">Pedir pelo WhatsApp</a></div></div>`;
+    } else if (!ordersFiltered().length) {
+      ordersList.innerHTML = '<p class="account-muted">Nenhum pedido nesta etapa.</p>';
+    } else {
+      ordersList.innerHTML = ordersFiltered().map(renderOrder).join('');
+      bindOrderActions();
+    }
+    startStatusPolling(lastOrders);
+  }
+
+  function renderOverview() {
+    const orders = lastOrders || [];
+    const active = orders.filter((o) => !['concluido', 'cancelado'].includes(o.status));
+    const pending = orders.filter(isPendingPayment);
+    const done = orders.filter((o) => o.status === 'concluido');
+    const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+    set('ovActive', String(active.length));
+    set('ovPending', String(pending.length));
+    set('ovPendingAmt', fmtMoney(pending.reduce((s, o) => s + pixBalance(o), 0)) + ' em aberto');
+    set('ovDone', String(done.length));
+    set('ovCart', String(cartTotals(loadAccountCart()).qty));
+    const first = ((currentCustomer && currentCustomer.name) || '').trim().split(/\s+/)[0];
+    set('accountGreeting', first ? `Olá, ${first}!` : 'Olá!');
+    set('accountEmailLine', (currentCustomer && currentCustomer.email) || 'Acompanhe seus pedidos e o atendimento em um só lugar.');
+    const wrap = document.getElementById('ovAttention');
+    const list = document.getElementById('ovAttentionList');
+    if (wrap && list) {
+      if (pending.length) {
+        wrap.hidden = false;
+        list.innerHTML = pending.slice(0, 3).map((o) => `<li><span><strong>${escapeHtml(o.protocol)}</strong> · ${fmtMoney(pixBalance(o))} em aberto</span><button type="button" class="btn btn--primary btn--xs" data-goto-orders>Ver pedido</button></li>`).join('');
+      } else {
+        wrap.hidden = true;
+        list.innerHTML = '';
+      }
+    }
+  }
+
   async function loadOrders() {
     ordersList.innerHTML = '<p class="account-muted">Carregando pedidos…</p>';
     try {
@@ -371,8 +493,10 @@
         loadMercadoPagoAvailability(),
       ]);
       const orders = data.orders || [];
+      lastOrders = orders;
       if (!orders.length) {
-        ordersList.innerHTML = '<p class="account-muted">Você ainda não tem pedidos. <a href="/servicos">Ver serviços</a></p>';
+        paintOrders();
+        renderOverview();
         if (accountOrdersBadge) { accountOrdersBadge.textContent = '0'; accountOrdersBadge.hidden = true; }
         return;
       }
@@ -386,64 +510,8 @@
       });
       if (justPaid) showAlert(`Pagamento confirmado no pedido ${justPaid}. Obrigado!`, 'success');
       orders.map((o) => { if (o.deliverable) DELIVERABLES[o.protocol] = o.deliverable; return o; });
-      ordersList.innerHTML = orders.map(renderOrder).join('');
-      $$('.js-open-deliverable', ordersList).forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const proto = btn.getAttribute('data-protocol');
-          const ord = orders.find((o) => o.protocol === proto);
-          openDeliverable(ord);
-        });
-      });
-      $$('.js-reorder', ordersList).forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const raw = btn.getAttribute('data-items');
-          try {
-            const items = JSON.parse(raw);
-            refazerPedido(items);
-          } catch {
-            showAlert('Não foi possível refazer este pedido.', 'error');
-          }
-        });
-      });
-      $$('.js-cancel-order', ordersList).forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const proto = btn.getAttribute('data-protocol');
-          if (proto) openCancelDialog(proto);
-        });
-      });
-      $$('.js-pix', ordersList).forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const proto = btn.getAttribute('data-protocol');
-          const ord = orders.find((o) => o.protocol === proto);
-          if (ord) openPixDialog(ord);
-        });
-      });
-      $$('.js-mp', ordersList).forEach((btn) => {
-        btn.addEventListener('click', () => payWithMercadoPago(btn.getAttribute('data-protocol'), btn));
-      });
-      $$('.js-mp-pix', ordersList).forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const proto = btn.getAttribute('data-protocol');
-          const ord = orders.find((o) => o.protocol === proto);
-          if (ord) openOrderPix(ord);
-        });
-      });
-      $$('.js-copy-mp-pix', ordersList).forEach((btn) => {
-        btn.addEventListener('click', async () => {
-          const proto = btn.getAttribute('data-protocol');
-          const ord = orders.find((o) => o.protocol === proto);
-          const code = ord && ord.pix && ord.pix.copyPaste;
-          if (!code) return;
-          try {
-            await navigator.clipboard.writeText(code);
-            btn.textContent = 'Copiado!';
-            setTimeout(() => { btn.textContent = 'Copiar código Pix'; }, 1600);
-          } catch {
-            window.prompt('Copie o código Pix:', code);
-          }
-        });
-      });
-      startStatusPolling(orders);
+      paintOrders();
+      renderOverview();
     } catch (err) {
       ordersList.innerHTML = `<p class="account-muted">Erro ao carregar pedidos: ${escapeHtml(err.message)}</p>`;
     }
@@ -1116,6 +1184,17 @@
       const tab = ACCOUNT_TABS[next];
       activate(tab.key, true);
       buttons[next].scrollIntoView({ block: 'nearest', inline: 'center' });
+    });
+    $$('.orders-filter').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        ordersFilter = btn.getAttribute('data-order-filter') || 'all';
+        $$('.orders-filter').forEach((b) => b.classList.toggle('is-active', b === btn));
+        paintOrders();
+      });
+    });
+    const attList = document.getElementById('ovAttentionList');
+    if (attList) attList.addEventListener('click', (e) => {
+      if (e.target.closest('[data-goto-orders]')) showAccountTab('orders');
     });
   }
 

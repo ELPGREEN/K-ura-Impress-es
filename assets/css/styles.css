@@ -4294,6 +4294,28 @@ body.is-expanding { overflow: hidden; }
 .account-panel { min-width: 0; }
 .account-panel[hidden] { display: none !important; }
 
+/* Visão geral da conta + filtros de pedidos */
+.ov-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 6px 0 4px; }
+.ov-kpi { border: 1px solid var(--line); border-radius: 14px; background: var(--soft); padding: 14px 16px; min-width: 0; }
+.ov-kpi strong { display: block; font-family: var(--font-display); font-size: 1.55rem; line-height: 1.05; color: var(--emerald-800); }
+.ov-kpi span { display: block; margin-top: 4px; font-size: .8rem; font-weight: 700; color: var(--ink-2); }
+.ov-kpi small { display: block; margin-top: 2px; font-size: .72rem; color: var(--muted); }
+.ov-attention { margin-top: 16px; border: 1px solid rgba(229,165,66,.45); background: rgba(229,165,66,.10); border-radius: 14px; padding: 14px 16px; }
+.ov-attention h3 { margin: 0 0 8px; font-size: .95rem; color: var(--emerald-950); }
+.ov-attention ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.ov-attention li { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .88rem; }
+.ov-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 18px; }
+.ov-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+.ov-links a { display: block; border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; background: #fff; text-decoration: none; min-height: 44px; }
+.ov-links a strong { display: block; color: var(--emerald-950); font-size: .95rem; }
+.ov-links a span { display: block; margin-top: 3px; color: var(--muted); font-size: .8rem; }
+.ov-links a:hover { border-color: var(--emerald-500); }
+.orders-filters { display: flex; gap: 6px; flex-wrap: nowrap; overflow-x: auto; padding: 2px 2px 10px; scrollbar-width: none; }
+.orders-filters::-webkit-scrollbar { display: none; }
+.orders-filter { flex: none; min-height: 40px; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line-strong); background: #fff; color: var(--ink-2); font: inherit; font-size: .82rem; font-weight: 700; cursor: pointer; }
+.orders-filter.is-active { background: var(--emerald-950); color: #fff; border-color: var(--emerald-950); }
+.account-empty { display: grid; gap: 12px; justify-items: start; padding: 8px 0; }
+
 .account-cart { display: grid; gap: 8px; margin: 4px 0 14px; }
 .account-cart__item {
   display: grid;

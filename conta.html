@@ -9,7 +9,7 @@
   <meta name="robots" content="noindex, nofollow" />
   <link rel="icon" href="favicon.png?v=20261209q" type="image/png" sizes="64x64" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261209q" />
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261215m" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261215n" />
 </head>
 <body class="page-conta is-auth-screen">
   <a class="skip-link" href="#conta-main">Ir para o conteúdo principal</a>
@@ -149,7 +149,10 @@
         <!-- DASHBOARD (logado) -->
         <div id="dashboardPanel" class="account-dashboard" hidden>
           <nav class="account-tabs" id="accountTabs" role="tablist" aria-label="Seções da área do cliente">
-            <button class="account-tab is-active" id="tabBtnAccountOrders" type="button" role="tab" aria-selected="true" aria-controls="tabAccountOrders" tabindex="0">
+            <button class="account-tab is-active" id="tabBtnAccountHome" type="button" role="tab" aria-selected="true" aria-controls="tabAccountHome" tabindex="0">
+              <span data-icon="layers"></span> Visão geral
+            </button>
+            <button class="account-tab" id="tabBtnAccountOrders" type="button" role="tab" aria-selected="false" aria-controls="tabAccountOrders" tabindex="-1">
               <span data-icon="receipt"></span> Meus Pedidos &amp; Entregas
               <span class="account-tab__badge" id="accountOrdersBadge">0</span>
             </button>
@@ -162,7 +165,45 @@
             </button>
           </nav>
 
-          <section id="tabAccountOrders" class="account-panel" role="tabpanel" aria-labelledby="tabBtnAccountOrders" tabindex="0">
+          <section id="tabAccountHome" class="account-panel" role="tabpanel" aria-labelledby="tabBtnAccountHome" tabindex="0">
+            <div class="account-card account-card--wide">
+              <div class="account-card__head">
+                <div>
+                  <h2 id="accountGreeting">Olá!</h2>
+                  <p class="account-muted" id="accountEmailLine">Acompanhe seus pedidos e o atendimento em um só lugar.</p>
+                </div>
+                <a class="btn btn--primary btn--sm" href="/servicos">Continuar comprando</a>
+              </div>
+              <div class="ov-kpis" aria-label="Resumo da sua conta">
+                <div class="ov-kpi"><strong id="ovActive">0</strong><span>Pedidos em andamento</span></div>
+                <div class="ov-kpi"><strong id="ovPending">0</strong><span>Aguardando pagamento</span><small id="ovPendingAmt">R$ 0,00 em aberto</small></div>
+                <div class="ov-kpi"><strong id="ovDone">0</strong><span>Pedidos concluídos</span></div>
+                <div class="ov-kpi"><strong id="ovCart">0</strong><span>Itens no carrinho</span></div>
+              </div>
+              <div id="ovAttention" class="ov-attention" hidden>
+                <h3>Precisa da sua atenção</h3>
+                <ul id="ovAttentionList"></ul>
+              </div>
+            </div>
+            <div class="account-card account-card--wide">
+              <h2>Atalhos</h2>
+              <p class="account-muted">Comprar de novo, tirar dúvidas e falar com a equipe.</p>
+              <div class="ov-actions">
+                <a class="btn btn--whatsapp btn--sm" href="https://wa.me/5511995425863?text=Ol%C3%A1!%20Preciso%20de%20atendimento%20da%20K%C5%8Dura%20Impress%C3%B5es." target="_blank" rel="noopener"><span data-icon="whatsapp"></span> Falar no WhatsApp</a>
+                <a class="btn btn--ghost btn--sm" href="/servicos">Ver catálogo</a>
+                <a class="btn btn--ghost btn--sm" href="/como-funciona">Como funciona</a>
+                <a class="btn btn--ghost btn--sm" href="/contato">Contato e endereço</a>
+              </div>
+              <div class="ov-links">
+                <a href="/servicos"><strong>Currículo Objetivo</strong><span>a partir de R$ 17,99 · pronto para enviar</span></a>
+                <a href="/servicos-governamentais"><strong>Gov.br e documentos</strong><span>senhas, passaporte e certidões</span></a>
+                <a href="/impressao-e-papelaria"><strong>Impressão e papelaria</strong><span>envio de arquivo pelo WhatsApp</span></a>
+                <a href="/servicos-digitais"><strong>Site e loja virtual</strong><span>presença digital para o seu negócio</span></a>
+              </div>
+            </div>
+          </section>
+
+          <section id="tabAccountOrders" class="account-panel" role="tabpanel" aria-labelledby="tabBtnAccountOrders" tabindex="0" hidden>
             <div class="account-card account-card--wide">
               <div class="account-card__head">
                 <div>
@@ -170,6 +211,13 @@
                   <p class="account-muted">Acompanhe status, pagamento, documentos e refaça um pedido.</p>
                 </div>
                 <button type="button" class="btn btn--ghost btn--sm" id="refreshOrdersBtn">Atualizar</button>
+              </div>
+              <div class="orders-filters" role="group" aria-label="Filtrar pedidos">
+                <button type="button" class="orders-filter is-active" data-order-filter="all">Todos</button>
+                <button type="button" class="orders-filter" data-order-filter="active">Em andamento</button>
+                <button type="button" class="orders-filter" data-order-filter="pending">Aguardando pagamento</button>
+                <button type="button" class="orders-filter" data-order-filter="done">Concluídos</button>
+                <button type="button" class="orders-filter" data-order-filter="cancelled">Cancelados</button>
               </div>
               <div id="ordersList" class="orders-list" aria-live="polite">
                 <p class="account-muted">Carregando pedidos…</p>
@@ -227,9 +275,15 @@
                   </label>
                 </details>
                 <button type="submit" class="btn btn--primary">Salvar dados</button>
+              </form>
+            </div>
+            <div class="account-card">
+              <h2>Segurança</h2>
+              <p class="account-muted">Código de recuperação e sessões ativas da sua conta.</p>
+              <div class="account-form__actions">
                 <button type="button" class="btn btn--ghost btn--sm" id="regenCodeBtn">Gerar novo código de recuperação</button>
                 <button type="button" class="btn btn--ghost btn--sm" id="logoutAllBtn">Sair de todos os dispositivos</button>
-              </form>
+              </div>
             </div>
           </section>
         </div>
@@ -291,7 +345,7 @@
   <script src="assets/js/services.js?v=20261209q"></script>
   <script src="assets/js/vendor/qrcode.js?v=20261209q"></script>
   <script src="assets/js/pix.js?v=20261209q"></script>
-  <script src="conta.js?v=20261213aj"></script>
+  <script src="conta.js?v=20261215n"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
   <script src="assets/js/gl-fx.js?v=20261213u" defer></script>
 </body>
