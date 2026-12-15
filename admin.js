@@ -1210,6 +1210,49 @@
       });
     });
 
+    $$('.js-save-briefing', ordersList).forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const protocol = btn.getAttribute('data-protocol');
+        const card = btn.closest('.admin-order-card');
+        const wrap = card && card.querySelector('.admin-order-briefing');
+        if (!wrap) return;
+        const briefing = {};
+        wrap.querySelectorAll('[data-brief-service]').forEach((sec) => {
+          const sid = sec.getAttribute('data-brief-service');
+          const groups = [];
+          const checks = {};
+          sec.querySelectorAll('select[data-brief-group]').forEach((el) => {
+            groups.push({
+              label: el.getAttribute('data-brief-group'),
+              type: 'radio',
+              options: Array.from(el.options).map((o) => o.value).filter(Boolean),
+              value: el.value,
+            });
+          });
+          sec.querySelectorAll('input[type="checkbox"][data-brief-group]').forEach((el) => {
+            const label = el.getAttribute('data-brief-group');
+            if (!checks[label]) checks[label] = { label, type: 'checkbox', options: [], value: [] };
+            checks[label].options.push(el.value);
+            if (el.checked) checks[label].value.push(el.value);
+          });
+          Object.values(checks).forEach((g) => groups.push(g));
+          const extraEl = sec.querySelector('[data-brief-extra]');
+          briefing[sid] = { groups, extra: extraEl ? extraEl.value.trim() : '' };
+        });
+        btn.disabled = true;
+        try {
+          const data = await api('/api/orders', { method: 'PATCH', body: JSON.stringify({ protocol, briefing }) });
+          const idx = allOrders.findIndex((x) => x.protocol === protocol);
+          if (idx !== -1 && data.order) allOrders[idx].briefing = data.order.briefing;
+          showAlert('Briefing do pedido ' + protocol + ' salvo.', 'success');
+        } catch (err) {
+          showAlert(err.message, 'error');
+        } finally {
+          btn.disabled = false;
+        }
+      });
+    });
+
     $$('.js-save-supplier', ordersList).forEach((btn) => {
       btn.addEventListener('click', async () => {
         const protocol = btn.getAttribute('data-protocol');
@@ -1365,6 +1408,36 @@
       return `<li><time>${escapeHtml(fmtDate(e.at))}</time> <span>${escapeHtml(detail)}</span>${e.note ? `<span class="muted"> — ${escapeHtml(e.note)}</span>` : ''}</li>`;
     }).join('');
     return `<details class="admin-order-history"><summary>Linha do tempo (${list.length})</summary><ol>${rows}</ol></details>`;
+  }
+
+  function orderBriefingHtml(order) {
+    const b = order && order.briefing;
+    if (!b || typeof b !== 'object') {
+      const notes = String((order && order.deliveryNotes) || '');
+      if (!notes.includes('Briefing —')) return '';
+      return '<div class="admin-order-briefing"><h4>Briefing do pedido</h4><p class="admin-order-briefing__legacy">' + esc(notes) + '</p></div>';
+    }
+    const svcName = (id) => {
+      const s = (window.SERVICES || []).find((x) => x.id === id);
+      return s ? s.name : id;
+    };
+    const sections = Object.entries(b).map(([sid, entry]) => {
+      const groups = ((entry && entry.groups) || []).map((g) => {
+        if (g.type === 'checkbox') {
+          const vals = Array.isArray(g.value) ? g.value : [];
+          return '<div class="admin-briefing-group"><span>' + esc(g.label) + '</span><div class="admin-briefing-checks">' +
+            (g.options || []).map((opt) => '<label><input type="checkbox" data-brief-group="' + esc(g.label) + '" value="' + esc(opt) + '"' + (vals.includes(opt) ? ' checked' : '') + ' /> ' + esc(opt) + '</label>').join('') +
+            '</div></div>';
+        }
+        return '<label class="admin-briefing-field"><span>' + esc(g.label) + '</span><select data-brief-group="' + esc(g.label) + '" data-brief-type="radio"><option value="">—</option>' +
+          (g.options || []).map((opt) => '<option value="' + esc(opt) + '"' + (g.value === opt ? ' selected' : '') + '>' + esc(opt) + '</option>').join('') +
+          '</select></label>';
+      }).join('');
+      const extra = '<label class="admin-briefing-field"><span>Algo diferente do padrão</span><input type="text" data-brief-extra value="' + esc(entry.extra || '') + '" /></label>';
+      return '<div class="admin-briefing-service" data-brief-service="' + esc(sid) + '"><h5>' + esc(svcName(sid)) + '</h5>' + groups + extra + '</div>';
+    }).join('');
+    return '<div class="admin-order-briefing"><h4>Briefing do pedido</h4>' + sections +
+      '<div><button type="button" class="btn btn--primary btn--sm js-save-briefing" data-protocol="' + esc(order.protocol) + '">Salvar briefing</button></div></div>';
   }
 
   function renderOrder(order) {
@@ -1575,6 +1648,8 @@
             <button type="button" class="btn btn--ghost btn--xs js-deliverable" data-protocol="${escapeHtml(order.protocol)}" ${ordersWrite ? '' : 'hidden'}>${order.deliverable ? 'Editar entrega' : 'Entregar'}</button>
           </div>
         </div>
+
+        ${orderBriefingHtml(order)}
 
         ${canCap('*') ? `<details class="admin-payment-sim">
           <summary>Teste sandbox (não cobra)</summary>

@@ -63,6 +63,36 @@ const STAGE_TO_STATUS = {
 const STATUS_TO_STAGE = Object.fromEntries(Object.entries(STAGE_TO_STATUS).map(([k, v]) => [v, k]));
 STATUS_TO_STAGE.aguardando_pagamento = 'ready';
 
+// Briefing estruturado dos serviços web (respostas do formulário do cliente).
+// Aceita mapa { servicoId: { groups: [{label,type,options,value}], extra } }.
+function cleanBriefing(b) {
+  if (!b || typeof b !== 'object' || Array.isArray(b)) return null;
+  const out = {};
+  let kept = 0;
+  for (const [serviceId, entry] of Object.entries(b)) {
+    if (kept >= 4) break;
+    if (!/^[a-z0-9-]{2,60}$/.test(serviceId) || !entry || typeof entry !== 'object') continue;
+    const groups = [];
+    for (const g of (Array.isArray(entry.groups) ? entry.groups.slice(0, 8) : [])) {
+      if (!g || typeof g !== 'object') continue;
+      const label = cleanStr(g.label, 80);
+      if (!label) continue;
+      const type = g.type === 'checkbox' ? 'checkbox' : 'radio';
+      const options = (Array.isArray(g.options) ? g.options : []).slice(0, 10).map((o) => cleanStr(o, 80)).filter(Boolean);
+      const value = type === 'checkbox'
+        ? (Array.isArray(g.value) ? g.value.slice(0, 10).map((v) => cleanStr(v, 80)).filter(Boolean) : [])
+        : cleanStr(g.value, 80);
+      groups.push({ label, type, options, value });
+    }
+    const extra = cleanStr(entry.extra, 500);
+    if (groups.length || extra) {
+      out[serviceId] = { groups, extra };
+      kept += 1;
+    }
+  }
+  return Object.keys(out).length ? out : null;
+}
+
 const ORDER_STATUSES = ['recebido', 'aguardando_documentos', 'em_andamento', 'pronto', 'aguardando_pagamento', 'concluido', 'cancelado'];
 const SUPPLIER_STATUSES = ['Aguardando compra', 'Comprado no fornecedor', 'Em trânsito', 'Recebido / Concluído'];
 
@@ -285,6 +315,7 @@ function publicOrder(order, { includeContact = true, admin = false, supplier = a
     quote: Boolean(order.quote),
     deliveryMethod: order.deliveryMethod || 'whatsapp',
     deliveryNotes: order.deliveryNotes || '',
+    briefing: order.briefing || null,
     expectedAt: order.expectedAt || null,
     trackingCode: order.trackingCode || '',
     trackingUrl: order.trackingUrl || '',
@@ -427,6 +458,7 @@ module.exports = async function handler(req, res) {
       const paymentMode = PAYMENT_MODES.includes(body.paymentMode) ? body.paymentMode : '';
       const deliveryMethod = DELIVERY_METHODS.includes(body.deliveryMethod) ? body.deliveryMethod : 'whatsapp';
       const deliveryNotes = cleanStr(body.deliveryNotes, 500);
+      const briefing = cleanBriefing(body.briefing);
       const autoCharge = Boolean(body.autoCharge) && body.paymentMode !== 'store' && Boolean(admin) && hasCap(admin, 'finance:write');
       let telegramChatId = '';
       if (admin && body.telegramChatId !== undefined) {
@@ -494,6 +526,7 @@ module.exports = async function handler(req, res) {
         quote: items.some((item) => item.unitPrice == null),
         deliveryMethod,
         deliveryNotes,
+        briefing,
         telegramChatId,
         supplierStatus: items.some((it) => Number(it.supplierCost) > 0 || it.mlItemId) ? 'Aguardando compra' : '',
         supplierOrderRef: '',
@@ -770,6 +803,9 @@ module.exports = async function handler(req, res) {
           return sendJson(res, 400, { error: 'Telegram chat ID inválido.' });
         }
         order.telegramChatId = raw;
+      }
+      if (body.briefing !== undefined) {
+        order.briefing = cleanBriefing(body.briefing);
       }
       if (body.status) {
         const status = cleanStr(body.status, 40);

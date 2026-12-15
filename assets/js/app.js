@@ -373,8 +373,9 @@
   function serviceCardHtml(s) {
     const cat = catById(s.category);
     const customBadge = String(s.badge || "").trim();
-    const popular = customBadge
-      ? '<span class="service-card__tag">' + esc(customBadge) + "</span>"
+    const badgeLabel = customBadge === "Carro-Chefe" ? "Mais vendido" : customBadge;
+    const popular = badgeLabel
+      ? '<span class="service-card__tag">' + esc(badgeLabel) + "</span>"
       : (s.popular ? '<span class="service-card__tag">Popular</span>' : "");
     const priced = s.price != null;
     const imgs = serviceImages(s);
@@ -391,13 +392,21 @@
           ' ao carrinho">' +
           window.icon("cart") +
           " Adicionar</button>"
-        : '<button class="add-btn add-btn--quote" type="button" data-add="' +
-          esc(s.id) +
-          '" aria-label="Adicionar ' +
-          esc(s.name) +
-          ' como orçamento ao carrinho">' +
-          window.icon("cart") +
-          " Orçamento</button>";
+        : WEB_BRIEFINGS[s.id]
+          ? '<button class="add-btn add-btn--quote" type="button" data-details="' +
+            esc(s.id) +
+            '" aria-label="Ver detalhes e montar orçamento de ' +
+            esc(s.name) +
+            '">' +
+            window.icon("cart") +
+            " Orçamento</button>"
+          : '<button class="add-btn add-btn--quote" type="button" data-add="' +
+            esc(s.id) +
+            '" aria-label="Adicionar ' +
+            esc(s.name) +
+            ' como orçamento ao carrinho">' +
+            window.icon("cart") +
+            " Orçamento</button>";
 
     return (
       '<article class="service-card cat-' +
@@ -1085,6 +1094,7 @@
         paymentMode: online ? "online" : identity.paymentMode,
         deliveryMethod: identity.deliveryMethod,
         deliveryNotes: [identity.notes, briefingSummaryForCart(items)].filter(Boolean).join("\n"),
+        briefing: briefingForCart(items),
       });
       protocol = (result.order && result.order.protocol) || "";
       createdOrder = result.order || null;
@@ -1322,10 +1332,42 @@
     }));
     if (qty) qty.addEventListener("change", clamp);
     if (qty) qty.addEventListener("input", updateTotal);
-    $$("[data-dialog-add]").forEach((btn) => btn.addEventListener("click", () => {
+    const showBriefingError = (msg) => {
+      const el = $("#dialogBriefingError");
+      if (!el) return;
+      el.textContent = msg;
+      el.hidden = !msg;
+    };
+    const briefingComplete = (sid, answers) => {
+      const brief = WEB_BRIEFINGS[sid];
+      if (!brief || !answers) return true;
+      return brief.groups.filter((g) => g.type === "radio").every((g) => String(answers[g.name] || "").trim());
+    };
+    $$("[data-dialog-add]").forEach((btn) => btn.addEventListener("click", (e) => {
       const sid = btn.getAttribute("data-dialog-add");
-      saveBriefing(sid, collectBriefing(sid));
+      if (!WEB_BRIEFINGS[sid]) return;
+      const answers = collectBriefing(sid);
+      if (!briefingComplete(sid, answers)) {
+        e.preventDefault();
+        e.stopPropagation();
+        showBriefingError("Marque as opções obrigatórias do briefing para adicionar ao orçamento — assim conseguimos avaliar o valor certinho.");
+        const firstMissing = WEB_BRIEFINGS[sid].groups.find((g) => g.type === "radio" && !String(answers[g.name] || "").trim());
+        const target = firstMissing ? document.querySelector('input[name="brief-' + firstMissing.name + '"]') : null;
+        if (target) {
+          target.closest(".dialog__briefing").scrollIntoView({ block: "center", behavior: "smooth" });
+          target.focus({ preventScroll: true });
+        }
+        return;
+      }
+      showBriefingError("");
+      saveBriefing(sid, answers);
     }));
+    const briefingRoot = $(".dialog__briefing");
+    if (briefingRoot) briefingRoot.addEventListener("input", () => {
+      const addBtn = $("[data-dialog-add]");
+      const sid = addBtn && addBtn.getAttribute("data-dialog-add");
+      if (sid && briefingComplete(sid, collectBriefing(sid))) showBriefingError("");
+    });
     $$("[data-briefing-whats]").forEach((btn) => btn.addEventListener("click", () => {
       const sid = btn.getAttribute("data-briefing-whats");
       const answers = collectBriefing(sid);
@@ -1518,7 +1560,7 @@
         ).join("") +
         "</fieldset>";
     }).join("");
-    return '<div class="dialog__briefing"><h4>' + esc(brief.title) + '</h4>' + (opts && opts.withIntro === false ? "" : '<p class="dialog__briefing-intro">' + esc(brief.intro) + "</p>") + groups +
+    return '<div class="dialog__briefing"><h4>' + esc(brief.title) + '</h4>' + (opts && opts.withIntro === false ? "" : '<p class="dialog__briefing-intro">' + esc(brief.intro) + "</p>") + '<p class="dialog__briefing-error" id="dialogBriefingError" role="alert" hidden></p>' + groups +
       '<label class="field"><span>Algo diferente do padrão? Conte pra gente (opcional)</span><textarea name="brief-extra" rows="3" placeholder="Ex.: preciso de tabela de preço por cliente, área restrita, integração com...">' + esc(saved.extra || "") + "</textarea></label>" +
       (withWhats ? '<button type="button" class="btn btn--ghost btn--sm" data-briefing-whats="' + esc(serviceId) + '">' + window.icon("whatsapp") + " Enviar respostas pelo WhatsApp</button>" : "") + "</div>";
   }
@@ -1558,6 +1600,33 @@
     });
     if (String(answers.extra || "").trim()) lines.push("• Algo diferente do padrão: " + String(answers.extra).trim());
     return lines.join("\n");
+  }
+
+  function briefingPayloadFor(serviceId, answers) {
+    const brief = WEB_BRIEFINGS[serviceId];
+    if (!brief || !answers) return null;
+    return {
+      groups: brief.groups.map((g) => ({
+        label: g.label,
+        type: g.type,
+        options: g.options.slice(),
+        value: Array.isArray(answers[g.name]) ? answers[g.name].slice() : (answers[g.name] || ""),
+      })),
+      extra: String(answers.extra || "").trim(),
+    };
+  }
+
+  function briefingForCart(items) {
+    const store = loadBriefingStore();
+    const out = {};
+    (items || []).forEach((it) => {
+      const a = store[it.id];
+      if (a) {
+        const p = briefingPayloadFor(it.id, a);
+        if (p) out[it.id] = p;
+      }
+    });
+    return Object.keys(out).length ? out : undefined;
   }
 
   function briefingSummaryForCart(items) {
@@ -1686,6 +1755,7 @@
           paymentMode: "store",
           deliveryMethod: "whatsapp",
           deliveryNotes: summary,
+          briefing: { [serviceId]: briefingPayloadFor(serviceId, answers) },
         });
         const protocol = (data.order && data.order.protocol) || "";
         const protoEl = $("#webBriefingProtocol");

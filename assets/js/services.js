@@ -42,11 +42,11 @@ window.CATEGORIES = [
   {
     id: "digital",
     name: "Serviços Digitais",
-    short: "Boletos, contas, senhas e Lan House",
+    short: "Sites, lojas virtuais, landing pages e apoio digital",
     icon: "monitor",
     image: "assets/img/services/boletos.webp",
     page: "servicos-digitais.html",
-    desc: "Boletos, segunda via de contas, senhas e Lan House: soluções digitais sem complicação, com atendimento humano."
+    desc: "Sites institucionais, lojas virtuais e landing pages criados do zero pela Kōura — e boletos, contas e Lan House resolvidos sem complicação, com atendimento humano."
   },
   {
     id: "produtos",
