@@ -1197,6 +1197,13 @@
     const mainImage = imgs[0] || "";
     const max = maxQtyFor(service);
     const soldOut = isSoldOut(service);
+    const related = SERVICES
+      .filter((s) => s.id !== service.id && s.price != null && !isSoldOut(s))
+      .sort((a, b) => {
+        const score = (s) => (s.category === service.category ? 2 : 0) + (s.popular ? 1 : 0) + (s.featured ? 1 : 0);
+        return score(b) - score(a);
+      })
+      .slice(0, 2);
     const gallery = imgs.length > 1
       ? '<div class="dialog__thumbs" role="group" aria-label="Fotos de ' + esc(service.name) + '">' +
         imgs.map((src, index) =>
@@ -1279,7 +1286,15 @@
       '" target="_blank" rel="noopener">' +
       window.icon("whatsapp") +
       " Tirar dúvida</a>" +
-      "</div></div></div>";
+      "</div>" +
+      (related.length
+        ? '<div class="dialog__related"><h4>Combine com</h4><ul>' +
+          related.map((r) =>
+            '<li><span>' + esc(r.name) + " · " + money(r.price) + '</span><button type="button" class="btn btn--ghost btn--sm" data-related-add="' + esc(r.id) + '">Adicionar</button></li>'
+          ).join("") +
+          "</ul></div>"
+        : "") +
+      "</div></div>";
 
     if (typeof dialog.showModal === "function") {
       if (!dialog.open) dialog.showModal();
@@ -1321,6 +1336,13 @@
     }));
     if (qty) qty.addEventListener("change", clamp);
     if (qty) qty.addEventListener("input", updateTotal);
+    $$("[data-related-add]").forEach((btn) => btn.addEventListener("click", () => {
+      addToCart(btn.getAttribute("data-related-add"), 1);
+      const original = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = "Adicionado ✓";
+      setTimeout(() => { btn.disabled = false; btn.textContent = original; }, 1600);
+    }));
     $$("[data-gallery-src]").forEach((btn) => btn.addEventListener("click", () => {
       const src = btn.getAttribute("data-gallery-src") || "";
       const main = $("#dialogMainImg");

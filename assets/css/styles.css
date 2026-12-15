@@ -6758,6 +6758,14 @@ svg { max-width: 100%; }
 .dialog__total { margin: 2px 0 10px; font-size: .86rem; color: var(--muted); }
 .dialog__total strong { color: var(--emerald-800); font-size: 1.02rem; }
 .dialog__pay a { color: var(--emerald-700); font-weight: 700; }
+.dialog__related { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 14px; }
+.dialog__related h4 { margin: 0 0 10px; font-size: .92rem; color: var(--emerald-950); }
+.dialog__related ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.dialog__related li {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: var(--soft);
+  font-size: .88rem; font-weight: 600; color: var(--ink-2); min-height: 44px;
+}
 @media (max-width: 860px) {
   .hero__band .hero__meta { margin-left: 0; }
 }
