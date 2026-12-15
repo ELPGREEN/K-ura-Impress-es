@@ -1481,97 +1481,60 @@
     const nav = $("#nav");
     if (!toggle || !nav) return;
 
-    const canLockScroll = window.matchMedia("(max-width: 1120px)");
+    const mobileMQ = window.matchMedia("(max-width: 1120px)");
     const setLock = (open) => {
-      const shouldLock = open && canLockScroll.matches;
+      const shouldLock = open && mobileMQ.matches;
       document.body.classList.toggle("no-scroll", shouldLock);
     };
 
-    const popoverOK =
-      typeof nav.togglePopover === "function" &&
-      window.CSS && CSS.supports && CSS.supports("selector(:popover-open)");
-    const popoverMode = () => popoverOK && canLockScroll.matches;
-    const isNavOpen = () =>
-      nav.classList.contains("is-open") || (popoverMode() && nav.matches(":popover-open"));
+    const isOpen = () => nav.classList.contains("is-open");
 
-    const syncNavPopover = () => {
-      if (popoverMode()) {
-        nav.setAttribute("popover", "auto");
-      } else {
-        if (popoverOK && nav.matches(":popover-open")) {
-          try { nav.hidePopover(); } catch { /* já fechado */ }
-        }
+    const setOpen = (open, restoreFocus) => {
+      nav.classList.toggle("is-open", !!open);
+      toggle.setAttribute("aria-expanded", String(!!open));
+      toggle.setAttribute("aria-label", open ? "Fechar menu" : "Abrir menu");
+      setLock(!!open);
+      if (!open && restoreFocus) toggle.focus();
+    };
+
+    const sync = () => {
+      // Garante estado limpo (sem popover legado)
+      if (nav.hasAttribute("popover")) {
+        try { nav.hidePopover(); } catch (e) {}
         nav.removeAttribute("popover");
+      }
+      // Em desktop o menu é sempre visível pelo CSS; em mobile respeita o estado.
+      if (!mobileMQ.matches) {
         nav.classList.remove("is-open");
         toggle.setAttribute("aria-expanded", "false");
         toggle.setAttribute("aria-label", "Abrir menu");
-        setLock(false);
+        document.body.classList.remove("no-scroll");
+      } else {
+        setOpen(isOpen(), false);
       }
     };
-    syncNavPopover();
-
-    const close = (restoreFocus) => {
-      if (popoverMode()) {
-        if (nav.matches(":popover-open")) {
-          try { nav.hidePopover(); } catch { /* já fechado */ }
-        }
-        if (restoreFocus) toggle.focus();
-        return;
-      }
-      if (!nav.classList.contains("is-open")) return;
-      nav.classList.remove("is-open");
-      toggle.setAttribute("aria-expanded", "false");
-      toggle.setAttribute("aria-label", "Abrir menu");
-      setLock(false);
-      if (restoreFocus) toggle.focus();
-    };
+    sync();
 
     toggle.addEventListener("click", () => {
-      if (popoverMode()) {
-        try { nav.togglePopover(); } catch { /* ignora */ }
-        return;
-      }
-      const open = nav.classList.toggle("is-open");
-      toggle.setAttribute("aria-expanded", String(open));
-      toggle.setAttribute("aria-label", open ? "Fechar menu" : "Abrir menu");
-      setLock(open);
-    });
-
-    nav.addEventListener("toggle", (e) => {
-      if (!popoverMode()) return;
-      const open = e.newState === "open";
-      toggle.setAttribute("aria-expanded", String(open));
-      toggle.setAttribute("aria-label", open ? "Fechar menu" : "Abrir menu");
-      setLock(open);
+      setOpen(!isOpen(), false);
     });
 
     nav.addEventListener("click", (e) => {
-      if (e.target.closest("a")) close(false);
+      if (e.target.closest("a")) setOpen(false, false);
     });
 
     document.addEventListener("click", (e) => {
-      if (popoverMode()) return;
-      if (!nav.classList.contains("is-open")) return;
+      if (!mobileMQ.matches || !isOpen()) return;
       if (nav.contains(e.target) || toggle.contains(e.target)) return;
-      close(false);
+      setOpen(false, false);
     });
 
     document.addEventListener("keydown", (e) => {
-      if (e.key !== "Escape") return;
-      if (popoverMode()) {
-        if (nav.matches(":popover-open")) {
-          try { nav.hidePopover(); } catch { /* já fechado */ }
-        }
-        toggle.focus();
-      } else {
-        close(true);
-      }
+      if (e.key !== "Escape" || !mobileMQ.matches || !isOpen()) return;
+      setOpen(false, true);
     });
 
-    canLockScroll.addEventListener("change", (e) => {
-      if (!e.matches) syncNavPopover();
-      else if (isNavOpen()) setLock(true);
-    });
+    mobileMQ.addEventListener("change", sync);
 
     let ticking = false;
     const onScroll = () => {
