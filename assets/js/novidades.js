@@ -11,7 +11,7 @@
   const TYPE = {
     promo: { label: "Promoção", title: "Promoções", desc: "Condições especiais por tempo limitado.", fallback: "assets/img/services/laser-a3.webp" },
     news: { label: "Novidade", title: "Novidades", desc: "Novos serviços, melhorias e avisos da Kōura.", fallback: "assets/img/services/site-institucional.webp" },
-    ad: { label: "Propaganda", title: "Propagandas", desc: "Dicas e serviços em destaque.", fallback: "assets/img/services/loja-virtual.webp" },
+    ad: { label: "Propaganda", title: "Destaques", desc: "Dicas e serviços em destaque.", fallback: "assets/img/services/loja-virtual.webp" },
   };
 
   const FALLBACK = {
