@@ -23,11 +23,11 @@ const DEFAULTS = {
   pixKey: "",
   footerNote: "Documentos, impressão e serviços digitais com atendimento humano",
   defaultMessage: "Olá! Vim pelo site da Kōura Impressões e gostaria de atendimento.",
-  newsPubEyebrow: "Novidade · Criação digital web",
-  newsPubTitle: "Seu negócio na internet, pronto para vender pelo WhatsApp",
+  newsPubEyebrow: "Transforme seu negócio na web",
+  newsPubTitle: "Site que vende pelo WhatsApp",
   newsPubDescription: "Sites, lojas virtuais e landing pages com botão de WhatsApp, layout responsivo e publicação orientada pela equipe.",
-  newsFeedEyebrow: "Fique por dentro",
-  newsFeedTitle: "Propagandas, novidades e promoções",
+  newsFeedEyebrow: "Mantenha seu cliente sempre informado",
+  newsFeedTitle: "Promoções e novidades que seu cliente lê",
   newsFeedDescription: "Publicado pela equipe da Kōura. Atualize a página para ver as novidades mais recentes.",
   newsCatalogLabel: "Ver catálogo",
   newsGroupPromoTitle: "Promoções",
@@ -48,6 +48,16 @@ const NEWS_TEXT_FIELDS = [
   ['newsGroupNewsTitle', 80], ['newsGroupNewsDesc', 160],
   ['newsGroupAdTitle', 80], ['newsGroupAdDesc', 160],
 ];
+
+// Textos padrão antigos (antes da revisão de copy de /novidades).
+// Se o valor guardado for exatamente o padrão antigo, vale o novo padrão;
+// quem editar no painel tem valor diferente e mantém a própria escolha.
+const LEGACY_NEWS_TEXTS = {
+  newsPubEyebrow: 'Novidade · Criação digital web',
+  newsPubTitle: 'Seu negócio na internet, pronto para vender pelo WhatsApp',
+  newsFeedEyebrow: 'Fique por dentro',
+  newsFeedTitle: 'Propagandas, novidades e promoções',
+};
 
 function cleanStr(v, max) {
   if (typeof v !== 'string') return null;
@@ -85,6 +95,9 @@ function normalizeSettings(data) {
   if (typeof src.whatsapp === 'string') {
     const d = src.whatsapp.replace(/\D/g, '');
     if (d.length >= 10 && d.length <= 13) out.whatsapp = d.length <= 11 ? ('55' + d) : d;
+  }
+  for (const [key, legacy] of Object.entries(LEGACY_NEWS_TEXTS)) {
+    if (out[key] === legacy) out[key] = DEFAULTS[key];
   }
   return out;
 }

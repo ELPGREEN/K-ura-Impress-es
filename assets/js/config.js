@@ -32,12 +32,11 @@ window.SITE_CONFIG = {
   defaultMessage: "Olá! Vim pelo site da Kōura Impressões e gostaria de atendimento.",
 
   // Textos das faixas de /novidades (editáveis em Admin → Configurações)
-  newsPubEyebrow: "Transforme seu negocio na web",
-
-newsPubTitle: "Site que vende pelo WhatsApp",
+  newsPubEyebrow: "Transforme seu negócio na web",
+  newsPubTitle: "Site que vende pelo WhatsApp",
   newsPubDescription: "Sites, lojas virtuais e landing pages com botão de WhatsApp, layout responsivo e publicação orientada pela equipe.",
-  newsFeedEyebrow: "Fique por dentro",
-  newsFeedTitle: "Propagandas, novidades e promoções",
+  newsFeedEyebrow: "Mantenha seu cliente sempre informado",
+  newsFeedTitle: "Promoções e novidades que seu cliente lê",
   newsFeedDescription: "Publicado pela equipe da Kōura. Atualize a página para ver as novidades mais recentes.",
   newsCatalogLabel: "Ver catálogo",
   newsGroupPromoTitle: "Promoções",
