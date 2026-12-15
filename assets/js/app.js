@@ -2080,6 +2080,63 @@
     }
   }
 
+  function initAboutGallery() {
+    const dialog = $("#aboutGalleryDialog");
+    const items = $$(".about__gallery-item");
+    if (!dialog || !items.length) return;
+    const images = items.map((btn) => {
+      const img = btn.querySelector("img");
+      return { src: img?.currentSrc || img?.getAttribute("src") || "", alt: img?.getAttribute("alt") || "Imagem" };
+    }).filter((im) => im.src);
+    if (!images.length) return;
+    let index = 0;
+    const img = $("#aboutGalleryImg");
+    const count = $("#aboutGalleryCount");
+    const caption = $("#aboutGalleryCaption");
+    const thumbs = $("#aboutGalleryThumbs");
+    const prev = $("#aboutGalleryPrev");
+    const next = $("#aboutGalleryNext");
+    const title = $("#aboutGalleryTitle");
+    function render() {
+      const item = images[index];
+      if (!item) return;
+      if (img) { img.src = item.src; img.alt = item.alt || ""; }
+      if (count) count.textContent = (index + 1) + " de " + images.length;
+      if (caption) caption.textContent = item.alt || "";
+      if (title) title.textContent = item.alt || "Imagem";
+      if (thumbs) {
+        thumbs.innerHTML = images.map((im, i) =>
+          '<button type="button" class="news-gallery__thumb' + (i === index ? " is-active" : "") + '" data-about-thumb="' + i + '" aria-label="Imagem ' + (i + 1) + '"><img src="' + esc(im.src) + '" alt="" loading="lazy" /></button>'
+        ).join("");
+      }
+      const multi = images.length > 1;
+      [prev, next].forEach((b) => { if (b) b.hidden = !multi; });
+    }
+    function openAt(i) {
+      index = (i + images.length) % images.length;
+      render();
+      if (typeof dialog.showModal === "function") dialog.showModal();
+      else dialog.setAttribute("open", "");
+    }
+    function step(delta) { index = (index + delta + images.length) % images.length; render(); }
+    items.forEach((btn, i) => btn.addEventListener("click", (e) => { e.preventDefault(); openAt(i); }));
+    $("#aboutGalleryClose")?.addEventListener("click", () => dialog.close());
+    prev?.addEventListener("click", () => step(-1));
+    next?.addEventListener("click", () => step(1));
+    thumbs?.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-about-thumb]");
+      if (!b) return;
+      index = Number(b.dataset.aboutThumb) || 0;
+      render();
+    });
+    dialog.addEventListener("click", (e) => { if (e.target === dialog) dialog.close(); });
+    dialog.addEventListener("keydown", (e) => {
+      if (!dialog.open) return;
+      if (e.key === "ArrowLeft") { e.preventDefault(); step(-1); }
+      if (e.key === "ArrowRight") { e.preventDefault(); step(1); }
+    });
+  }
+
   async function init() {
     await loadStoreSettings();
     await loadCatalogOverrides();
@@ -2099,6 +2156,7 @@
     setupReveal();
     setupParallax();
     setupCardExpand();
+    initAboutGallery();
     prefillCheckoutIdentity(false);
     loadCustomerSession();
     loadMercadoPagoAvailability();

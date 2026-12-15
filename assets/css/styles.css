@@ -1485,6 +1485,14 @@ dialog.service-dialog::backdrop {
 .step__arrow { display: none; }
 }
 
+@media (max-width: 420px) {
+  .about-page .stats { grid-template-columns: 1fr; gap: 0; margin-top: 22px; padding-top: 18px; }
+  .about-page .stat { display: flex; align-items: baseline; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .about-page .stat:last-child { border-bottom: 0; padding-bottom: 0; }
+  .about-page .stat strong { min-width: 52px; font-size: 1.25rem; }
+  .about-page .stat span { font-size: .82rem; line-height: 1.35; }
+}
+
 @media (max-width: 680px) {
 .container { padding: 0 18px; }
 .section { padding: 60px 0; }
@@ -4023,10 +4031,17 @@ body.is-expanding { overflow: hidden; }
   border-radius: var(--radius);
   background: #fff;
   box-shadow: 0 12px 30px rgba(10,61,53,.05);
+  transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
 }
+.page-card:hover { transform: translateY(-3px); box-shadow: 0 18px 38px rgba(10,61,53,.1); border-color: rgba(10,79,72,.18); }
+.page-card:focus-within { outline: 2px solid rgba(14,124,102,.35); outline-offset: 3px; }
 .page-card > .icon { width: 26px; height: 26px; color: var(--emerald-700); margin-bottom: 10px; }
 .page-card h3 { margin: 0 0 7px; font-size: 1.08rem; color: var(--ink); }
 .page-card p { margin: 0; color: var(--muted); font-size: .92rem; line-height: 1.6; }
+@media (prefers-reduced-motion: reduce) {
+  .page-card { transition: none; }
+  .page-card:hover { transform: none; }
+}
 
 .home-trust {
   display: grid;
@@ -5721,6 +5736,19 @@ svg { max-width: 100%; }
   gap: 14px;
   margin-top: 18px;
 }
+.about__gallery-item {
+  display: block;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: none;
+  border-radius: 14px;
+  cursor: zoom-in;
+  font: inherit;
+  color: inherit;
+  text-align: inherit;
+}
+.about__gallery-item:focus-visible { outline: 2px solid rgba(14,124,102,.45); outline-offset: 3px; }
 .about__gallery img {
   width: 100%;
   height: auto;
@@ -6145,7 +6173,12 @@ svg { max-width: 100%; }
   object-fit: cover;
   object-position: center;
   border: 1px solid var(--line);
+  cursor: zoom-in;
+  transition: transform .25s ease, box-shadow .25s ease, filter 0.4s ease;
 }
+.about-page .about__gallery img:hover { transform: translateY(-2px); box-shadow: 0 16px 30px rgba(10,61,53,.12); }
+.about-page .about__gallery picture { display: block; border-radius: 14px; }
+.about-page .about__gallery picture:focus-within { outline: 2px solid rgba(14,124,102,.35); outline-offset: 3px; border-radius: 14px; }
 .about-page .about__badge { box-shadow: var(--shadow); }
 .cats-page .cat-grid { gap: 22px; }
 .cats-page .cat-card { box-shadow: var(--shadow-sm); }
@@ -6545,8 +6578,7 @@ svg { max-width: 100%; }
   border-radius: var(--media-radius);
   box-shadow: var(--media-shadow);
 }
-.about-page .about__gallery img { transition: filter 0.4s ease; }
-.about-page .about__gallery img:hover { filter: saturate(1.08); }
+
 
 /* =========================================================
    Home — contadores do hero + CTA fixo no mobile

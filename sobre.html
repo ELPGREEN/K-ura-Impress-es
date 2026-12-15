@@ -42,7 +42,7 @@
   <link rel="dns-prefetch" href="//api.whatsapp.com" />
   <link rel="preload" href="assets/fonts/Urbanist-Regular.ttf" as="font" type="font/ttf" crossorigin />
   <link rel="preload" href="assets/img/hero-woman.webp" as="image" fetchpriority="high" />
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261214az" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261215a" />
 </head>
 <body class="page-sobre">
   <!-- Sprite de ícones dos banners (Kōura Impressões) -->
@@ -172,8 +172,12 @@
             </picture>
           </div>
           <div class="about__gallery" data-reveal>
-            <picture><source srcset="assets/img/banners/Koura-craftsmanship-detail-900.webp" type="image/webp" /><img src="assets/img/banners/Koura-craftsmanship-detail.jpg" alt="Detalhe de artesanato da Kōura Impressões" width="720" height="900" loading="lazy" decoding="async" /></picture>
-            <picture><source srcset="assets/img/banners/Koura-branding-card-900.webp" type="image/webp" /><img src="assets/img/banners/Koura-branding-card.jpg" alt="Cartão de marca da Kōura Impressões" width="900" height="675" loading="lazy" decoding="async" /></picture>
+            <button type="button" class="about__gallery-item" data-about-zoom aria-label="Ampliar imagem: artesanato Kōura">
+              <picture><source srcset="assets/img/banners/Koura-craftsmanship-detail-900.webp" type="image/webp" /><img src="assets/img/banners/Koura-craftsmanship-detail.jpg" alt="Detalhe de artesanato da Kōura Impressões" width="720" height="900" loading="lazy" decoding="async" /></picture>
+            </button>
+            <button type="button" class="about__gallery-item" data-about-zoom aria-label="Ampliar imagem: cartão de marca Kōura">
+              <picture><source srcset="assets/img/banners/Koura-branding-card-900.webp" type="image/webp" /><img src="assets/img/banners/Koura-branding-card.jpg" alt="Cartão de marca da Kōura Impressões" width="900" height="675" loading="lazy" decoding="async" /></picture>
+            </button>
           </div>
           <div class="about__badge">
             <span data-icon="shieldcheck"></span>
@@ -383,6 +387,23 @@
     <div id="dialogContent"></div>
   </dialog>
 
+  <dialog class="news-gallery" id="aboutGalleryDialog" aria-labelledby="aboutGalleryTitle">
+    <div class="news-gallery__head">
+      <div>
+        <h2 class="news-gallery__title" id="aboutGalleryTitle">Imagem</h2>
+        <span class="news-gallery__count" id="aboutGalleryCount"></span>
+      </div>
+      <button type="button" class="news-gallery__close" id="aboutGalleryClose" aria-label="Fechar galeria"><span data-icon="close"></span></button>
+    </div>
+    <div class="news-gallery__stage">
+      <img class="news-gallery__img" id="aboutGalleryImg" alt="" />
+      <button type="button" class="news-gallery__nav news-gallery__nav--prev" id="aboutGalleryPrev" aria-label="Imagem anterior"><span data-icon="chevron"></span></button>
+      <button type="button" class="news-gallery__nav news-gallery__nav--next" id="aboutGalleryNext" aria-label="Próxima imagem"><span data-icon="chevron"></span></button>
+    </div>
+    <p class="news-gallery__caption" id="aboutGalleryCaption"></p>
+    <div class="news-gallery__thumbs" id="aboutGalleryThumbs"></div>
+  </dialog>
+
   <!-- ================= TOASTS ================= -->
   <div class="toast-wrap" id="toastWrap" aria-live="polite" aria-atomic="true"></div>
 
@@ -503,7 +524,7 @@
   <script src="assets/js/icons.js?v=20261209q" defer></script>
   <script src="assets/js/livraria-data.js?v=20261209q" defer></script>
   <script src="assets/js/services.js?v=20261209q" defer></script>
-  <script src="assets/js/app.js?v=20261214b" defer></script>
+  <script src="assets/js/app.js?v=20261215a" defer></script>
   <script src="assets/js/calculadora.js?v=20261209q" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
   <script src="assets/js/gl-fx.js?v=20261213u" defer></script>
