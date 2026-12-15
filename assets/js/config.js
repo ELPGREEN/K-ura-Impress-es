@@ -32,8 +32,9 @@ window.SITE_CONFIG = {
   defaultMessage: "Olá! Vim pelo site da Kōura Impressões e gostaria de atendimento.",
 
   // Textos das faixas de /novidades (editáveis em Admin → Configurações)
-  newsPubEyebrow: "Novidade · Criação digital web",
-  newsPubTitle: "Seu negócio na internet, pronto para vender pelo WhatsApp",
+  newsPubEyebrow: "Transforme seu negocio na web",
+
+newsPubTitle: "Site que vende pelo WhatsApp",
   newsPubDescription: "Sites, lojas virtuais e landing pages com botão de WhatsApp, layout responsivo e publicação orientada pela equipe.",
   newsFeedEyebrow: "Fique por dentro",
   newsFeedTitle: "Propagandas, novidades e promoções",
@@ -46,7 +47,8 @@ window.SITE_CONFIG = {
   newsGroupAdTitle: "Propagandas",
   newsGroupAdDesc: "Dicas e serviços em destaque.",
   // Exibe os cards padrão quando não há nada publicado no painel.
-  newsShowFallback: true,
+  newsShowFallback: false,
+
 
   // Valores exibidos na seção "Sobre"
   stats: [
