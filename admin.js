@@ -1415,7 +1415,7 @@
     if (!b || typeof b !== 'object') {
       const notes = String((order && order.deliveryNotes) || '');
       if (!notes.includes('Briefing —')) return '';
-      return '<div class="admin-order-briefing"><h4>Briefing do pedido</h4><p class="admin-order-briefing__legacy">' + esc(notes) + '</p></div>';
+      return '<div class="admin-order-briefing"><h4>Briefing do pedido</h4><p class="admin-order-briefing__legacy">' + escapeHtml(notes) + '</p></div>';
     }
     const svcName = (id) => {
       const s = (window.SERVICES || []).find((x) => x.id === id);
@@ -1425,19 +1425,19 @@
       const groups = ((entry && entry.groups) || []).map((g) => {
         if (g.type === 'checkbox') {
           const vals = Array.isArray(g.value) ? g.value : [];
-          return '<div class="admin-briefing-group"><span>' + esc(g.label) + '</span><div class="admin-briefing-checks">' +
-            (g.options || []).map((opt) => '<label><input type="checkbox" data-brief-group="' + esc(g.label) + '" value="' + esc(opt) + '"' + (vals.includes(opt) ? ' checked' : '') + ' /> ' + esc(opt) + '</label>').join('') +
+          return '<div class="admin-briefing-group"><span>' + escapeHtml(g.label) + '</span><div class="admin-briefing-checks">' +
+            (g.options || []).map((opt) => '<label><input type="checkbox" data-brief-group="' + escapeHtml(g.label) + '" value="' + escapeHtml(opt) + '"' + (vals.includes(opt) ? ' checked' : '') + ' /> ' + escapeHtml(opt) + '</label>').join('') +
             '</div></div>';
         }
-        return '<label class="admin-briefing-field"><span>' + esc(g.label) + '</span><select data-brief-group="' + esc(g.label) + '" data-brief-type="radio"><option value="">—</option>' +
-          (g.options || []).map((opt) => '<option value="' + esc(opt) + '"' + (g.value === opt ? ' selected' : '') + '>' + esc(opt) + '</option>').join('') +
+        return '<label class="admin-briefing-field"><span>' + escapeHtml(g.label) + '</span><select data-brief-group="' + escapeHtml(g.label) + '" data-brief-type="radio"><option value="">—</option>' +
+          (g.options || []).map((opt) => '<option value="' + escapeHtml(opt) + '"' + (g.value === opt ? ' selected' : '') + '>' + escapeHtml(opt) + '</option>').join('') +
           '</select></label>';
       }).join('');
-      const extra = '<label class="admin-briefing-field"><span>Algo diferente do padrão</span><input type="text" data-brief-extra value="' + esc(entry.extra || '') + '" /></label>';
-      return '<div class="admin-briefing-service" data-brief-service="' + esc(sid) + '"><h5>' + esc(svcName(sid)) + '</h5>' + groups + extra + '</div>';
+      const extra = '<label class="admin-briefing-field"><span>Algo diferente do padrão</span><input type="text" data-brief-extra value="' + escapeHtml(entry.extra || '') + '" /></label>';
+      return '<div class="admin-briefing-service" data-brief-service="' + escapeHtml(sid) + '"><h5>' + escapeHtml(svcName(sid)) + '</h5>' + groups + extra + '</div>';
     }).join('');
     return '<div class="admin-order-briefing"><h4>Briefing do pedido</h4>' + sections +
-      '<div><button type="button" class="btn btn--primary btn--sm js-save-briefing" data-protocol="' + esc(order.protocol) + '">Salvar briefing</button></div></div>';
+      '<div><button type="button" class="btn btn--primary btn--sm js-save-briefing" data-protocol="' + escapeHtml(order.protocol) + '">Salvar briefing</button></div></div>';
   }
 
   function renderOrder(order) {
