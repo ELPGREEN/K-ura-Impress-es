@@ -1368,6 +1368,138 @@
     lastDialogTrigger = null;
   }
 
+  /* ---------------- Detalhes web (modelos Kōura) ---------------- */
+  const WEB_DETAILS = {
+    institucional: {
+      tag: "01 · Apresentar",
+      title: "Site institucional",
+      intro: "Um site profissional e responsivo para explicar quem é sua empresa, o que oferece e como o cliente pode entrar em contato.",
+      included: [
+        "Página inicial com proposta e informações principais",
+        "Apresentação da empresa e dos serviços",
+        "Páginas essenciais alinhadas ao seu negócio",
+        "Layout responsivo para computador e celular",
+        "Botão de contato pelo WhatsApp",
+      ],
+      steps: [
+        "Conte o objetivo: o que apresentar e quem precisa encontrar",
+        "Escolha o formato e compare alternativas se necessário",
+        "Defina o escopo: páginas, recursos, canal de contato e integrações",
+        "Receba a proposta com investimento e prazo para aprovar",
+        "Alinhe os materiais: logo, textos, fotos e informações",
+      ],
+      note: "Exemplos de páginas, quantidade de conteúdo, materiais e recursos são definidos com você antes do orçamento. Investimento: sob consulta.",
+      cta: "Quero um site institucional",
+      wa: "Olá! Quero um site institucional para a minha empresa. Podem me passar o orçamento?",
+    },
+    loja: {
+      tag: "02 · Vender",
+      title: "Loja virtual e catálogo online",
+      intro: "Apresente produtos em uma loja virtual ou catálogo online. O cliente navega, escolhe itens, adiciona ao carrinho e encaminha o pedido pelo WhatsApp.",
+      included: [
+        "Categorias e organização dos produtos",
+        "Fotos, descrições e informações recebidas dos itens",
+        "Carrinho e encaminhamento do pedido pelo WhatsApp",
+        "Jornada simples: descobrir, escolher, adicionar e pedir",
+      ],
+      steps: [
+        "Conte o objetivo e a quantidade de produtos",
+        "Escolha o formato: catálogo ou loja, conforme a operação",
+        "Defina o escopo: pagamento, frete, estoque e integrações",
+        "Receba a proposta com investimento e prazo para aprovar",
+        "Alinhe os materiais: fotos, descrições e preços dos itens",
+      ],
+      note: "Quantidade de produtos, pagamento, frete, estoque e integrações são alinhados no escopo. Investimento: sob consulta.",
+      cta: "Quero uma loja ou catálogo online",
+      wa: "Olá! Quero uma loja virtual ou catálogo online. Podem me passar o orçamento?",
+    },
+    landing: {
+      tag: "03 · Divulgar",
+      title: "Landing page de alta conversão",
+      intro: "Uma página única e rápida para promover um produto, serviço ou campanha, com a mensagem organizada para a ação.",
+      included: [
+        "Apresente: oferta clara e para quem ela foi pensada",
+        "Explique: benefícios, detalhes e diferenciais",
+        "Direcione: chamada para ação em destaque (WhatsApp ou formulário)",
+      ],
+      steps: [
+        "Conte a oferta, o público e o principal diferencial",
+        "Escolha a landing page como formato da divulgação",
+        "Defina conteúdo, recursos e destino da chamada para ação",
+        "Receba a proposta com investimento e prazo para aprovar",
+        "Alinhe os materiais: textos, fotos e informações da oferta",
+      ],
+      note: "A página organiza a comunicação; os resultados também dependem da oferta, do público e da divulgação. Investimento: sob consulta.",
+      cta: "Quero uma landing page",
+      wa: "Olá! Quero uma landing page para divulgar minha oferta. Podem me passar o orçamento?",
+    },
+    hospedagem: {
+      tag: "Depois da entrega",
+      title: "Hospedagem anual + manutenção",
+      intro: "Para sites criados pela Kōura: o site fica hospedado e cuidado pela gente, sem você se preocupar com a parte técnica.",
+      included: [
+        "Hospedagem anual do site criado pela Kōura",
+        "Atualizações de segurança e de versão",
+        "Backups regulares do site",
+        "Pequenos ajustes de conteúdo conforme a necessidade",
+        "Monitoramento para manter o site no ar",
+      ],
+      steps: [
+        "Contratação combinada no atendimento, junto ou após a criação",
+        "Configuração da hospedagem no lançamento do site",
+        "Renovação anual simples, sem surpresa",
+      ],
+      note: "Domínio, hospedagem e recursos adicionais são descritos e confirmados na proposta. Você se preocupa em vender; a parte técnica fica com a Kōura.",
+      cta: "Quero hospedagem + manutenção",
+      wa: "Olá! Quero hospedagem anual + manutenção para o meu site criado pela Kōura.",
+    },
+  };
+
+  function openWebDetails(key, trigger) {
+    const dlg = $("#webDetailsDialog");
+    const d = WEB_DETAILS[key];
+    if (!dlg || !d) return;
+    $("#webDetailsTag").textContent = d.tag;
+    $("#webDetailsTitle").textContent = d.title;
+    $("#webDetailsIntro").textContent = d.intro;
+    $("#webDetailsList").innerHTML = d.included.map((i) => "<li>" + esc(i) + "</li>").join("");
+    $("#webDetailsSteps").innerHTML = d.steps.map((s) => "<li>" + esc(s) + "</li>").join("");
+    $("#webDetailsNote").textContent = d.note;
+    const cta = $("#webDetailsCta");
+    if (cta) {
+      cta.href = waLink(d.wa);
+      cta.textContent = d.cta;
+    }
+    if (!dlg.dataset.bound) {
+      dlg.dataset.bound = "1";
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+    }
+    if (typeof dlg.showModal === "function") {
+      if (!dlg.open) dlg.showModal();
+    } else {
+      dlg.setAttribute("open", "");
+    }
+    const closeBtn = $("[data-close-web-details]", dlg);
+    if (closeBtn) closeBtn.focus({ preventScroll: true });
+    void trigger;
+  }
+
+  function closeWebDetails() {
+    const dlg = $("#webDetailsDialog");
+    if (!dlg) return;
+    if (typeof dlg.close === "function" && dlg.open) dlg.close();
+    else dlg.removeAttribute("open");
+  }
+
+  document.addEventListener("click", (e) => {
+    const opener = e.target.closest ? e.target.closest("[data-web-details]") : null;
+    if (opener) {
+      openWebDetails(opener.getAttribute("data-web-details"), opener);
+      return;
+    }
+    if (e.target.closest && e.target.closest("[data-close-web-details]")) closeWebDetails();
+  });
+
   /* ---------------- Toast ---------------- */
 
   function toast(message) {
