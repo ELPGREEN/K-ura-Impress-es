@@ -6773,6 +6773,16 @@ svg { max-width: 100%; }
 .brief-opt input { accent-color: var(--emerald-700); width: 16px; height: 16px; flex: none; }
 .brief-opt:has(input:checked) { background: var(--emerald-950); border-color: var(--emerald-950); color: #fff; }
 .dialog__briefing .field textarea { width: 100%; }
+.cart-item__briefing {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: rgba(20, 83, 66, .10);
+  color: var(--emerald-800);
+  font-size: .72rem;
+  font-weight: 700;
+}
 .dialog__related { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 14px; }
 .dialog__related h4 { margin: 0 0 10px; font-size: .92rem; color: var(--emerald-950); }
 .dialog__related ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }

@@ -721,6 +721,7 @@
           '<span class="cart-item__unit">' +
           esc(CAT_LABEL[s.category] || (cat ? cat.name : "")) +
           "</span>" +
+          (loadBriefingStore()[s.id] ? '<span class="cart-item__briefing">Briefing anexado</span>' : "") +
           "</div>" +
           '<div class="cart-item__side">' +
           '<span class="cart-item__total">' +
