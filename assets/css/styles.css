@@ -293,7 +293,6 @@ button { cursor: pointer; }
     display: flex;
     align-items: center;
     gap: 12px;
-    white-space: nowrap;
 }
 
 .logo {
@@ -335,11 +334,12 @@ button { cursor: pointer; }
 .site-header .logo__tag { display: none; }
 
 /* Barra: marca à esquerda; menu + ações à direita. Mobile: marca à esquerda, menu sanduíche à direita. */
-.nav { margin-left: auto; min-width: 0; }
-.nav ul { display: flex; align-items: center; gap: 4px; flex-wrap: nowrap; }
+.nav { flex: 1 1 auto; margin-left: auto; min-width: 0; }
+.nav ul { display: flex; align-items: center; justify-content: flex-end; gap: 2px; flex-wrap: nowrap; }
+.nav li { flex: none; }
 .nav a {
     display: block;
-    padding: 8px 11px;
+    padding: 8px 9px;
     border-radius: 8px;
     color: var(--ink-2);
     font-size: 0.88rem;
@@ -347,7 +347,7 @@ button { cursor: pointer; }
 }
 .nav a:hover { background: rgba(229, 165, 66, 0.08); color: var(--emerald-700); }
 
-.header__actions { display: flex; align-items: center; gap: 10px; margin-left: 14px; flex: none; }
+.header__actions { display: flex; align-items: center; gap: 8px; margin-left: 10px; flex: none; }
 .logo { flex: none; margin-right: 8px; }
 
 .cart-button {
@@ -447,14 +447,11 @@ button { cursor: pointer; }
 }
 .hero__grid {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 48px;
+    /* minmax(0,...): nenhuma coluna passa da sua faixa — o título nunca
+       esmaga a foto (causa da "faixa verde"/foto exprimida). */
+    grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
+    gap: clamp(32px, 4vw, 56px);
     align-items: center;
-}
-
-/* On mobile, stack the columns */
-@media (max-width: 1024px) {
-  .hero__grid { grid-template-columns: 1fr; gap: 24px; }
 }
 .eyebrow {
     display: inline-flex;
@@ -482,7 +479,8 @@ button { cursor: pointer; }
     font-style: normal;
     color: var(--emerald-500);
     position: relative;
-    white-space: nowrap;
+    /* Sem nowrap: o destaque pode quebrar de linha dentro da sua coluna */
+    overflow-wrap: break-word;
 }
 .hero h1 em::after {
     background: var(--gold);
@@ -502,6 +500,8 @@ button { cursor: pointer; }
 }
 .hero__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 30px; }
 
+.hero__text,
+.hero__media { min-width: 0; }
 .hero__media { position: relative; }
 .hero__panel {
     position: relative;
@@ -3868,9 +3868,12 @@ body.is-expanding { overflow: hidden; }
 /* Menu com item extra (Novidades) — evita quebra de linha em telas médias */
 .nav a { white-space: nowrap; }
 @media (max-width: 1400px) {
-  .header__inner { gap: 14px; }
+  .header__inner { gap: 10px; }
   .nav a { padding: 10px 8px; font-size: 0.85rem; }
   .header__actions .btn--whatsapp .btn-label { display: none; }
+  /* Carrinho só ícone nesta faixa: devolve ~65px de folga para "Minha conta" */
+  .cart-label { display: none; }
+  .cart-button { padding: 10px 12px; }
 }
 @media (max-width: 1240px) {
   .header__inner { gap: 10px; }
@@ -5995,22 +5998,31 @@ svg { max-width: 100%; }
 }
 
 /* =========================================================
-   Home — foto do hero com altura controlada
-   (sem sobrepor caixa branca; proporção natural preservada)
+   Home — foto do hero em caixa retangular proporcional
+   (painel com aspect-ratio; foto preenche 100%, sem sobra verde)
 ========================================================= */
 /* A foto ocupa o painel inteiro: remove os anéis decorativos que ficariam sobre ela. */
 .hero--home .hero__panel::before,
 .hero--home .hero__panel::after { display: none; }
 
-@media (max-width: 1180px) {
-  .hero--home .hero__media { max-width: 390px; justify-self: end; }
+.hero--home .hero__media { min-width: 0; width: 100%; }
+.hero--home .hero__panel {
+  aspect-ratio: 5 / 6;
+  width: 100%;
+  max-width: 500px;
+  min-height: 0;
+  margin-inline: auto;
 }
-@media (max-width: 900px) {
-  .hero--home .hero__media {
-    max-width: 380px;
-    justify-self: center;
-    margin-inline: auto;
-  }
+.hero--home .hero__photo {
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  object-fit: cover;
+  object-position: center 22%;
+}
+
+@media (max-width: 1024px) {
+  .hero--home .hero__panel { aspect-ratio: 4 / 3; max-width: 620px; }
 }
 
 /* =========================================================
