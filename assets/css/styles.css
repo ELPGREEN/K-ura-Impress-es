@@ -6766,6 +6766,55 @@ svg { max-width: 100%; }
   border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: var(--soft);
   font-size: .88rem; font-weight: 600; color: var(--ink-2); min-height: 44px;
 }
+
+/* Serviços Digitais — comparativo de plataformas de loja virtual */
+.platform-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.platform-card {
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: #fff;
+  padding: 22px;
+  min-width: 0;
+}
+.platform-card__tag {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--gold-metal-soft, rgba(229,165,66,.16));
+  color: #7a5718;
+  font-size: .72rem;
+  font-weight: 800;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+.platform-card h3 { margin: 12px 0 8px; font-size: 1.25rem; color: var(--emerald-950); }
+.platform-card p { margin: 0 0 14px; font-size: .9rem; line-height: 1.55; color: var(--muted); }
+.platform-card ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.platform-card li { display: flex; gap: 8px; align-items: flex-start; font-size: .88rem; color: var(--ink-2); line-height: 1.45; }
+.platform-card li .icon { width: 17px; height: 17px; flex: none; margin-top: 2px; color: var(--emerald-700); }
+.platform-note { margin-top: 12px; font-size: .8rem; }
+.platform-diagnosis {
+  margin-top: 22px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px 28px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: #fff;
+  padding: 22px;
+}
+.platform-diagnosis > div { flex: 1 1 420px; min-width: 0; }
+.platform-diagnosis h3 { margin: 0 0 10px; font-size: 1.15rem; color: var(--emerald-950); }
+.platform-diagnosis ol { margin: 0 0 12px; padding-left: 22px; display: grid; gap: 6px; font-size: .92rem; line-height: 1.5; color: var(--ink-2); }
+.platform-diagnosis .btn { flex: none; }
+@media (max-width: 1024px) {
+  .platform-grid { grid-template-columns: 1fr; }
+}
 @media (max-width: 860px) {
   .hero__band .hero__meta { margin-left: 0; }
 }
