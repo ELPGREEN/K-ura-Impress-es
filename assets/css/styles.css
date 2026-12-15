@@ -6699,6 +6699,65 @@ svg { max-width: 100%; }
 @media (max-width: 860px) {
   .hero__trust { grid-template-columns: 1fr; }
 }
+
+/* Home — compre pelo problema (atalhos por necessidade) */
+.problem-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+.problem-card {
+  display: block;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: #fff;
+  padding: 20px;
+  text-decoration: none;
+  transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+}
+.problem-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--emerald-300, #8fd8c3);
+  box-shadow: var(--shadow-lg);
+}
+.problem-card__icon {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  background: var(--gold-metal-soft, rgba(229,165,66,.16));
+  color: var(--emerald-800);
+  margin-bottom: 12px;
+}
+.problem-card__icon .icon { width: 22px; height: 22px; }
+.problem-card strong { display: block; font-size: 1rem; color: var(--emerald-950); }
+.problem-card > span:last-child { display: block; margin-top: 5px; font-size: .86rem; line-height: 1.5; color: var(--muted); }
+.problem-help {
+  margin-top: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  border-radius: 18px;
+  padding: 18px 22px;
+  background: linear-gradient(120deg, var(--emerald-800), var(--emerald-950));
+  color: #eafaf6;
+}
+.problem-help strong { display: block; font-size: 1.02rem; color: #fff; }
+.problem-help span { display: block; font-size: .84rem; color: var(--emerald-300, #9fe6d4); margin-top: 2px; }
+.problem-help .btn { margin-left: auto; }
+.problem-help .btn + .btn { margin-left: 0; }
+@media (max-width: 1024px) {
+  .problem-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .problem-grid { grid-template-columns: 1fr; }
+  .problem-help .btn { margin-left: 0; }
+}
+.dialog__total { margin: 2px 0 10px; font-size: .86rem; color: var(--muted); }
+.dialog__total strong { color: var(--emerald-800); font-size: 1.02rem; }
+.dialog__pay a { color: var(--emerald-700); font-weight: 700; }
 @media (max-width: 860px) {
   .hero__band .hero__meta { margin-left: 0; }
 }

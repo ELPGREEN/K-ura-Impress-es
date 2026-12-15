@@ -1249,6 +1249,9 @@
       "</strong><small>" +
       esc(priced ? (service.unit || "") : "Valor confirmado no atendimento") +
       "</small></div>" +
+      (priced && !soldOut
+        ? '<p class="dialog__total">Total estimado: <strong id="dialogTotal" data-unit-price="' + esc(service.price) + '">' + money(service.price) + "</strong></p>"
+        : "") +
       (soldOut
         ? '<p class="dialog__soldout">Esgotado no momento. Fale com a gente pelo WhatsApp para saber quando chega.</p>'
         : '<div class="dialog__buy">' +
@@ -1269,6 +1272,7 @@
       (mercadoPagoAvailable
         ? '<p class="dialog__pay">Pague online com <strong>cartão de crédito/débito ou Pix</strong>, ou pague direto na loja.</p>'
         : '<p class="dialog__pay">Pagamento combinado no atendimento: <strong>Pix, dinheiro ou cartão</strong>.</p>') +
+      '<p class="dialog__pay"><a href="/como-funciona">Prazos, pagamento e como funciona</a></p>' +
       '<div class="dialog__actions">' +
       '<a class="btn btn--ghost btn--sm" href="' +
       esc(waLink("Olá! Tenho uma dúvida sobre: " + service.name + ".")) +
@@ -1290,23 +1294,33 @@
 
   function bindDialogEvents() {
     const qty = $("#dialogQty");
+    const totalEl = $("#dialogTotal");
+    const unitPrice = totalEl ? Number(totalEl.getAttribute("data-unit-price")) || 0 : 0;
+    const updateTotal = () => {
+      if (!totalEl || !qty) return;
+      totalEl.textContent = money(unitPrice * Math.max(1, Number(qty.value) || 1));
+    };
     const clamp = () => {
       if (!qty) return;
       const min = 1;
       const max = Math.max(1, Number(qty.max) || 999);
       const value = Math.round(Number(qty.value) || min);
       qty.value = String(Math.min(max, Math.max(min, value)));
+      updateTotal();
     };
     $$("[data-dialog-qty-dec]").forEach((btn) => btn.addEventListener("click", () => {
       if (!qty) return;
       qty.value = String(Math.max(1, (Number(qty.value) || 1) - 1));
+      updateTotal();
     }));
     $$("[data-dialog-qty-inc]").forEach((btn) => btn.addEventListener("click", () => {
       if (!qty) return;
       const max = Math.max(1, Number(qty.max) || 999);
       qty.value = String(Math.min(max, (Number(qty.value) || 1) + 1));
+      updateTotal();
     }));
     if (qty) qty.addEventListener("change", clamp);
+    if (qty) qty.addEventListener("input", updateTotal);
     $$("[data-gallery-src]").forEach((btn) => btn.addEventListener("click", () => {
       const src = btn.getAttribute("data-gallery-src") || "";
       const main = $("#dialogMainImg");
