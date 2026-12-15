@@ -583,16 +583,19 @@
   function historyLabel(entry) {
     const base = HISTORY_LABEL[entry.type] || 'Atualização';
     if (entry.type === 'status' || entry.type === 'cancel') {
+      if (!entry.from && !entry.to) return base;
       const from = statusLabel(entry.from);
       const to = statusLabel(entry.to);
       return `${base}: ${from} → ${to}`;
     }
     if (entry.type === 'payment') {
+      if (!entry.from && !entry.to) return base;
       const from = PAY_LABEL[entry.from] || entry.from || '—';
       const to = PAY_LABEL[entry.to] || entry.to || '—';
       return `${base}: ${from} → ${to}`;
     }
     if (entry.type === 'due') {
+      if (!entry.from && !entry.to) return base;
       return `${base}: ${fmtDateOnly(entry.from)} → ${fmtDateOnly(entry.to)}`;
     }
     if (entry.type === 'deliverable' && entry.note) {
@@ -789,7 +792,7 @@
           ${renderTracking(order)}
         </div>
         <ul class="order-card__items">${items || '<li><span>—</span></li>'}</ul>
-        ${order.pix && order.pix.copyPaste && pixBalance(order) > 0.009 ? `<details class="order-pix-inline">
+        ${order.status !== 'cancelado' && order.pix && order.pix.copyPaste && pixBalance(order) > 0.009 ? `<details class="order-pix-inline">
           <summary>Pagar com Pix agora</summary>
           <div class="order-pix-inline__body">
             ${order.pix.qrCodeBase64 ? `<img src="data:image/png;base64,${order.pix.qrCodeBase64}" alt="QR Code Pix do pedido ${escapeHtml(order.protocol)}" width="190" height="190" loading="lazy" />` : ''}
@@ -824,7 +827,7 @@
         <div class="order-card__foot order-card__foot--wrap">
           ${valueLine}
           <div class="order-card__actions">
-            <a class="btn btn--whatsapp btn--sm" href="${protocolWaLink(order)}" target="_blank" rel="noopener">Enviar documentos / Pix</a>
+            ${order.status !== 'cancelado' ? `<a class="btn btn--whatsapp btn--sm" href="${protocolWaLink(order)}" target="_blank" rel="noopener">Enviar documentos / Pix</a>` : ''}
             ${canPayPix(order) ? `<button type="button" class="btn btn--ghost btn--sm js-pix" data-protocol="${escapeHtml(order.protocol)}">Pagar com Pix</button>` : ''}
             ${canPayOnline(order) ? `<button type="button" class="btn btn--primary btn--sm js-mp" data-protocol="${escapeHtml(order.protocol)}">Pagar online</button>` : ''}
             <button type="button" class="btn btn--ghost btn--sm js-reorder" data-items="${itemsAttr}">Refazer pedido</button>
