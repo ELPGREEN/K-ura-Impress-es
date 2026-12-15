@@ -474,6 +474,8 @@ button { cursor: pointer; }
     font-size: clamp(2.3rem, 4.6vw, 3.85rem);
     letter-spacing: -0.035em;
     margin-bottom: 20px;
+    /* Linhas equilibradas: sem "do" órfão sozinho numa linha */
+    text-wrap: balance;
 }
 .hero h1 em {
     font-style: normal;
