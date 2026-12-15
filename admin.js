@@ -198,6 +198,24 @@
     if (paymentGroupOf(o) === 'partial') return Math.max(0, total - (Number(o.paidAmount) || 0));
     return total;
   }
+  // Checkout abandonado: pedido criado no site, nunca pago e nunca assumido
+  // pela equipe (status "recebido"), com Pix expirado ou mais de 7 dias.
+  // Ex.: cliente gerou o Pix, não pagou e limpou o carrinho. Isso NÃO é
+  // conta a receber — por isso sai dos totais "a receber" (segue visível
+  // em Pedidos & CRM, onde pode ser cancelado manualmente).
+  function isAbandonedCheckout(o) {
+    if (!o || o.status !== 'recebido') return false;
+    if (simplePaymentStatus(o) !== 'unpaid') return false;
+    const now = Date.now();
+    const exp = o.paymentExpiresAt || (o.mp && o.mp.expiresAt) || '';
+    const expMs = exp ? Date.parse(exp) : NaN;
+    if (!Number.isNaN(expMs) && expMs < now) return true;
+    const createdMs = Date.parse(o.createdAt || '');
+    return !Number.isNaN(createdMs) && (now - createdMs) > 7 * 24 * 60 * 60 * 1000;
+  }
+  function receivableBalanceOf(o) {
+    return isAbandonedCheckout(o) ? 0 : balanceOf(o);
+  }
   function orderServiceValue(o) {
     if (o.serviceValue != null) return Number(o.serviceValue) || 0;
     if (o.finalPrice != null && o.officialFee == null) return Number(o.finalPrice) || 0;
@@ -507,7 +525,7 @@
       .reduce((sum, o) => sum + clientPaidValue(o), 0);
     const pending = allOrders
       .filter((o) => o.status !== 'cancelado')
-      .reduce((sum, o) => sum + balanceOf(o), 0);
+      .reduce((sum, o) => sum + receivableBalanceOf(o), 0);
     const activeCount = allOrders.filter((o) => !o.archived && o.status !== 'cancelado').length;
     const archivedCount = allOrders.filter((o) => o.archived === true).length;
     const registeredCount = (registeredCustomers || []).filter((c) => c.registered !== false).length;
@@ -1602,7 +1620,7 @@
   function financePending() {
     return allOrders
       .filter((o) => paymentGroupOf(o) !== 'paid' && o.status !== 'cancelado')
-      .reduce((sum, o) => sum + balanceOf(o), 0);
+      .reduce((sum, o) => sum + receivableBalanceOf(o), 0);
   }
 
   function financeTotalsFor(month) {
@@ -2484,7 +2502,7 @@
       const paid = active.filter((o) => paymentGroupOf(o) === 'paid');
       const open = active.filter((o) => paymentGroupOf(o) !== 'paid');
       const spent = active.reduce((sum, o) => sum + clientPaidValue(o), 0);
-      const balance = active.reduce((sum, o) => sum + balanceOf(o), 0);
+      const balance = active.reduce((sum, o) => sum + receivableBalanceOf(o), 0);
       const archived = orders.filter((o) => o.archived === true).length;
       const last = orders[0] || null;
       return {
