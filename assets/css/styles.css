@@ -1480,7 +1480,8 @@ dialog.service-dialog::backdrop {
 @media (max-width: 1180px) {
 .header__actions .btn--whatsapp { display: none; }
 .nav a { padding: 10px 9px; font-size: 0.88rem; }
-.cart-button { display: none; }
+/* Carrinho segue visível como ícone (rótulo oculto ≤1400px);
+   some apenas ≤680px, onde a barra fixa mobile assume as ações. */
 }
 
 @media (max-width: 1040px) {
