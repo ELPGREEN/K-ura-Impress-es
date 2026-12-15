@@ -263,43 +263,27 @@
         .map((c) => ({ id: c.id, name: CAT_LABEL[c.id] || c.name, count: countInCategory(c.id) }))
     );
 
-    if (PAGE_CATEGORY) {
-      const hrefFor = (id) => {
-        if (id === "all") return publicHref("servicos.html");
-        const cat = catById(id);
-        return publicHref(cat && cat.page);
-      };
-      wrap.innerHTML = items
-        .map(
-          (item) =>
-            '<a class="pill' +
-            (state.cat === item.id ? " is-active" : "") +
-            '" href="' +
-            esc(hrefFor(item.id)) +
-            '"' +
-            (state.cat === item.id ? ' aria-current="page"' : "") +
-            ">" +
-            esc(item.name) +
-            " <span>" +
-            item.count +
-            "</span></a>"
-        )
-        .join("");
-      return;
-    }
-
+    // Pílula é navegação para a página da categoria (com banner próprio):
+    // assim banner e grade nunca ficam misturados.
+    const hrefFor = (id) => {
+      if (id === "all") return publicHref("servicos.html");
+      const cat = catById(id);
+      return publicHref(cat && cat.page);
+    };
     wrap.innerHTML = items
       .map(
         (item) =>
-          '<button class="pill' +
+          '<a class="pill' +
           (state.cat === item.id ? " is-active" : "") +
-          '" type="button" data-pill="' +
-          esc(item.id) +
-          '">' +
+          '" href="' +
+          esc(hrefFor(item.id)) +
+          '"' +
+          (state.cat === item.id ? ' aria-current="page"' : "") +
+          ">" +
           esc(item.name) +
           " <span>" +
           item.count +
-          "</span></button>"
+          "</span></a>"
       )
       .join("");
   }
