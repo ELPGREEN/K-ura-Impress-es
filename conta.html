@@ -121,8 +121,18 @@
               </label>
               <label class="field">
                 <span>WhatsApp (com DDD)</span>
-                <input type="tel" name="whatsapp" autocomplete="tel" inputmode="tel" placeholder="(11) 99999-9999" />
+                <input type="tel" name="whatsapp" data-mask="phone" autocomplete="tel" inputmode="tel" placeholder="(11) 99999-9999" />
               </label>
+              <div class="form__row">
+                <label class="field">
+                  <span>CPF (opcional)</span>
+                  <input type="text" name="cpf" data-mask="cpf" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00" />
+                </label>
+                <label class="field">
+                  <span>Data de nascimento (opcional)</span>
+                  <input type="date" name="birthDate" autocomplete="bday" />
+                </label>
+              </div>
               <label class="field">
                 <span>Senha (mín. 8 caracteres)</span>
                 <div class="field__password">
@@ -257,12 +267,84 @@
                 </label>
                 <label class="field">
                   <span>WhatsApp (com DDD)</span>
-                  <input type="tel" name="whatsapp" autocomplete="tel" inputmode="tel" />
+                  <input type="tel" name="whatsapp" data-mask="phone" autocomplete="tel" inputmode="tel" />
                 </label>
+                <div class="form__row">
+                  <label class="field">
+                    <span>CPF (opcional)</span>
+                    <input type="text" name="cpf" data-mask="cpf" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00" />
+                  </label>
+                  <label class="field">
+                    <span>Data de nascimento (opcional)</span>
+                    <input type="date" name="birthDate" autocomplete="bday" />
+                  </label>
+                </div>
+
+                <h3 class="account-muted" style="margin:14px 0 6px">Endereço</h3>
+                <div class="form__row">
+                  <label class="field">
+                    <span>CEP</span>
+                    <input type="text" name="cep" data-mask="cep" inputmode="numeric" autocomplete="postal-code" placeholder="00000-000" />
+                  </label>
+                  <label class="field">
+                    <span>Cidade</span>
+                    <input type="text" name="city" autocomplete="address-level2" />
+                  </label>
+                </div>
+                <div class="form__row">
+                  <label class="field">
+                    <span>Rua / Avenida</span>
+                    <input type="text" name="street" autocomplete="street-address" />
+                  </label>
+                  <label class="field">
+                    <span>Número</span>
+                    <input type="text" name="number" autocomplete="off" />
+                  </label>
+                </div>
+                <div class="form__row">
+                  <label class="field">
+                    <span>Complemento</span>
+                    <input type="text" name="complement" autocomplete="off" placeholder="Apto, bloco, referência…" />
+                  </label>
+                  <label class="field">
+                    <span>Bairro</span>
+                    <input type="text" name="district" autocomplete="off" />
+                  </label>
+                </div>
+                <label class="field">
+                  <span>UF</span>
+                  <input type="text" name="state" maxlength="2" autocomplete="address-level1" placeholder="SP" style="text-transform:uppercase" />
+                </label>
+
                 <label class="field">
                   <span>Observações padrão (opcional)</span>
                   <textarea name="notes" rows="3" placeholder="Ex.: prefiro receber pelo WhatsApp pela manhã."></textarea>
                 </label>
+
+                <details class="account-details">
+                  <summary>Dados do currículo (opcional)</summary>
+                  <p class="account-muted">Guardamos para agilizar seu Currículo Objetivo nos próximos pedidos.</p>
+                  <label class="field">
+                    <span>Objetivo profissional</span>
+                    <input type="text" name="objective" placeholder="Ex.: vaga de atendente" />
+                  </label>
+                  <label class="field">
+                    <span>Resumo profissional</span>
+                    <textarea name="summary" rows="3"></textarea>
+                  </label>
+                  <label class="field">
+                    <span>Experiência</span>
+                    <textarea name="experience" rows="5" placeholder="Empresa — cargo — período e principais atividades"></textarea>
+                  </label>
+                  <label class="field">
+                    <span>Formação</span>
+                    <textarea name="education" rows="3"></textarea>
+                  </label>
+                  <label class="field">
+                    <span>Habilidades</span>
+                    <input type="text" name="skills" placeholder="Ex.: atendimento, pacote Office, caixa" />
+                  </label>
+                </details>
                 <details class="account-details">
                   <summary>Trocar senha</summary>
                   <label class="field">
@@ -345,7 +427,7 @@
   <script src="assets/js/services.js?v=20261209q"></script>
   <script src="assets/js/vendor/qrcode.js?v=20261209q"></script>
   <script src="assets/js/pix.js?v=20261209q"></script>
-  <script src="conta.js?v=20261215n"></script>
+  <script src="conta.js?v=20261215o"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
   <script src="assets/js/gl-fx.js?v=20261213u" defer></script>
 </body>

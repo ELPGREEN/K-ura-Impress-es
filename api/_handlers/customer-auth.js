@@ -45,11 +45,46 @@ function cleanNotes(v) {
   return String(v || '').trim().slice(0, 1000);
 }
 
+const UFS = new Set(['AC','AL','AP','AM','BA','CE','DF','ES','GO','MA','MT','MS','MG','PA','PB','PR','PE','PI','RJ','RN','RS','RO','RR','SC','SP','SE','TO']);
+
+function cleanCpf(v) {
+  const d = String(v || '').replace(/\D/g, '');
+  if (!d) return '';
+  if (d.length !== 11 || /^(\d)\1{10}$/.test(d)) return null;
+  let sum = 0;
+  for (let i = 0; i < 9; i++) sum += Number(d[i]) * (10 - i);
+  let dv = (sum * 10) % 11;
+  if (dv === 10) dv = 0;
+  if (dv !== Number(d[9])) return null;
+  sum = 0;
+  for (let i = 0; i < 10; i++) sum += Number(d[i]) * (11 - i);
+  dv = (sum * 10) % 11;
+  if (dv === 10) dv = 0;
+  return dv === Number(d[10]) ? d : null;
+}
+
+// Retorna null quando CPF/CEP/UF/nascimento preenchidos forem inválidos.
 function cleanProfile(p) {
   const src = p && typeof p === 'object' ? p : {};
   const f = (v, max) => String(v || '').trim().slice(0, max);
+  const cpf = cleanCpf(src.cpf);
+  if (cpf === null) return null;
+  const birthDate = f(src.birthDate, 10);
+  if (birthDate && (!/^\d{4}-\d{2}-\d{2}$/.test(birthDate) || Number.isNaN(Date.parse(birthDate)) || birthDate > new Date().toISOString().slice(0, 10))) return null;
+  const cepDigits = String(src.cep || '').replace(/\D/g, '');
+  if (cepDigits && cepDigits.length !== 8) return null;
+  const state = f(src.state, 2).toUpperCase();
+  if (state && !UFS.has(state)) return null;
   return {
+    cpf,
+    birthDate,
+    cep: cepDigits ? `${cepDigits.slice(0, 5)}-${cepDigits.slice(5)}` : '',
+    street: f(src.street, 120),
+    number: f(src.number, 20),
+    complement: f(src.complement, 60),
+    district: f(src.district, 80),
     city: f(src.city, 80),
+    state,
     objective: f(src.objective, 300),
     summary: f(src.summary, 1200),
     experience: f(src.experience, 3000),
@@ -138,6 +173,8 @@ module.exports = async function handler(req, res) {
         if (!isValidEmail(email)) return sendJson(res, 400, { error: 'E-mail inválido.' });
         if (password.length < 8) return sendJson(res, 400, { error: 'A senha deve ter pelo menos 8 caracteres.' });
         if (whatsapp && whatsapp.length < 10) return sendJson(res, 400, { error: 'WhatsApp inválido (inclua DDD).' });
+        const profile = body.profile !== undefined ? cleanProfile(body.profile) : undefined;
+        if (profile === null) return sendJson(res, 400, { error: 'Confira CPF, data de nascimento, CEP e UF informados.' });
 
         const existing = await readCustomer(email);
         if (existing && existing.passwordHash) return sendJson(res, 409, { error: 'Já existe uma conta com este e-mail.' });
@@ -145,12 +182,13 @@ module.exports = async function handler(req, res) {
         const recoveryCode = makeRecoveryCode();
         const now = new Date().toISOString();
         const customer = existing
-          ? { ...existing, name, whatsapp, passwordHash: hashPassword(password), recoveryHash: hashPassword(recoveryCode), updatedAt: now }
+          ? { ...existing, name, whatsapp, passwordHash: hashPassword(password), recoveryHash: hashPassword(recoveryCode), ...(profile ? { profile } : {}), updatedAt: now }
           : {
               email,
               name,
               whatsapp,
               notes: '',
+              profile: profile || {},
               passwordHash: hashPassword(password),
               recoveryHash: hashPassword(recoveryCode),
               createdAt: now,
@@ -251,7 +289,11 @@ module.exports = async function handler(req, res) {
         customer.name = name;
         customer.whatsapp = whatsapp;
         customer.notes = notes;
-        if (body.profile !== undefined) customer.profile = cleanProfile(body.profile);
+        if (body.profile !== undefined) {
+          const clean = cleanProfile(body.profile);
+          if (!clean) return sendJson(res, 400, { error: 'Confira CPF, data de nascimento, CEP e UF informados.' });
+          customer.profile = clean;
+        }
         customer.updatedAt = new Date().toISOString();
         await writeCustomer(customer);
         setCustomerCookie(res, { email: customer.email, name: customer.name, v: Number(customer.sessionVersion || 0) });

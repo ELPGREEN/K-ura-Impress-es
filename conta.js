@@ -317,8 +317,24 @@
     setPortalSession(customer);
     const form = $('#profileForm');
     form.name.value = customer.name || '';
-    form.whatsapp.value = customer.whatsapp || '';
+    form.whatsapp.value = maskPhoneValue(customer.whatsapp || '');
     form.notes.value = customer.notes || '';
+    const prof = customer.profile || {};
+    const setField = (n, v) => { const el = form.elements.namedItem(n); if (el) el.value = v || ''; };
+    setField('cpf', maskCpfValue(prof.cpf || ''));
+    setField('birthDate', prof.birthDate || '');
+    setField('cep', prof.cep || '');
+    setField('street', prof.street || '');
+    setField('number', prof.number || '');
+    setField('complement', prof.complement || '');
+    setField('district', prof.district || '');
+    setField('city', prof.city || '');
+    setField('state', prof.state || '');
+    setField('objective', prof.objective || '');
+    setField('summary', prof.summary || '');
+    setField('experience', prof.experience || '');
+    setField('education', prof.education || '');
+    setField('skills', prof.skills || '');
     form.currentPassword.value = '';
     form.newPassword.value = '';
     showAccountTab(hashTab(), { updateHash: false });
@@ -895,7 +911,13 @@
       try {
         const data = await api('/api/customer-auth', {
           method: 'POST',
-          body: JSON.stringify({ action: 'register', name, email, whatsapp, password }),
+          body: JSON.stringify({
+            action: 'register', name, email, whatsapp, password,
+            profile: {
+              cpf: (form.elements.namedItem('cpf') || {}).value || '',
+              birthDate: (form.elements.namedItem('birthDate') || {}).value || '',
+            },
+          }),
         });
         showDash(data.customer);
         if (data.recoveryCode) showRecoveryBox(data.recoveryCode);
@@ -917,6 +939,14 @@
         name: form.name.value.trim(),
         whatsapp: form.whatsapp.value.trim(),
         notes: form.notes.value.trim(),
+      };
+      const gv = (n) => { const el = form.elements.namedItem(n); return el ? el.value.trim() : ''; };
+      payload.profile = {
+        cpf: gv('cpf'), birthDate: gv('birthDate'), cep: gv('cep'), street: gv('street'),
+        number: gv('number'), complement: gv('complement'), district: gv('district'),
+        city: gv('city'), state: gv('state').toUpperCase(),
+        objective: gv('objective'), summary: gv('summary'), experience: gv('experience'),
+        education: gv('education'), skills: gv('skills'),
       };
       const currentPassword = form.currentPassword.value;
       const newPassword = form.newPassword.value;
@@ -1227,6 +1257,36 @@
     } catch { /* ignore */ }
   }
 
+  function maskCpfValue(v) {
+    const d = String(v || '').replace(/\D/g, '').slice(0, 11);
+    return d.replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+  }
+
+  function maskCepValue(v) {
+    const d = String(v || '').replace(/\D/g, '').slice(0, 8);
+    return d.length > 5 ? d.slice(0, 5) + '-' + d.slice(5) : d;
+  }
+
+  function maskPhoneValue(v) {
+    const d = String(v || '').replace(/\D/g, '').slice(0, 11);
+    if (d.length <= 2) return d ? `(${d}` : d;
+    if (d.length <= 6) return `(${d.slice(0, 2)}) ${d.slice(2)}`;
+    if (d.length <= 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`;
+    return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
+  }
+
+  function bindFieldMasks() {
+    document.addEventListener('input', (e) => {
+      const el = e.target && e.target.closest ? e.target.closest('[data-mask]') : null;
+      if (!el) return;
+      const kind = el.getAttribute('data-mask');
+      const fn = kind === 'cpf' ? maskCpfValue : kind === 'cep' ? maskCepValue : maskPhoneValue;
+      const pos = el.selectionStart;
+      el.value = fn(el.value);
+      try { if (pos != null) el.setSelectionRange(pos, pos); } catch { /* ignore */ }
+    });
+  }
+
   function init() {
     renderIcons();
     bindPasswordToggles();
@@ -1235,6 +1295,7 @@
     bindCancelDialog();
     bindAccountTabs();
     bindAccountCart();
+    bindFieldMasks();
     renderAccountCart();
     window.addEventListener('storage', (e) => {
       if (e.key === CART_KEY) renderAccountCart();
