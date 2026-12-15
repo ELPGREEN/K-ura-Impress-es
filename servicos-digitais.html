@@ -280,6 +280,14 @@
           <a class="btn btn--whatsapp js-wa" href="#" target="_blank" rel="noopener" data-wa-message="Olá! Quero uma loja virtual. Respondendo ao diagnóstico: 1) Faturamento esperado/mês: 2) Quantos produtos: 3) Quem vai cuidar: 4) Necessidade especial:"><span data-icon="whatsapp"></span> Responder pelo WhatsApp</a>
         </div>
 
+        <div class="platform-diagnosis" data-reveal>
+          <div>
+            <h3>Hospedagem anual + manutenção Kōura</h3>
+            <p class="account-muted" style="margin:0">Site criado pela Kōura também pode ficar hospedado e cuidado pela gente: <strong>hospedagem anual</strong> + <strong>manutenção</strong> (atualizações, backups, segurança e pequenos ajustes) — você não precisa se preocupar com a parte técnica.</p>
+          </div>
+          <a class="btn btn--primary btn--sm" href="https://wa.me/5511995425863?text=Ol%C3%A1!%20Quero%20hospedagem%20anual%20%2B%20manuten%C3%A7%C3%A3o%20para%20o%20meu%20site%20criado%20pela%20K%C5%8Dura." target="_blank" rel="noopener"><span data-icon="check"></span> Quero hospedagem + manutenção</a>
+        </div>
+
         <div class="platform-faq" data-reveal>
           <h3>Dúvidas frequentes sobre a escolha</h3>
           <details class="help-faq-item">
@@ -301,6 +309,10 @@
           <details class="help-faq-item">
             <summary>Vocês entregam a loja pronta para vender?</summary>
             <p>Sim. A Kōura cria e entrega a loja configurada: layout com a sua marca, catálogo cadastrado, pagamento por Pix e cartão, botão de WhatsApp e SEO básico pronto — e orienta você a operar no dia a dia. O diagnóstico em 4 perguntas acima define o modelo e o escopo antes do orçamento.</p>
+          </details>
+          <details class="help-faq-item">
+            <summary>Vocês fazem a hospedagem e a manutenção depois da entrega?</summary>
+            <p>Sim. Para sites criados pela Kōura, oferecemos hospedagem anual e manutenção: mantemos o site no ar, atualizado e seguro, com backups e pequenos ajustes conforme a necessidade. Você se preocupa em vender; a parte técnica fica com a gente. O valor é combinado no atendimento, junto do escopo do projeto.</p>
           </details>
         </div>
       </div>
@@ -491,118 +503,154 @@
   <!-- ================= TOASTS ================= -->
   <div class="toast-wrap" id="toastWrap" aria-live="polite" aria-atomic="true"></div>
 
+  
   <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "WebSite",
-        "@id": "https://kouradigital.com/#website",
-        "url": "https://kouradigital.com/",
-        "name": "Kōura Impressões",
-        "description": "Despachante documental e copiadora digital: Gov.br, passaporte, MEI, currículos, certidões, impressão e acessórios. Em Itatiba/SP, com atendimento pelo WhatsApp.",
-        "inLanguage": "pt-BR",
-        "publisher": { "@id": "https://kouradigital.com/#organization" }
-      },
-      {
-        "@type": "Organization",
-        "@id": "https://kouradigital.com/#organization",
-        "name": "Kōura Impressões",
-        "url": "https://kouradigital.com/",
-        "logo": {
-          "@type": "ImageObject",
-          "url": "https://kouradigital.com/assets/img/koura-logo-oficial.png",
-          "caption": "Kōura Impressões",
-          "width": 1121,
-          "height": 643
-        },
-        "contactPoint": {
-          "@type": "ContactPoint",
-          "telephone": "+55-11-99542-5863",
-          "contactType": "customer service",
-          "availableLanguage": ["Portuguese", "English"],
-          "areaServed": "BR"
-        },
-        "sameAs": ["https://www.instagram.com/kouraimpressoes"]
-      },
-      {
-        "@type": "LocalBusiness",
-        "@id": "https://kouradigital.com/#business",
-        "name": "Kōura Impressões",
-        "description": "Serviços administrativos, despachante documental e copiadora digital. Gov.br, passaporte, MEI, currículos, certidões, impressão e atendimento pelo WhatsApp.",
-        "url": "https://kouradigital.com/",
-        "address": {
-          "@type": "PostalAddress",
-          "streetAddress": "R. Rangel Pestana, 177 - Centro",
-          "addressLocality": "Itatiba",
-          "addressRegion": "SP",
-          "postalCode": "13250-250",
-          "addressCountry": "BR"
-        },
-        "telephone": "+55 11 99542-5863",
-        "areaServed": "BR",
-        "openingHours": ["Mo-Fr 08:30-18:00", "Sa 09:00-13:00"],
-        "priceRange": "$$",
-        "image": "https://kouradigital.com/assets/img/koura-logo-oficial.png",
-        "parentOrganization": { "@id": "https://kouradigital.com/#organization" }
-      },
-      {
-        "@type": "BreadcrumbList",
-        "@id": "https://kouradigital.com/servicos-digitais#breadcrumb",
-        "itemListElement": [
-          { "@type": "ListItem", "position": 1, "name": "Início", "item": "https://kouradigital.com/" },
-          { "@type": "ListItem", "position": 2, "name": "Categorias", "item": "https://kouradigital.com/categorias" },
-          { "@type": "ListItem", "position": 3, "name": "Serviços Digitais", "item": "https://kouradigital.com/servicos-digitais" }
-        ]
-      },
-      {
-              "@type": "FAQPage",
-              "@id": "https://kouradigital.com/servicos-digitais#faq-plataformas",
-              "mainEntity": [
-                      {
-                              "@type": "Question",
-                              "name": "Qual modelo devo escolher para começar?",
-                              "acceptedAnswer": {
-                                      "@type": "Answer",
-                                      "text": "Se você tem poucos produtos e vende pelo WhatsApp, a Loja Essencial resolve com simplicidade. Se quer carrinho, pagamento online e acompanhamento de pedidos pelo cliente, a Loja Completa é o caminho. E se o seu negócio tem regras próprias — tabela de preço por cliente, área restrita, integrações — o Projeto Personalizado é criado do zero para isso. O diagnóstico em 4 perguntas define o modelo antes do orçamento."
-                              }
-                      },
-                      {
-                              "@type": "Question",
-                              "name": "Quanto custa manter a loja por mês, no total?",
-                              "acceptedAnswer": {
-                                      "@type": "Answer",
-                                      "text": "Você paga a criação do site e a hospedagem/manutenção com a Kōura — sem mensalidade de ferramenta de terceiros e sem taxa por venda de plataforma. No pagamento, incide só a taxa do meio escolhido (Pix ou cartão). O valor completo é fechado na proposta, antes de começar."
-                              }
-                      },
-                      {
-                              "@type": "Question",
-                              "name": "Preciso de técnico para cuidar da loja?",
-                              "acceptedAnswer": {
-                                      "@type": "Answer",
-                                      "text": "Não no dia a dia. Na entrega, orientamos você a cadastrar produtos, acompanhar pedidos e receber pagamentos. A parte técnica — hospedagem, segurança e atualizações — fica com a Kōura na manutenção, para a loja continuar rápida e segura."
-                              }
-                      },
-                      {
-                              "@type": "Question",
-                              "name": "Posso evoluir a loja depois?",
-                              "acceptedAnswer": {
-                                      "@type": "Answer",
-                                      "text": "Sim. Como a loja é criada pela Kōura do zero e é sua, dá para adicionar pagamento online, área do cliente e páginas novas sobre a mesma base — sem migração de plataforma e sem perder o que já foi posicionado no Google."
-                              }
-                      },
-                      {
-                              "@type": "Question",
-                              "name": "Vocês entregam a loja pronta para vender?",
-                              "acceptedAnswer": {
-                                      "@type": "Answer",
-                                      "text": "Sim. A Kōura cria e entrega a loja configurada: layout com a sua marca, catálogo cadastrado, pagamento por Pix e cartão, botão de WhatsApp e SEO básico pronto — e orienta você a operar no dia a dia. O diagnóstico em 4 perguntas acima define o modelo e o escopo antes do orçamento."
-                              }
-                      }
-              ]
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://kouradigital.com/#website",
+      "url": "https://kouradigital.com/",
+      "name": "Kōura Impressões",
+      "description": "Despachante documental e copiadora digital: Gov.br, passaporte, MEI, currículos, certidões, impressão e acessórios. Em Itatiba/SP, com atendimento pelo WhatsApp.",
+      "inLanguage": "pt-BR",
+      "publisher": {
+        "@id": "https://kouradigital.com/#organization"
       }
-    ]
-  }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://kouradigital.com/#organization",
+      "name": "Kōura Impressões",
+      "url": "https://kouradigital.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://kouradigital.com/assets/img/koura-logo-oficial.png",
+        "caption": "Kōura Impressões",
+        "width": 1121,
+        "height": 643
+      },
+      "contactPoint": {
+        "@type": "ContactPoint",
+        "telephone": "+55-11-99542-5863",
+        "contactType": "customer service",
+        "availableLanguage": [
+          "Portuguese",
+          "English"
+        ],
+        "areaServed": "BR"
+      },
+      "sameAs": [
+        "https://www.instagram.com/kouraimpressoes"
+      ]
+    },
+    {
+      "@type": "LocalBusiness",
+      "@id": "https://kouradigital.com/#business",
+      "name": "Kōura Impressões",
+      "description": "Serviços administrativos, despachante documental e copiadora digital. Gov.br, passaporte, MEI, currículos, certidões, impressão e atendimento pelo WhatsApp.",
+      "url": "https://kouradigital.com/",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "R. Rangel Pestana, 177 - Centro",
+        "addressLocality": "Itatiba",
+        "addressRegion": "SP",
+        "postalCode": "13250-250",
+        "addressCountry": "BR"
+      },
+      "telephone": "+55 11 99542-5863",
+      "areaServed": "BR",
+      "openingHours": [
+        "Mo-Fr 08:30-18:00",
+        "Sa 09:00-13:00"
+      ],
+      "priceRange": "$$",
+      "image": "https://kouradigital.com/assets/img/koura-logo-oficial.png",
+      "parentOrganization": {
+        "@id": "https://kouradigital.com/#organization"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://kouradigital.com/servicos-digitais#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Início",
+          "item": "https://kouradigital.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Categorias",
+          "item": "https://kouradigital.com/categorias"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Serviços Digitais",
+          "item": "https://kouradigital.com/servicos-digitais"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://kouradigital.com/servicos-digitais#faq-plataformas",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Qual modelo devo escolher para começar?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Se você tem poucos produtos e vende pelo WhatsApp, a Loja Essencial resolve com simplicidade. Se quer carrinho, pagamento online e acompanhamento de pedidos pelo cliente, a Loja Completa é o caminho. E se o seu negócio tem regras próprias — tabela de preço por cliente, área restrita, integrações — o Projeto Personalizado é criado do zero para isso. O diagnóstico em 4 perguntas define o modelo antes do orçamento."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Quanto custa manter a loja por mês, no total?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Você paga a criação do site e a hospedagem/manutenção com a Kōura — sem mensalidade de ferramenta de terceiros e sem taxa por venda de plataforma. No pagamento, incide só a taxa do meio escolhido (Pix ou cartão). O valor completo é fechado na proposta, antes de começar."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Preciso de técnico para cuidar da loja?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Não no dia a dia. Na entrega, orientamos você a cadastrar produtos, acompanhar pedidos e receber pagamentos. A parte técnica — hospedagem, segurança e atualizações — fica com a Kōura na manutenção, para a loja continuar rápida e segura."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Posso evoluir a loja depois?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Sim. Como a loja é criada pela Kōura do zero e é sua, dá para adicionar pagamento online, área do cliente e páginas novas sobre a mesma base — sem migração de plataforma e sem perder o que já foi posicionado no Google."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Vocês entregam a loja pronta para vender?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Sim. A Kōura cria e entrega a loja configurada: layout com a sua marca, catálogo cadastrado, pagamento por Pix e cartão, botão de WhatsApp e SEO básico pronto — e orienta você a operar no dia a dia. O diagnóstico em 4 perguntas acima define o modelo e o escopo antes do orçamento."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Vocês fazem a hospedagem e a manutenção depois da entrega?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Sim. Para sites criados pela Kōura, oferecemos hospedagem anual e manutenção: mantemos o site no ar, atualizado e seguro, com backups e pequenos ajustes conforme a necessidade. Você se preocupa em vender; a parte técnica fica com a gente. O valor é combinado no atendimento, junto do escopo do projeto."
+          }
+        }
+      ]
+    }
+  ]
+}
   </script>
 
   <script src="assets/js/config.js?v=20261215k" defer></script>
