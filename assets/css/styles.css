@@ -6615,13 +6615,39 @@ svg { max-width: 100%; }
 /* =========================================================
    Home — contadores do hero + CTA fixo no mobile
 ========================================================= */
+/* Faixa própria dos números do hero: atravessa as duas colunas */
+.hero__band {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px clamp(32px, 5vw, 72px);
+  padding-top: 26px;
+  border-top: 1px solid var(--line);
+}
+.hero__grid:has(> .hero__band) { row-gap: clamp(24px, 3vw, 36px); }
+/* Coluna única: texto → foto → faixa de números (a foto tem order:2 no mobile) */
+@media (max-width: 1040px) {
+  .hero__band { order: 3; }
+}
+.hero__band .hero__meta { margin: 0 0 0 auto; }
+@media (max-width: 860px) {
+  .hero__band .hero__meta { margin-left: 0; }
+}
+
+/* Auditoria responsiva: o flutuante não cobre o fim da página (botões/links) */
+html { scroll-padding-bottom: 84px; }
+@media (max-width: 1280px) {
+  .footer__bottom { padding-bottom: 96px; }
+}
+@media (max-width: 1024px) {
+  .fab { width: 52px; height: 52px; right: 14px; }
+}
 .hero__stats {
   display: flex;
   flex-wrap: wrap;
-  gap: 14px 36px;
-  margin: 26px 0 4px;
-  padding-top: 20px;
-  border-top: 1px solid var(--line);
+  gap: 14px clamp(28px, 4vw, 56px);
+  margin: 0;
 }
 .hero__stat strong {
   display: block;
@@ -6632,7 +6658,7 @@ svg { max-width: 100%; }
   color: var(--emerald-800);
   font-variant-numeric: tabular-nums;
 }
-.hero__stat span { font-size: 0.78rem; font-weight: 600; color: var(--muted); }
+.hero__stat span { font-size: 0.78rem; font-weight: 600; color: var(--muted); overflow-wrap: break-word; }
 .mobile-cta { display: none; }
 @media (max-width: 720px) {
   .mobile-cta {
