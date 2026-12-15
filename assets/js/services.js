@@ -415,6 +415,17 @@ window.SERVICES = [
     details: ["Uma página focada em conversão", "Botão de WhatsApp e formulário", "Texto e chamadas para ação", "Publicação e orientação para anúncios", "Layout responsivo e carregamento rápido"]
   },
   {
+    id: "hospedagem-manutencao-web",
+    name: "Hospedagem anual + manutenção de site",
+    short: "Hospedagem anual e manutenção para sites criados pela Kōura.",
+    desc: "Para sites criados pela Kōura: hospedagem anual, atualizações, backups, segurança e pequenos ajustes — a parte técnica fica com a gente.",
+    category: "digital",
+    price: null,
+    unit: "por ano",
+    icon: "shieldcheck",
+    details: ["Hospedagem anual do site criado pela Kōura", "Atualizações e segurança", "Backups regulares", "Pequenos ajustes de conteúdo"]
+  },
+  {
     id: "cartao-digital",
     name: "Cartão de visita digital interativo",
     short: "Cartão em PDF com links clicáveis para WhatsApp, Instagram, mapa e Pix.",

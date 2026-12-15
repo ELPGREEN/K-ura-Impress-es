@@ -1344,6 +1344,8 @@ button { cursor: pointer; }
 
 /* ---------- Modal de serviço ---------- */
 dialog.service-dialog {
+    display: flex;
+    flex-direction: column;
     width: min(620px, calc(100vw - 32px));
     max-height: calc(100vh - 48px);
     padding: 0;
@@ -1351,6 +1353,12 @@ dialog.service-dialog {
     border-radius: var(--radius-lg);
     overflow: hidden;
     box-shadow: var(--shadow-lg);
+}
+#dialogContent {
+    overflow-y: auto;
+    min-height: 0;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
 }
 dialog.service-dialog::backdrop {
     background: rgba(10, 14, 23, 0.55);
@@ -6865,7 +6873,29 @@ svg { max-width: 100%; }
 .platform-table td { padding: 12px 16px; border-top: 1px solid var(--line); color: var(--ink-2); vertical-align: top; }
 .platform-table td:first-child { font-weight: 700; color: var(--emerald-950); }
 .platform-card__details { width: 100%; justify-content: center; margin-top: 8px; }
-.web-details-dialog { width: min(100% - 32px, 560px); max-height: 90dvh; overflow-y: auto; }
+.web-details-dialog {
+  display: flex;
+  flex-direction: column;
+  width: min(100% - 32px, 560px);
+  max-height: 90dvh;
+}
+.web-details-dialog .cancel-dialog__form {
+  overflow-y: auto;
+  min-height: 0;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+.web-briefing-form { display: grid; gap: 14px; }
+.web-details__check {
+  display: inline-grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--emerald-950);
+  color: #fff;
+}
+.web-details__check .icon { width: 26px; height: 26px; }
 .web-details__head { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; }
 .web-details__head h2 { margin: 6px 0 0; }
 .web-details__close {

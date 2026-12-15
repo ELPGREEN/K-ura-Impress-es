@@ -241,7 +241,7 @@
               <li><span data-icon="check"></span> Layout responsivo para computador e celular</li>
               <li><span data-icon="check"></span> Botão de contato pelo WhatsApp</li>
             </ul>
-            <a class="btn btn--primary btn--sm platform-card__cta" href="https://wa.me/5511995425863?text=Ol%C3%A1!%20Quero%20um%20site%20institucional%20para%20a%20minha%20empresa.%20Podem%20me%20passar%20o%20or%C3%A7amento%3F" target="_blank" rel="noopener">Quero um site institucional</a>
+            <button type="button" class="btn btn--primary btn--sm platform-card__cta" data-web-briefing="institucional">Quero um site institucional</button>
             <button type="button" class="btn btn--ghost btn--sm platform-card__details" data-web-details="institucional">Ver detalhes</button>
           </article>
           <article class="platform-card" data-reveal>
@@ -254,7 +254,7 @@
               <li><span data-icon="check"></span> Carrinho e encaminhamento do pedido</li>
               <li><span data-icon="check"></span> Pagamento e demais recursos definidos no escopo</li>
             </ul>
-            <a class="btn btn--primary btn--sm platform-card__cta" href="https://wa.me/5511995425863?text=Ol%C3%A1!%20Quero%20uma%20loja%20virtual%20ou%20cat%C3%A1logo%20online.%20Podem%20me%20passar%20o%20or%C3%A7amento%3F" target="_blank" rel="noopener">Quero uma loja ou catálogo online</a>
+            <button type="button" class="btn btn--primary btn--sm platform-card__cta" data-web-briefing="loja">Quero uma loja ou catálogo online</button>
             <button type="button" class="btn btn--ghost btn--sm platform-card__details" data-web-details="loja">Ver detalhes</button>
           </article>
           <article class="platform-card" data-reveal>
@@ -266,7 +266,7 @@
               <li><span data-icon="check"></span> Benefícios e detalhes bem explicados</li>
               <li><span data-icon="check"></span> Chamada para ação direta (WhatsApp ou formulário)</li>
             </ul>
-            <a class="btn btn--primary btn--sm platform-card__cta" href="https://wa.me/5511995425863?text=Ol%C3%A1!%20Quero%20uma%20landing%20page%20para%20divulgar%20minha%20oferta.%20Podem%20me%20passar%20o%20or%C3%A7amento%3F" target="_blank" rel="noopener">Quero uma landing page</a>
+            <button type="button" class="btn btn--primary btn--sm platform-card__cta" data-web-briefing="landing">Quero uma landing page</button>
             <button type="button" class="btn btn--ghost btn--sm platform-card__details" data-web-details="landing">Ver detalhes</button>
           </article>
         </div>
@@ -303,7 +303,7 @@
             <h3>Hospedagem anual + manutenção Kōura</h3>
             <p class="account-muted" style="margin:0">Site criado pela Kōura também pode ficar hospedado e cuidado pela gente: <strong>hospedagem anual</strong> + <strong>manutenção</strong> (atualizações, backups, segurança e pequenos ajustes). Domínio, hospedagem e recursos adicionais são descritos e confirmados na proposta.</p>
           </div>
-          <a class="btn btn--primary btn--sm" href="https://wa.me/5511995425863?text=Ol%C3%A1!%20Quero%20hospedagem%20anual%20%2B%20manuten%C3%A7%C3%A3o%20para%20o%20meu%20site%20criado%20pela%20K%C5%8Dura." target="_blank" rel="noopener"><span data-icon="check"></span> Quero hospedagem + manutenção</a>
+          <button type="button" class="btn btn--primary btn--sm" data-web-briefing="hospedagem"><span data-icon="check"></span> Quero hospedagem + manutenção</button>
           <button type="button" class="btn btn--ghost btn--sm" data-web-details="hospedagem">Ver detalhes</button>
         </div>
 
@@ -515,6 +515,48 @@
   </aside>
 
   <!-- ================= MODAL DE SERVIÇO ================= -->
+
+  <dialog class="cancel-dialog web-details-dialog" id="webBriefingDialog" aria-labelledby="webBriefingTitle">
+    <div class="cancel-dialog__form" id="webBriefingFormView">
+      <form id="webBriefingForm" class="web-briefing-form" novalidate>
+        <div class="web-details__head">
+          <div>
+            <span class="eyebrow" id="webBriefingTag">Orçamento Kōura</span>
+            <h2 id="webBriefingTitle">Pedido de orçamento</h2>
+          </div>
+          <button type="button" class="web-details__close" data-close-web-briefing aria-label="Fechar formulário">×</button>
+        </div>
+        <p class="account-muted" id="webBriefingIntro"></p>
+        <div class="form__row">
+          <label class="field">
+            <span>Seu nome</span>
+            <input type="text" name="name" autocomplete="name" required placeholder="Nome completo" />
+          </label>
+          <label class="field">
+            <span>WhatsApp (com DDD)</span>
+            <input type="tel" name="whatsapp" autocomplete="tel" inputmode="tel" required placeholder="(11) 99999-9999" />
+          </label>
+        </div>
+        <div id="webBriefingFields"></div>
+        <p id="webBriefingStatus" class="account-alert" role="status" aria-live="polite" hidden></p>
+        <div class="account-form__actions">
+          <button type="submit" class="btn btn--primary btn--sm">Enviar pedido de orçamento</button>
+          <a class="btn btn--whatsapp btn--sm" id="webBriefingWa" href="#" target="_blank" rel="noopener" hidden>Enviar pelo WhatsApp</a>
+          <button type="button" class="btn btn--ghost btn--sm" data-close-web-briefing>Fechar</button>
+        </div>
+      </form>
+    </div>
+    <div class="cancel-dialog__form" id="webBriefingSuccess" hidden>
+      <span class="web-details__check"><span data-icon="check"></span></span>
+      <h2>Pedido de orçamento recebido!</h2>
+      <p class="account-muted">Protocolo <strong id="webBriefingProtocol">—</strong>. A Kōura confirma valor e prazo com você pelo WhatsApp. Guarde este número para acompanhar em Minha conta.</p>
+      <div class="account-form__actions">
+        <a class="btn btn--whatsapp btn--sm" id="webBriefingSuccessWa" href="#" target="_blank" rel="noopener">Falar no WhatsApp</a>
+        <button type="button" class="btn btn--ghost btn--sm" data-close-web-briefing>Fechar</button>
+      </div>
+    </div>
+  </dialog>
+
   <dialog class="cancel-dialog web-details-dialog" id="webDetailsDialog" aria-labelledby="webDetailsTitle">
     <div class="cancel-dialog__form">
       <div class="web-details__head">
@@ -699,7 +741,7 @@
   <script src="assets/js/icons.js?v=20261209q" defer></script>
   <script src="assets/js/livraria-data.js?v=20261209q" defer></script>
   <script src="assets/js/services.js?v=20261209q" defer></script>
-  <script src="assets/js/app.js?v=20261216c" defer></script>
+  <script src="assets/js/app.js?v=20261216d" defer></script>
   <script src="assets/js/calculadora.js?v=20261209q" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
   <script src="assets/js/gl-fx.js?v=20261213u" defer></script>

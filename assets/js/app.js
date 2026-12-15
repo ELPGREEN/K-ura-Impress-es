@@ -1477,6 +1477,15 @@
         { type: "radio", name: "hospedagem", label: "Domínio e hospedagem", options: ["Já tenho domínio e hospedagem", "Preciso registrar um domínio", "Quero hospedagem anual + manutenção com a Kōura", "Ainda não sei"] },
       ],
     },
+    "hospedagem-manutencao-web": {
+      title: "Hospede e cuide do seu site com a Kōura",
+      intro: "Marque o que você precisa — confirmamos valor e condições no atendimento.",
+      groups: [
+        { type: "radio", name: "site", label: "Sobre o seu site", options: ["Foi criado pela Kōura", "Quero migrar para hospedagem da Kōura", "Ainda não tenho site"] },
+        { type: "checkbox", name: "servicos", label: "O que você quer incluir?", options: ["Hospedagem anual", "Manutenção e atualizações", "Backups regulares", "Pequenos ajustes de conteúdo", "Monitoramento e segurança"] },
+        { type: "radio", name: "renovacao", label: "Como prefere contratar?", options: ["Plano anual", "Plano mensal", "Ainda não sei"] },
+      ],
+    },
     "landing-page": {
       title: "Monte sua landing page em 1 minuto",
       intro: "Marque as opções — o orçamento sai do seu escopo, sem você precisar escrever nada.",
@@ -1493,9 +1502,10 @@
     try { return JSON.parse(localStorage.getItem(BRIEFING_KEY) || "{}") || {}; } catch (e) { return {}; }
   }
 
-  function briefingHtml(serviceId) {
+  function briefingHtml(serviceId, opts) {
     const brief = WEB_BRIEFINGS[serviceId];
     if (!brief) return "";
+    const withWhats = !opts || opts.withWhats !== false;
     const saved = loadBriefingStore()[serviceId] || {};
     const groups = brief.groups.map((g) => {
       const checked = (opt) => {
@@ -1508,14 +1518,14 @@
         ).join("") +
         "</fieldset>";
     }).join("");
-    return '<div class="dialog__briefing"><h4>' + esc(brief.title) + '</h4><p class="dialog__briefing-intro">' + esc(brief.intro) + "</p>" + groups +
+    return '<div class="dialog__briefing"><h4>' + esc(brief.title) + '</h4>' + (opts && opts.withIntro === false ? "" : '<p class="dialog__briefing-intro">' + esc(brief.intro) + "</p>") + groups +
       '<label class="field"><span>Algo diferente do padrão? Conte pra gente (opcional)</span><textarea name="brief-extra" rows="3" placeholder="Ex.: preciso de tabela de preço por cliente, área restrita, integração com...">' + esc(saved.extra || "") + "</textarea></label>" +
-      '<button type="button" class="btn btn--ghost btn--sm" data-briefing-whats="' + esc(serviceId) + '">' + window.icon("whatsapp") + " Enviar respostas pelo WhatsApp</button></div>";
+      (withWhats ? '<button type="button" class="btn btn--ghost btn--sm" data-briefing-whats="' + esc(serviceId) + '">' + window.icon("whatsapp") + " Enviar respostas pelo WhatsApp</button>" : "") + "</div>";
   }
 
-  function collectBriefing(serviceId) {
+  function collectBriefing(serviceId, rootEl) {
     const brief = WEB_BRIEFINGS[serviceId];
-    const root = $("#dialogContent");
+    const root = rootEl || $("#dialogContent");
     if (!brief || !root) return null;
     const answers = {};
     brief.groups.forEach((g) => {
@@ -1563,6 +1573,142 @@
     return parts.join("\n\n");
   }
 
+  /* Formulário de orçamento web: salva como pedido no painel (Pedidos & CRM) */
+  const WEB_BRIEFING_SERVICES = {
+    institucional: "site-institucional",
+    loja: "loja-virtual",
+    landing: "landing-page",
+    hospedagem: "hospedagem-manutencao-web",
+  };
+
+  function openWebBriefing(key, trigger) {
+    const dlg = $("#webBriefingDialog");
+    const serviceId = WEB_BRIEFING_SERVICES[key] || key;
+    const brief = WEB_BRIEFINGS[serviceId];
+    const svc = byId(serviceId);
+    if (!dlg || !brief || !svc) return;
+    dlg.dataset.serviceId = serviceId;
+    const meta = WEB_DETAILS[key] || {};
+    const setText = (sel, v) => { const el = $(sel); if (el) el.textContent = v; };
+    setText("#webBriefingTag", meta.tag || "Orçamento Kōura");
+    setText("#webBriefingTitle", svc.name);
+    setText("#webBriefingIntro", brief.intro);
+    const fields = $("#webBriefingFields");
+    if (fields) fields.innerHTML = briefingHtml(serviceId, { withWhats: false, withIntro: false });
+    const formView = $("#webBriefingFormView");
+    const successView = $("#webBriefingSuccess");
+    if (formView) formView.hidden = false;
+    if (successView) successView.hidden = true;
+    const statusEl = $("#webBriefingStatus");
+    if (statusEl) { statusEl.hidden = true; statusEl.textContent = ""; }
+    const waBtn = $("#webBriefingWa");
+    if (waBtn) waBtn.hidden = true;
+    const form = $("#webBriefingForm");
+    if (form) {
+      const nameEl = form.elements.namedItem("name");
+      const waEl = form.elements.namedItem("whatsapp");
+      let ident = {};
+      try { ident = JSON.parse(localStorage.getItem(CHECKOUT_ID_KEY) || "{}") || {}; } catch (e) { /* ignore */ }
+      if (nameEl && !nameEl.value && ident.name) nameEl.value = ident.name;
+      if (waEl && !waEl.value && ident.whatsapp) waEl.value = ident.whatsapp;
+      fetch("/api/customer-auth", { credentials: "same-origin" })
+        .then((r) => r.json())
+        .then((d) => {
+          if (d && d.authenticated && d.customer) {
+            if (nameEl && !nameEl.value) nameEl.value = d.customer.name || "";
+            if (waEl && !waEl.value) waEl.value = d.customer.whatsapp || "";
+          }
+        })
+        .catch(() => { /* sem sessão: segue manual */ });
+    }
+    if (!dlg.dataset.bound) {
+      dlg.dataset.bound = "1";
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) closeWebBriefing(); });
+    }
+    if (typeof dlg.showModal === "function") {
+      if (!dlg.open) dlg.showModal();
+    } else {
+      dlg.setAttribute("open", "");
+    }
+    const firstInput = dlg.querySelector("input[name='name']");
+    if (firstInput) firstInput.focus({ preventScroll: true });
+    void trigger;
+  }
+
+  function closeWebBriefing() {
+    const dlg = $("#webBriefingDialog");
+    if (!dlg) return;
+    if (typeof dlg.close === "function" && dlg.open) dlg.close();
+    else dlg.removeAttribute("open");
+  }
+
+  function bindWebBriefingForm() {
+    const form = $("#webBriefingForm");
+    if (!form || form.dataset.bound) return;
+    form.dataset.bound = "1";
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const dlg = $("#webBriefingDialog");
+      const serviceId = dlg && dlg.dataset.serviceId;
+      if (!serviceId) return;
+      const nameEl = form.elements.namedItem("name");
+      const waEl = form.elements.namedItem("whatsapp");
+      const name = nameEl ? nameEl.value.trim() : "";
+      const whatsapp = waEl ? waEl.value.trim() : "";
+      const statusEl = $("#webBriefingStatus");
+      const setStatus = (msg, type) => {
+        if (!statusEl) return;
+        statusEl.textContent = msg;
+        statusEl.className = "account-alert is-" + (type || "info");
+        statusEl.hidden = !msg;
+      };
+      if (name.length < 2) return setStatus("Informe seu nome completo para o orçamento.", "error");
+      if (whatsapp.replace(/\D/g, "").length < 10) return setStatus("Informe um WhatsApp válido com DDD.", "error");
+      const answers = collectBriefing(serviceId, dlg);
+      saveBriefing(serviceId, answers);
+      const summary = briefingSummary(serviceId, answers);
+      const svc = byId(serviceId);
+      const btn = form.querySelector('button[type="submit"]');
+      if (btn) btn.disabled = true;
+      setStatus("Enviando seu pedido de orçamento...", "info");
+      const requestId = (window.crypto && crypto.randomUUID)
+        ? crypto.randomUUID()
+        : "req-" + Date.now() + "-" + Math.random().toString(36).slice(2, 10);
+      try {
+        const data = await createOrder({
+          name: name,
+          whatsapp: whatsapp,
+          email: "",
+          items: [{ id: serviceId, qty: 1 }],
+          source: "site",
+          requestId: requestId,
+          paymentPreference: "a_combinar",
+          paymentMode: "store",
+          deliveryMethod: "whatsapp",
+          deliveryNotes: summary,
+        });
+        const protocol = (data.order && data.order.protocol) || "";
+        const protoEl = $("#webBriefingProtocol");
+        if (protoEl) protoEl.textContent = protocol || "—";
+        const waBtn = $("#webBriefingSuccessWa");
+        if (waBtn) waBtn.href = waLink("Olá! Enviei o pedido de orçamento " + protocol + " pelo site (" + (svc ? svc.name : serviceId) + "). Segue o briefing:\n\n" + summary);
+        const formView = $("#webBriefingFormView");
+        const successView = $("#webBriefingSuccess");
+        if (formView) formView.hidden = true;
+        if (successView) successView.hidden = false;
+      } catch (err) {
+        setStatus("Não consegui registrar agora (" + (err.message || "erro de conexão") + "). Envie as respostas pelo WhatsApp — elas já ficam salvas aqui.", "error");
+        const waBtn = $("#webBriefingWa");
+        if (waBtn) {
+          waBtn.hidden = false;
+          waBtn.href = waLink("Olá! Montei o briefing do serviço " + (svc ? svc.name : serviceId) + ":\n\n" + summary + "\n\nPodem me passar o orçamento?");
+        }
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    });
+  }
+
   function openWebDetails(key, trigger) {
     const dlg = $("#webDetailsDialog");
     const d = WEB_DETAILS[key];
@@ -1600,6 +1746,15 @@
   }
 
   document.addEventListener("click", (e) => {
+    const briefingOpener = e.target.closest ? e.target.closest("[data-web-briefing]") : null;
+    if (briefingOpener) {
+      openWebBriefing(briefingOpener.getAttribute("data-web-briefing"), briefingOpener);
+      return;
+    }
+    if (e.target.closest && e.target.closest("[data-close-web-briefing]")) {
+      closeWebBriefing();
+      return;
+    }
     const opener = e.target.closest ? e.target.closest("[data-web-details]") : null;
     if (opener) {
       openWebDetails(opener.getAttribute("data-web-details"), opener);
@@ -2391,6 +2546,7 @@
     renderCart();
     fillContactServices();
     bindEvents();
+    bindWebBriefingForm();
     setupMenu();
     setupReveal();
     setupParallax();
