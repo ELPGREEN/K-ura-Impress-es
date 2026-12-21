@@ -8150,3 +8150,40 @@ body { background: #fbfdfc; }
 @media (max-width: 760px) {
   .banner2--video > .banner-video, .banner3--video > .banner-video { opacity: .26; }
 }
+
+
+/* Catálogo progressivo: reduz a carga inicial e mantém a navegação na mesma página. */
+.load-more-products {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  margin: 34px auto 0;
+  text-align: center;
+}
+.load-more-products[hidden] { display: none; }
+.load-more-products__button {
+  min-width: 220px;
+  border-color: rgba(18, 74, 64, .22);
+  background: #fff;
+  color: var(--koura-ink);
+  box-shadow: 0 10px 24px rgba(18, 74, 64, .07);
+}
+.load-more-products__button:hover { transform: translateY(-2px); border-color: rgba(197, 138, 43, .58); }
+.load-more-products__count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  margin-left: 5px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--koura-mint);
+  color: var(--emerald-800);
+  font-size: .76rem;
+  font-weight: 800;
+}
+.load-more-products__hint { margin: 0; color: var(--koura-ink-soft); font-size: .82rem; }
+@media (max-width: 560px) {
+  .load-more-products { margin-top: 26px; }
+  .load-more-products__button { width: 100%; min-width: 0; }
+}

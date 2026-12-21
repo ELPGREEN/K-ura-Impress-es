@@ -294,6 +294,7 @@
     q: "",
     cat: PAGE_CATEGORY || "all",
     sort: "default",
+    visibleCount: 12,
     cart: loadCart()
   };
 
@@ -475,7 +476,18 @@
 
     if (empty) empty.hidden = list.length > 0;
 
-    grid.innerHTML = list.map(serviceCardHtml).join("");
+    const visible = list.slice(0, state.visibleCount);
+    grid.innerHTML = visible.map(serviceCardHtml).join("");
+
+    const more = $("#loadMoreProducts");
+    if (more) {
+      const remaining = Math.max(0, list.length - visible.length);
+      more.hidden = remaining === 0 || list.length === 0;
+      more.setAttribute("aria-expanded", String(remaining === 0));
+      more.innerHTML = remaining
+        ? 'Ver mais produtos <span class="load-more-products__count">+' + Math.min(12, remaining) + '</span>'
+        : "Todos os produtos estão visíveis";
+    }
   }
 
   /* ---------------- Serviços em destaque ---------------- */
@@ -1947,6 +1959,7 @@
 
   function setCategory(cat) {
     state.cat = cat || "all";
+    state.visibleCount = 12;
     renderPills();
     renderCatalog();
   }
@@ -1955,6 +1968,7 @@
     state.q = "";
     state.cat = PAGE_CATEGORY || "all";
     state.sort = "default";
+    state.visibleCount = 12;
     const search = $("#searchInput");
     if (search) search.value = "";
     const sort = $("#sortSelect");
@@ -2149,6 +2163,17 @@
         clearFilters();
         return;
       }
+
+      const loadMore = e.target.closest("#loadMoreProducts");
+      if (loadMore) {
+        const previous = state.visibleCount;
+        state.visibleCount += 12;
+        renderCatalog();
+        const cards = $$(".service-card", $("#serviceGrid"));
+        const firstNew = cards[previous];
+        if (firstNew) firstNew.setAttribute("tabindex", "-1"), firstNew.focus({ preventScroll: true });
+        return;
+      }
     });
 
     document.addEventListener("change", (e) => {
@@ -2166,6 +2191,7 @@
     if (search) {
       search.addEventListener("input", () => {
         state.q = search.value;
+        state.visibleCount = 12;
         renderCatalog();
       });
     }
@@ -2174,6 +2200,7 @@
     if (sort) {
       sort.addEventListener("change", () => {
         state.sort = sort.value;
+        state.visibleCount = 12;
         renderCatalog();
       });
     }
