@@ -20,7 +20,7 @@ O container refinado é de 1240px. O espaçamento segue uma lógica baseada em m
 
 **Cards e grades.** Cards de categoria, destaque e serviço usam mídia no topo, etiqueta contextual e corpo com título, descrição, preço e ações. A home exibe uma seleção curta; o catálogo completo usa filtros, ordenação e expansão progressiva por lotes de 12 itens para evitar uma parede de produtos.
 
-**Banners.** Banners de impressão e documentos podem usar vídeos de processo sem pessoas em destaque. O card de Criação Digital & Web usa imagem de interface/site real, não material impresso ou panfleto. O fallback estático permanece disponível para carregamento lento e `prefers-reduced-motion`.
+**Banners.** Banners de impressão e documentos usam imagens estáticas de processo e composição editorial sem pessoas em destaque. O card de Criação Digital & Web usa imagem de interface/site real, não material impresso ou panfleto. A interface não depende de vídeo, WebGL ou movimento contínuo; o fallback estático é o estado principal.
 
 **Filtros e estados.** Busca, categoria e ordenação devem manter o resultado no mesmo contexto. O contador é anunciado via `aria-live`; resultados vazios oferecem limpeza de filtros; o botão “Ver mais produtos” usa `aria-controls`, atualiza `aria-expanded` e desaparece quando não há itens restantes.
 
@@ -62,7 +62,7 @@ A revisão cobre home, catálogo, páginas de categoria, novidades, header, hero
 
 `styles.css` ainda é grande e contém camadas históricas, aliases legados e sobrescritas repetidas. A recomendação é consolidar gradualmente por componente, sem uma reescrita ampla que possa afetar as muitas páginas estáticas. Novas regras devem ser adicionadas em blocos nomeados e evitar seletores genéricos.
 
-Também é importante manter os vídeos internos sem áudio, com `muted`, `playsinline`, `preload="metadata"`, poster e fallback. O hero principal não deve receber vídeo. Imagens de interface digital devem continuar representando sites, telas, layouts responsivos ou produtos digitais.
+Os banners internos devem permanecer estáticos, leves e com imagens otimizadas, dimensões declaradas e `loading="lazy"`. O hero principal não recebe vídeo nem canvas. Imagens de interface digital devem continuar representando sites, telas, layouts responsivos ou produtos digitais.
 
 ## Checklist de QA visual
 

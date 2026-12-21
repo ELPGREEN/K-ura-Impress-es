@@ -1,3 +1,5 @@
+> Arquivo histórico: os vídeos abaixo foram removidos do produto e não são mais carregados pelo site.
+
 # Fontes dos vídeos usados nos banners
 
 Todos os vídeos abaixo foram encontrados no Pexels e são marcados como Free na página de origem. Consultados em 2026-12-21.

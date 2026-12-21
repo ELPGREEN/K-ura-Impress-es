@@ -6247,27 +6247,6 @@ svg { max-width: 100%; }
 .cats-page .cat-card { box-shadow: var(--shadow-sm); }
 .cats-page .cat-card:hover { box-shadow: var(--shadow); }
 
-/* =========================================================
-   WebGL global nos heros (Three.js) + faixa Carros-chefe
-========================================================= */
-.gl-fx {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  overflow: hidden;
-  pointer-events: none;
-  opacity: 0.55;
-}
-/* Véu sobre o canvas: reforça o contraste atrás do texto (lado esquerdo) */
-.gl-fx::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(90deg, rgba(5, 38, 33, 0.62) 0%, rgba(5, 38, 33, 0.28) 46%, transparent 72%),
-    linear-gradient(180deg, transparent 55%, rgba(5, 38, 33, 0.4) 100%);
-}
-.gl-fx canvas { display: block; width: 100%; height: 100%; }
 .hero--home > .container,
 .page-hero > .container,
 .cat-hero > .container { position: relative; z-index: 1; }
@@ -6355,13 +6334,7 @@ svg { max-width: 100%; }
   border: 1px solid rgba(229, 165, 66, 0.35);
   box-shadow: 0 30px 60px -32px rgba(10, 61, 53, 0.35);
 }
-/* Rede digital no hero claro: véu branco atrás do texto, sem brilho verde-escuro */
-.hero--home .gl-fx { opacity: 0.85; }
-.hero--home .gl-fx::after {
-  background:
-    linear-gradient(90deg, rgba(255, 255, 255, 0.8) 0%, rgba(255, 255, 255, 0.4) 45%, transparent 72%),
-    linear-gradient(180deg, transparent 55%, rgba(255, 255, 255, 0.55) 100%);
-}
+
 .home-page .section--soft {
   background-image:
     linear-gradient(rgba(20, 83, 66, 0.045) 1px, transparent 1px),
@@ -6457,13 +6430,7 @@ svg { max-width: 100%; }
    Contato, Novidades, Indicações, Conta, Privacidade e Termos
    Acabamento tecnológico sem alterar nenhuma imagem
 ========================================================= */
-/* Véu mais leve sobre os heros com foto (a rede aparece sobre a imagem) */
-.news-hero .gl-fx::after,
-.page-hero--contact .gl-fx::after {
-  background:
-    linear-gradient(90deg, rgba(8, 61, 54, 0.45) 0%, rgba(8, 61, 54, 0.16) 48%, transparent 72%),
-    linear-gradient(180deg, transparent 55%, rgba(8, 61, 54, 0.3) 100%);
-}
+
 /* Grade digital fina nas faixas claras destas páginas */
 .page-conta .section--soft,
 .page-contato .section--soft,
@@ -7018,12 +6985,7 @@ html { scroll-padding-bottom: 84px; }
   background: #fff;
 }
 .how-page .page-hero--how .btn--ghost-light:hover { border-color: var(--emerald-500); background: var(--soft); color: var(--emerald-900); }
-.page-hero--how .gl-fx { opacity: 0.85; }
-.page-hero--how .gl-fx::after {
-  background:
-    linear-gradient(90deg, rgba(255, 255, 255, 0.8) 0%, rgba(255, 255, 255, 0.4) 45%, transparent 72%),
-    linear-gradient(180deg, transparent 55%, rgba(255, 255, 255, 0.55) 100%);
-}
+
 .how-page .section--soft {
   background-image:
     linear-gradient(rgba(20, 83, 66, 0.045) 1px, transparent 1px),
@@ -8108,50 +8070,6 @@ body { background: #fbfdfc; }
   .hero--home .hero__stat span { font-size: .78rem; }
 }
 
-/* Vídeos editoriais nos banners internos: sem som, sem depender do hero da home. */
-.banner-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; z-index: 0; }
-.flag-card__media { position: relative; overflow: hidden; }
-.flag-card__media .banner-video { transition: transform .6s ease, filter .4s ease; filter: saturate(.86) contrast(.98); }
-.flag-card:hover .flag-card__media .banner-video { transform: scale(1.04); filter: saturate(1) contrast(1.02); }
-.flag-card__media > img { position: relative; z-index: 1; opacity: 0; pointer-events: none; }
-.flag-card__tag { position: absolute; z-index: 2; }
-.banner2--video, .banner3--video { position: relative; overflow: hidden; isolation: isolate; }
-.banner2--video > .banner-video, .banner3--video > .banner-video { opacity: .16; mix-blend-mode: multiply; }
-.banner2--video > :not(.banner-video), .banner3--video > :not(.banner-video) { position: relative; z-index: 1; }
-@media (prefers-reduced-motion: reduce) {
-  .banner-video { display: none; }
-  .flag-card__media > img { opacity: 1; }
-}
-@media (max-width: 760px) {
-  .banner2--video > .banner-video, .banner3--video > .banner-video { opacity: .1; }
-}
-
-/* Ajuste de visibilidade: o vídeo precisa ser protagonista, com poster/imagem como fallback. */
-.flag-card__media .banner-video {
-  z-index: 1;
-  opacity: 1;
-  filter: saturate(.92) contrast(1.02) brightness(.96);
-}
-.flag-card__media > img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  z-index: 0;
-  opacity: 1;
-}
-.flag-card__media .banner-video + img { opacity: 0; }
-.banner2--video > .banner-video, .banner3--video > .banner-video {
-  opacity: .34;
-  mix-blend-mode: normal;
-  filter: saturate(.88) contrast(1.03) brightness(.92);
-}
-@media (max-width: 760px) {
-  .banner2--video > .banner-video, .banner3--video > .banner-video { opacity: .26; }
-}
-
-
 /* Catálogo progressivo: reduz a carga inicial e mantém a navegação na mesma página. */
 .load-more-products {
   display: grid;
@@ -8399,4 +8317,50 @@ dialog.service-dialog {
   .store-category { min-height: 76px; }
   .store-benefits { display: grid; gap: 9px; padding-bottom: 4px; }
   .home-page #destaques .service-grid--featured { grid-template-columns: 1fr; }
+}
+
+
+/* =========================================================
+   Acabamento profissional estático — sem vídeo e sem WebGL
+   A imagem e o conteúdo são protagonistas; o movimento fica
+   restrito a estados de interação e feedback de produto.
+========================================================= */
+.banner2--static {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    radial-gradient(circle at 92% 16%, rgba(83, 192, 168, .13), transparent 34%),
+    linear-gradient(145deg, #ffffff 0%, #f5faf7 100%);
+}
+.banner2--static::before,
+.banner3--static::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: linear-gradient(rgba(20, 83, 66, .035) 1px, transparent 1px), linear-gradient(90deg, rgba(20, 83, 66, .035) 1px, transparent 1px);
+  background-size: 32px 32px;
+  mask-image: linear-gradient(135deg, rgba(0,0,0,.7), transparent 70%);
+}
+.banner2--static > *,
+.banner3--static > * { position: relative; z-index: 1; }
+.banner3--static {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  padding: 24px;
+  border: 1px solid rgba(18, 74, 64, .12);
+  border-radius: 24px;
+  background: linear-gradient(145deg, #f8fcfa 0%, #ffffff 76%);
+}
+.banner3--static .banner3__grid a {
+  background: rgba(255, 255, 255, .88);
+}
+@media (prefers-reduced-motion: reduce) {
+  .flag-card,
+  .news-card,
+  .service-card,
+  .store-category,
+  .banner3__grid a { transition: none !important; }
 }
