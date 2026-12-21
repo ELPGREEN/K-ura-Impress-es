@@ -1468,7 +1468,8 @@ dialog.service-dialog::backdrop {
     inset: -6px;
     border-radius: 50%;
     border: 2px solid rgba(57, 163, 135, 0.35);
-    animation: pulse 2.4s ease-out infinite;
+    /* Halo estático: mantém o CTA visível sem chamar atenção continuamente. */
+    animation: none;
 }
 @keyframes pulse {
 0% { transform: scale(0.9); opacity: 1; }
@@ -2825,8 +2826,8 @@ body.is-expanding { overflow: hidden; }
 .topbar__ticker-track {
   display: flex;
   width: max-content;
-  animation: topbar-ticker-scroll 36s linear infinite;
-  will-change: transform;
+  animation: none;
+  will-change: auto;
 }
 .topbar__ticker-group {
   display: flex;
@@ -6350,7 +6351,7 @@ svg { max-width: 100%; }
   flex: none;
   background: var(--emerald-500);
   box-shadow: 0 0 0 3px rgba(83, 192, 168, 0.18);
-  animation: homeLed 2.6s ease-in-out infinite;
+  animation: none;
 }
 @keyframes homeLed { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
 @media (prefers-reduced-motion: reduce) {
@@ -6402,7 +6403,7 @@ svg { max-width: 100%; }
   align-items: center;
   gap: 26px;
   width: max-content;
-  animation: techMarquee 32s linear infinite;
+  animation: none;
 }
 .tech-marquee:hover .tech-marquee__track { animation-play-state: paused; }
 .tech-marquee__track span {
