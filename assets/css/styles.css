@@ -8107,3 +8107,21 @@ body { background: #fbfdfc; }
   .hero--home .hero__stat strong { grid-row: span 2; }
   .hero--home .hero__stat span { font-size: .78rem; }
 }
+
+/* Vídeos editoriais nos banners internos: sem som, sem depender do hero da home. */
+.banner-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; z-index: 0; }
+.flag-card__media { position: relative; overflow: hidden; }
+.flag-card__media .banner-video { transition: transform .6s ease, filter .4s ease; filter: saturate(.86) contrast(.98); }
+.flag-card:hover .flag-card__media .banner-video { transform: scale(1.04); filter: saturate(1) contrast(1.02); }
+.flag-card__media > img { position: relative; z-index: 1; opacity: 0; pointer-events: none; }
+.flag-card__tag { position: absolute; z-index: 2; }
+.banner2--video, .banner3--video { position: relative; overflow: hidden; isolation: isolate; }
+.banner2--video > .banner-video, .banner3--video > .banner-video { opacity: .16; mix-blend-mode: multiply; }
+.banner2--video > :not(.banner-video), .banner3--video > :not(.banner-video) { position: relative; z-index: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .banner-video { display: none; }
+  .flag-card__media > img { opacity: 1; }
+}
+@media (max-width: 760px) {
+  .banner2--video > .banner-video, .banner3--video > .banner-video { opacity: .1; }
+}
