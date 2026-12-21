@@ -2645,11 +2645,14 @@
   }
 
   async function init() {
+    // Ícones e menu são estáticos: hidratam antes das chamadas de API para que
+    // hambúrguer, botão flutuante e gaveta funcionem mesmo em rede lenta.
+    hydrateIcons();
+    setupMenu();
     await loadStoreSettings();
     await loadCatalogOverrides();
     applyQueryState();
     applyConfig();
-    hydrateIcons();
     renderCategories();
     renderPills();
     renderCatalog();
@@ -2660,7 +2663,6 @@
     fillContactServices();
     bindEvents();
     bindWebBriefingForm();
-    setupMenu();
     setupReveal();
     setupParallax();
     setupCardExpand();

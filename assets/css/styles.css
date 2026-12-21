@@ -64,7 +64,7 @@ Paleta: verde-petróleo, turquesa, branco, cinza-claro, grafite
     --ink: #1a1f2e;
     --ink-2: #2d3444;
     --muted: #5b6b80;
-    --muted-2: #7d8da3;
+    --muted-2: #5f6e82;
     --line: #e8ebee;
     --line-strong: #d0d8e0;
     --bg: #ffffff;
@@ -2922,6 +2922,7 @@ body.is-expanding { overflow: hidden; }
   font-size: 0.85rem;
   font-weight: 700;
   padding: 8px;
+  min-height: 44px;
   cursor: pointer;
   border-radius: 8px;
 }
@@ -4160,6 +4161,12 @@ body.is-expanding { overflow: hidden; }
 }
 .footer__links--inline a { color: var(--ink-2); font-size: .86rem; }
 .footer__links--inline a:hover { color: var(--emerald-700); }
+/* Rodapé escuro (.footer): links compactos e legais precisam de contraste claro */
+.footer .footer__links--inline { border-bottom-color: rgba(255, 255, 255, 0.1); }
+.footer .footer__links--inline a { color: #b9d3ce; }
+.footer .footer__links--inline a:hover { color: var(--gold-soft); }
+.footer__bottom > span a { color: #d7e8e4; font-size: 0.78rem; font-weight: 600; }
+.footer__bottom > span a:hover { color: var(--gold-soft); }
 
 /* Header: marca esquerda / menu centro / ações direita. Mobile = menu gaveta. */
 @media (max-width: 620px) {
@@ -4185,7 +4192,7 @@ body.is-expanding { overflow: hidden; }
   }
   .nav.is-open { display: block; }
   .nav ul { flex-direction: column; align-items: stretch; gap: 2px; }
-  .nav a { padding: 13px 12px; font-size: 1rem; border-radius: 10px; white-space: normal; }
+  .nav a { display: flex; align-items: center; min-height: 44px; padding: 10px 12px; font-size: 1rem; border-radius: 10px; white-space: normal; }
   .menu-toggle { display: inline-flex; margin-left: 2px; }
   .header__actions { gap: 8px; margin-left: auto; }
 }
@@ -4585,8 +4592,8 @@ body.is-expanding { overflow: hidden; }
 /* =========================================================
    LOGIN / CADASTRO — cabeçalho minimalista, sem menu público
    ========================================================= */
-.portal-back { font-weight: 700; color: var(--emerald-700); }
-.portal-back:hover { color: var(--emerald-800); }
+.portal-back { font-weight: 700; color: var(--emerald-800); }
+.portal-back:hover { color: var(--emerald-950); }
 body.is-auth-screen .portal-action--catalog,
 body.is-auth-screen .portal-wa,
 body.is-auth-screen .portal-session { display: none !important; }
@@ -5433,8 +5440,8 @@ body.is-auth-screen .portal-actions { margin-left: auto; }
 .affiliate-card p { margin: 0; font-size: 0.84rem; color: #5e6e6a; line-height: 1.5; }
 .affiliate-card__price { font-weight: 800; color: #0e4b45; }
 .affiliate-card__actions { margin-top: auto; padding-top: 6px; }
-.affiliate-card__partner { font-size: 0.7rem; color: #8a9a95; }
-.affiliate-empty { padding: 30px; border: 1px dashed #cbdad5; border-radius: 14px; text-align: center; color: #6b7b76; }
+.affiliate-card__partner { font-size: 0.7rem; color: #56655f; }
+.affiliate-empty { padding: 30px; border: 1px dashed #cbdad5; border-radius: 14px; text-align: center; color: #56655f; }
 
 /* Ofertas Parceiras — galeria e cliques */
 .affiliate-card__media { position: relative; }
@@ -7622,8 +7629,8 @@ textarea { field-sizing: content; }
   top: 12px;
   right: 12px;
   z-index: 4;
-  min-width: 38px;
-  height: 38px;
+  min-width: 44px;
+  height: 44px;
   padding: 0 12px;
   border-radius: 999px;
   border: 1px solid rgba(255, 255, 255, 0.45);
@@ -7646,7 +7653,7 @@ textarea { field-sizing: content; }
 .page-news .flag-card__media { position: relative; }
 @media (max-width: 760px) {
   .page-news .flag-card__zoom span:last-child { display: none; }
-  .page-news .flag-card__zoom { width: 38px; padding: 0; justify-content: center; }
+  .page-news .flag-card__zoom { width: 44px; padding: 0; justify-content: center; }
 }
 .page-news .news-card__media { cursor: zoom-in; }
 .news-gallery {
