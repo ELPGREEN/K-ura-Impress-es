@@ -8277,3 +8277,125 @@ dialog.service-dialog {
     max-height: 54vh;
   }
 }
+
+/* =========================================================
+   Kōura storefront — direção de franquia autoral
+   Vitrine por intenção, sinais comerciais e confiança local.
+========================================================= */
+.store-categories {
+  padding: 30px 0 10px;
+  background: linear-gradient(180deg, #fff 0%, #f7fbf9 100%);
+  border-bottom: 1px solid rgba(18, 74, 64, .09);
+}
+.store-categories__head {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 18px;
+}
+.store-categories__head h2 {
+  margin: 8px 0 0;
+  color: var(--koura-ink, #122a29);
+  font-size: clamp(1.35rem, 2.5vw, 1.9rem);
+  letter-spacing: -.035em;
+}
+.store-categories__head .eyebrow { margin: 0; }
+.store-categories__all {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--emerald-800, #145342);
+  font-size: .86rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.store-categories__all .icon,
+.store-category__arrow { width: 16px; height: 16px; transition: transform .2s ease; }
+.store-categories__all:hover .icon,
+.store-category:hover .store-category__arrow { transform: translateX(4px); }
+.store-categories__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.store-category {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 86px;
+  padding: 14px 15px;
+  color: var(--koura-ink, #122a29);
+  background: #fff;
+  border: 1px solid rgba(18, 74, 64, .12);
+  border-radius: 16px;
+  box-shadow: 0 10px 26px rgba(18, 74, 64, .045);
+  transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease;
+}
+.store-category::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  border-radius: 16px 0 0 16px;
+  background: linear-gradient(180deg, var(--emerald-600, #39a387), var(--gold, #e5a542));
+  opacity: 0;
+  transition: opacity .22s ease;
+}
+.store-category:hover {
+  transform: translateY(-3px);
+  border-color: rgba(57, 163, 135, .42);
+  box-shadow: 0 18px 34px rgba(18, 74, 64, .12);
+}
+.store-category:hover::before { opacity: 1; }
+.store-category__icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  color: var(--emerald-800, #145342);
+  background: var(--koura-mint, #eaf7f2);
+  border: 1px solid rgba(18, 74, 64, .08);
+}
+.store-category__icon .icon { width: 21px; height: 21px; }
+.store-category strong,
+.store-category small { display: block; }
+.store-category strong { font-size: .88rem; line-height: 1.2; }
+.store-category small { margin-top: 5px; color: var(--koura-ink-soft, #486361); font-size: .73rem; line-height: 1.25; }
+.store-category__arrow { color: var(--gold-bronze, #a97e28); }
+.store-benefits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 22px;
+  padding: 18px 4px 2px;
+  color: var(--koura-ink-soft, #486361);
+  font-size: .78rem;
+  font-weight: 700;
+}
+.store-benefits span { display: inline-flex; align-items: center; gap: 7px; }
+.store-benefits .icon { width: 15px; height: 15px; color: var(--emerald-700, #298473); }
+.store-benefits span:nth-child(2) .icon { color: var(--gold-bronze, #a97e28); }
+.store-benefits span:nth-child(3) .icon { color: var(--whatsapp, #0d7a41); }
+.home-page .hero--home h1 { max-width: 12ch; }
+.home-page .hero--home .hero__lead { max-width: 58ch; }
+.home-page .hero--home .hero__features li { background: rgba(255,255,255,.78); border: 1px solid rgba(18,74,64,.08); border-radius: 14px; padding: 9px 11px; }
+.home-page .hero--home .hero__features li + li { margin-top: 8px; }
+.home-page .hero--home .hero__features .icon { color: var(--gold-bronze, #a97e28); }
+.home-page #destaques { background: #fff; }
+.home-page #destaques .service-grid--featured { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.home-page #destaques .service-card { border-radius: 20px; }
+@media (max-width: 980px) {
+  .store-categories__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .home-page #destaques .service-grid--featured { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 620px) {
+  .store-categories { padding-top: 22px; }
+  .store-categories__head { align-items: start; flex-direction: column; gap: 12px; }
+  .store-categories__grid { grid-template-columns: 1fr; }
+  .store-category { min-height: 76px; }
+  .store-benefits { display: grid; gap: 9px; padding-bottom: 4px; }
+  .home-page #destaques .service-grid--featured { grid-template-columns: 1fr; }
+}

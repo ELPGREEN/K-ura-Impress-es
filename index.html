@@ -120,11 +120,11 @@
       <nav class="nav" id="nav" aria-label="Navegação principal">
         <ul>
           <li><a href="/" aria-current="page">Início</a></li>
-          <li><a href="/sobre">Sobre</a></li>
-          <li><a href="/servicos">Serviços</a></li>
+          <li><a href="/categorias">Categorias</a></li>
+          <li><a href="/servicos">Mais pedidos</a></li>
           <li hidden data-livraria-link><a href="/livraria">Livraria</a></li>
+          <li><a href="/servicos-digitais">Criação digital</a></li>
           <li><a href="/novidades">Novidades</a></li>
-          <li><a href="/indicacoes">Indicações</a></li>
           <li><a href="/como-funciona">Como funciona</a></li>
           <li><a href="/contato">Contato</a></li>
           <li><a href="/conta" class="nav__account">Minha conta</a></li>
@@ -152,12 +152,12 @@
     <section class="hero hero--home" aria-labelledby="home-title">
       <div class="container hero__grid">
         <div class="hero__text" data-reveal>
-          <span class="eyebrow"><span data-icon="spark"></span> Kōura Impressões · documentos, impressão e serviços digitais</span>
-          <h1 id="home-title">Chega de ficar preso em filas, portais difíceis ou <em>dúvidas sozinho</em>.</h1>
+          <span class="eyebrow"><span data-icon="spark"></span> Sua loja de soluções · atendimento humano e perto de você</span>
+          <h1 id="home-title">Tudo para resolver, imprimir e <em>colocar sua ideia no mundo</em>.</h1>
           <p class="hero__lead">
-            Na Kōura Impressões, cuidamos do seu processo do início ao fim com atendimento humano,
-            claro e próximo. Seja para organizar documentos, emitir certidões, atualizar o currículo
-            ou imprimir o que precisa, nós ajudamos a resolver tudo com tranquilidade.
+            Uma loja de soluções para pessoas e negócios: escolha o serviço, envie seus arquivos
+            e conte com uma equipe humana para cuidar de cada detalhe. Do documento urgente ao
+            material da sua marca, tudo acontece com clareza e acompanhamento.
             Atendimento <strong>seg a sex, 8:30 às 18h · sáb, 9h às 13h</strong>.
           </p>
           <ul class="hero__features" aria-label="Destaques da proposta">
@@ -201,6 +201,30 @@
     <div class="tech-marquee" aria-hidden="true">
       <div class="tech-marquee__track"><span>Currículo Objetivo</span><i aria-hidden="true"></i><span>Gov.br</span><i aria-hidden="true"></i><span>Passaporte</span><i aria-hidden="true"></i><span>MEI</span><i aria-hidden="true"></i><span>Certidões</span><i aria-hidden="true"></i><span>Impressão A3</span><i aria-hidden="true"></i><span>Plastificação</span><i aria-hidden="true"></i><span>Encadernação</span><i aria-hidden="true"></i><span>Site institucional</span><i aria-hidden="true"></i><span>Loja virtual</span><i aria-hidden="true"></i><span>Landing page</span><i aria-hidden="true"></i><span>Cartão digital</span><i aria-hidden="true"></i><span>Currículo Objetivo</span><i aria-hidden="true"></i><span>Gov.br</span><i aria-hidden="true"></i><span>Passaporte</span><i aria-hidden="true"></i><span>MEI</span><i aria-hidden="true"></i><span>Certidões</span><i aria-hidden="true"></i><span>Impressão A3</span><i aria-hidden="true"></i><span>Plastificação</span><i aria-hidden="true"></i><span>Encadernação</span><i aria-hidden="true"></i><span>Site institucional</span><i aria-hidden="true"></i><span>Loja virtual</span><i aria-hidden="true"></i><span>Landing page</span><i aria-hidden="true"></i><span>Cartão digital</span><i aria-hidden="true"></i></div>
     </div>
+
+    <!-- ================= VITRINE POR CATEGORIA ================= -->
+    <section class="store-categories" aria-labelledby="store-categories-title">
+      <div class="container">
+        <div class="store-categories__head">
+          <div>
+            <span class="eyebrow"><span data-icon="spark"></span> Encontre mais rápido</span>
+            <h2 id="store-categories-title">Compre por categoria</h2>
+          </div>
+          <a class="store-categories__all" href="/categorias">Ver todas as categorias <span data-icon="arrow"></span></a>
+        </div>
+        <div class="store-categories__grid">
+          <a class="store-category" href="/impressao-e-papelaria"><span class="store-category__icon"><span data-icon="printer"></span></span><span><strong>Impressão &amp; papelaria</strong><small>Cartões, convites e acabamentos</small></span><span class="store-category__arrow" data-icon="arrow"></span></a>
+          <a class="store-category" href="/servicos-digitais"><span class="store-category__icon"><span data-icon="monitor"></span></span><span><strong>Criação digital</strong><small>Sites, catálogos e presença online</small></span><span class="store-category__arrow" data-icon="arrow"></span></a>
+          <a class="store-category" href="/servicos-governamentais"><span class="store-category__icon"><span data-icon="shieldcheck"></span></span><span><strong>Documentos &amp; Gov.br</strong><small>Certidões, passaporte e 2ª via</small></span><span class="store-category__arrow" data-icon="arrow"></span></a>
+          <a class="store-category" href="/servicos"><span class="store-category__icon"><span data-icon="resume"></span></span><span><strong>Carreira</strong><small>Currículo profissional e objetivo</small></span><span class="store-category__arrow" data-icon="arrow"></span></a>
+        </div>
+        <div class="store-benefits" aria-label="Benefícios da Kōura">
+          <span><span data-icon="check"></span> Preço combinado antes</span>
+          <span><span data-icon="clock"></span> Prazo explicado com clareza</span>
+          <span><span data-icon="whatsapp"></span> Suporte pelo WhatsApp</span>
+        </div>
+      </div>
+    </section>
 
     <!-- ================= COMECE PELO SEU PROBLEMA ================= -->
     <section class="section section--tight" aria-labelledby="problem-title">
@@ -252,7 +276,7 @@
           <div class="section-head__text">
             <span class="eyebrow"><span data-icon="spark"></span> Serviços em destaque</span>
             <h2>Destaques da Kōura</h2>
-            <p>Currículo Objetivo, documentos e impressão com preço fechado e envio pelo WhatsApp.</p>
+            <p>Os serviços mais pedidos da nossa loja, com preço claro, opções de personalização e suporte pelo WhatsApp.</p>
           </div>
           <a class="btn btn--primary" href="/servicos">Ver todos os serviços <span data-icon="arrow"></span></a>
         </div>
