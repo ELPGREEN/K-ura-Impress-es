@@ -373,11 +373,14 @@
 
   function serviceCardHtml(s) {
     const cat = catById(s.category);
+    const productLike = ["impressao", "digital", "produtos"].includes(s.category);
     const customBadge = String(s.badge || "").trim();
     const badgeLabel = customBadge === "Carro-Chefe" ? "Mais vendido" : customBadge;
     const popular = badgeLabel
       ? '<span class="service-card__tag">' + esc(badgeLabel) + "</span>"
       : (s.popular ? '<span class="service-card__tag">Popular</span>' : "");
+    const productTag = productLike ? '<span class="service-card__tag service-card__tag--product">Personalizável</span>' : "";
+    const detailsLabel = productLike ? "Personalizar" : "Detalhes";
     const priced = s.price != null;
     const imgs = serviceImages(s);
     const mainImage = imgs[0] || "";
@@ -429,6 +432,7 @@
       esc(CAT_LABEL[s.category] || (cat ? cat.name : "")) +
       "</span>" +
       popular +
+      productTag +
       (imgs.length > 1
         ? '<span class="service-card__photos" aria-label="' + imgs.length + ' fotos">' + imgs.length + " fotos</span>"
         : "") +
@@ -451,7 +455,7 @@
       esc(s.id) +
       '" aria-label="Ver detalhes de ' +
       esc(s.name) +
-      '" aria-haspopup="dialog">Detalhes</button>' +
+      '" aria-haspopup="dialog">' + detailsLabel + '</button>' +
       "</div></div></div></article>"
     );
   }
@@ -1200,6 +1204,7 @@
     lastDialogTrigger = trigger || document.activeElement;
     const cat = catById(service.category);
     const priced = service.price != null;
+    const productLike = ["impressao", "digital", "produtos"].includes(service.category);
     const imgs = serviceImages(service);
     const mainImage = imgs[0] || "";
     const max = maxQtyFor(service);
@@ -1257,6 +1262,7 @@
         .map((d) => "<li>" + window.icon("check") + "<span>" + esc(d) + "</span></li>")
         .join("") +
       "</ul>" +
+      (productLike ? '<section class="dialog__product-journey" aria-labelledby="dialogJourneyTitle"><h3 id="dialogJourneyTitle">Como você quer começar?</h3><div class="dialog__choice-list"><button type="button" class="dialog__choice" data-start-choice="arquivo">Já tenho a arte</button><button type="button" class="dialog__choice" data-start-choice="ajuda">Preciso de ajuda com a arte</button></div><p id="dialogChoiceNote">Escolha uma opção para orientar o atendimento.</p></section>' : "") +
       briefingHtml(service.id) +
       '<div class="dialog__foot">' +
       '<div class="dialog__price"><strong>' +
@@ -1323,6 +1329,16 @@
       if (!totalEl || !qty) return;
       totalEl.textContent = money(unitPrice * Math.max(1, Number(qty.value) || 1));
     };
+    $$('[data-start-choice]').forEach((btn) => btn.addEventListener("click", () => {
+      $$('[data-start-choice]').forEach((other) => {
+        other.classList.toggle("is-selected", other === btn);
+        other.setAttribute("aria-pressed", String(other === btn));
+      });
+      const note = $("#dialogChoiceNote");
+      if (note) note.textContent = btn.getAttribute("data-start-choice") === "arquivo"
+        ? "Perfeito. Envie seu arquivo no atendimento para conferirmos formato, sangria e acabamento."
+        : "Sem problema. A equipe ajuda a organizar texto, imagens e formato antes de confirmar o orçamento.";
+    }));
     const clamp = () => {
       if (!qty) return;
       const min = 1;
