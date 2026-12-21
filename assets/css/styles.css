@@ -8125,3 +8125,28 @@ body { background: #fbfdfc; }
 @media (max-width: 760px) {
   .banner2--video > .banner-video, .banner3--video > .banner-video { opacity: .1; }
 }
+
+/* Ajuste de visibilidade: o vídeo precisa ser protagonista, com poster/imagem como fallback. */
+.flag-card__media .banner-video {
+  z-index: 1;
+  opacity: 1;
+  filter: saturate(.92) contrast(1.02) brightness(.96);
+}
+.flag-card__media > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+  opacity: 1;
+}
+.flag-card__media .banner-video + img { opacity: 0; }
+.banner2--video > .banner-video, .banner3--video > .banner-video {
+  opacity: .34;
+  mix-blend-mode: normal;
+  filter: saturate(.88) contrast(1.03) brightness(.92);
+}
+@media (max-width: 760px) {
+  .banner2--video > .banner-video, .banner3--video > .banner-video { opacity: .26; }
+}
