@@ -26,6 +26,34 @@ O container refinado é de 1240px. O espaçamento segue uma lógica baseada em m
 
 **Rodapé.** O rodapé agrupa marca, navegação, categorias e atendimento. Informações de contato devem ter leitura linear no mobile, links com área de toque confortável e contraste equivalente ao restante do site.
 
+## Referência de arquitetura: Bizay
+
+A página de convites enviada como referência foi analisada como modelo de **apresentação de catálogo e fluxo comercial**, não como modelo para copiar identidade visual ou os produtos da empresa. A página específica apresentou uma proteção por CAPTCHA no carregamento visual; por isso, as conclusões abaixo vêm do conteúdo público extraído da própria página, das páginas públicas de produto/grupo e dos elementos textuais indexados. Dimensões exatas, cores e estados de hover da referência ficaram marcados como não observáveis e não foram inventados.
+
+O padrão mais importante da Bizay é tratar cada item como um produto configurável, e não apenas como um card de serviço. A navegação organiza primeiro grandes famílias — por exemplo materiais de marketing, flyers, cartões, adesivos, embalagens, roupas, escritório e sinalização — e depois leva a grupos de produtos. Isso reduz a sensação de lista infinita e ajuda a pessoa a começar pela intenção de compra.
+
+Na página de produto, a oferta é organizada em uma sequência comercial clara: título e promessa curta; benefício de preço; selo de promoção ou premium; escolha de personalização; opções de template ou envio do próprio design; quantidade; preço-base e preço promocional; prazo/entrega; e uma chamada de compra. Também aparece um bloco de recomendações relacionadas e um caminho para “ver mais produtos”. O valor percebido vem da combinação entre imagem, configuração e preço, não só do texto do produto.
+
+### O que adaptar para a Kōura
+
+1. **Categorias por intenção.** Manter as categorias atuais, mas apresentar subgrupos mais comerciais em impressão e papelaria: cartões e convites, panfletos e folders, etiquetas e adesivos, encadernação, documentos e acabamentos. Em digital: site institucional, landing page, catálogo online e loja virtual.
+2. **Cards mais orientados à decisão.** Cada card deve mostrar uma imagem real do resultado, nome simples, benefício principal, indicação de “a partir de” ou “sob consulta”, prazo estimado quando conhecido e uma ação primária. O selo deve comunicar algo útil, como “Mais pedido”, “Entrega rápida” ou “Personalizável”.
+3. **Página de produto configurável.** Ao abrir um item, separar claramente: o que é, para quem serve, opções disponíveis, arquivos necessários, prazo, preço ou orçamento e próximo passo. Para impressão, as opções podem ser tamanho, papel, acabamento, quantidade e envio do arquivo. Para digital, podem ser tipo de site, número de páginas, conteúdo, domínio/publicação e manutenção.
+4. **Preço por quantidade.** Em vez de mostrar somente um preço solto, usar faixas simples — 10, 25, 50, 100 unidades — quando houver dados confiáveis. Destacar o preço unitário e o total, informando sempre quando o valor depende de orçamento.
+5. **Dois caminhos de criação.** Repetir a ideia comercial de “enviar seu arquivo” ou “pedir ajuda para criar”, mas com linguagem Kōura: “Já tenho a arte” e “Preciso montar a arte”. Isso é especialmente útil para convites, cartões, etiquetas e materiais de divulgação.
+6. **Recomendações relacionadas.** Ao final de um produto, sugerir complementos coerentes: convite com envelope e impressão; cartão com acabamento; panfleto com arte digital; site com catálogo ou manutenção. A recomendação deve ser contextual, não uma grade aleatória.
+7. **Confiança e logística.** Exibir antes da conversão o que a Kōura confirma no atendimento: prazo de produção, retirada/envio, revisão do arquivo, forma de aprovação e canal de suporte. Isso traduz para o contexto local a clareza de entrega observada no modelo de referência.
+
+### Arquitetura recomendada para a futura loja
+
+A home deve funcionar como vitrine: busca ou entrada por categoria, produtos em destaque, benefícios, prova de processo e atendimento. A página de categoria deve oferecer filtros, ordenação, cards de produto e expansão progressiva. A página de produto deve ter galeria, resumo de compra, configurador em etapas, preço/estimativa, arquivo ou briefing, prazo e CTA. O carrinho deve preservar as escolhas e transformar itens “sob consulta” em pedidos de orçamento organizados para o WhatsApp.
+
+O configurador não deve ser criado de uma vez para todos os 947 serviços. A primeira fase ideal é aplicar o padrão a um conjunto curto de produtos físicos com decisão repetível — cartões, convites, panfletos, etiquetas e encadernação — e a dois produtos digitais — site institucional e landing page. Depois de validar conversão, atendimento e manutenção do catálogo, o mesmo componente pode ser expandido.
+
+### Decisões de identidade da Kōura
+
+A Kōura deve aproveitar a lógica de produto configurável da referência, mas manter diferenciais próprios: atendimento humano local, confirmação pelo WhatsApp, linguagem em português brasileiro, transparência quando o preço depende de análise e uma estética verde-petróleo mais calma. Não usar a paleta, logo, textos, fotos, templates ou componentes proprietários da Bizay. O objetivo é aprender a estrutura de oferta, não reproduzir a marca.
+
 ## Auditoria visual executada
 
 A revisão cobre home, catálogo, páginas de categoria, novidades, header, hero, cards, banners, filtros, footer e responsividade. Foram priorizados os problemas de maior impacto: excesso de densidade no catálogo, hierarquia pouco clara em ações, mídia digital incoerente com o serviço e necessidade de estados de foco/expansão mais explícitos. O refinamento final concentra tokens e componentes no fim de `styles.css` para reduzir risco sobre o CSS legado.
@@ -43,3 +71,12 @@ Também é importante manter os vídeos internos sem áudio, com `muted`, `plays
 - Interação: hover, focus visível, teclado, Escape, filtros, busca, ordenação e expansão progressiva.
 - Estados: carregamento, resultado vazio, erro de imagem, `prefers-reduced-motion` e botão oculto ao final.
 - Performance: imagens com `loading="lazy"`, dimensões declaradas, vídeos locais e poster/fallback.
+
+## Fontes consultadas
+
+- Página de referência enviada: https://www.bizay.it/en/invitations?id=685692064
+- Página pública de produto: https://www.bizay.it/en/promotional-flyers
+- Página pública de grupo: https://www.bizay.it/en/group/custom-calendars
+- Fluxo “How it works”: https://www.bizay.com/Home/HowItWorks
+
+Consulta realizada em 21 de dezembro de 2026. A página de referência específica retornou proteção por CAPTCHA no navegador automatizado; as limitações foram consideradas nas conclusões.
