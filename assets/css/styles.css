@@ -8246,3 +8246,34 @@ dialog.service-dialog {
   .dialog__buy { align-items: stretch; }
   .dialog__buy .btn { flex: 1 1 100%; }
 }
+
+
+/* Imagem do produto sem caixa quadrada: a mídia respeita sua proporção original. */
+#dialogContent > .dialog__art:has(.dialog__photo) {
+  min-height: 0;
+  height: auto;
+  align-self: start;
+  background: #f2f6f4;
+}
+#dialogContent > .dialog__art:has(.dialog__photo) .dialog__photo {
+  position: static;
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: min(72vh, 620px);
+  object-fit: contain;
+  object-position: center;
+  border-radius: 0;
+}
+#dialogContent > .dialog__art:has(.dialog__photo) .dialog__shade {
+  position: absolute;
+}
+@media (max-width: 760px) {
+  #dialogContent > .dialog__art:has(.dialog__photo) {
+    min-height: 0;
+    height: auto;
+  }
+  #dialogContent > .dialog__art:has(.dialog__photo) .dialog__photo {
+    max-height: 54vh;
+  }
+}
