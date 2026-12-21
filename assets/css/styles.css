@@ -4166,8 +4166,8 @@ body.is-expanding { overflow: hidden; }
   .header__actions .btn--whatsapp { display: none; }
 }
 /* O menu completo só permanece enquanto há espaço real para todos os itens.
-   Evita que uma lista nowrap escape da coluna e cubra a marca. */
-@media (max-width: 1600px) {
+   Em 1200px ou menos a lista não cabe sem sobrepor a marca: vira gaveta. */
+@media (max-width: 1200px) {
   .header__inner { gap: 10px; }
   .nav {
     position: absolute;
@@ -4565,7 +4565,7 @@ body.is-expanding { overflow: hidden; }
 .nav a.nav__account { color: var(--emerald-700); font-weight: 700; }
 .nav a.nav__account:hover { color: var(--emerald-800); }
 
-@media (max-width: 1120px) {
+@media (max-width: 1200px) {
   .nav a.nav__account {
     margin-top: 6px;
     padding-top: 14px;
@@ -7771,7 +7771,7 @@ textarea { field-sizing: content; }
 }
 
 /* Menu mobile em Popover (top layer; desktop intacto) */
-@media (max-width: 1600px) {
+@media (max-width: 1200px) {
   .nav:popover-open { display: block; }
   .nav { transition: opacity 0.22s ease, transform 0.22s ease; }
 }
@@ -7929,17 +7929,23 @@ body { background: #fbfdfc; }
 }
 .header__inner { min-height: 78px; }
 .logo__official { width: 124px; height: auto; }
-.nav ul { gap: 4px; }
-.nav a {
-  border-radius: 999px;
-  padding: 10px 12px;
-  font-size: .86rem;
-  font-weight: 600;
-  color: var(--koura-ink-soft);
-}
-.nav a[aria-current="page"] {
-  color: var(--emerald-800);
-  background: var(--koura-mint);
+/* Estilo do menu completo (desktop): só vale acima do breakpoint da gaveta,
+   para não sobrescrever o visual da gaveta em ≤1200px.
+   O espaçamento compacto é proposital: com 8 itens visíveis o menu precisa
+   caber na coluna do grid (~770px no pior caso, em 1440px+) sem invadir a marca. */
+@media (min-width: 1201px) {
+  .nav ul { gap: 2px; }
+  .nav a {
+    border-radius: 999px;
+    padding: 10px 9px;
+    font-size: .84rem;
+    font-weight: 600;
+    color: var(--koura-ink-soft);
+  }
+  .nav a[aria-current="page"] {
+    color: var(--emerald-800);
+    background: var(--koura-mint);
+  }
 }
 .cart-button {
   min-height: 42px;

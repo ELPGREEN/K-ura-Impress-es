@@ -2012,7 +2012,7 @@
     const nav = $("#nav");
     if (!toggle || !nav) return;
 
-    const mobileMQ = window.matchMedia("(max-width: 1120px)");
+    const mobileMQ = window.matchMedia("(max-width: 1200px)");
     const setLock = (open) => {
       const shouldLock = open && mobileMQ.matches;
       document.body.classList.toggle("no-scroll", shouldLock);
