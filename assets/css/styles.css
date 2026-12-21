@@ -4164,7 +4164,7 @@ body.is-expanding { overflow: hidden; }
 @media (max-width: 620px) {
   .header__actions .btn--whatsapp { display: none; }
 }
-@media (max-width: 1120px) {
+@media (max-width: 1200px) {
   .header__inner { gap: 10px; }
   .nav {
     position: absolute;
@@ -7768,7 +7768,7 @@ textarea { field-sizing: content; }
 }
 
 /* Menu mobile em Popover (top layer; desktop intacto) */
-@media (max-width: 1120px) {
+@media (max-width: 1200px) {
   .nav:popover-open { display: block; }
   .nav { transition: opacity 0.22s ease, transform 0.22s ease; }
 }
