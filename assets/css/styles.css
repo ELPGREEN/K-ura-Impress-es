@@ -8189,22 +8189,6 @@ body { background: #fbfdfc; }
 }
 
 
-/* Vitrine comercial: transforma o catálogo em uma jornada clara de escolha e personalização. */
-.catalog-journey {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
-  margin: 0 0 28px;
-  padding: 16px;
-  border: 1px solid var(--koura-border);
-  border-radius: 20px;
-  background: linear-gradient(135deg, #fff, var(--koura-mint));
-}
-.catalog-journey__item { display: flex; align-items: center; gap: 12px; min-width: 0; }
-.catalog-journey__item > span { display: grid; place-items: center; flex: 0 0 34px; height: 34px; border-radius: 50%; background: var(--emerald-800); color: #fff; font-size: .72rem; font-weight: 800; }
-.catalog-journey__item strong, .catalog-journey__item small { display: block; }
-.catalog-journey__item strong { color: var(--koura-ink); font-size: .88rem; }
-.catalog-journey__item small { margin-top: 3px; color: var(--koura-ink-soft); font-size: .76rem; line-height: 1.35; }
 .service-card__tag--product { background: rgba(197, 138, 43, .15); color: #7a5718; }
 .dialog__product-journey { margin: 18px 0 4px; padding: 16px; border: 1px solid rgba(18, 74, 64, .12); border-radius: 16px; background: #f7fbf9; }
 .dialog__product-journey h3 { margin: 0 0 10px; color: var(--koura-ink); font-size: .96rem; }
@@ -8212,9 +8196,6 @@ body { background: #fbfdfc; }
 .dialog__choice { min-height: 42px; padding: 9px 10px; border: 1px solid rgba(18, 74, 64, .18); border-radius: 10px; background: #fff; color: var(--koura-ink); font: inherit; font-size: .8rem; font-weight: 700; cursor: pointer; }
 .dialog__choice:hover, .dialog__choice.is-selected { border-color: var(--emerald-700); background: var(--koura-mint); }
 .dialog__product-journey p { margin: 10px 0 0; color: var(--koura-ink-soft); font-size: .78rem; line-height: 1.45; }
-@media (max-width: 760px) {
-  .catalog-journey { grid-template-columns: 1fr; gap: 14px; }
-}
 @media (max-width: 480px) {
   .dialog__choice-list { grid-template-columns: 1fr; }
 }
