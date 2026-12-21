@@ -8361,8 +8361,9 @@ dialog.service-dialog {
   border: 1px solid rgba(18, 74, 64, .08);
 }
 .store-category__icon .icon { width: 21px; height: 21px; }
-.store-category strong,
-.store-category small { display: block; }
+.store-category__copy { display: block; min-width: 0; }
+.store-category__copy strong,
+.store-category__copy small { display: block; }
 .store-category strong { font-size: .88rem; line-height: 1.2; }
 .store-category small { margin-top: 5px; color: var(--koura-ink-soft, #486361); font-size: .73rem; line-height: 1.25; }
 .store-category__arrow { color: var(--gold-bronze, #a97e28); }
