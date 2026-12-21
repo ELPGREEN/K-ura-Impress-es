@@ -20,7 +20,7 @@ O container refinado é de 1240px. O espaçamento segue uma lógica baseada em m
 
 **Cards e grades.** Cards de categoria, destaque e serviço usam mídia no topo, etiqueta contextual e corpo com título, descrição, preço e ações. A home exibe uma seleção curta; o catálogo completo usa filtros, ordenação e expansão progressiva por lotes de 12 itens para evitar uma parede de produtos.
 
-**Banners.** Banners de impressão e documentos usam imagens estáticas de processo e composição editorial sem pessoas em destaque. O card de Criação Digital & Web usa imagem de interface/site real, não material impresso ou panfleto. A interface não depende de vídeo, WebGL ou movimento contínuo; o fallback estático é o estado principal.
+**Banners.** Banners de impressão e documentos usam imagens estáticas de processo e composição editorial sem pessoas em destaque. O card de Criação Digital & Web usa imagem de interface/site real, não material impresso ou panfleto. A interface não depende de vídeo, WebGL ou movimento contínuo; o fallback estático é o estado principal. Faixas, halos e indicadores permanecem estáticos na área pública, enquanto o shimmer pode existir somente no painel administrativo interno.
 
 **Filtros e estados.** Busca, categoria e ordenação devem manter o resultado no mesmo contexto. O contador é anunciado via `aria-live`; resultados vazios oferecem limpeza de filtros; o botão “Ver mais produtos” usa `aria-controls`, atualiza `aria-expanded` e desaparece quando não há itens restantes.
 
@@ -69,7 +69,7 @@ Os banners internos devem permanecer estáticos, leves e com imagens otimizadas,
 - Desktop: header, hero, grade, banners, footer e alinhamento do container.
 - Mobile: menu, colunas, botões em largura adequada, textos sem overflow e banners legíveis.
 - Interação: hover, focus visível, teclado, Escape, filtros, busca, ordenação e expansão progressiva.
-- Estados: carregamento, resultado vazio, erro de imagem, `prefers-reduced-motion` e botão oculto ao final.
+- Estados: carregamento, resultado vazio, erro de imagem, `prefers-reduced-motion`, ausência de movimento contínuo na área pública e botão oculto ao final.
 - Performance: imagens com `loading="lazy"`, dimensões declaradas, vídeos locais e poster/fallback.
 
 ## Fontes consultadas

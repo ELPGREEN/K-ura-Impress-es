@@ -40,7 +40,7 @@ Foram removidos:
 - O script `gl-fx.js`, que criava uma rede WebGL com `requestAnimationFrame`, listeners de ponteiro, `ResizeObserver` e `IntersectionObserver`.
 - Regras CSS específicas para vídeo e canvas.
 
-Foram preservados apenas efeitos funcionais: hover discreto, foco visível, feedback de botão, abertura de modal, carrinho e transições curtas. Os banners agora usam composição estática, imagem e textura CSS leve.
+Foram preservados apenas efeitos funcionais: hover discreto, foco visível, feedback de botão, abertura de modal, carrinho e transições curtas. Os banners agora usam composição estática, imagem e textura CSS leve. A faixa superior, o letreiro de serviços, o halo do WhatsApp e os indicadores da home também foram estabilizados, sem movimento contínuo na experiência pública. O shimmer do painel administrativo permanece restrito ao ambiente interno.
 
 ## Cores e tokens
 
@@ -61,6 +61,7 @@ O CSS ainda possui legado e aliases históricos. A consolidação deve ocorrer p
 - [x] Fallback estático aplicado aos banners.
 - [x] Cache-busting do CSS atualizado.
 - [x] `prefers-reduced-motion` preservado para microinterações.
+- [x] Movimento contínuo removido da experiência pública; exceção documentada para o painel administrativo.
 - [x] Imagens continuam com `alt`, dimensões e carregamento lazy quando aplicável.
 - [x] QA HTML, links, arquivos críticos, SEO e catálogo executado.
 
