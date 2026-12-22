@@ -8806,3 +8806,34 @@ body.page-sobre .page-hero {
     background-position: 64% center;
   }
 }
+
+
+/* ---------- Banners das páginas do menu principal ---------- */
+body.page-category[data-category="digital"] .cat-hero {
+  background-image:
+    linear-gradient(90deg, rgba(5, 37, 32, .84) 0%, rgba(5, 37, 32, .56) 44%, rgba(5, 37, 32, .22) 100%),
+    url("../img/banners/koura-page-digital.jpg");
+  background-position: center;
+  background-size: cover;
+}
+body.page-news .news-hero {
+  background-image:
+    linear-gradient(90deg, rgba(5, 37, 32, .82) 0%, rgba(5, 37, 32, .54) 44%, rgba(5, 37, 32, .2) 100%),
+    url("../img/banners/koura-page-news.jpg");
+  background-position: center;
+  background-size: cover;
+}
+body.page-contato .page-hero--contact {
+  background-image:
+    linear-gradient(90deg, rgba(5, 37, 32, .8) 0%, rgba(5, 37, 32, .5) 44%, rgba(5, 37, 32, .18) 100%),
+    url("../img/banners/koura-page-contact.jpg");
+  background-position: center;
+  background-size: cover;
+}
+@media (max-width: 760px) {
+  body.page-category[data-category="digital"] .cat-hero,
+  body.page-news .news-hero,
+  body.page-contato .page-hero--contact {
+    background-position: 64% center;
+  }
+}
