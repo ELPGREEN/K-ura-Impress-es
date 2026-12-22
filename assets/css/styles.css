@@ -6081,7 +6081,7 @@ svg { max-width: 100%; }
 
 .hero--home .hero__media { min-width: 0; width: 100%; }
 .hero--home .hero__panel {
-  aspect-ratio: 5 / 6;
+  aspect-ratio: 4 / 3;
   width: 100%;
   max-width: 500px;
   min-height: 0;
@@ -6665,7 +6665,7 @@ svg { max-width: 100%; }
   border-top: 1px solid var(--line);
 }
 .hero__grid:has(> .hero__band) { row-gap: clamp(24px, 3vw, 36px); }
-/* Coluna única: texto → foto → faixa de números (a foto tem order:2 no mobile) */
+/* Em uma coluna, cada hero controla a ordem da foto; a faixa de números fica após o conteúdo. */
 @media (max-width: 1040px) {
   .hero__band { order: 3; }
 }
@@ -8014,7 +8014,7 @@ body { background: #fbfdfc; }
 .hero--home .hero__text { max-width: 680px; }
 .hero--home .eyebrow { margin-bottom: 22px; }
 .hero--home h1 {
-  max-width: 12ch;
+  max-width: 15ch;
   font-size: clamp(2.65rem, 5vw, 5.1rem);
   line-height: .98;
   letter-spacing: -.055em;
@@ -8101,9 +8101,10 @@ body { background: #fbfdfc; }
   .logo__official { width: 108px; }
   .hero--home { padding-top: 48px; }
   .hero--home .hero__grid { grid-template-columns: 1fr; }
-  .hero--home h1 { max-width: 13ch; font-size: clamp(2.55rem, 12vw, 4rem); }
-  .hero--home .hero__media { grid-row: 2; }
-  .hero--home .hero__panel { max-width: none; aspect-ratio: 16 / 11; border-radius: 26px; }
+  .hero--home h1 { max-width: 15ch; font-size: clamp(2.55rem, 12vw, 4rem); }
+  .hero--home .hero__media { grid-row: 1; }
+  .hero--home .hero__text { grid-row: 2; }
+  .hero--home .hero__panel { max-width: none; aspect-ratio: 4 / 3; border-radius: 26px; }
   .hero--home .hero__band { grid-row: 3; }
   .hero--home .hero__trust { grid-row: 4; }
   .hero--home .hero__stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
@@ -8351,7 +8352,7 @@ dialog.service-dialog {
 .store-benefits .icon { width: 15px; height: 15px; color: var(--emerald-700, #298473); }
 .store-benefits span:nth-child(2) .icon { color: var(--gold-bronze, #a97e28); }
 .store-benefits span:nth-child(3) .icon { color: var(--whatsapp, #0d7a41); }
-.home-page .hero--home h1 { max-width: 12ch; }
+.home-page .hero--home h1 { max-width: 15ch; }
 .home-page .hero--home .hero__lead { max-width: 58ch; }
 .home-page .hero--home .hero__features li { background: rgba(255,255,255,.78); border: 1px solid rgba(18,74,64,.08); border-radius: 14px; padding: 9px 11px; }
 .home-page .hero--home .hero__features li + li { margin-top: 8px; }
