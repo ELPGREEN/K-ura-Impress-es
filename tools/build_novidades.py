@@ -27,12 +27,12 @@ MAIN = r'''<main id="inicio" tabindex="-1">
         <div class="news-hero__copy">
           <span class="eyebrow eyebrow--light" id="newsBannerBadge"><span data-icon="spark"></span> Novidades Kōura</span>
           <h1 id="newsBannerTitle">Novidades, promoções e avisos da Kōura</h1>
-          <p id="newsBannerSubtitle">Condições especiais, novos serviços e recados importantes — tudo em um só lugar, com atendimento humano pelo WhatsApp das 09:00 às 13:00.</p>
+          <p id="newsBannerSubtitle">Condições especiais, novos serviços e recados importantes — tudo em um só lugar, com atendimento humano pelo WhatsApp de segunda a sexta, das 8:30 às 18h, e aos sábados, das 9h às 13h.</p>
           <div class="news-hero__actions" id="newsBannerActions">
             <a class="btn btn--primary" href="https://wa.me/5511995425863?text=Ol%C3%A1%21%20Vim%20pelas%20novidades%20da%20K%C5%8Dura%20e%20quero%20saber%20mais." target="_blank" rel="noopener"><span data-icon="whatsapp"></span> Falar no WhatsApp</a>
             <a class="btn btn--ghost btn--ghost-light" href="/servicos">Ver serviços</a>
           </div>
-          <p class="news-hero__hours"><span data-icon="clock"></span> Atendimento 09:00 às 13:00 · WhatsApp +55 11 99542-5863</p>
+          <p class="news-hero__hours"><span data-icon="clock"></span> Atendimento seg a sex, 8:30 às 18h · sáb, 9h às 13h · WhatsApp +55 11 99542-5863</p>
         </div>
       </div>
     </section>
@@ -111,6 +111,12 @@ def main() -> None:
     start = src.index('<main id="inicio"')
     end = src.index("</main>", start) + len("</main>")
     before, after = src[:start], src[end:]
+    before = re.sub(
+        r'href="assets/css/styles\.css(?:\?v=[^"]*)?"',
+        'href="assets/css/styles.css?v=20261222g"',
+        before,
+        count=1,
+    )
 
     before = re.sub(r"<title>.*?</title>", "<title>Novidades e promoções | Kōura Impressões</title>", before, count=1, flags=re.S)
     before = re.sub(

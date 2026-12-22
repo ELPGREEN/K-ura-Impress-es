@@ -64,7 +64,17 @@ def load_categories() -> list[dict]:
 def load_counts() -> Counter:
     src = SERVICES_JS.read_text(encoding="utf-8")
     block = src.split("window.SERVICES = [", 1)[1]
-    return Counter(re.findall(r'category:\s*"([^"]+)"', block))
+    valid_categories = {"gov", "docs", "emp", "impressao", "digital", "produtos"}
+    counts: Counter = Counter()
+    for match in re.finditer(r"\{([^{}]*)\}", block, re.S):
+        record = match.group(1)
+        category = re.search(r'category:\s*"([^"]+)"', record)
+        if not category or category.group(1) not in valid_categories:
+            continue
+        if re.search(r'\bactive:\s*false\b|\barchived:\s*true\b|\bhidden:\s*true\b', record):
+            continue
+        counts[category.group(1)] += 1
+    return counts
 
 
 def esc(value: str) -> str:
@@ -89,6 +99,10 @@ def plural(count: int, singular: str, plural_form: str) -> str:
     return f"{count} {singular if count == 1 else plural_form}"
 
 
+def category_terms(cat: dict) -> tuple[str, str]:
+    return ("produto", "produtos") if cat["id"] == "produtos" else ("serviço", "serviços")
+
+
 def chips() -> str:
     return (
         '<div class="cat-hero__chips">'
@@ -100,6 +114,7 @@ def chips() -> str:
 
 
 def catalog_section(cat: dict, count: int) -> str:
+    singular, plural_form = category_terms(cat)
     return f'''
     <section class="section" id="servicos">
       <div class="container">
@@ -107,7 +122,7 @@ def catalog_section(cat: dict, count: int) -> str:
           <div class="section-head__text">
             <span class="eyebrow"><span data-icon="cart"></span> Catálogo da categoria</span>
             <h2>Serviços disponíveis</h2>
-            <p>Confira os {plural(count, "serviço", "serviços")} de {esc(cat["name"])}. Consulte os detalhes, adicione ao carrinho os itens com preço fechado e peça orçamento pelo WhatsApp quando o valor for sob consulta.</p>
+            <p>Confira {plural(count, singular, plural_form)} de {esc(cat["name"])}. Consulte os detalhes, adicione ao carrinho os itens com preço fechado e peça orçamento pelo WhatsApp quando o valor for sob consulta.</p>
           </div>
           <a class="btn btn--ghost" href="/servicos">Ver catálogo completo <span data-icon="arrow"></span></a>
         </div>
@@ -145,8 +160,9 @@ def catalog_section(cat: dict, count: int) -> str:
 
 
 def hero_section(cat: dict, count: int, total: int) -> str:
-    count_label = plural(count, "serviço disponível", "serviços disponíveis")
-    catalog_cta = "o serviço" if count == 1 else f"os {count} serviços"
+    singular, plural_form = category_terms(cat)
+    count_label = plural(count, f"{singular} disponível", f"{plural_form} disponíveis")
+    catalog_cta = f"o {singular}" if count == 1 else f"os {count} {plural_form}"
     return f'''
     <section class="cat-hero cat-hero--{esc(cat["id"])}">
       <div class="container">
@@ -160,7 +176,7 @@ def hero_section(cat: dict, count: int, total: int) -> str:
 
         <div class="cat-hero__grid">
           <div>
-            <span class="eyebrow"><span data-icon="layers"></span> Categoria · {plural(count, "serviço", "serviços")}</span>
+            <span class="eyebrow"><span data-icon="layers"></span> Categoria · {plural(count, singular, plural_form)}</span>
             <h1>{esc(cat["name"])}</h1>
             <p class="cat-hero__desc">{esc(cat["desc"])}</p>
             <div class="cat-hero__actions">
@@ -188,6 +204,7 @@ def other_categories(cats: list[dict], current: dict, counts: Counter) -> str:
         if cat["id"] == current["id"]:
             continue
         n = counts[cat["id"]]
+        singular, plural_form = category_terms(cat)
         cards.append(
             f'<a class="cat-mini" href="{esc(public_path(cat["page"]))}">'
             f'<span class="cat-mini__thumb">'
@@ -195,7 +212,7 @@ def other_categories(cats: list[dict], current: dict, counts: Counter) -> str:
             f'<span class="cat-mini__icon" aria-hidden="true">{("<!--icon:" + cat["icon"] + "-->")}</span>'
             f"</span>"
             f'<span><strong>{esc(cat["name"])}</strong>'
-            f'<small>{plural(n, "serviço", "serviços")}</small></span>'
+            f'<small>{plural(n, singular, plural_form)}</small></span>'
             f'<span class="cat-mini__arrow" aria-hidden="true"><!--icon:arrow--></span>'
             f"</a>"
         )
@@ -226,7 +243,7 @@ def cta_section(cat: dict) -> str:
         <div class="cat-cta" data-reveal>
           <div>
             <h2>Precisa resolver algo em {esc(cat["name"])}?</h2>
-            <p>Fale com a gente pelo WhatsApp, envie seus documentos e receba orientação sobre prazo e valor. Atendimento das 09:00 às 13:00.</p>
+            <p>Fale com a gente pelo WhatsApp, envie seus documentos e receba orientação sobre prazo e valor. Atendimento de segunda a sexta, das 8:30 às 18h, e aos sábados, das 9h às 13h.</p>
           </div>
           <a class="btn btn--whatsapp js-wa" href="#" target="_blank" rel="noopener" data-wa-message="Olá! Vim pelo site da Kōura Impressões e gostaria de atendimento em {esc(cat["name"])}."><span data-icon="whatsapp"></span> Chamar no WhatsApp</a>
         </div>
@@ -260,10 +277,16 @@ def load_banners() -> dict[str, str]:
 
 
 def build_page(html_src: str, cat: dict, cats: list[dict], counts: Counter, banners: dict[str, str]) -> str:
-    total = sum(counts.values())
+    total = sum(counts[item["id"]] for item in cats)
     count = counts[cat["id"]]
 
     head, rest = html_src.split("</head>", 1)
+    head = re.sub(
+        r'href="assets/css/styles\.css(?:\?v=[^"]*)?"',
+        'href="assets/css/styles.css?v=20261222g"',
+        head,
+        count=1,
+    )
     before_main, main_and_after = re.split(r'<main id="inicio"[^>]*>', rest, maxsplit=1)
     _old_main, after_main = main_and_after.split("</main>", 1)
 

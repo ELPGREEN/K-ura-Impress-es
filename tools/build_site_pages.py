@@ -112,27 +112,27 @@ SERVICOS = r'''<main id="inicio" tabindex="-1">
         </div>
         <div class="service-category-banners" aria-label="Categorias de serviços e produtos da Kōura">
           <a class="service-category-banner service-category-banner--gov" href="/servicos-governamentais" aria-label="Explorar serviços governamentais">
-            <span class="service-category-banner__copy"><span class="service-category-banner__eyebrow">Documentos e cidadania</span><strong>Serviços governamentais</strong><span>Gov.br, MEI, passaporte e mais</span><span class="service-category-banner__link">Explorar categoria <span aria-hidden="true">→</span></span></span>
+            <span class="service-category-banner__copy"><span class="service-category-banner__eyebrow">Documentos e cidadania</span><strong>Serviços governamentais</strong><span>Gov.br, MEI, passaporte e mais</span><span class="service-category-banner__count">5 serviços</span><span class="service-category-banner__link">Explorar categoria <span aria-hidden="true">→</span></span></span>
             <img src="assets/img/services/senha-gov-480.webp" srcset="assets/img/services/senha-gov-480.webp 480w, assets/img/services/senha-gov-960.webp 960w" sizes="(max-width: 680px) 126px, 150px" alt="" width="480" height="300" loading="lazy" decoding="async" />
           </a>
           <a class="service-category-banner service-category-banner--docs" href="/documentacao-e-certidoes" aria-label="Explorar documentação e certidões">
-            <span class="service-category-banner__copy"><span class="service-category-banner__eyebrow">Documentos pessoais</span><strong>Documentação e certidões</strong><span>Certidões, carteirinhas e licenciamento</span><span class="service-category-banner__link">Explorar categoria <span aria-hidden="true">→</span></span></span>
+            <span class="service-category-banner__copy"><span class="service-category-banner__eyebrow">Documentos pessoais</span><strong>Documentação e certidões</strong><span>Certidões, carteirinhas e licenciamento</span><span class="service-category-banner__count">4 serviços</span><span class="service-category-banner__link">Explorar categoria <span aria-hidden="true">→</span></span></span>
             <img src="assets/img/services/carteirinha-visitante-480.webp" srcset="assets/img/services/carteirinha-visitante-480.webp 480w, assets/img/services/carteirinha-visitante-960.webp 960w" sizes="(max-width: 680px) 126px, 150px" alt="" width="480" height="300" loading="lazy" decoding="async" />
           </a>
           <a class="service-category-banner service-category-banner--business" href="/servicos-empresariais" aria-label="Explorar serviços empresariais">
-            <span class="service-category-banner__copy"><span class="service-category-banner__eyebrow">Carreira e negócios</span><strong>Serviços empresariais</strong><span>Currículos, contratos e apoio administrativo</span><span class="service-category-banner__link">Explorar categoria <span aria-hidden="true">→</span></span></span>
+            <span class="service-category-banner__copy"><span class="service-category-banner__eyebrow">Carreira e negócios</span><strong>Serviços empresariais</strong><span>Currículo profissional revisado e pronto para envio</span><span class="service-category-banner__count">1 serviço</span><span class="service-category-banner__link">Explorar categoria <span aria-hidden="true">→</span></span></span>
             <img src="assets/img/services/curriculo-480.webp" srcset="assets/img/services/curriculo-480.webp 480w, assets/img/services/curriculo-960.webp 960w" sizes="(max-width: 680px) 126px, 150px" alt="" width="480" height="300" loading="lazy" decoding="async" />
           </a>
           <a class="service-category-banner service-category-banner--print" href="/impressao-e-papelaria" aria-label="Explorar impressão e papelaria">
-            <span class="service-category-banner__copy"><span class="service-category-banner__eyebrow">Produção gráfica</span><strong>Impressão e papelaria</strong><span>Apostilas, acabamentos e materiais impressos</span><span class="service-category-banner__link">Explorar categoria <span aria-hidden="true">→</span></span></span>
+            <span class="service-category-banner__copy"><span class="service-category-banner__eyebrow">Produção gráfica</span><strong>Impressão e papelaria</strong><span>Apostilas, acabamentos e materiais impressos</span><span class="service-category-banner__count">11 serviços</span><span class="service-category-banner__link">Explorar categoria <span aria-hidden="true">→</span></span></span>
             <img src="assets/img/services/apostilas-480.webp" srcset="assets/img/services/apostilas-480.webp 480w, assets/img/services/apostilas-960.webp 960w" sizes="(max-width: 680px) 126px, 150px" alt="" width="480" height="300" loading="lazy" decoding="async" />
           </a>
           <a class="service-category-banner service-category-banner--digital" href="/servicos-digitais" aria-label="Explorar serviços digitais">
-            <span class="service-category-banner__copy"><span class="service-category-banner__eyebrow">Presença online</span><strong>Serviços digitais</strong><span>Sites e soluções online feitos pela Kōura</span><span class="service-category-banner__link">Explorar categoria <span aria-hidden="true">→</span></span></span>
+            <span class="service-category-banner__copy"><span class="service-category-banner__eyebrow">Presença online</span><strong>Serviços digitais</strong><span>Sites e soluções online feitos pela Kōura</span><span class="service-category-banner__count">11 serviços</span><span class="service-category-banner__link">Explorar categoria <span aria-hidden="true">→</span></span></span>
             <img src="assets/img/services/site-institucional-koura-480.webp" srcset="assets/img/services/site-institucional-koura-480.webp 480w, assets/img/services/site-institucional-koura-960.webp 960w" sizes="(max-width: 680px) 126px, 150px" alt="" width="480" height="360" loading="lazy" decoding="async" />
           </a>
           <a class="service-category-banner service-category-banner--products" href="/produtos-e-acessorios" aria-label="Explorar produtos e acessórios">
-            <span class="service-category-banner__copy"><span class="service-category-banner__eyebrow">Produtos da loja</span><strong>Produtos e acessórios</strong><span>Itens úteis para celular e dia a dia</span><span class="service-category-banner__link">Explorar categoria <span aria-hidden="true">→</span></span></span>
+            <span class="service-category-banner__copy"><span class="service-category-banner__eyebrow">Produtos da loja</span><strong>Produtos e acessórios</strong><span>Itens úteis para celular e dia a dia</span><span class="service-category-banner__count">1 produto</span><span class="service-category-banner__link">Explorar categoria <span aria-hidden="true">→</span></span></span>
             <img src="assets/img/services/acessorios-480.webp" srcset="assets/img/services/acessorios-480.webp 480w, assets/img/services/acessorios-960.webp 960w" sizes="(max-width: 680px) 126px, 150px" alt="" width="480" height="300" loading="lazy" decoding="async" />
           </a>
         </div>
@@ -700,7 +700,7 @@ def build_page(src: str, filename: str, route: str, title: str, description: str
         )
         before = re.sub(
             r'(href="assets/css/styles\.css\?v=)[^"]*(")',
-            r'\g<1>20261222f\2',
+            r'\g<1>20261222g\2',
             before,
             count=1,
         )

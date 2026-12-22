@@ -170,6 +170,8 @@ window.SERVICES = [
     unit: "orçamento personalizado",
     icon: "contract",
     image: "assets/img/services/contratos.webp",
+    active: false,
+    archived: true,
     details: ["Dados completos das partes", "Objeto do contrato", "Condições, prazos e valores"]
   },
   {
@@ -182,6 +184,8 @@ window.SERVICES = [
     unit: "por documento",
     icon: "shieldcheck",
     image: "assets/img/services/contratos.webp",
+    active: false,
+    archived: true,
     details: ["Partes e qualificação", "Definição do que é confidencial", "Obrigações, prazo e foro"]
   },
   {
@@ -194,6 +198,8 @@ window.SERVICES = [
     unit: "por documento",
     icon: "mail",
     image: "assets/img/services/contratos.webp",
+    active: false,
+    archived: true,
     details: ["Partes e destinatário", "Objetivo da negociação", "Condições preliminares e prazo"]
   },
   {
@@ -206,6 +212,8 @@ window.SERVICES = [
     unit: "por documento",
     icon: "mail",
     image: "assets/img/services/contratos.webp",
+    active: false,
+    archived: true,
     details: ["Partes e contrato de referência", "Fatos e pedido", "Prazo e forma de envio"]
   },
   {
@@ -218,6 +226,8 @@ window.SERVICES = [
     unit: "por documento",
     icon: "fileBadge",
     image: "assets/img/services/certidoes.webp",
+    active: false,
+    archived: true,
     details: ["Destinatário e assunto", "Corpo do texto", "Anexos e assinatura"]
   },
   {
@@ -230,6 +240,8 @@ window.SERVICES = [
     unit: "orçamento personalizado",
     icon: "briefcase",
     image: "assets/img/services/contratos.webp",
+    active: false,
+    archived: true,
     details: ["Representada e representante", "Zona e poderes", "Comissão, prazo e rescisão"]
   },
   {
