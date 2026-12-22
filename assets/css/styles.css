@@ -8747,3 +8747,62 @@ body:not(.admin-body) .site-notice {
     mask-image: linear-gradient(90deg, #000 0, #000 82%, transparent);
   }
 }
+
+
+/* ---------- Banners visuais das páginas internas ----------
+   Artes sem texto; a camada escura preserva a leitura do conteúdo.
+   A home (.hero--home) e o banner existente de Contato ficam intactos.
+---------- */
+body.page-servicos .page-hero {
+  background-image:
+    linear-gradient(90deg, rgba(5, 37, 32, .82) 0%, rgba(5, 37, 32, .56) 44%, rgba(5, 37, 32, .24) 100%),
+    url("../img/banners/koura-page-services.jpg");
+  background-position: center;
+  background-size: cover;
+}
+body.page-categorias .page-hero {
+  background-image:
+    linear-gradient(90deg, rgba(5, 37, 32, .84) 0%, rgba(5, 37, 32, .54) 44%, rgba(5, 37, 32, .22) 100%),
+    url("../img/banners/koura-page-categories.jpg");
+  background-position: center;
+  background-size: cover;
+}
+body.page-calculadora .page-hero {
+  background-image:
+    linear-gradient(90deg, rgba(5, 37, 32, .84) 0%, rgba(5, 37, 32, .56) 44%, rgba(5, 37, 32, .22) 100%),
+    url("../img/banners/koura-page-calculator.jpg");
+  background-position: center;
+  background-size: cover;
+}
+body.page-como-funciona .page-hero--how {
+  background-image:
+    linear-gradient(90deg, rgba(247, 252, 250, .94) 0%, rgba(247, 252, 250, .76) 44%, rgba(247, 252, 250, .2) 100%),
+    url("../img/banners/koura-page-how-it-works.jpg");
+  background-position: center;
+  background-size: cover;
+}
+body.page-livraria-page .page-hero {
+  background-image:
+    linear-gradient(90deg, rgba(5, 37, 32, .84) 0%, rgba(5, 37, 32, .55) 44%, rgba(5, 37, 32, .2) 100%),
+    url("../img/banners/koura-page-library.jpg");
+  background-position: center;
+  background-size: cover;
+}
+body.page-sobre .page-hero {
+  background-image:
+    linear-gradient(90deg, rgba(5, 37, 32, .84) 0%, rgba(5, 37, 32, .56) 44%, rgba(5, 37, 32, .22) 100%),
+    url("../img/banners/koura-page-services.jpg");
+  background-position: center;
+  background-size: cover;
+}
+
+@media (max-width: 760px) {
+  body.page-servicos .page-hero,
+  body.page-categorias .page-hero,
+  body.page-calculadora .page-hero,
+  body.page-como-funciona .page-hero--how,
+  body.page-livraria-page .page-hero,
+  body.page-sobre .page-hero {
+    background-position: 64% center;
+  }
+}
