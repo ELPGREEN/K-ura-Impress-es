@@ -8753,10 +8753,10 @@ body:not(.admin-body) .site-notice {
    Artes sem texto; a camada escura preserva a leitura do conteúdo.
    A home (.hero--home) e o banner existente de Contato ficam intactos.
 ---------- */
-body.page-servicos .page-hero {
+body:not(.admin-body).page-servicos .page-hero:not(.page-hero--how):not(.page-hero--contact) {
   background-image:
-    linear-gradient(90deg, rgba(5, 37, 32, .82) 0%, rgba(5, 37, 32, .56) 44%, rgba(5, 37, 32, .24) 100%),
-    url("../img/banners/koura-page-services.jpg");
+    linear-gradient(90deg, rgba(5, 37, 32, .72) 0%, rgba(5, 37, 32, .44) 48%, rgba(5, 37, 32, .12) 100%),
+    url("../img/banners/koura-page-services.webp");
   background-position: center;
   background-size: cover;
 }
@@ -8958,4 +8958,84 @@ body.page-contato .page-hero--contact {
 }
 @media (prefers-reduced-motion: reduce) {
   .affiliate-card, .affiliate-card__img, .affiliate-category { transition: none; }
+}
+
+/* ---------- Catálogo próprio: banners de serviços e produtos ---------- */
+body.page-servicos .service-hero h1 { max-width: 20ch; text-wrap: balance; }
+body.page-servicos .service-hero__catalog-btn {
+  border-color: #e8bd70;
+  background: #e8bd70;
+  color: #153d33;
+  font-weight: 850;
+  box-shadow: 0 10px 24px rgba(8, 40, 33, .22);
+}
+body.page-servicos .service-hero__catalog-btn:hover {
+  border-color: #f2ce8d;
+  background: #f2ce8d;
+  color: #12352c;
+}
+.service-hero__assurances {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  margin-top: 20px;
+  color: rgba(255, 255, 255, .9);
+  font-size: .82rem;
+  font-weight: 650;
+}
+.service-hero__assurances > span { display: inline-flex; align-items: center; gap: 8px; }
+.service-hero__assurances .icon { width: 16px; height: 16px; color: #ffe0a1; }
+.service-category-section { padding-top: clamp(36px, 5vw, 58px); padding-bottom: clamp(40px, 5vw, 62px); }
+.service-category-heading { align-items: end; margin-bottom: 22px; }
+.service-category-heading .section-head__text { max-width: 760px; }
+.service-category-heading p { margin-bottom: 0; color: #687872; }
+.service-category-banners { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 15px; }
+.service-category-banner {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 170px;
+  align-items: center;
+  overflow: hidden;
+  padding: 18px;
+  border: 1px solid #e0e9e4;
+  border-radius: 18px;
+  color: #143f35;
+  text-align: left;
+  text-decoration: none;
+  box-shadow: 0 8px 22px rgba(13, 57, 48, .055);
+  transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+}
+.service-category-banner--gov { background: linear-gradient(135deg, #eaf5f0, #f8fbf8 72%); }
+.service-category-banner--docs { background: linear-gradient(135deg, #f5f0e7, #fcfaf5 72%); }
+.service-category-banner--business { background: linear-gradient(135deg, #eaf1fa, #f7f9fc 72%); }
+.service-category-banner--print { background: linear-gradient(135deg, #fbf1df, #fdfaf4 72%); }
+.service-category-banner--digital { background: linear-gradient(135deg, #e9f3f2, #f7fbfa 72%); }
+.service-category-banner--products { background: linear-gradient(135deg, #f3eee7, #fcfaf7 72%); }
+.service-category-banner__copy { position: relative; z-index: 1; display: grid; width: 56%; gap: 5px; }
+.service-category-banner__eyebrow { color: #5b796d; font-size: .65rem; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; }
+.service-category-banner__copy strong { max-width: 18ch; font-size: clamp(.97rem, 1.15vw, 1.15rem); line-height: 1.18; }
+.service-category-banner__copy > span:not(.service-category-banner__eyebrow):not(.service-category-banner__link) { color: #64756e; font-size: .74rem; line-height: 1.35; }
+.service-category-banner__link { display: inline-flex; align-items: center; gap: 6px; margin-top: 5px; color: #0e5c4b; font-size: .75rem; font-weight: 800; }
+.service-category-banner > img { position: absolute; top: 50%; right: 12px; width: 39%; height: 76%; transform: translateY(-50%); border: 1px solid rgba(13, 57, 48, .06); border-radius: 14px; background: #fff; object-fit: cover; object-position: center; box-shadow: 0 8px 20px rgba(13, 57, 48, .1); }
+.service-category-banner:hover { transform: translateY(-2px); border-color: #7fb6a7; box-shadow: 0 14px 28px rgba(13, 57, 48, .12); }
+.service-category-banner:focus-visible { outline: 3px solid #d69c38; outline-offset: 3px; }
+@media (max-width: 980px) {
+  .service-category-banners { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .service-category-banner { min-height: 160px; padding: 15px; }
+}
+@media (max-width: 760px) {
+  body.page-servicos .page-hero { background-position: 66% center; }
+  .service-hero__assurances { display: grid; gap: 9px; }
+  .service-category-heading { align-items: flex-start; }
+  .service-category-banners { display: flex; gap: 10px; overflow-x: auto; margin-right: -18px; padding: 2px 18px 12px 2px; scrollbar-width: thin; -webkit-overflow-scrolling: touch; scroll-snap-type: x mandatory; }
+  .service-category-banner { flex: 0 0 min(82vw, 330px); min-height: 150px; padding: 16px; scroll-snap-align: start; }
+  .service-category-banner__copy { width: 56%; }
+}
+@media (max-width: 680px) {
+  body.page-servicos .service-hero h1 { max-width: 16ch; }
+  body.page-servicos .service-hero__actions .btn { flex: 1 1 180px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .service-category-banner { transition: none; }
 }

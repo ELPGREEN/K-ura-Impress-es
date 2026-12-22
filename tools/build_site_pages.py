@@ -81,17 +81,60 @@ CATEGORIAS = r'''<main id="inicio" tabindex="-1">
   </main>'''
 
 SERVICOS = r'''<main id="inicio" tabindex="-1">
-    <section class="page-hero page-hero--compact">
+    <section class="page-hero page-hero--compact service-hero">
       <div class="container">
         <nav class="breadcrumb" aria-label="Você está aqui">
           <a href="/">Início</a><span aria-hidden="true">/</span><span aria-current="page">Serviços</span>
         </nav>
-        <span class="eyebrow"><span data-icon="cart"></span> Catálogo completo</span>
-        <h1>Serviços e preços</h1>
-        <p class="page-hero__desc">Busque, filtre por categoria e adicione ao carrinho os serviços com preço fechado. Itens “sob consulta” são orçados pelo WhatsApp.</p>
-        <div class="page-hero__actions">
-          <a class="btn btn--ghost-light js-wa" href="#" target="_blank" rel="noopener"><span data-icon="whatsapp"></span> Falar no WhatsApp</a>
-          <a class="btn btn--ghost-light" href="/categorias">Ver categorias <span data-icon="arrow"></span></a>
+        <span class="eyebrow"><span data-icon="spark"></span> Serviços próprios da Kōura</span>
+        <h1>Serviços e produtos para simplificar o seu dia.</h1>
+        <p class="page-hero__desc">Da documentação e impressão às soluções digitais e produtos do dia a dia — tudo com atendimento direto da equipe Kōura. Confira os preços fechados ou peça um orçamento antes de confirmar.</p>
+        <div class="page-hero__actions service-hero__actions">
+          <a class="btn service-hero__catalog-btn" href="#servicos">Explorar catálogo <span data-icon="arrow"></span></a>
+          <a class="btn btn--ghost-light js-wa" href="#" target="_blank" rel="noopener" data-wa-message="Olá! Estou no catálogo de serviços e produtos da Kōura e gostaria de ajuda para escolher."><span data-icon="whatsapp"></span> Falar com a equipe</a>
+        </div>
+        <div class="service-hero__assurances" aria-label="Diferenciais do atendimento Kōura">
+          <span><span data-icon="check"></span> Atendimento direto Kōura</span>
+          <span><span data-icon="receipt"></span> Preços e orçamentos claros</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--soft service-category-section" aria-labelledby="serviceCategoryHeading">
+      <div class="container">
+        <div class="section-head service-category-heading" data-reveal>
+          <div class="section-head__text">
+            <span class="eyebrow"><span data-icon="layers"></span> Soluções Kōura</span>
+            <h2 id="serviceCategoryHeading">Encontre o que você precisa</h2>
+            <p>Explore por categoria. Os serviços são prestados e os produtos vendidos diretamente pela Kōura, com atendimento da nossa equipe.</p>
+          </div>
+          <a class="btn btn--ghost" href="#servicos">Ver catálogo completo <span data-icon="arrow"></span></a>
+        </div>
+        <div class="service-category-banners" aria-label="Categorias de serviços e produtos da Kōura">
+          <a class="service-category-banner service-category-banner--gov" href="/servicos-governamentais" aria-label="Explorar serviços governamentais">
+            <span class="service-category-banner__copy"><span class="service-category-banner__eyebrow">Documentos e cidadania</span><strong>Serviços governamentais</strong><span>Gov.br, MEI, passaporte e mais</span><span class="service-category-banner__link">Explorar categoria <span aria-hidden="true">→</span></span></span>
+            <img src="assets/img/services/senha-gov-480.webp" srcset="assets/img/services/senha-gov-480.webp 480w, assets/img/services/senha-gov-960.webp 960w" sizes="(max-width: 680px) 126px, 150px" alt="" width="480" height="300" loading="lazy" decoding="async" />
+          </a>
+          <a class="service-category-banner service-category-banner--docs" href="/documentacao-e-certidoes" aria-label="Explorar documentação e certidões">
+            <span class="service-category-banner__copy"><span class="service-category-banner__eyebrow">Documentos pessoais</span><strong>Documentação e certidões</strong><span>Certidões, carteirinhas e licenciamento</span><span class="service-category-banner__link">Explorar categoria <span aria-hidden="true">→</span></span></span>
+            <img src="assets/img/services/carteirinha-visitante-480.webp" srcset="assets/img/services/carteirinha-visitante-480.webp 480w, assets/img/services/carteirinha-visitante-960.webp 960w" sizes="(max-width: 680px) 126px, 150px" alt="" width="480" height="300" loading="lazy" decoding="async" />
+          </a>
+          <a class="service-category-banner service-category-banner--business" href="/servicos-empresariais" aria-label="Explorar serviços empresariais">
+            <span class="service-category-banner__copy"><span class="service-category-banner__eyebrow">Carreira e negócios</span><strong>Serviços empresariais</strong><span>Currículos, contratos e apoio administrativo</span><span class="service-category-banner__link">Explorar categoria <span aria-hidden="true">→</span></span></span>
+            <img src="assets/img/services/curriculo-480.webp" srcset="assets/img/services/curriculo-480.webp 480w, assets/img/services/curriculo-960.webp 960w" sizes="(max-width: 680px) 126px, 150px" alt="" width="480" height="300" loading="lazy" decoding="async" />
+          </a>
+          <a class="service-category-banner service-category-banner--print" href="/impressao-e-papelaria" aria-label="Explorar impressão e papelaria">
+            <span class="service-category-banner__copy"><span class="service-category-banner__eyebrow">Produção gráfica</span><strong>Impressão e papelaria</strong><span>Apostilas, acabamentos e materiais impressos</span><span class="service-category-banner__link">Explorar categoria <span aria-hidden="true">→</span></span></span>
+            <img src="assets/img/services/apostilas-480.webp" srcset="assets/img/services/apostilas-480.webp 480w, assets/img/services/apostilas-960.webp 960w" sizes="(max-width: 680px) 126px, 150px" alt="" width="480" height="300" loading="lazy" decoding="async" />
+          </a>
+          <a class="service-category-banner service-category-banner--digital" href="/servicos-digitais" aria-label="Explorar serviços digitais">
+            <span class="service-category-banner__copy"><span class="service-category-banner__eyebrow">Presença online</span><strong>Serviços digitais</strong><span>Sites e soluções online feitos pela Kōura</span><span class="service-category-banner__link">Explorar categoria <span aria-hidden="true">→</span></span></span>
+            <img src="assets/img/services/site-institucional-koura-480.webp" srcset="assets/img/services/site-institucional-koura-480.webp 480w, assets/img/services/site-institucional-koura-960.webp 960w" sizes="(max-width: 680px) 126px, 150px" alt="" width="480" height="360" loading="lazy" decoding="async" />
+          </a>
+          <a class="service-category-banner service-category-banner--products" href="/produtos-e-acessorios" aria-label="Explorar produtos e acessórios">
+            <span class="service-category-banner__copy"><span class="service-category-banner__eyebrow">Produtos da loja</span><strong>Produtos e acessórios</strong><span>Itens úteis para celular e dia a dia</span><span class="service-category-banner__link">Explorar categoria <span aria-hidden="true">→</span></span></span>
+            <img src="assets/img/services/acessorios-480.webp" srcset="assets/img/services/acessorios-480.webp 480w, assets/img/services/acessorios-960.webp 960w" sizes="(max-width: 680px) 126px, 150px" alt="" width="480" height="300" loading="lazy" decoding="async" />
+          </a>
         </div>
       </div>
     </section>
@@ -100,16 +143,16 @@ SERVICOS = r'''<main id="inicio" tabindex="-1">
       <div class="container">
         <div class="section-head" data-reveal>
           <div class="section-head__text">
-            <span class="eyebrow"><span data-icon="cart"></span> Catálogo</span>
-            <h2>Todos os serviços</h2>
-            <p>Busque, filtre por categoria e monte seu pedido. Itens com preço fechado vão para o carrinho; os demais são orçados pelo WhatsApp.</p>
+            <span class="eyebrow"><span data-icon="cart"></span> Catálogo próprio</span>
+            <h2>Todos os serviços e produtos</h2>
+            <p>Busque, filtre por categoria e adicione ao carrinho. Itens com preço fechado seguem para o pedido; os que dependem de volume, modelo ou detalhes recebem orçamento antes da confirmação.</p>
           </div>
         </div>
         <div class="catalog-toolbar" data-reveal>
           <label class="search">
-            <span class="sr-only">Buscar serviço</span>
+            <span class="sr-only">Buscar serviço ou produto</span>
             <span data-icon="search"></span>
-            <input type="search" id="searchInput" placeholder="Buscar por serviço, documento ou palavra-chave…" autocomplete="off" />
+            <input type="search" id="searchInput" placeholder="Buscar por serviço, produto, documento ou palavra-chave…" autocomplete="off" />
           </label>
           <div class="sort">
             <label for="sortSelect">Ordenar</label>
@@ -126,6 +169,12 @@ SERVICOS = r'''<main id="inicio" tabindex="-1">
         <p class="result-count" id="resultCount" aria-live="polite"></p>
 
         <div class="service-grid" id="serviceGrid"></div>
+        <div class="load-more-products" id="loadMoreProductsWrap">
+          <button class="btn btn--ghost load-more-products__button" id="loadMoreProducts" type="button" aria-controls="serviceGrid" aria-expanded="false">
+            Ver mais produtos
+          </button>
+          <p class="load-more-products__hint">Carregue mais itens sem sair desta página.</p>
+        </div>
 
         <div class="empty-state" id="catalogEmpty" hidden>
           <span data-icon="search"></span>
@@ -142,7 +191,7 @@ SERVICOS = r'''<main id="inicio" tabindex="-1">
           <div class="home-trust__copy">
             <span class="eyebrow"><span data-icon="shieldcheck"></span> Atendimento assistido</span>
             <h2>Precisa de ajuda para escolher?</h2>
-            <p>Envie uma mensagem com o que você precisa. Confirmamos o serviço, os documentos e o valor antes de começar.</p>
+            <p>Envie uma mensagem com o que você precisa. Confirmamos o serviço, os documentos, o valor e o prazo com você antes de começar.</p>
             <div class="home-trust__links">
               <a href="/como-funciona"><strong>Como funciona</strong><span>Passo a passo</span></a>
               <a href="/contato"><strong>Contato</strong><span>Falar com a equipe</span></a>
@@ -151,9 +200,9 @@ SERVICOS = r'''<main id="inicio" tabindex="-1">
           </div>
           <aside class="home-trust__cta">
             <span data-icon="clock"></span>
-            <strong>Horário</strong>
-            <p>09:00 às 13:00 · +55 11 99542-5863</p>
-            <a class="btn btn--whatsapp js-wa" href="#" target="_blank" rel="noopener"><span data-icon="whatsapp"></span> Falar no WhatsApp</a>
+            <strong>Atendimento Kōura</strong>
+            <p>Seg a sex, 8:30 às 18h · Sáb, 9h às 13h · +55 11 99542-5863</p>
+            <a class="btn btn--whatsapp js-wa" href="#" target="_blank" rel="noopener" data-wa-message="Olá! Quero confirmar o horário de atendimento e tirar uma dúvida sobre os serviços."><span data-icon="whatsapp"></span> Falar no WhatsApp</a>
           </aside>
         </div>
       </div>
@@ -606,7 +655,7 @@ LIVRARIA = r'''<main id="inicio" tabindex="-1">
 
 PAGES = [
     ("categorias.html", "/categorias", "Categorias | Kōura Impressões", "Categorias de serviços da Kōura Impressões: Gov.br, documentos, empresa, impressão, digital e acessórios.", "og-categorias.jpg", CATEGORIAS),
-    ("servicos.html", "/servicos", "Serviços e preços | Kōura Impressões", "Catálogo completo da Kōura Impressões: currículo, Gov.br, passaporte, MEI, certidões, contratos e impressão.", "og-servicos.jpg", SERVICOS),
+    ("servicos.html", "/servicos", "Serviços e produtos | Kōura Impressões", "Conheça os serviços e produtos próprios da Kōura Impressões: documentação, impressão, soluções digitais, acessórios e atendimento direto.", "og-servicos.jpg", SERVICOS),
     ("como-funciona.html", "/como-funciona", "Como funciona | Kōura Impressões", "Veja como funciona o atendimento da Kōura Impressões em 3 passos, documentos, prazos e pagamento.", "og-como-funciona.jpg", COMO_FUNCIONA),
     ("sobre.html", "/sobre", "Sobre | Kōura Impressões", "Conheça a Kōura Impressões: serviços administrativos, documentos, impressão e atendimento humano pelo WhatsApp.", "og-sobre.jpg", SOBRE),
     ("contato.html", "/contato", "Contato | Kōura Impressões", "Fale com a Kōura Impressões pelo WhatsApp +55 11 99542-5863. Atendimento humano das 09:00 às 13:00.", "og-contato.jpg", CONTATO),
@@ -644,6 +693,18 @@ def build_page(src: str, filename: str, route: str, title: str, description: str
     before = re.sub(r'(<meta property="og:image:alt" content=")[^"]*(")', rf'\1{esc(title)}\2', before, count=1)
     before = re.sub(r'(<meta name="twitter:image:alt" content=")[^"]*(")', rf'\1{esc(title)}\2', before, count=1)
 
+    if filename == "servicos.html":
+        before = before.replace(
+            '<link rel="preload" href="assets/img/hero-woman.webp" as="image" fetchpriority="high" />',
+            '<link rel="preload" href="assets/img/banners/koura-page-services.webp" as="image" fetchpriority="high" />',
+        )
+        before = re.sub(
+            r'(href="assets/css/styles\.css\?v=)[^"]*(")',
+            r'\g<1>20261222f\2',
+            before,
+            count=1,
+        )
+
     # Breadcrumb estruturado por página (id e itens próprios).
     page_url = f"{SITE}{route}"
     after = re.sub(
@@ -680,8 +741,9 @@ def build_page(src: str, filename: str, route: str, title: str, description: str
 def main() -> None:
     src = INDEX.read_text(encoding="utf-8")
     for filename, route, title, description, og_image, main_html in PAGES:
+        page_src = (ROOT / filename).read_text(encoding="utf-8") if filename == "servicos.html" else src
         out = ROOT / filename
-        out.write_text(build_page(src, filename, route, title, description, og_image, main_html), encoding="utf-8")
+        out.write_text(build_page(page_src, filename, route, title, description, og_image, main_html), encoding="utf-8")
         print(f"gerado {filename}")
 
 
