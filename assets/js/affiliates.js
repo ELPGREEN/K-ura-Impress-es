@@ -7,6 +7,7 @@
   const search = document.getElementById("affiliateSearch");
   const searchClear = document.getElementById("affiliateSearchClear");
   const categoriesEl = document.getElementById("affiliateCategories");
+  const categoryBanners = document.querySelector(".affiliate-category-banners");
   const sort = document.getElementById("affiliateSort");
   const count = document.getElementById("affiliateResultsCount");
   const reset = document.getElementById("affiliateResetFilters");
@@ -119,6 +120,11 @@
     }
     if (searchClear && search) searchClear.hidden = !search.value;
     renderCategories();
+    if (categoryBanners) categoryBanners.querySelectorAll("[data-affiliate-category-shortcut]").forEach((button) => {
+      const active = normalize(button.getAttribute("data-affiliate-category-shortcut")) === state.category;
+      button.classList.toggle("is-active", active);
+      button.setAttribute("aria-pressed", active ? "true" : "false");
+    });
     hydrateIcons();
   }
 
@@ -151,6 +157,14 @@
       const button = event.target.closest("[data-affiliate-category]");
       if (!button) return;
       state.category = button.getAttribute("data-affiliate-category") || "all";
+      render();
+    });
+    if (categoryBanners) categoryBanners.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-affiliate-category-shortcut]");
+      if (!button) return;
+      const category = normalize(button.getAttribute("data-affiliate-category-shortcut"));
+      if (!state.items.some((item) => normalize(item.category) === category)) return;
+      state.category = category;
       render();
     });
     if (reset) reset.addEventListener("click", resetFilters);
