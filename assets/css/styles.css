@@ -222,10 +222,10 @@ button { cursor: pointer; }
 .btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
 
 .btn--primary {
-    --btn-bg: var(--gold-700);
-    box-shadow: 0 10px 24px -12px rgba(229, 165, 66, 0.7);
+    --btn-bg: var(--emerald-900);
+    box-shadow: 0 10px 24px -12px rgba(10, 61, 53, 0.55);
 }
-.btn--primary:hover { --btn-bg: var(--gold-800); }
+.btn--primary:hover { --btn-bg: var(--emerald-950); }
 
 .btn--accent {
     --btn-bg: var(--emerald-500);
@@ -295,6 +295,8 @@ button { cursor: pointer; }
     align-items: center;
     gap: 12px;
 }
+/* Cabeçalho enxuto (páginas legais): marca à esquerda, ação à direita */
+.site-header .header__inner > .btn { grid-column: 3; justify-self: end; }
 
 .logo {
     display: inline-flex;
@@ -1950,7 +1952,25 @@ body {
 }
 
 /* ---------- Botões ---------- */
-.btn--primary,
+/* CTA primário público: verde-petróleo sólido, sem brilho metálico */
+.btn--primary {
+  --btn-bg: var(--emerald-900);
+  --btn-fg: #ffffff;
+  --btn-border: transparent;
+  background: linear-gradient(180deg, var(--emerald-800), var(--emerald-900));
+  color: #ffffff;
+  box-shadow:
+    0 14px 28px -18px rgba(10, 61, 53, 0.8),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+.btn--primary:hover {
+  background: linear-gradient(180deg, var(--emerald-900), var(--emerald-950));
+  color: #ffffff;
+  box-shadow:
+    0 18px 32px -18px rgba(10, 61, 53, 0.85),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
 .btn--gold {
   --btn-bg: transparent;
   --btn-fg: #2a1f0f;
@@ -1965,7 +1985,6 @@ body {
     inset 0 1px 0 rgba(255, 255, 255, 0.7),
     inset 0 -1px 0 rgba(90, 63, 43, 0.28);
 }
-.btn--primary::after,
 .btn--gold::after {
   content: "";
   position: absolute;
@@ -1975,7 +1994,6 @@ body {
   transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
   pointer-events: none;
 }
-.btn--primary:hover,
 .btn--gold:hover {
   color: #1a1408;
   background: var(--gold-metal);
@@ -1984,21 +2002,21 @@ body {
     0 20px 40px -16px rgba(180, 130, 40, 0.75),
     inset 0 1px 0 rgba(255, 255, 255, 0.8);
 }
-.btn--primary:hover::after,
 .btn--gold:hover::after { transform: translateX(130%); }
 
+/* WhatsApp: único CTA verde-vivo, sempre igual em todas as páginas */
 .btn--whatsapp {
-  --btn-border: rgba(229, 165, 66, 0.42);
-  background: linear-gradient(135deg, #0f8a4b, #0a5f32);
+  --btn-border: transparent;
+  background: linear-gradient(180deg, #0e7a41 0%, #0a5f32 100%);
   box-shadow:
-    0 14px 30px -16px rgba(13, 122, 65, 0.8),
-    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    0 14px 30px -16px rgba(13, 122, 65, 0.75),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
 .btn--whatsapp:hover {
-  background: linear-gradient(135deg, #12a35a, #0d7a41);
+  background: linear-gradient(180deg, #0b6a38 0%, #08512b 100%);
   box-shadow:
-    0 18px 36px -16px rgba(13, 122, 65, 0.85),
-    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    0 18px 36px -16px rgba(13, 122, 65, 0.82),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
 }
 
 .btn--ghost {
@@ -4222,13 +4240,25 @@ body.is-expanding { overflow: hidden; }
 .portal-brand {
   display: inline-flex;
   align-items: center;
-  gap: 11px;
+  gap: 14px;
   flex: none;
   color: var(--emerald-950);
 }
 .portal-brand:hover { color: var(--emerald-950); }
-.portal-brand__name { display: block; font-family: Urbanist, Inter, sans-serif; font-weight: 800; letter-spacing: -.02em; font-size: 1.18rem; line-height: 1.1; }
-.portal-brand__tag { display: block; color: var(--muted); font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; font-weight: 700; }
+.portal-brand__tag {
+  display: block;
+  padding-left: 14px;
+  border-left: 1px solid var(--line-strong);
+  color: var(--muted);
+  font-size: .72rem;
+  line-height: 1.2;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  font-weight: 700;
+}
+@media (max-width: 560px) {
+  .portal-brand__tag { display: none; }
+}
 .portal-session {
   display: flex;
   align-items: center;
@@ -4372,7 +4402,7 @@ body.is-expanding { overflow: hidden; }
 .account-cart__summary strong { font-size: 1.2rem; color: var(--emerald-950); }
 
 @media (max-width: 900px) {
-  .portal-header__inner { flex-wrap: wrap; gap: 10px; padding: 10px 0; }
+  .portal-header__inner { flex-wrap: wrap; gap: 10px; padding-block: 10px; }
   .portal-session { order: 3; width: 100%; }
   .portal-actions { margin-left: auto; }
 }
@@ -7435,6 +7465,12 @@ html { scroll-padding-bottom: 84px; }
    Conta — card único de acesso (alternância Entrar / Criar conta)
 ========================================================= */
 .page-conta .auth-wrap { max-width: 520px; margin-inline: auto; }
+/* Tela de acesso: o título acompanha a coluna do card de login */
+body.page-conta.is-auth-screen .section-head {
+  max-width: 520px;
+  margin-inline: auto;
+  margin-bottom: 28px;
+}
 .page-conta .auth-card { padding: 30px 32px 32px; }
 .page-conta .auth-switch {
   position: relative;
