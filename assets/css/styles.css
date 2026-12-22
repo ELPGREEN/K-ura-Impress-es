@@ -3748,7 +3748,7 @@ body.is-expanding { overflow: hidden; }
   height: 100%;
   object-fit: cover;
   object-position: center 28%;
-  opacity: .42;
+  opacity: .9;
 }
 .news-hero::after {
   content: "";
@@ -3756,8 +3756,8 @@ body.is-expanding { overflow: hidden; }
   inset: 0;
   z-index: -1;
   background:
-    linear-gradient(90deg, rgba(8,61,54,.98) 0%, rgba(8,61,54,.90) 38%, rgba(8,61,54,.52) 68%, rgba(8,61,54,.30) 100%),
-    radial-gradient(circle at 78% 24%, rgba(229,165,66,.20), transparent 45%);
+    linear-gradient(90deg, rgba(8,61,54,.96) 0%, rgba(8,61,54,.72) 38%, rgba(8,61,54,.28) 68%, rgba(8,61,54,.08) 100%),
+    radial-gradient(circle at 78% 24%, rgba(229,165,66,.12), transparent 45%);
 }
 .news-hero__inner { position: relative; z-index: 1; }
 .news-hero__copy { max-width: 660px; }
@@ -3886,8 +3886,8 @@ body.is-expanding { overflow: hidden; }
 @media (max-width: 680px) {
   .news-hero { padding: 34px 0 30px; }
   .news-hero__media { width: 100%; }
-  .news-hero__media img { opacity: .26; object-position: center 18%; }
-  .news-hero::after { background: linear-gradient(180deg, rgba(8,61,54,.92), rgba(8,61,54,.94)); }
+  .news-hero__media img { opacity: .82; object-position: center 18%; }
+  .news-hero::after { background: linear-gradient(180deg, rgba(8,61,54,.88) 0%, rgba(8,61,54,.66) 40%, rgba(8,61,54,.16) 100%); }
   .news-hero h1 { font-size: clamp(2rem, 10vw, 2.6rem); }
   .news-hero__actions { gap: 9px; }
   .news-hero__actions .btn { width: 100%; justify-content: center; }
@@ -8818,7 +8818,7 @@ body.page-category[data-category="digital"] .cat-hero {
 }
 body.page-news .news-hero {
   background-image:
-    linear-gradient(90deg, rgba(5, 37, 32, .82) 0%, rgba(5, 37, 32, .54) 44%, rgba(5, 37, 32, .2) 100%),
+    linear-gradient(90deg, rgba(5, 37, 32, .74) 0%, rgba(5, 37, 32, .34) 44%, rgba(5, 37, 32, .06) 100%),
     url("../img/banners/koura-page-news.jpg");
   background-position: center;
   background-size: cover;
@@ -8835,5 +8835,10 @@ body.page-contato .page-hero--contact {
   body.page-news .news-hero,
   body.page-contato .page-hero--contact {
     background-position: 64% center;
+  }
+  body.page-news .news-hero {
+    background-image:
+      linear-gradient(180deg, rgba(5, 37, 32, .58) 0%, rgba(5, 37, 32, .18) 100%),
+      url("../img/banners/koura-page-news.jpg");
   }
 }
