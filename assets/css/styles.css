@@ -8809,13 +8809,44 @@ body.page-sobre .page-hero {
 
 
 /* ---------- Banners das páginas do menu principal ---------- */
+body.page-category[data-category="gov"] .cat-hero {
+  --cat-banner-image: url("../img/services/gov-prata-1440.webp");
+  --cat-banner-position: 62% center;
+  --cat-banner-position-mobile: 66% center;
+}
+body.page-category[data-category="docs"] .cat-hero {
+  --cat-banner-image: url("../img/services/certidoes-1440.webp");
+  --cat-banner-position: 68% center;
+  --cat-banner-position-mobile: 70% center;
+}
+body.page-category[data-category="emp"] .cat-hero {
+  --cat-banner-image: url("../img/services/curriculo-1440.webp");
+  --cat-banner-position: 68% center;
+  --cat-banner-position-mobile: 66% center;
+}
+body.page-category[data-category="impressao"] .cat-hero {
+  --cat-banner-image: url("../img/services/laser-a3-1440.webp");
+  --cat-banner-position: 62% center;
+  --cat-banner-position-mobile: 58% center;
+}
 body.page-category[data-category="digital"] .cat-hero {
+  --cat-banner-image: url("../img/services/site-institucional-koura-1440.webp");
+  --cat-banner-position: 62% center;
+  --cat-banner-position-mobile: 58% center;
+}
+body.page-category[data-category="produtos"] .cat-hero {
+  --cat-banner-image: url("../img/services/acessorios-1440.webp");
+  --cat-banner-position: 58% center;
+  --cat-banner-position-mobile: 54% center;
+}
+body.page-category .cat-hero {
   background-image:
-    linear-gradient(90deg, rgba(5, 37, 32, .84) 0%, rgba(5, 37, 32, .56) 44%, rgba(5, 37, 32, .22) 100%),
-    url("../img/banners/koura-page-digital.jpg");
-  background-position: center;
+    linear-gradient(90deg, rgba(5, 37, 32, .88) 0%, rgba(5, 37, 32, .72) 42%, rgba(5, 37, 32, .24) 100%),
+    var(--cat-banner-image);
+  background-position: center, var(--cat-banner-position, center);
   background-size: cover;
 }
+body.page-category .cat-hero::before { opacity: .12; }
 body.page-news .news-hero {
   background-image:
     linear-gradient(90deg, rgba(5, 37, 32, .46) 0%, rgba(5, 37, 32, .18) 44%, rgba(5, 37, 32, .02) 100%),
@@ -8837,10 +8868,15 @@ body.page-contato .page-hero--contact {
   background-size: cover;
 }
 @media (max-width: 760px) {
-  body.page-category[data-category="digital"] .cat-hero,
   body.page-news .news-hero,
   body.page-contato .page-hero--contact {
     background-position: 64% center;
+  }
+  body.page-category .cat-hero {
+    background-image:
+      linear-gradient(180deg, rgba(5, 37, 32, .84) 0%, rgba(5, 37, 32, .66) 56%, rgba(5, 37, 32, .76) 100%),
+      var(--cat-banner-image);
+    background-position: center, var(--cat-banner-position-mobile, 64% center);
   }
   body.page-news .news-hero {
     background-image:

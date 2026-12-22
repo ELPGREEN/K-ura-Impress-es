@@ -23,6 +23,14 @@ SITE_URL = "https://kouradigital.com"
 OG_VERSION = "20261258"
 
 BANNERS_CSS_HREF = "banners/koura-banners.css"
+CATEGORY_HERO_IMAGES = {
+    "gov": "assets/img/services/gov-prata-1440.webp",
+    "docs": "assets/img/services/certidoes-1440.webp",
+    "emp": "assets/img/services/curriculo-1440.webp",
+    "impressao": "assets/img/services/laser-a3-1440.webp",
+    "digital": "assets/img/services/site-institucional-koura-1440.webp",
+    "produtos": "assets/img/services/acessorios-1440.webp",
+}
 
 # Banner exibido entre o hero e o catálogo de cada página de categoria
 # (chave = arquivo da página; valor = classe da seção em banners/koura-banners.html).
@@ -281,9 +289,17 @@ def build_page(html_src: str, cat: dict, cats: list[dict], counts: Counter, bann
     count = counts[cat["id"]]
 
     head, rest = html_src.split("</head>", 1)
+    hero_image = CATEGORY_HERO_IMAGES.get(cat["id"])
+    if hero_image:
+        head = re.sub(
+            r'href="assets/img/hero-woman\.webp"',
+            f'href="{hero_image}"',
+            head,
+            count=1,
+        )
     head = re.sub(
         r'href="assets/css/styles\.css(?:\?v=[^"]*)?"',
-        'href="assets/css/styles.css?v=20261222g"',
+        'href="assets/css/styles.css?v=20261222i"',
         head,
         count=1,
     )
