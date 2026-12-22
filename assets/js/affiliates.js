@@ -1,9 +1,15 @@
-/* Indicações / Ofertas Parceiras — links de afiliado do Mercado Livre */
+/* Indicações / Ofertas Parceiras — vitrine de links oficiais de afiliado */
 (function () {
   "use strict";
 
   const grid = document.getElementById("affiliateGrid");
   const empty = document.getElementById("affiliateEmpty");
+  const search = document.getElementById("affiliateSearch");
+  const searchClear = document.getElementById("affiliateSearchClear");
+  const categoriesEl = document.getElementById("affiliateCategories");
+  const sort = document.getElementById("affiliateSort");
+  const count = document.getElementById("affiliateResultsCount");
+  const reset = document.getElementById("affiliateResetFilters");
   if (!grid) return;
 
   const esc = (value) => String(value == null ? "" : value)
@@ -12,11 +18,21 @@
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#39;");
+  const normalize = (value) => String(value == null ? "" : value)
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("pt-BR").trim();
+  const state = { items: [], query: "", category: "all", sort: "featured" };
 
   function hydrateIcons() {
     document.querySelectorAll("[data-icon]").forEach((el) => {
       if (typeof window.icon === "function") el.innerHTML = window.icon(el.getAttribute("data-icon"));
     });
+  }
+
+  function priceValue(item) {
+    const match = String(item.priceNote || "").match(/R\$\s*([\d.]+,\d{2})/i);
+    if (!match) return null;
+    const value = Number(match[1].replace(/\./g, "").replace(",", "."));
+    return Number.isFinite(value) ? value : null;
   }
 
   function card(item) {
@@ -31,7 +47,7 @@
       <article class="affiliate-card" data-offer-card="${offerId}">
         <div class="affiliate-card__media ${main ? "" : "is-empty"}">
           ${main
-            ? `<a class="affiliate-card__main" ${linkAttrs} aria-label="${esc(item.title)}">
+            ? `<a class="affiliate-card__main" ${linkAttrs} aria-label="Ver ${esc(item.title)} no site parceiro">
                  <img class="affiliate-card__img" src="${esc(main)}" alt="${esc(item.title)}" width="640" height="400" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
                </a>`
             : `<span class="affiliate-card__placeholder"><span data-icon="star"></span><span>Oferta parceira</span></span>`}
@@ -46,17 +62,99 @@
         <div class="affiliate-card__body">
           ${item.category ? `<span class="affiliate-card__cat">${esc(item.category)}</span>` : ""}
           <a class="affiliate-card__title" ${linkAttrs}>${esc(item.title)}</a>
-          ${item.description ? `<p>${esc(item.description)}</p>` : ""}
+          ${item.description ? `<p class="affiliate-card__description">${esc(item.description)}</p>` : ""}
           ${item.priceNote ? `<p class="affiliate-card__price">${esc(item.priceNote)}</p>` : ""}
           <div class="affiliate-card__actions">
-            <a class="btn btn--primary btn--sm" ${linkAttrs}>Ver oferta no parceiro</a>
-            <p class="affiliate-card__partner">Oferta selecionada pela Kōura Impressões. Compra finalizada com segurança no site oficial do parceiro.</p>
+            <a class="btn btn--primary btn--sm" ${linkAttrs}>Ver oferta no parceiro <span data-icon="arrow"></span></a>
+            <p class="affiliate-card__partner">Compra finalizada no site do parceiro. Preço e disponibilidade sujeitos a alteração.</p>
           </div>
         </div>
       </article>`;
   }
 
+  function filteredItems() {
+    let items = state.items.slice();
+    if (state.category !== "all") items = items.filter((item) => normalize(item.category) === state.category);
+    if (state.query) {
+      items = items.filter((item) => normalize([
+        item.title, item.description, item.category, item.badge, item.priceNote,
+      ].join(" ")).includes(state.query));
+    }
+    if (state.sort === "price-asc" || state.sort === "price-desc") {
+      const direction = state.sort === "price-asc" ? 1 : -1;
+      items.sort((a, b) => {
+        const ap = priceValue(a);
+        const bp = priceValue(b);
+        if (ap == null && bp == null) return 0;
+        if (ap == null) return 1;
+        if (bp == null) return -1;
+        return direction * (ap - bp);
+      });
+    } else if (state.sort === "name-asc") {
+      items.sort((a, b) => String(a.title || "").localeCompare(String(b.title || ""), "pt-BR"));
+    }
+    return items;
+  }
+
+  function renderCategories() {
+    if (!categoriesEl) return;
+    const categories = [...new Map(state.items
+      .filter((item) => String(item.category || "").trim())
+      .map((item) => [normalize(item.category), String(item.category).trim()])).entries()]
+      .sort((a, b) => a[1].localeCompare(b[1], "pt-BR"));
+    const options = [["all", "Todas as ofertas"], ...categories];
+    categoriesEl.innerHTML = options.map(([value, label]) => `
+      <button type="button" class="affiliate-category${state.category === value ? " is-active" : ""}"
+        data-affiliate-category="${esc(value)}" aria-pressed="${state.category === value ? "true" : "false"}">${esc(label)}<span>${value === "all" ? state.items.length : state.items.filter((item) => normalize(item.category) === value).length}</span></button>`).join("");
+  }
+
+  function render() {
+    const items = filteredItems();
+    grid.innerHTML = items.map(card).join("");
+    grid.hidden = items.length === 0;
+    if (empty) empty.hidden = items.length > 0;
+    if (count) {
+      const total = state.items.length;
+      count.textContent = `${items.length} ${items.length === 1 ? "oferta" : "ofertas"}${items.length !== total || state.query || state.category !== "all" ? ` de ${total}` : ""}`;
+    }
+    if (searchClear && search) searchClear.hidden = !search.value;
+    renderCategories();
+    hydrateIcons();
+  }
+
+  function resetFilters() {
+    state.query = "";
+    state.category = "all";
+    state.sort = "featured";
+    if (search) search.value = "";
+    if (sort) sort.value = "featured";
+    render();
+    if (search) search.focus();
+  }
+
   function setupInteractions() {
+    if (search) search.addEventListener("input", () => {
+      state.query = normalize(search.value);
+      render();
+    });
+    if (searchClear) searchClear.addEventListener("click", () => {
+      if (search) search.value = "";
+      state.query = "";
+      render();
+      if (search) search.focus();
+    });
+    if (sort) sort.addEventListener("change", () => {
+      state.sort = sort.value;
+      render();
+    });
+    if (categoriesEl) categoriesEl.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-affiliate-category]");
+      if (!button) return;
+      state.category = button.getAttribute("data-affiliate-category") || "all";
+      render();
+    });
+    if (reset) reset.addEventListener("click", resetFilters);
+
     grid.addEventListener("click", (event) => {
       const thumb = event.target.closest("[data-affiliate-thumb]");
       if (thumb) {
@@ -64,12 +162,11 @@
         const mainImg = cardEl && cardEl.querySelector(".affiliate-card__img");
         const src = thumb.getAttribute("data-src") || "";
         if (mainImg && src) mainImg.src = src;
-        cardEl.querySelectorAll("[data-affiliate-thumb]").forEach((other) => {
+        if (cardEl) cardEl.querySelectorAll("[data-affiliate-thumb]").forEach((other) => {
           other.classList.toggle("is-active", other === thumb);
         });
         return;
       }
-
       const link = event.target.closest("[data-affiliate-link]");
       if (link) {
         const id = link.getAttribute("data-offer-id") || "";
@@ -84,9 +181,22 @@
             }).catch(() => {});
           } catch { /* nunca bloqueia a abertura da oferta */ }
         }
-        // Não chama preventDefault: o navegador abre o link imediatamente.
       }
     });
+
+    grid.addEventListener("error", (event) => {
+      const image = event.target;
+      if (!(image instanceof HTMLImageElement) || !image.classList.contains("affiliate-card__img")) return;
+      const media = image.closest(".affiliate-card__media");
+      if (media) {
+        media.classList.add("is-empty");
+        image.remove();
+        const placeholder = document.createElement("span");
+        placeholder.className = "affiliate-card__placeholder";
+        placeholder.textContent = "Imagem indisponível";
+        media.prepend(placeholder);
+      }
+    }, true);
   }
 
   async function load() {
@@ -98,16 +208,17 @@
       });
       if (!res.ok) throw new Error("Não foi possível carregar as indicações.");
       const data = await res.json();
-      const items = Array.isArray(data.items) ? data.items : [];
-      grid.innerHTML = items.map(card).join("");
-      hydrateIcons();
-      if (empty) empty.hidden = items.length > 0;
+      state.items = Array.isArray(data.items) ? data.items : [];
+      render();
     } catch (err) {
       grid.innerHTML = "";
+      grid.hidden = true;
+      if (count) count.textContent = "";
       if (empty) {
         empty.hidden = false;
-        empty.textContent = "Não foi possível carregar as indicações agora. Tente novamente em instantes.";
+        empty.innerHTML = '<span data-icon="search"></span><h3>Não foi possível carregar as ofertas</h3><p>Tente novamente em instantes.</p>';
       }
+      hydrateIcons();
     }
   }
 

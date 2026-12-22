@@ -12,7 +12,7 @@
   <link rel="icon" href="favicon.png?v=20261209q" type="image/png" sizes="64" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261209q" />
   <link rel="preload" href="assets/fonts/Urbanist-Regular.ttf" as="font" type="font/ttf" crossorigin />
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261222c" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261222d" />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Ofertas Parceiras | Kōura Impressões" />
   <meta property="og:description" content="Ofertas e achados selecionados pela Kōura Impressões." />
@@ -134,20 +134,21 @@
   </header>
 
     <main id="inicio" tabindex="-1">
-    <section class="news-hero" aria-labelledby="affiliateHeroTitle">
-      <div class="news-hero__media" aria-hidden="true">
-        <img src="assets/img/hero-woman.webp" alt="" width="1200" height="800" fetchpriority="high" />
-      </div>
+    <section class="news-hero affiliate-store-hero" aria-labelledby="affiliateHeroTitle">
       <div class="container news-hero__inner">
-        <div class="news-hero__copy">
-          <span class="eyebrow eyebrow--light"><span data-icon="star"></span> Seleção Kōura</span>
-          <h1 id="affiliateHeroTitle">Ofertas Parceiras</h1>
-          <p>Achados e ofertas que a Kōura separou para você. A compra é finalizada com segurança no site oficial do parceiro.</p>
+        <div class="news-hero__copy affiliate-store-hero__copy">
+          <span class="eyebrow eyebrow--light"><span data-icon="star"></span> Curadoria Kōura · Ofertas parceiras</span>
+          <h1 id="affiliateHeroTitle">Boas escolhas.<br />Ofertas para descobrir.</h1>
+          <p>Produtos selecionados para você comparar com calma. Encontre uma oferta e finalize sua compra diretamente no site do parceiro.</p>
           <div class="news-hero__actions">
-            <a class="btn btn--ghost btn--ghost-light" href="/servicos">Ver catálogo Kōura</a>
-            <a class="btn btn--whatsapp js-wa" href="#" target="_blank" rel="noopener" data-wa-message="Olá! Vim pela página de Indicações e gostaria de falar com a equipe da Kōura Impressões."><span data-icon="whatsapp"></span> Falar no WhatsApp</a>
+            <a class="btn btn--primary affiliate-store-hero__cta" href="#ofertas">Explorar ofertas <span data-icon="arrow"></span></a>
+            <a class="btn btn--ghost btn--ghost-light" href="#affiliateSearch">Buscar produto</a>
           </div>
-          <p class="news-hero__hours"><span data-icon="clock"></span> Atendimento seg a sex, 8:30 às 18h · sáb, 9h às 13h · WhatsApp +55 11 99542-5863</p>
+          <div class="affiliate-store-hero__assurances" aria-label="Informações sobre as ofertas">
+            <span><span data-icon="check"></span> Seleção da Kōura</span>
+            <span><span data-icon="key"></span> Compra no parceiro</span>
+            <span><span data-icon="shield"></span> Preço confirmado no anúncio</span>
+          </div>
         </div>
       </div>
     </section>
@@ -160,18 +161,43 @@
       </div>
     </section>
 
-    <section class="section" id="ofertas">
+    <section class="section affiliate-store-section" id="ofertas">
       <div class="container">
-        <div class="section-head" data-reveal>
+        <div class="section-head affiliate-store-heading" data-reveal>
           <div class="section-head__text">
-            <span class="eyebrow"><span data-icon="spark"></span> Escolhidas pela Kōura</span>
-            <h2>Ofertas que valem a pena</h2>
-            <p>Links diretos para as ofertas oficiais dos nossos parceiros. A compra é finalizada com segurança no site oficial do parceiro.</p>
+            <span class="eyebrow"><span data-icon="spark"></span> Vitrine de parceiros</span>
+            <h2>Encontre sua próxima oferta</h2>
+            <p>Pesquise pelo produto ou filtre por categoria para encontrar o que combina com você.</p>
           </div>
-          <a class="btn btn--ghost" href="/servicos">Ver catálogo Kōura <span data-icon="arrow"></span></a>
+        </div>
+        <div class="affiliate-toolbar" aria-label="Ferramentas da vitrine">
+          <label class="affiliate-search" for="affiliateSearch">
+            <span data-icon="search" aria-hidden="true"></span>
+            <input id="affiliateSearch" type="search" autocomplete="off" placeholder="Buscar produto, marca ou palavra-chave" />
+            <button class="affiliate-search__clear" id="affiliateSearchClear" type="button" aria-label="Limpar busca" hidden>Limpar</button>
+          </label>
+          <label class="affiliate-sort" for="affiliateSort">
+            <span>Ordenar por</span>
+            <select id="affiliateSort">
+              <option value="featured">Recomendados</option>
+              <option value="price-asc">Menor preço</option>
+              <option value="price-desc">Maior preço</option>
+              <option value="name-asc">Nome: A–Z</option>
+            </select>
+          </label>
+        </div>
+        <div class="affiliate-categories" id="affiliateCategories" aria-label="Filtrar por categoria"></div>
+        <div class="affiliate-results-row">
+          <p class="affiliate-results-count" id="affiliateResultsCount" aria-live="polite"></p>
+          <p class="affiliate-results-note">Preço e disponibilidade podem mudar no site do parceiro.</p>
         </div>
         <div id="affiliateGrid" class="affiliate-grid" aria-live="polite"></div>
-        <p id="affiliateEmpty" class="affiliate-empty" hidden>Nenhuma oferta publicada no momento. Volte em breve.</p>
+        <div id="affiliateEmpty" class="affiliate-empty" hidden>
+          <span data-icon="search"></span>
+          <h3>Nenhuma oferta encontrada</h3>
+          <p>Tente outro termo ou escolha uma categoria diferente.</p>
+          <button class="btn btn--ghost btn--sm" id="affiliateResetFilters" type="button">Limpar filtros</button>
+        </div>
       </div>
     </section>
   </main>
@@ -317,6 +343,6 @@
   <script src="assets/js/livraria-data.js?v=20261209q" defer></script>
   <script src="assets/js/services.js?v=20261209q" defer></script>
   <script src="assets/js/app.js?v=20261222b" defer></script>
-  <script src="assets/js/affiliates.js?v=20261209q" defer></script>
+  <script src="assets/js/affiliates.js?v=20261222a" defer></script>
   <script src="assets/js/calculadora.js?v=20261209q" defer></script>
 </body>
