@@ -700,7 +700,7 @@ def build_page(src: str, filename: str, route: str, title: str, description: str
         )
         before = re.sub(
             r'(href="assets/css/styles\.css\?v=)[^"]*(")',
-            r'\g<1>20261222g\2',
+            r'\g<1>20261222i\2',
             before,
             count=1,
         )
