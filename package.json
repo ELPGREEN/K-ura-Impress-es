@@ -3,6 +3,10 @@
   "private": true,
   "version": "1.0.0",
   "description": "Site Kōura Impressões + API serverless (pedidos, conta do cliente, admin)",
+  "scripts": {
+    "test": "python3 tools/qa_check.py",
+    "qa": "python3 tools/qa_check.py"
+  },
   "engines": {
     "node": ">=20"
   },
