@@ -1,12 +1,16 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="utf-8" />
+  <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Política de Privacidade | Kōura Impressões</title>
   <meta name="description" content="Política de Privacidade da Kōura Impressões: dados coletados, cookies, segurança, LGPD e direitos do cliente." />
-  <link rel="canonical" href="https://kouradigital.com/privacidade" />
+  <meta name="theme-color" content="#0e4b45" />
+  <meta name="color-scheme" content="light" />
+  <meta name="author" content="Kōura Impressões" />
   <meta name="robots" content="index, follow, max-image-preview:large" />
+  <meta name="language" content="pt-BR" />
+  <link rel="canonical" href="https://kouradigital.com/privacidade" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Kōura Impressões" />
   <meta property="og:locale" content="pt_BR" />
@@ -23,42 +27,528 @@
   <meta name="twitter:description" content="Política de Privacidade da Kōura Impressões: dados, cookies, segurança e LGPD." />
   <meta name="twitter:image" content="https://kouradigital.com/assets/img/og/og-privacidade.jpg?v=20261209q" />
   <meta name="twitter:image:alt" content="Política de Privacidade | Kōura Impressões" />
+
   <link rel="icon" href="favicon.png?v=20261209q" type="image/png" sizes="64x64" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261209q" />
-  <meta name="theme-color" content="#0e4b45" />
+  <link rel="dns-prefetch" href="//wa.me" />
+  <link rel="dns-prefetch" href="//api.whatsapp.com" />
+  <link rel="preload" href="assets/fonts/Urbanist-Regular.ttf" as="font" type="font/ttf" crossorigin />
+  <link rel="preload" as="image" href="assets/img/legal/privacidade-hero-1920.webp" media="(min-width: 761px)" fetchpriority="high" />
+  <link rel="preload" as="image" href="assets/img/legal/privacidade-hero-900.webp" media="(max-width: 760px)" fetchpriority="high" />
   <link rel="stylesheet" href="assets/css/styles.css?v=20261229b" />
+  <link rel="stylesheet" href="assets/css/interactions.css?v=20261229a" />
+  <link rel="stylesheet" href="assets/css/hero-2027.css?v=20261229b" />
   <link rel="stylesheet" href="assets/css/editorial.css?v=20261230a" />
+  <link rel="stylesheet" href="assets/css/legal.css?v=20261230a" />
 </head>
-<body>
+<body class="page-legal page-privacidade">
   <a class="site-notice" href="https://wa.me/5511995425863?text=Ol%C3%A1!%20Preciso%20de%20ajuda%20com%20documentos,%20impress%C3%A3o%20ou%20servi%C3%A7os%20digitais." target="_blank" rel="noopener">Sua burocracia resolvida sem complicações — fale com a gente no WhatsApp <span class="site-notice__sep" aria-hidden="true">·</span> <span class="site-notice__hours">Seg a sex, 8:30–18h · sáb, 9–13h</span></a>
-  <header class="site-header">
+
+  <div class="lg-progress" aria-hidden="true"><span id="lgProgressBar"></span></div>
+
+  <header class="site-header" id="topo" role="banner">
     <div class="container header__inner">
-      <a class="logo" href="index.html">
+      <a class="logo" href="/">
+        <span class="sr-only">Página inicial: </span>
         <img class="logo__official" src="assets/img/koura-logo-compact.webp" alt="Kōura Impressões" width="110" height="56" />
       </a>
-      <a class="btn btn--ghost btn--sm" href="index.html">Voltar ao site</a>
+
+      <nav class="nav" id="nav" aria-label="Navegação principal">
+        <ul>
+          <li class="nav__item"><a href="/">Início</a></li>
+          <li class="nav__item nav__item--menu">
+            <a href="/sobre">Sobre<svg class="nav__caret" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></a>
+            <div class="nav__menu">
+              <div class="nav__menu-card">
+                <span class="nav__menu-title">Institucional</span>
+                <a href="/sobre">Sobre a Kōura</a>
+                <a href="/como-funciona">Como funciona</a>
+                <a href="/privacidade" aria-current="page">Política de privacidade</a>
+                <a href="/termos">Termos de uso</a>
+              </div>
+            </div>
+          </li>
+          <li class="nav__item nav__item--menu">
+            <a href="/servicos">Serviços<svg class="nav__caret" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></a>
+            <div class="nav__menu nav__menu--wide">
+              <div class="nav__menu-card">
+                <div class="nav__menu-col">
+                  <span class="nav__menu-title">Serviços</span>
+                  <a href="/servicos">Todos os serviços</a>
+                  <a href="/servicos-governamentais">Serviços Governamentais</a>
+                  <a href="/documentacao-e-certidoes">Documentação e Certidões</a>
+                  <a href="/servicos-empresariais">Serviços Empresariais</a>
+                  <a href="/impressao-e-papelaria">Impressão e Papelaria</a>
+                  <a href="/servicos-digitais">Serviços Digitais</a>
+                  <a href="/produtos-e-acessorios">Produtos e Acessórios</a>
+                </div>
+                <div class="nav__menu-col">
+                  <span class="nav__menu-title">Ferramentas</span>
+                  <a href="/categorias">Todas as categorias</a>
+                  <a href="/calculadora">Calculadora de preços</a>
+                </div>
+              </div>
+            </div>
+          </li>
+          <li hidden data-livraria-link class="nav__item"><a href="/livraria">Livraria</a></li>
+          <li class="nav__item"><a href="/novidades">Novidades</a></li>
+          <li class="nav__item"><a href="/indicacoes">Indicações</a></li>
+          <li class="nav__item"><a href="/contato">Contato</a></li>
+          <li class="nav__item"><a href="/conta" class="nav__account">Minha conta</a></li>
+        </ul>
+      </nav>
+
+      <div class="header__actions">
+        <button class="cart-button" id="cartButton" type="button" aria-label="Abrir carrinho" aria-haspopup="dialog" aria-controls="cartDrawer">
+          <span data-icon="cart"></span>
+          <span class="cart-label">Carrinho</span>
+          <span class="cart-badge" id="cartBadge" hidden>0</span>
+        </button>
+        <a class="btn btn--whatsapp btn--sm js-wa" href="#" target="_blank" rel="noopener" aria-label="Falar no WhatsApp">
+          <span data-icon="whatsapp"></span> WhatsApp
+        </a>
+        <button class="menu-toggle" id="menuToggle" type="button" aria-label="Abrir menu" aria-controls="nav" aria-expanded="false">
+          <span data-icon="menu"></span>
+        </button>
+      </div>
     </div>
   </header>
-  <main class="section legal-page">
-    <div class="container legal">
-      <h1>Política de Privacidade</h1>
-      <p class="muted">Última atualização: 06/12/2026.</p>
-      <h2>1. Quais dados coletamos</h2>
-      <p>Nome, WhatsApp, e-mail (opcional), observações de atendimento e dados dos pedidos (itens, valores, status). Documentos enviados circulam pelo WhatsApp oficial e não são armazenados no site.</p>
-      <h2>2. Para que usamos</h2>
-      <p>Executar os serviços contratados, acompanhar pedidos, emitir recibos e prestar atendimento. Não vendemos dados.</p>
-      <h2>3. Onde ficam</h2>
-      <p>Clientes e pedidos ficam no Upstash Redis; a sessão usa cookie HttpOnly. Senhas são guardadas apenas como hash scrypt.</p>
-      <h2>4. Compartilhamento</h2>
-      <p>Não compartilhamos com terceiros, exceto quando exigido por lei ou necessário para executar o serviço (ex.: órgãos públicos, mediante sua solicitação).</p>
-      <h2>5. Seus direitos (LGPD)</h2>
-      <p>Você pode solicitar acesso, correção ou exclusão dos seus dados pelo WhatsApp +55 11 99542-5863. A exclusão remove o cadastro e anonimiza os pedidos, mantendo apenas os registros financeiros exigidos.</p>
-      <h2>6. Cookies</h2>
-      <p>Usamos apenas cookies essenciais de sessão (cliente/admin) e armazenamento local para carrinho e rascunhos de documentos.</p>
-      <h2>7. Contato</h2>
-      <p>Kōura Impressões — WhatsApp +55 11 99542-5863, atendimento de segunda a sexta, das 8:30 às 18h, e aos sábados, das 9h às 13h.</p>
-    </div>
+
+  <main id="inicio" tabindex="-1" class="legal-page">
+    <section class="page-hero lg-hero">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Você está aqui">
+          <a href="/">Início</a><span aria-hidden="true">/</span><a href="/sobre">Sobre</a><span aria-hidden="true">/</span><span aria-current="page">Privacidade</span>
+        </nav>
+        <span class="eyebrow"><span data-icon="shieldcheck"></span> Transparência e LGPD</span>
+        <h1>Política de Privacidade</h1>
+        <p class="page-hero__desc">Como a Kōura Impressões coleta, usa e protege os seus dados. Um texto direto, sem letras miúdas, para você saber exatamente o que acontece com as informações que confia à gente.</p>
+        <div class="page-hero__actions">
+          <a class="btn btn--whatsapp js-wa" href="#" target="_blank" rel="noopener" data-wa-message="Olá! Tenho uma dúvida sobre a Política de Privacidade da Kōura Impressões."><span data-icon="whatsapp"></span> Tirar dúvida no WhatsApp</a>
+          <a class="btn btn--ghost-light" href="#resumo">Ler o resumo <span data-icon="arrow"></span></a>
+        </div>
+        <ul class="lg-hero__meta">
+          <li><span data-icon="clock"></span> Última atualização: 29/12/2026</li>
+          <li><span data-icon="lock"></span> Cookies apenas essenciais</li>
+          <li><span data-icon="shieldcheck"></span> Direitos garantidos pela LGPD</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section lg-summary" id="resumo" aria-labelledby="lgResumoTitle">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <div class="section-head__text">
+            <span class="eyebrow"><span data-icon="spark"></span> Em resumo</span>
+            <h2 id="lgResumoTitle">O essencial em quatro pontos</h2>
+            <p>Um guia rápido para entender como tratamos seus dados. O documento completo, com todos os detalhes, está logo abaixo.</p>
+          </div>
+          <a class="btn btn--ghost btn--sm" href="#documento">Ler documento completo <span data-icon="arrow"></span></a>
+        </div>
+
+        <div class="lg-summary__grid">
+          <a class="lg-card fx-card" href="#dados" data-reveal>
+            <span class="lg-card__top">
+              <span class="lg-card__icon"><span data-icon="doc"></span></span>
+              <span class="lg-card__num">01</span>
+            </span>
+            <h3>Quais dados coletamos</h3>
+            <p>Nome, WhatsApp, e-mail opcional e os dados dos pedidos. Documentos enviados circulam pelo WhatsApp oficial.</p>
+            <span class="lg-card__link">Ver seção <span data-icon="arrow"></span></span>
+          </a>
+
+          <a class="lg-card fx-card" href="#uso" data-reveal>
+            <span class="lg-card__top">
+              <span class="lg-card__icon"><span data-icon="receipt"></span></span>
+              <span class="lg-card__num">02</span>
+            </span>
+            <h3>Para que usamos</h3>
+            <p>Executar os serviços, acompanhar pedidos, emitir recibos e prestar atendimento. Não vendemos dados.</p>
+            <span class="lg-card__link">Ver seção <span data-icon="arrow"></span></span>
+          </a>
+
+          <a class="lg-card fx-card" href="#onde" data-reveal>
+            <span class="lg-card__top">
+              <span class="lg-card__icon"><span data-icon="layers"></span></span>
+              <span class="lg-card__num">03</span>
+            </span>
+            <h3>Onde os dados ficam</h3>
+            <p>Clientes e pedidos no Upstash Redis; sessão em cookie HttpOnly; senhas guardadas apenas como hash scrypt.</p>
+            <span class="lg-card__link">Ver seção <span data-icon="arrow"></span></span>
+          </a>
+
+          <a class="lg-card fx-card" href="#direitos" data-reveal>
+            <span class="lg-card__top">
+              <span class="lg-card__icon"><span data-icon="shieldcheck"></span></span>
+              <span class="lg-card__num">04</span>
+            </span>
+            <h3>Seus direitos (LGPD)</h3>
+            <p>Solicite acesso, correção ou exclusão pelo WhatsApp. A exclusão anonimiza pedidos e mantém registros fiscais exigidos.</p>
+            <span class="lg-card__link">Ver seção <span data-icon="arrow"></span></span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--soft lg-doc" id="documento" aria-labelledby="lgDocTitle">
+      <div class="container lg-doc__grid">
+        <aside class="lg-toc" aria-label="Índice do documento">
+          <div class="lg-toc__panel">
+            <p class="lg-toc__label"><span data-icon="layers"></span> Neste documento</p>
+            <nav class="lg-toc__nav" aria-label="Seções da Política de Privacidade">
+              <a class="lg-toc__link is-active" href="#dados" data-toc-link="#dados"><span>01</span> Quais dados coletamos</a>
+              <a class="lg-toc__link" href="#uso" data-toc-link="#uso"><span>02</span> Para que usamos</a>
+              <a class="lg-toc__link" href="#onde" data-toc-link="#onde"><span>03</span> Onde os dados ficam</a>
+              <a class="lg-toc__link" href="#compartilhamento" data-toc-link="#compartilhamento"><span>04</span> Compartilhamento</a>
+              <a class="lg-toc__link" href="#direitos" data-toc-link="#direitos"><span>05</span> Seus direitos (LGPD)</a>
+              <a class="lg-toc__link" href="#cookies" data-toc-link="#cookies"><span>06</span> Cookies</a>
+              <a class="lg-toc__link" href="#contato" data-toc-link="#contato"><span>07</span> Contato</a>
+            </nav>
+
+            <div class="lg-toc__promo">
+              <img src="assets/img/legal/privacidade-detalhe.webp" alt="Mãos fechando um cadeado dourado em um envelope pardo sobre mesa verde" width="920" height="690" loading="lazy" decoding="async" />
+              <strong>Dúvidas sobre seus dados?</strong>
+              <p>Fale com uma pessoa de verdade pelo WhatsApp, em horário comercial.</p>
+              <a class="btn btn--whatsapp btn--sm js-wa" href="#" target="_blank" rel="noopener" data-wa-message="Olá! Tenho uma dúvida sobre meus dados na Kōura Impressões."><span data-icon="whatsapp"></span> WhatsApp</a>
+            </div>
+          </div>
+        </aside>
+
+        <div class="lg-doc__body">
+          <div class="lg-doc__intro" data-reveal>
+            <span class="eyebrow"><span data-icon="contract"></span> Documento completo</span>
+            <h2 id="lgDocTitle">Como a Kōura trata seus dados</h2>
+            <p>Esta política vale para o site, para o atendimento pelo WhatsApp e para os serviços contratados na loja física. Última atualização: 29/12/2026.</p>
+          </div>
+
+          <article class="lg-section fx-card" id="dados" data-reveal>
+            <div class="lg-section__head">
+              <span class="lg-section__num">01</span>
+              <h2>Quais dados coletamos</h2>
+              <button class="lg-anchor" type="button" data-copy-anchor="#dados" aria-label="Copiar link da seção 1">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+              </button>
+            </div>
+            <p>Coletamos apenas o necessário para atender você e executar os serviços contratados.</p>
+            <ul class="lg-list">
+              <li><span data-icon="check"></span> <span><strong>Nome e WhatsApp:</strong> identificação e contato durante o atendimento.</span></li>
+              <li><span data-icon="check"></span> <span><strong>E-mail (opcional):</strong> usado para acompanhar pedidos e enviar confirmações.</span></li>
+              <li><span data-icon="check"></span> <span><strong>Observações de atendimento e dados dos pedidos:</strong> itens, valores e status.</span></li>
+              <li><span data-icon="check"></span> <span><strong>Documentos enviados:</strong> circulam pelo WhatsApp oficial e não são armazenados no site.</span></li>
+            </ul>
+            <p class="lg-note"><span data-icon="info"></span> <span>Você decide o que enviar. Quando um serviço não precisa de um dado, a gente não pede.</span></p>
+          </article>
+
+          <article class="lg-section fx-card" id="uso" data-reveal>
+            <div class="lg-section__head">
+              <span class="lg-section__num">02</span>
+              <h2>Para que usamos</h2>
+              <button class="lg-anchor" type="button" data-copy-anchor="#uso" aria-label="Copiar link da seção 2">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+              </button>
+            </div>
+            <p>Os dados têm finalidade específica e ligada ao serviço que você pediu.</p>
+            <ul class="lg-list">
+              <li><span data-icon="check"></span> <span>Executar os serviços contratados e conferir arquivos antes da impressão.</span></li>
+              <li><span data-icon="check"></span> <span>Acompanhar pedidos e avisar sobre cada etapa pelo WhatsApp.</span></li>
+              <li><span data-icon="check"></span> <span>Emitir recibos e manter o registro do que foi contratado.</span></li>
+              <li><span data-icon="check"></span> <span>Prestar atendimento, tirar dúvidas e dar suporte depois da entrega.</span></li>
+            </ul>
+            <p class="lg-note"><span data-icon="shieldcheck"></span> <span>Não vendemos dados nem usamos suas informações para publicidade de terceiros.</span></p>
+          </article>
+
+          <article class="lg-section fx-card" id="onde" data-reveal>
+            <div class="lg-section__head">
+              <span class="lg-section__num">03</span>
+              <h2>Onde os dados ficam</h2>
+              <button class="lg-anchor" type="button" data-copy-anchor="#onde" aria-label="Copiar link da seção 3">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+              </button>
+            </div>
+            <p>Clientes e pedidos ficam no Upstash Redis, com acesso restrito à equipe autorizada. A sessão usa cookie HttpOnly e as senhas são guardadas apenas como hash scrypt.</p>
+            <p>Os documentos que você envia ficam no WhatsApp oficial e são usados somente para executar o serviço contratado.</p>
+            <p class="lg-note"><span data-icon="lock"></span> <span><strong>Acesso restrito:</strong> cada pessoa da equipe vê apenas o necessário para o seu atendimento.</span></p>
+          </article>
+
+          <article class="lg-section fx-card" id="compartilhamento" data-reveal>
+            <div class="lg-section__head">
+              <span class="lg-section__num">04</span>
+              <h2>Compartilhamento</h2>
+              <button class="lg-anchor" type="button" data-copy-anchor="#compartilhamento" aria-label="Copiar link da seção 4">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+              </button>
+            </div>
+            <p>Não compartilhamos seus dados com terceiros, exceto quando exigido por lei ou quando é necessário para executar o serviço que você contratou — por exemplo, órgãos públicos, mediante a sua solicitação.</p>
+            <p>Links de ofertas parceiras (Indicações) levam ao site do parceiro. A compra e o tratamento de dados nesse ambiente seguem as regras do próprio parceiro.</p>
+          </article>
+
+          <article class="lg-section fx-card" id="direitos" data-reveal>
+            <div class="lg-section__head">
+              <span class="lg-section__num">05</span>
+              <h2>Seus direitos (LGPD)</h2>
+              <button class="lg-anchor" type="button" data-copy-anchor="#direitos" aria-label="Copiar link da seção 5">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+              </button>
+            </div>
+            <p>A Lei Geral de Proteção de Dados (LGPD) garante a você o controle sobre as suas informações. Pelo WhatsApp <a href="https://wa.me/5511995425863" target="_blank" rel="noopener">+55 11 99542-5863</a> você pode solicitar:</p>
+            <ul class="lg-list">
+              <li><span data-icon="check"></span> <span>Acesso aos dados que temos sobre você.</span></li>
+              <li><span data-icon="check"></span> <span>Correção de dados incompletos ou desatualizados.</span></li>
+              <li><span data-icon="check"></span> <span>Exclusão do cadastro — os pedidos são anonimizados e mantemos apenas os registros financeiros exigidos em lei.</span></li>
+            </ul>
+            <p class="lg-note"><span data-icon="clock"></span> <span>Atendemos as solicitações em horário comercial: segunda a sexta, das 8:30 às 18h, e sábados, das 9h às 13h.</span></p>
+          </article>
+
+          <article class="lg-section fx-card" id="cookies" data-reveal>
+            <div class="lg-section__head">
+              <span class="lg-section__num">06</span>
+              <h2>Cookies</h2>
+              <button class="lg-anchor" type="button" data-copy-anchor="#cookies" aria-label="Copiar link da seção 6">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+              </button>
+            </div>
+            <p>Usamos apenas cookies essenciais de sessão (cliente e admin) e armazenamento local para carrinho e rascunhos de documentos. Não há cookies de publicidade nem rastreadores de terceiros.</p>
+          </article>
+
+          <article class="lg-section fx-card" id="contato" data-reveal>
+            <div class="lg-section__head">
+              <span class="lg-section__num">07</span>
+              <h2>Contato</h2>
+              <button class="lg-anchor" type="button" data-copy-anchor="#contato" aria-label="Copiar link da seção 7">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+              </button>
+            </div>
+            <p>Kōura Impressões — WhatsApp <a href="https://wa.me/5511995425863" target="_blank" rel="noopener">+55 11 99542-5863</a>, atendimento de segunda a sexta, das 8:30 às 18h, e aos sábados, das 9h às 13h.</p>
+            <p>Endereço: R. Rangel Pestana, 177 – Centro, Itatiba – SP, 13250-250.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section lg-cta" aria-labelledby="lgCtaTitle">
+      <div class="container">
+        <div class="lg-cta__panel" data-reveal>
+          <div>
+            <span class="lg-cta__eyebrow"><span data-icon="spark"></span> Fale com a gente</span>
+            <h2 id="lgCtaTitle">Um atendimento humano, do começo ao fim</h2>
+            <p>Dúvidas sobre privacidade, prazos ou serviços? A mesma equipe que cuida dos seus dados cuida do seu pedido — direto pelo WhatsApp.</p>
+            <div class="lg-cta__actions">
+              <a class="btn btn--whatsapp js-wa" href="#" target="_blank" rel="noopener" data-wa-message="Olá! Quero falar com a Kōura Impressões."><span data-icon="whatsapp"></span> Falar no WhatsApp</a>
+              <a class="btn btn--ghost-light" href="/termos">Ver Termos de Uso <span data-icon="arrow"></span></a>
+            </div>
+          </div>
+          <div class="lg-cta__links">
+            <a class="lg-cta__link" href="/termos">
+              <span><strong>Termos de Uso</strong><small>Prazos, pagamento e cancelamento</small></span>
+              <span data-icon="arrow"></span>
+            </a>
+            <a class="lg-cta__link" href="/como-funciona">
+              <span><strong>Como funciona</strong><small>Do pedido à entrega em três etapas</small></span>
+              <span data-icon="arrow"></span>
+            </a>
+            <a class="lg-cta__link" href="/contato">
+              <span><strong>Contato</strong><small>WhatsApp, endereço e horários</small></span>
+              <span data-icon="arrow"></span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
-  <footer class="footer"><div class="container footer__bottom"><span>© 2026 Kōura Impressões.</span><span><a href="privacidade.html">Privacidade</a> · <a href="termos.html">Termos</a></span></div></footer>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="footer" role="contentinfo">
+    <div class="container">
+      <div class="footer__grid">
+        <div class="footer__brand">
+          <a class="logo" href="/">
+            <span class="sr-only">Página inicial: </span>
+            <img class="logo__official" src="assets/img/koura-logo-compact.webp" alt="Kōura Impressões" width="110" height="56" />
+          </a>
+          <p>Serviços administrativos, documentos, impressão e soluções digitais com atendimento humano. Preço combinado antes e acompanhamento pelo WhatsApp do início ao fim.</p>
+          <div class="footer__social" id="footerSocial"></div>
+        </div>
+
+        <div>
+          <h3>Navegação</h3>
+          <div class="footer__links">
+            <a href="/">Início</a>
+            <a href="/servicos">Serviços</a>
+            <a href="/livraria" hidden data-livraria-link>Livraria</a>
+            <a href="/calculadora">Calculadora</a>
+            <a href="/categorias">Categorias</a>
+            <a href="/novidades">Novidades</a>
+            <a href="/como-funciona">Como funciona</a>
+            <a href="/sobre">Sobre</a>
+            <a href="/contato">Contato</a>
+            <a href="/conta">Minha conta</a>
+          </div>
+        </div>
+
+        <div>
+          <h3>Categorias</h3>
+          <div class="footer__links" id="footerCategories"></div>
+        </div>
+
+        <div>
+          <h3>Atendimento</h3>
+          <div class="footer__links">
+            <a class="js-wa" href="#" target="_blank" rel="noopener" data-bind="phone"><span class="sr-only">WhatsApp: </span>(11) 99542-5863</a>
+            <span data-bind="hours">Seg a sex, 8:30 às 18h · Sáb, 9h às 13h · somente WhatsApp</span>
+            <span data-bind="address">R. Rangel Pestana, 177 - Centro, Itatiba - SP, 13250-250</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer__bottom">
+        <span>© <span id="year">2026</span> <span data-bind="brand">Kōura Impressões</span>. Todos os direitos reservados.</span>
+        <div class="footer__legal">
+          <a href="/privacidade">Política de Privacidade</a>
+          <a href="/termos">Termos de Uso</a>
+          <a href="/indicacoes">Indicações / Ofertas Parceiras</a>
+        </div>
+        <span class="footer__price-note"><span data-bind="footerNote">Documentos, impressão e serviços digitais com atendimento humano</span> · Preços sujeitos a confirmação no atendimento.</span>
+      </div>
+    </div>
+  </footer>
+
+  <button class="lg-top" id="lgTop" type="button" aria-label="Voltar ao topo">
+    <span data-icon="arrow"></span>
+  </button>
+
+  <!-- ================= WHATSAPP FLUTUANTE ================= -->
+  <a class="fab js-wa" href="#" target="_blank" rel="noopener" aria-label="Falar no WhatsApp — abre em nova aba"><span data-icon="whatsapp"></span></a>
+
+  <!-- ================= CARRINHO ================= -->
+  <div class="overlay" id="overlay" aria-hidden="true"></div>
+  <aside class="cart-drawer" id="cartDrawer" popover="manual" role="dialog" aria-modal="true" aria-labelledby="cartTitle" aria-describedby="cartNote" aria-hidden="true" inert>
+    <div class="cart-drawer__head">
+      <h2 id="cartTitle"><span data-icon="cart"></span> Seu pedido</h2>
+      <button class="icon-btn" id="closeCart" type="button" aria-label="Fechar carrinho"><span data-icon="close"></span></button>
+    </div>
+    <div class="cart-drawer__body" id="cartBody">
+      <div class="cart-empty" id="cartEmpty">
+        <span data-icon="cart"></span>
+        <h3>Seu carrinho está vazio</h3>
+        <p>Adicione um serviço do catálogo para montar seu pedido.</p>
+        <button class="btn btn--ghost btn--sm" type="button" id="cartGoCatalog">Ver serviços</button>
+      </div>
+      <div id="cartItems"></div>
+    </div>
+    <div class="cart-drawer__foot">
+      <div class="cart-summary">
+        <span>Total estimado</span>
+        <strong id="cartTotal">R$ 0,00</strong>
+      </div>
+      <p class="cart-note" id="cartNote">O pagamento é combinado no atendimento. O botão abre o WhatsApp com o resumo do pedido.</p>
+      <div id="cartSuggestions" class="cart-suggest" hidden></div>
+      <div class="cart-identify" id="cartIdentify">
+        <p class="cart-identify__title">Seus dados para o pedido</p>
+        <label class="field field--compact">
+          <span>Nome</span>
+          <input type="text" id="checkoutName" autocomplete="name" placeholder="Seu nome" />
+        </label>
+        <label class="field field--compact">
+          <span>WhatsApp (com DDD)</span>
+          <input type="tel" id="checkoutWhatsApp" autocomplete="tel" inputmode="tel" placeholder="(11) 99999-9999" />
+        </label>
+        <label class="field field--compact">
+          <span>E-mail (necessário para pagamento online; ajuda a acompanhar o pedido)</span>
+          <input type="email" id="checkoutEmail" autocomplete="email" placeholder="seu@email.com" />
+        </label>
+        <div class="checkout-pair">
+          <label class="field field--compact">
+            <span>Forma de pagamento</span>
+            <select id="checkoutPayment">
+              <option value="a_combinar">A combinar</option>
+              <option value="pix">Pix</option>
+              <option value="dinheiro">Dinheiro</option>
+              <option value="cartao">Cartão</option>
+            </select>
+          </label>
+          <label class="field field--compact">
+            <span>Entrega</span>
+            <select id="checkoutDelivery">
+              <option value="whatsapp">WhatsApp</option>
+              <option value="email">E-mail</option>
+              <option value="retirada">Retirada no local</option>
+            </select>
+          </label>
+        </div>
+        <label class="field field--compact">
+          <span>Como deseja pagar?</span>
+          <select id="checkoutPaymentMode">
+            <option value="online">Pagar online (cartão/Pix)</option>
+            <option value="store">Pagar direto na loja (retirada/balcão)</option>
+          </select>
+        </label>
+        <p class="cart-identify__hint" id="checkoutPaymentModeNote">Pagamento online: cartão ou Pix. O link também fica disponível em Minha conta.</p>
+        <label class="field field--compact">
+          <span>Observações / entrega (opcional)</span>
+          <textarea id="checkoutNotes" rows="2" placeholder="Ex.: enviar PDF pelo WhatsApp; retirar na loja."></textarea>
+        </label>
+        <p class="cart-identify__hint" id="cartAccountHint"><a href="/conta">Entrar ou criar conta</a> para salvar seus dados e acompanhar pedidos.</p>
+      </div>
+      <button class="btn btn--whatsapp btn--block" id="checkoutBtn" type="button" disabled><span data-icon="whatsapp"></span> Finalizar pelo WhatsApp</button>
+      <button class="btn btn--primary btn--block" id="checkoutPayBtn" type="button" disabled hidden><span data-icon="receipt"></span> Finalizar a compra</button>
+      <div class="cart-pix" id="checkoutPixResult" hidden>
+        <h3>Pague com Pix agora</h3>
+        <p class="cart-note">Escaneie o QR ou copie o código no app do banco. A confirmação é automática.</p>
+        <div class="pix-qr" id="checkoutPixQr"></div>
+        <label class="field field--compact"><span>Código Pix copia-e-cola</span><textarea id="checkoutPixCode" rows="3" readonly></textarea></label>
+        <div class="cart-pix__actions">
+          <button type="button" class="btn btn--primary btn--sm" id="checkoutPixCopy">Copiar código Pix</button>
+          <a class="btn btn--ghost btn--sm" id="checkoutPixCard" href="#" target="_blank" rel="noopener" hidden>Pagar com cartão</a>
+        </div>
+      </div>
+      <button class="cart-clear" id="clearCart" type="button">Limpar carrinho</button>
+    </div>
+  </aside>
+
+  <!-- ================= TOASTS ================= -->
+  <div class="toast-wrap" id="toastWrap" aria-live="polite" aria-atomic="true"></div>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": "https://kouradigital.com/privacidade#webpage",
+        "url": "https://kouradigital.com/privacidade",
+        "name": "Política de Privacidade | Kōura Impressões",
+        "description": "Política de Privacidade da Kōura Impressões: dados coletados, cookies, segurança, LGPD e direitos do cliente.",
+        "inLanguage": "pt-BR",
+        "isPartOf": { "@id": "https://kouradigital.com/#website" },
+        "about": { "@id": "https://kouradigital.com/#organization" }
+      },
+      {
+        "@type": "Organization",
+        "@id": "https://kouradigital.com/#organization",
+        "name": "Kōura Impressões",
+        "url": "https://kouradigital.com/",
+        "logo": "https://kouradigital.com/assets/img/koura-logo-oficial.png",
+        "telephone": "+55 11 99542-5863"
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Início", "item": "https://kouradigital.com/" },
+          { "@type": "ListItem", "position": 2, "name": "Sobre", "item": "https://kouradigital.com/sobre" },
+          { "@type": "ListItem", "position": 3, "name": "Política de Privacidade", "item": "https://kouradigital.com/privacidade" }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <script src="assets/js/config.js?v=20261215k" defer></script>
+  <script src="assets/js/icons.js?v=20261209q" defer></script>
+  <script src="assets/js/livraria-data.js?v=20261209q" defer></script>
+  <script src="assets/js/services.js?v=20261222h" defer></script>
+  <script src="assets/js/app.js?v=20261230a" defer></script>
+  <script src="assets/js/interactions.js?v=20261229a" defer></script>
+  <script src="assets/js/hero-2027.js?v=20261229b" defer></script>
+  <script src="assets/js/legal.js?v=20261230a" defer></script>
 </body>
 </html>

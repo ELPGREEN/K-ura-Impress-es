@@ -383,7 +383,7 @@
     const detailsLabel = productLike ? "Personalizar" : "Detalhes";
     const priced = s.price != null;
     const imgs = serviceImages(s);
-    const mainImage = imgs[0] || "";
+    const mainImage = imgs[0] || (cat && cat.image ? String(cat.image) : "");
     const soldOut = isSoldOut(s);
 
     const action = soldOut
@@ -1207,7 +1207,7 @@
     const priced = service.price != null;
     const productLike = ["impressao", "digital", "produtos"].includes(service.category);
     const imgs = serviceImages(service);
-    const mainImage = imgs[0] || "";
+    const mainImage = imgs[0] || (cat && cat.image ? String(cat.image) : "");
     const max = maxQtyFor(service);
     const soldOut = isSoldOut(service);
     const related = SERVICES
