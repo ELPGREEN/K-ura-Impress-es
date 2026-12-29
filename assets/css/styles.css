@@ -7106,7 +7106,17 @@ html { scroll-padding-bottom: 84px; }
 .admin-body .admin-sidebar__head { border-bottom-color: rgba(255, 255, 255, 0.12); }
 .admin-body .admin-sidebar__eyebrow { color: #8fd8c3; }
 .admin-body .admin-sidebar__head strong { color: #fff; }
-.admin-body .admin-nav-toggle { color: #cfe8de; }
+  .admin-body .admin-nav-toggle {
+  color: #cfe8de;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  }
+  @media (min-width: 1101px) {
+  .admin-body .admin-topbar__inner { flex-wrap: nowrap; }
+  .admin-body .admin-topbar__actions { flex-wrap: nowrap; flex-shrink: 0; }
+  .admin-body .admin-topbar__actions .btn { white-space: nowrap; }
+  .admin-body .admin-session { min-width: 0; flex-shrink: 1; }
+  }
 .admin-body .admin-nav-toggle:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
 .admin-body .admin-nav__item { color: #cbe2d8; }
 .admin-body .admin-nav__item .icon { color: #7fd4bd; }
