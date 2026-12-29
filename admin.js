@@ -64,6 +64,33 @@
     prices: 'finance:read',
   };
 
+  // Serviços da auditoria de catálogo (pendentes de confirmação por fonte oficial)
+  const SERVICOS_AUDITORIA = [
+    'cardapio-digital-para-celular',
+    'panfleto-promocional',
+    'artes-redes-sociais',
+    'catalogo-digital-de-produtos',
+    'pacote-mensal-artes-e-atualizacoes-recorrentes',
+    'atualizacao-de-cardapio',
+    'identidade-visual-basica',
+  ];
+
+  function isServicoAuditoria(id) {
+    return SERVICOS_AUDITORIA.indexOf(id) !== -1;
+  }
+
+  function validateServicoAuditoria(item) {
+    if (!item || !isServicoAuditoria(item.id)) return null;
+    const missing = [];
+    if (!item.name || !String(item.name).trim()) missing.push('nome');
+    if (!item.category || !String(item.category).trim()) missing.push('categoria');
+    if (item.desc === undefined || item.desc === null || !String(item.desc || '').trim()) missing.push('descricao');
+    if (item.price == null || item.price === '') missing.push('preco');
+    if (!item.unit || !String(item.unit).trim()) missing.push('unidade de venda');
+    if (!item.image || !String(item.image).trim()) missing.push('imagem');
+    return { id: item.id, valid: missing.length === 0, missing: missing, pendente: true };
+  }
+
   function canCap(cap) {
     if (!cap) return true;
     const caps = staff.capabilities || [];
@@ -3431,11 +3458,16 @@
       const supplierInfo = s.supplierSource === 'mercadolivre'
         ? `MLB ${escapeHtml(s.mlItemId || '')}${s.supplierCost != null ? ' · custo ' + fmtMoney(s.supplierCost) : ''}${s.active === false ? ' · Rascunho' : ''}${supplierLabel}`
         : `${s.base ? 'Base' : 'Novo'}${s.active === false ? ' · Rascunho' : ''}${supplierLabel}`;
+      const svcAudit = isServicoAuditoria(s.id) ? validateServicoAuditoria(s) : null;
+      const svcAuditNote = svcAudit
+        ? (svcAudit.valid ? 'auditoria ✓' : `auditoria: pendente (${svcAudit.missing.join(', ')})`)
+        : '';
       return `
       <article class="catalog-row ${archived ? 'is-archived' : hidden ? 'is-paused' : ''}">
         <div class="catalog-row__id">
           <strong>${escapeHtml(s.name)}</strong>
           <span>${escapeHtml(catLabel(s.category))} · ${s.price == null ? 'Sob consulta' : fmtMoney(s.price)} · ${statusHint}</span>
+          ${svcAuditNote ? `<span class="catalog-audit-note">${svcAuditNote}</span>` : ''}
         </div>
         <span class="catalog-badge ${badgeClass}">${badge}</span>
         <span class="catalog-origin">${supplierInfo}${s.featured ? ' · ★ Destaque' : ''}</span>

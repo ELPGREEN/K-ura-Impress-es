@@ -1,0 +1,23 @@
+{
+  "id": "panfleto-promocional",
+  "nome": "Panfleto promocional",
+  "status": "pendente",
+  "categoria": "pendente",
+  "descricao": "Panfleto promocional",
+  "preco": "pendente",
+  "precoPromocional": "pendente",
+  "codigoSku": "pendente",
+  "estoqueDisponibilidade": "pendente",
+  "unidadeVenda": "pendente",
+  "marca": "Kōura Digital",
+  "variacoesOpcoes": "pendente",
+  "imagem": "pendente",
+  "altText": "pendente",
+  "briefingVisualImagem": "pendente",
+  "statusMidia": "pendente",
+  "prazoEntrega": "pendente",
+  "revisoesIncluidas": "pendente",
+  "incluido": "pendente",
+  "naoIncluido": "pendente",
+  "observacoesPendencias": "Equivalente parcial com 'panfletos-flyers' (impresso). Falta especificar ofertas/inaugurações/delivery/campanhas."
+}

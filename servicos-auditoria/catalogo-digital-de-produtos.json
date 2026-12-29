@@ -1,0 +1,23 @@
+{
+  "id": "catalogo-digital-de-produtos",
+  "nome": "Catálogo digital de produtos",
+  "status": "pendente",
+  "categoria": "pendente",
+  "descricao": "Catálogo digital de produtos",
+  "preco": "pendente",
+  "precoPromocional": "pendente",
+  "codigoSku": "pendente",
+  "estoqueDisponibilidade": "pendente",
+  "unidadeVenda": "pendente",
+  "marca": "Kōura Digital",
+  "variacoesOpcoes": "pendente",
+  "imagem": "pendente",
+  "altText": "pendente",
+  "briefingVisualImagem": "pendente",
+  "statusMidia": "pendente",
+  "prazoEntrega": "pendente",
+  "revisoesIncluidas": "pendente",
+  "incluido": "pendente",
+  "naoIncluido": "pendente",
+  "observacoesPendencias": "Equivalente com 'loja-virtual' (correspondência forte). Diferença: loja-virtual inclui carrinho e pedidos pelo WhatsApp."
+}
