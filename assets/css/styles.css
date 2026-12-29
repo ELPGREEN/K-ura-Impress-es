@@ -7569,11 +7569,6 @@ input[type="radio"] { accent-color: var(--emerald-600); }
   }
 }
 
-/* Transição suave entre páginas (navegação entre documentos) */
-@media (prefers-reduced-motion: no-preference) {
-  @view-transition { navigation: auto; }
-}
-
 /* =========================================================
    Técnicas modernas II — container queries, view-timeline,
    acordeão nativo animado e campos auto-expansíveis
@@ -9183,4 +9178,94 @@ body.page-servicos .service-hero__catalog-btn:hover {
 }
 @media (prefers-reduced-motion: reduce) {
   .home-campaign-banner { transition: none; }
+}
+
+/* =========================================================
+   Menu principal — submenus de Serviços e Sobre
+   Desktop: abre ao passar o mouse ou focar pelo teclado.
+   Gaveta (≤1200px): submenu fica sempre aberto, identado.
+========================================================= */
+.nav .nav__menu-title {
+  display: block;
+  padding: 8px 10px 4px;
+  font-size: .66rem;
+  font-weight: 800;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--muted-2);
+}
+.nav .nav__item--menu > a { display: inline-flex; align-items: center; gap: 3px; }
+.nav .nav__caret { flex: none; opacity: .72; transition: transform .25s ease; }
+.nav .nav__menu-card { display: flex; flex-direction: column; gap: 2px; }
+.nav .nav__menu-col { display: flex; flex-direction: column; gap: 2px; }
+
+@media (min-width: 1201px) {
+  .nav .nav__item--menu { position: relative; }
+  .nav .nav__menu {
+    display: block;
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    padding-top: 10px;
+    z-index: 70;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translate(-50%, 6px);
+    transition: opacity .2s ease, transform .24s cubic-bezier(.22, 1, .36, 1), visibility 0s linear .24s;
+  }
+  .nav .nav__item--right .nav__menu { left: auto; right: -10px; transform: translate(0, 6px); }
+  .nav .nav__item--menu:hover > .nav__menu,
+  .nav .nav__item--menu:focus-within > .nav__menu {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translate(-50%, 0);
+    transition: opacity .2s ease, transform .24s cubic-bezier(.22, 1, .36, 1), visibility 0s;
+  }
+  .nav .nav__item--right:hover > .nav__menu,
+  .nav .nav__item--right:focus-within > .nav__menu { transform: translate(0, 0); }
+  .nav .nav__item--menu:hover > a .nav__caret,
+  .nav .nav__item--menu:focus-within > a .nav__caret { transform: rotate(180deg); }
+  .nav .nav__menu-card {
+    min-width: 240px;
+    padding: 10px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    box-shadow: 0 26px 60px -26px rgba(6, 45, 42, .45), 0 6px 18px -8px rgba(6, 45, 42, .12);
+  }
+  .nav .nav__menu--wide .nav__menu-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr);
+    gap: 4px 8px;
+    width: 520px;
+    padding: 12px;
+  }
+  .nav .nav__menu-col + .nav__menu-col { border-left: 1px solid var(--line); padding-left: 10px; }
+  .nav .nav__menu a {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 10px;
+    border-radius: 10px;
+    font-size: .86rem;
+    font-weight: 600;
+    line-height: 1.25;
+    white-space: normal;
+    color: var(--ink-2);
+  }
+  .nav .nav__menu a:hover,
+  .nav .nav__menu a:focus-visible,
+  .nav .nav__menu a[aria-current="page"] { background: var(--koura-mint); color: var(--emerald-800); }
+  .nav .nav__item--menu:has(.nav__menu [aria-current="page"]) > a { background: var(--koura-mint); color: var(--emerald-800); }
+}
+
+@media (max-width: 1200px) {
+  .nav .nav__item--menu > a .nav__caret { display: none; }
+  .nav .nav__menu { display: block; margin: 0 0 8px 14px; padding-left: 12px; border-left: 2px solid var(--line); }
+  .nav .nav__menu-title { padding: 10px 12px 2px; }
+  .nav .nav__menu a { min-height: 40px; padding: 8px 12px; font-size: .94rem; border-radius: 10px; }
+  .nav .nav__menu a[aria-current="page"],
+  .nav .nav__item--menu:has(.nav__menu [aria-current="page"]) > a { background: var(--koura-mint); color: var(--emerald-800); }
 }

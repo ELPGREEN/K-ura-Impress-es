@@ -19,7 +19,7 @@
       badge: "Novidade",
       title: "Novidades, promoções e avisos da Kōura",
       subtitle: "Condições especiais, novos serviços e recados importantes — tudo em um só lugar, com atendimento humano pelo WhatsApp: seg a sex, 8:30 às 18h; sáb, 9h às 13h.",
-      image: "assets/img/hero-woman.webp",
+      image: "assets/img/hero-2027/novidades-1920.webp",
       ctaType: "whatsapp",
       ctaLabel: "Falar no WhatsApp",
       ctaUrl: "Olá! Vim pelas novidades da Kōura e quero saber mais.",
@@ -137,7 +137,7 @@
   }
 
   function imageTag(src, alt, cls, fallback) {
-    const fb = esc(fallback || "assets/img/hero-woman.webp");
+    const fb = esc(fallback || "assets/img/hero-2027/novidades-1920.webp");
     return '<img class="' + cls + '" src="' + esc(src) + '" alt="' + esc(alt) + '" width="800" height="500" loading="lazy" decoding="async" data-fb="' + fb + '" onerror="if(this.dataset.fb){this.onerror=null;this.src=this.dataset.fb;}" />';
   }
 
@@ -147,9 +147,9 @@
     const b = banner && (banner.title || banner.image) ? banner : FALLBACK.banner;
     const img = $("#newsBannerImage");
     if (img) {
-      const src = String(b.image || "").trim() || "assets/img/hero-woman.webp";
+      const src = String(b.image || "").trim() || "assets/img/hero-2027/novidades-1920.webp";
       img.src = src;
-      img.onerror = () => { img.onerror = null; img.src = "assets/img/hero-woman.webp"; };
+      img.onerror = () => { img.onerror = null; img.src = "assets/img/hero-2027/novidades-1920.webp"; };
     }
     const badge = $("#newsBannerBadge");
     if (badge) badge.innerHTML = icon("spark") + " " + esc(b.badge || "Novidades Kōura");

@@ -42,8 +42,11 @@
   <link rel="dns-prefetch" href="//api.whatsapp.com" />
   <link rel="preload" href="assets/fonts/Urbanist-Regular.ttf" as="font" type="font/ttf" crossorigin />
   <link rel="preload" href="assets/img/hero-woman.webp" as="image" fetchpriority="high" />
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261229a" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261229b" />
   <link rel="stylesheet" href="assets/css/interactions.css?v=20261229a" />
+  <link rel="preload" as="image" href="assets/img/hero-2027/contato-1920.webp" media="(min-width: 761px)" fetchpriority="high" />
+  <link rel="preload" as="image" href="assets/img/hero-2027/contato-900.webp" media="(max-width: 760px)" fetchpriority="high" />
+  <link rel="stylesheet" href="assets/css/hero-2027.css?v=20261229b" />
 </head>
 <body class="page-contato">
   <a class="site-notice" href="https://wa.me/5511995425863?text=Ol%C3%A1!%20Preciso%20de%20ajuda%20com%20documentos,%20impress%C3%A3o%20ou%20servi%C3%A7os%20digitais." target="_blank" rel="noopener">Sua burocracia resolvida sem complicações — fale com a gente no WhatsApp <span class="site-notice__sep" aria-hidden="true">·</span> <span class="site-notice__hours">Seg a sex, 8:30–18h · sáb, 9–13h</span></a>
@@ -118,16 +121,48 @@
         <img class="logo__official" src="assets/img/koura-logo-compact.webp" alt="Kōura Impressões" width="110" height="56" />
       </a>
 
-      <nav class="nav" id="nav" aria-label="Navegação principal">
+            <nav class="nav" id="nav" aria-label="Navegação principal">
         <ul>
-          <li><a href="/">Início</a></li>
-          <li><a href="/servicos">Serviços</a></li>
-          <li hidden data-livraria-link><a href="/livraria">Livraria</a></li>
-          <li><a href="/novidades">Novidades</a></li>
-          <li><a href="/indicacoes">Indicações</a></li>
-          <li><a href="/como-funciona">Como funciona</a></li>
-          <li><a href="/contato" aria-current="page">Contato</a></li>
-          <li><a href="/conta" class="nav__account">Minha conta</a></li>
+          <li class="nav__item"><a href="/">Início</a></li>
+          <li class="nav__item nav__item--menu">
+            <a href="/servicos">Serviços<svg class="nav__caret" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></a>
+            <div class="nav__menu nav__menu--wide">
+              <div class="nav__menu-card">
+                <div class="nav__menu-col">
+                  <span class="nav__menu-title">Serviços</span>
+                  <a href="/servicos">Todos os serviços</a>
+                  <a href="/servicos-governamentais">Serviços Governamentais</a>
+                  <a href="/documentacao-e-certidoes">Documentação e Certidões</a>
+                  <a href="/servicos-empresariais">Serviços Empresariais</a>
+                  <a href="/impressao-e-papelaria">Impressão e Papelaria</a>
+                  <a href="/servicos-digitais">Serviços Digitais</a>
+                  <a href="/produtos-e-acessorios">Produtos e Acessórios</a>
+                </div>
+                <div class="nav__menu-col">
+                  <span class="nav__menu-title">Ferramentas</span>
+                  <a href="/categorias">Todas as categorias</a>
+                  <a href="/calculadora">Calculadora de preços</a>
+                </div>
+              </div>
+            </div>
+          </li>
+          <li hidden data-livraria-link class="nav__item"><a href="/livraria">Livraria</a></li>
+          <li class="nav__item"><a href="/novidades">Novidades</a></li>
+          <li class="nav__item"><a href="/indicacoes">Indicações</a></li>
+          <li class="nav__item nav__item--menu nav__item--right">
+            <a href="/sobre">Sobre<svg class="nav__caret" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></a>
+            <div class="nav__menu">
+              <div class="nav__menu-card">
+                <span class="nav__menu-title">Institucional</span>
+                <a href="/sobre">Sobre a Kōura</a>
+                <a href="/como-funciona">Como funciona</a>
+                <a href="/privacidade">Política de privacidade</a>
+                <a href="/termos">Termos de uso</a>
+              </div>
+            </div>
+          </li>
+          <li class="nav__item"><a href="/contato" aria-current="page">Contato</a></li>
+          <li class="nav__item"><a href="/conta" class="nav__account">Minha conta</a></li>
         </ul>
       </nav>
 
@@ -505,6 +540,7 @@
   <script src="assets/js/services.js?v=20261222h" defer></script>
   <script src="assets/js/app.js?v=20261222b" defer></script>
   <script src="assets/js/interactions.js?v=20261229a" defer></script>
+  <script src="assets/js/hero-2027.js?v=20261229b" defer></script>
   <script src="assets/js/calculadora.js?v=20261209q" defer></script>
 </body>
 </html>
