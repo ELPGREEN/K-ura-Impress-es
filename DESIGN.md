@@ -16,7 +16,7 @@ O container refinado é de 1240px. O espaçamento segue uma lógica baseada em m
 
 **Header e navegação.** O cabeçalho deve permanecer compacto, legível e com contraste suficiente sobre o fundo. O estado atual usa fundo translúcido com desfoque, links em formato de cápsula e um estado ativo em mint. Em telas pequenas, o menu deve preservar `aria-expanded`, fechar com Escape e devolver foco ao botão.
 
-**Hero e CTAs.** O hero da home permanece estático, sem vídeo. A hierarquia recomendada é eyebrow curto, título de até aproximadamente 12 caracteres por linha, lead de no máximo 61ch e duas ações claras. O botão de WhatsApp é a ação primária; ações secundárias usam contorno.
+**Hero e CTAs.** O texto do hero da home permanece estático, sem vídeo; a mídia à direita é um slider de imagens (`assets/js/hero-slider.js` + `assets/css/hero-slider.css`) com fade, barras de progresso, pausa no hover/foco, teclado, swipe e respeito a `prefers-reduced-motion`. A hierarquia recomendada é eyebrow curto, título de até aproximadamente 12 caracteres por linha, lead de no máximo 61ch e duas ações claras. O botão de WhatsApp é a ação primária; ações secundárias usam contorno.
 
 **Cards e grades.** Cards de categoria, destaque e serviço usam mídia no topo, etiqueta contextual e corpo com título, descrição, preço e ações. A home exibe uma seleção curta; o catálogo completo usa filtros, ordenação e expansão progressiva por lotes de 12 itens para evitar uma parede de produtos.
 

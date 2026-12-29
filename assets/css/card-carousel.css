@@ -1,0 +1,102 @@
+/* Carrossel de cards (scroll-snap) — usado em Destaques e Novidades da home */
+.home-page [data-carousel] {
+  --carousel-gap: 22px;
+  --carousel-visible: 3;
+  display: flex !important;
+  gap: var(--carousel-gap);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 2px;
+  scrollbar-width: none;
+  padding: 6px 2px 18px;
+  margin: -6px -2px 0;
+  grid-template-columns: none !important;
+}
+.home-page [data-carousel]::-webkit-scrollbar { display: none; }
+.home-page [data-carousel]:focus-visible {
+  outline: 2px solid var(--emerald-600, #1b7a66);
+  outline-offset: 4px;
+  border-radius: 22px;
+}
+.home-page [data-carousel] > * {
+  flex: 0 0 calc((100% - (var(--carousel-visible) - 1) * var(--carousel-gap)) / var(--carousel-visible));
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
+.card-carousel__controls {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-top: 10px;
+}
+.card-carousel__controls[hidden] { display: none; }
+.card-carousel__progress {
+  position: relative;
+  flex: 1;
+  height: 3px;
+  border-radius: 999px;
+  background: rgba(18, 74, 64, 0.12);
+  overflow: hidden;
+}
+.card-carousel__bar {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #0e4b45, #c89b3c);
+  transition: transform 0.2s ease-out;
+}
+.card-carousel__buttons { display: flex; gap: 10px; }
+.card-carousel__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 999px;
+  border: 1px solid rgba(18, 74, 64, 0.18);
+  background: #fff;
+  color: #0e4b45;
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(8, 61, 54, 0.08);
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s, opacity 0.2s;
+}
+.card-carousel__btn:hover:not(:disabled) { background: #0e4b45; border-color: #0e4b45; color: #fff; }
+.card-carousel__btn:focus-visible { outline: 2px solid #c89b3c; outline-offset: 3px; }
+.card-carousel__btn:disabled { opacity: 0.35; cursor: default; box-shadow: none; }
+
+@media (max-width: 980px) {
+  .home-page [data-carousel] { --carousel-visible: 2; }
+}
+@media (max-width: 620px) {
+  .home-page [data-carousel] { --carousel-visible: 1.15; --carousel-gap: 14px; }
+}
+
+/* Espaço duplicado entre o banner de campanha e a seção de confiança */
+.home-page .home-campaign-section { padding-bottom: 0; }
+
+/* Sobre — banner com foto da equipe à direita */
+body.page-sobre:not(.admin-body) .page-hero.page-hero--about {
+  background-color: #083d36;
+  background-image:
+    linear-gradient(92deg, rgba(6, 45, 40, 0.97) 0%, rgba(8, 61, 54, 0.9) 45%, rgba(8, 61, 54, 0.35) 78%, rgba(8, 61, 54, 0.5) 100%),
+    image-set(
+      url("../img/about-team.webp") type("image/webp"),
+      url("../img/about-team.jpg") type("image/jpeg")
+    );
+  background-size: cover;
+  background-position: center 35%;
+}
+@media (max-width: 900px) {
+  body.page-sobre:not(.admin-body) .page-hero.page-hero--about {
+    background-image:
+      linear-gradient(180deg, rgba(6, 45, 40, 0.92) 0%, rgba(8, 61, 54, 0.8) 100%),
+      image-set(
+        url("../img/about-team.webp") type("image/webp"),
+        url("../img/about-team.jpg") type("image/jpeg")
+      );
+  }
+}

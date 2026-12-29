@@ -41,6 +41,8 @@
   <link rel="preload" href="assets/fonts/Urbanist-Regular.ttf" as="font" type="font/ttf" crossorigin />
   <link rel="preload" href="assets/img/campaign/koura-home-hero.webp" as="image" fetchpriority="high" />
   <link rel="stylesheet" href="assets/css/styles.css?v=20261222h" />
+  <link rel="stylesheet" href="assets/css/hero-slider.css?v=20261229a" />
+  <link rel="stylesheet" href="assets/css/card-carousel.css?v=20261229a" />
 </head>
 <body>
   <a class="site-notice" href="https://wa.me/5511995425863?text=Ol%C3%A1!%20Preciso%20de%20ajuda%20com%20documentos,%20impress%C3%A3o%20ou%20servi%C3%A7os%20digitais." target="_blank" rel="noopener">Sua burocracia resolvida sem complicações — fale com a gente no WhatsApp <span class="site-notice__sep" aria-hidden="true">·</span> <span class="site-notice__hours">Seg a sex, 8:30–18h · sáb, 9–13h</span></a>
@@ -169,8 +171,57 @@
         </div>
 
         <div class="hero__media" data-reveal>
-          <div class="hero__panel">
-            <img class="hero__photo" src="assets/img/campaign/koura-home-hero.webp" alt="Imagem ilustrativa de pessoas conversando sobre documentos em um espaço de serviços e impressão" width="1200" height="900" fetchpriority="high" decoding="async" />
+          <div class="hero__panel hero-slider" data-hero-slider aria-roledescription="carrossel" aria-label="Destaques da Kōura" role="region">
+            <div class="hero-slider__viewport" aria-live="polite">
+              <article class="hero-slider__slide is-active" role="group" aria-roledescription="slide" aria-label="1 de 5">
+                <img src="assets/img/campaign/koura-home-hero.webp" alt="Pessoas conversando sobre documentos em um espaço de serviços e impressão" width="1200" height="900" fetchpriority="high" decoding="async" />
+                <div class="hero-slider__caption">
+                  <span class="hero-slider__tag">Documentos</span>
+                  <p class="hero-slider__title">Gov.br, certidões e apoio digital sem complicação</p>
+                  <a class="hero-slider__link" href="/documentacao-e-certidoes">Ver serviços <span data-icon="arrow"></span></a>
+                </div>
+              </article>
+              <article class="hero-slider__slide" role="group" aria-roledescription="slide" aria-label="2 de 5">
+                <img src="assets/img/banners/Koura-print-gifts-card-1200.webp" alt="Materiais impressos e papelaria personalizada" width="1200" height="900" loading="lazy" decoding="async" />
+                <div class="hero-slider__caption">
+                  <span class="hero-slider__tag">Impressão</span>
+                  <p class="hero-slider__title">Impressão, plastificação e encadernação no mesmo dia</p>
+                  <a class="hero-slider__link" href="/impressao-e-papelaria">Ver opções <span data-icon="arrow"></span></a>
+                </div>
+              </article>
+              <article class="hero-slider__slide" role="group" aria-roledescription="slide" aria-label="3 de 5">
+                <img src="assets/img/banners/Koura-branding-card-900.webp" alt="Identidade visual e materiais de marca para pequenos negócios" width="900" height="675" loading="lazy" decoding="async" />
+                <div class="hero-slider__caption">
+                  <span class="hero-slider__tag">Negócios</span>
+                  <p class="hero-slider__title">Sites, cartão digital e materiais para sua empresa</p>
+                  <a class="hero-slider__link" href="/servicos-empresariais">Conhecer soluções <span data-icon="arrow"></span></a>
+                </div>
+              </article>
+              <article class="hero-slider__slide" role="group" aria-roledescription="slide" aria-label="4 de 5">
+                <img src="assets/img/banners/Koura-impressao-livros-1200.webp" alt="Livros impressos e encadernados" width="1200" height="900" loading="lazy" decoding="async" />
+                <div class="hero-slider__caption">
+                  <span class="hero-slider__tag">Livraria</span>
+                  <p class="hero-slider__title">Apostilas, livros e TCC impressos com acabamento</p>
+                  <a class="hero-slider__link" href="/livraria-page">Ver livraria <span data-icon="arrow"></span></a>
+                </div>
+              </article>
+              <article class="hero-slider__slide" role="group" aria-roledescription="slide" aria-label="5 de 5">
+                <img src="assets/img/banners/koura-page-digital.jpg" alt="Atendimento digital e serviços online" width="1200" height="900" loading="lazy" decoding="async" />
+                <div class="hero-slider__caption">
+                  <span class="hero-slider__tag">Digital</span>
+                  <p class="hero-slider__title">Currículo, e-mails e cadastros feitos com orientação</p>
+                  <a class="hero-slider__link" href="/servicos-digitais">Ver serviços digitais <span data-icon="arrow"></span></a>
+                </div>
+              </article>
+            </div>
+            <div class="hero-slider__controls">
+              <div class="hero-slider__dots" role="tablist" aria-label="Escolher slide"></div>
+              <div class="hero-slider__nav">
+                <button type="button" class="hero-slider__btn" data-slider-prev aria-label="Slide anterior"><span aria-hidden="true">&#8249;</span></button>
+                <button type="button" class="hero-slider__btn" data-slider-toggle aria-label="Pausar apresentação"><span class="hero-slider__pause" aria-hidden="true"></span></button>
+                <button type="button" class="hero-slider__btn" data-slider-next aria-label="Próximo slide"><span aria-hidden="true">&#8250;</span></button>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -277,7 +328,7 @@
           </div>
           <a class="btn btn--primary" href="/servicos">Ver todos os serviços <span data-icon="arrow"></span></a>
         </div>
-        <div class="service-grid service-grid--featured" id="featuredServicesGrid" data-reveal>
+        <div class="service-grid service-grid--featured" id="featuredServicesGrid" data-carousel data-carousel-label="Serviços em destaque" data-reveal>
           <!-- Cards preenchidos por JS -->
         </div>
       </div>
@@ -331,7 +382,7 @@
           </div>
           <a class="btn btn--ghost" href="/novidades">Ver todas as novidades <span data-icon="arrow"></span></a>
         </div>
-        <div class="news-grid" id="homeNewsGrid" data-reveal>
+        <div class="news-grid" id="homeNewsGrid" data-carousel data-carousel-label="Novidades e promoções" data-reveal>
           <article class="news-card news-card--promo">
             <div class="news-card__media"><img class="news-card__img" src="assets/img/services/laser-a3.webp" srcset="assets/img/services/laser-a3-480.webp 480w, assets/img/services/laser-a3-960.webp 960w, assets/img/services/laser-a3-1440.webp 1440w" sizes="(max-width: 860px) calc(100vw - 36px), 380px" alt="Impressão a laser tamanho A3" width="800" height="500" loading="lazy" decoding="async" /><span class="news-badge news-badge--promo">Mais vendido</span></div>
             <div class="news-card__body">
@@ -823,6 +874,8 @@
   <script src="assets/js/services.js?v=20261222h" defer></script>
   <script src="assets/js/novidades.js?v=20261215k" defer></script>
   <script src="assets/js/app.js?v=20261222b" defer></script>
+  <script src="assets/js/hero-slider.js?v=20261229a" defer></script>
+  <script src="assets/js/card-carousel.js?v=20261229a" defer></script>
   <script src="assets/js/calculadora.js?v=20261209q" defer></script>
   <script>
   (function () {
