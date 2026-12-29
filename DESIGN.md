@@ -72,6 +72,14 @@ Os banners internos devem permanecer estáticos, leves e com imagens otimizadas,
 - Estados: carregamento, resultado vazio, erro de imagem, `prefers-reduced-motion`, ausência de movimento contínuo na área pública e botão oculto ao final.
 - Performance: imagens com `loading="lazy"`, dimensões declaradas, vídeos locais e poster/fallback.
 
+## Camada editorial dos corpos públicos
+
+Os corpos das páginas públicas usam a folha `assets/css/editorial.css`, carregada por último (fora de `@layer`, depois de `styles.css`, `interactions.css`, `hero-2027.css`, `hero-slider.css`, `card-carousel.css` e `banners.css`). Ela leva a linguagem dos banners — papel creme `#faf7ef`, verde-pinho `#073d35`, ouro `#c58a2b`/`#f3c879` e molduras de 1px — para os itens de produto, novidades, publicidade digital, indicações, categorias e blocos de conteúdo.
+
+O padrão de card é o "product card" do freefrontend.com: painel branco com 10px de respiro, mídia interna com raio de 18px em proporção 16/10, rótulo de categoria em caixa-alta com ponto dourado, título em Urbanist, descrição curta, linha divisória e rodapé com preço + ação única arredondada. Selos ("Popular", "Personalizável", "NOVO") viram chips creme, não pílulas coloridas. O JS de `app.js` moveu `.service-card__cat` para o corpo do card e agrupou os selos em `.service-card__flags`.
+
+Faixas `.section--soft`, `.news-list` e `.legal-page` passam a usar o creme com filete em vez da grade menta. Regras antigas da página continuam em `styles.css`; novos ajustes de corpo devem entrar em `editorial.css` para permanecerem acima das camadas históricas.
+
 ## Fontes consultadas
 
 - Página de referência enviada: https://www.bizay.it/en/invitations?id=685692064

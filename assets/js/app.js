@@ -428,11 +428,9 @@
           ' onerror="if(this.dataset.fb){this.removeAttribute(\'srcset\');this.src=this.dataset.fb;this.removeAttribute(\'data-fb\');}else{this.style.display=\'none\';}" />'
         : "") +
       '<span class="service-card__shade" aria-hidden="true"></span>' +
-      '<span class="service-card__cat">' +
-      esc(CAT_LABEL[s.category] || (cat ? cat.name : "")) +
-      "</span>" +
-      popular +
-      productTag +
+      (popular + productTag
+        ? '<div class="service-card__flags">' + popular + productTag + "</div>"
+        : "") +
       (imgs.length > 1
         ? '<span class="service-card__photos" aria-label="' + imgs.length + ' fotos">' + imgs.length + " fotos</span>"
         : "") +
@@ -441,6 +439,9 @@
       "</span>" +
       "</div>" +
       '<div class="service-card__body">' +
+      '<span class="service-card__cat">' +
+      esc(CAT_LABEL[s.category] || (cat ? cat.name : "")) +
+      "</span>" +
       "<h3>" +
       esc(s.name) +
       "</h3>" +
