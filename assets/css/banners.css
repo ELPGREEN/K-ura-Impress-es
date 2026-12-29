@@ -198,11 +198,11 @@
 @media (max-width: 900px) {
   .hero--home { padding-top: 36px; }
   .hero--home .hero__grid { grid-template-columns: minmax(0, 1fr); row-gap: 32px; }
-  .hero--home .hero__media { grid-row: 1; order: 0; }
-  .hero--home .hero__text { grid-row: 2; }
+  .hero--home .hero__text { grid-row: 1; }
+  .hero--home .hero__media { grid-row: 2; order: 0; }
   .hero--home .hero__band { grid-row: 3; }
   .hero--home .hero__trust { grid-row: 4; }
-  .hero--home .hero__panel.hero-slider { max-width: 560px; }
+  .hero--home .hero__panel.hero-slider { max-width: 560px; margin-inline: auto; }
 }
 
 @media (max-width: 760px) {

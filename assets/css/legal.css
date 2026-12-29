@@ -720,7 +720,8 @@ body.page-termos .page-hero {
 @media (max-width: 640px) {
   .lg-summary__grid { grid-template-columns: minmax(0, 1fr); }
 
-  .lg-section__head { gap: 10px; }
+  .lg-section__head { align-items: flex-start; flex-wrap: wrap; gap: 10px; }
+  .lg-section h2 { min-width: 0; overflow-wrap: anywhere; }
 
   .lg-section__num {
     min-width: 42px;
