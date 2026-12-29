@@ -991,6 +991,7 @@
     const authSwitch = document.querySelector('.auth-switch');
     function setAuthView(which) {
       const login = which === 'login';
+      clearAlert();
       if (authSwitch) authSwitch.dataset.view = login ? 'login' : 'register';
       if (authTabLogin) { authTabLogin.classList.toggle('is-active', login); authTabLogin.setAttribute('aria-selected', String(login)); authTabLogin.tabIndex = login ? 0 : -1; }
       if (authTabRegister) { authTabRegister.classList.toggle('is-active', !login); authTabRegister.setAttribute('aria-selected', String(!login)); authTabRegister.tabIndex = login ? -1 : 0; }

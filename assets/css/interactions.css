@@ -1,0 +1,71 @@
+/* Interações visuais (padrões open-source: "spotlight card" e "magnetic button",
+   popularizados por Magic UI / Aceternity UI, MIT) reescritos em CSS/JS puro. */
+
+/* ---------- Spotlight: brilho que segue o cursor dentro do card ---------- */
+.fx-spotlight {
+  position: relative;
+  isolation: isolate;
+}
+
+.fx-spotlight::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  background:
+    radial-gradient(
+      420px circle at var(--fx-x, 50%) var(--fx-y, 50%),
+      color-mix(in srgb, var(--gold, #c9a24a) 16%, transparent),
+      transparent 60%
+    );
+}
+
+.fx-spotlight::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  background: radial-gradient(
+    260px circle at var(--fx-x, 50%) var(--fx-y, 50%),
+    color-mix(in srgb, var(--gold, #c9a24a) 70%, transparent),
+    transparent 65%
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+
+.fx-spotlight.is-lit::after,
+.fx-spotlight.is-lit::before {
+  opacity: 1;
+}
+
+/* ---------- Magnetic: CTA acompanha levemente o cursor ---------- */
+.fx-magnetic {
+  transform: translate3d(var(--fx-mx, 0px), var(--fx-my, 0px), 0);
+  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+  will-change: transform;
+}
+
+/* ---------- Toque: feedback de pressão em telas touch ---------- */
+@media (hover: none) {
+  .fx-spotlight:active {
+    transform: scale(0.985);
+    transition: transform 0.12s ease;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-spotlight::after,
+  .fx-spotlight::before { display: none; }
+  .fx-magnetic { transform: none !important; transition: none; }
+}

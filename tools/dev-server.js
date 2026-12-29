@@ -62,12 +62,34 @@ function resolveStatic(pathname) {
   return candidates.find((file) => fs.existsSync(file) && fs.statSync(file).isFile()) || null;
 }
 
+// The handlers read the request stream themselves (readJsonBody), while others
+// use req.body like the Vercel runtime. After buffering, replay the stream so both work.
+function replayStream(req, rawBuffer) {
+  const originalOn = req.on.bind(req);
+  const replay = (event, listener) => {
+    if (event === 'data') {
+      if (rawBuffer.length) setImmediate(() => listener(rawBuffer));
+      return req;
+    }
+    if (event === 'end') {
+      setImmediate(() => setImmediate(listener));
+      return req;
+    }
+    return originalOn(event, listener);
+  };
+  req.on = replay;
+  req.addListener = replay;
+  req.once = replay;
+}
+
 function readBody(req) {
   return new Promise((resolve) => {
     const chunks = [];
     req.on('data', (c) => chunks.push(c));
     req.on('end', () => {
-      const raw = Buffer.concat(chunks).toString('utf8');
+      const buffer = Buffer.concat(chunks);
+      replayStream(req, buffer);
+      const raw = buffer.toString('utf8');
       if (!raw) return resolve(undefined);
       if ((req.headers['content-type'] || '').includes('application/json')) {
         try { return resolve(JSON.parse(raw)); } catch { return resolve(raw); }
