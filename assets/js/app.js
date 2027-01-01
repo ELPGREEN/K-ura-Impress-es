@@ -389,6 +389,19 @@
       list.sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
     }
 
+    // Página de produtos: abrir já separado por tipo (material escolar,
+    // eletrônicos, informática, áudio, celular, escritório, utilidades),
+    // salvo quando o cliente escolhe ordenar por preço/nome.
+    if ((state.sort === "default" || !state.sort) && (PAGE_CATEGORY === "produtos" || state.cat === "produtos")) {
+      const order = {};
+      (window.SUBCATEGORIES || []).forEach((sb, idx) => { order[sb.id] = idx; });
+      list.sort((a, b) => {
+        const oa = order[a.subcategory] == null ? 99 : order[a.subcategory];
+        const ob = order[b.subcategory] == null ? 99 : order[b.subcategory];
+        return oa - ob || a.name.localeCompare(b.name, "pt-BR");
+      });
+    }
+
     return list;
   }
 
