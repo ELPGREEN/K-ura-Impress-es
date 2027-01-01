@@ -6924,12 +6924,19 @@ svg { max-width: 100%; }
   flex-direction: column;
   width: min(100% - 32px, 560px);
   max-height: 90dvh;
+  overflow: hidden;
 }
 .web-details-dialog .cancel-dialog__form {
   overflow-y: auto;
   min-height: 0;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
+}
+.web-details__footer {
+  flex: none;
+  padding: 14px 24px 18px;
+  border-top: 1px solid var(--line);
+  background: var(--bg);
 }
 .web-briefing-form { display: grid; gap: 14px; }
 .web-details__check {
