@@ -3981,6 +3981,11 @@
             <small class="account-muted">JPG, PNG ou WebP. Redimensionamos para até 1600 px e guardamos no banco.</small>
           </div>
           <div class="docgen__row">
+            <label class="field"><span>Preço da promoção (opcional)</span><input type="text" inputmode="decimal" name="price" value="${item && item.price != null ? escapeHtml(String(item.price).replace('.', ',')) : ''}" placeholder="Ex.: 49,90" /></label>
+            <label class="field"><span>Preço antigo riscado (opcional)</span><input type="text" inputmode="decimal" name="oldPrice" value="${item && item.oldPrice != null ? escapeHtml(String(item.oldPrice).replace('.', ',')) : ''}" placeholder="Ex.: 79,90" /></label>
+          </div>
+          <label class="field"><span>Itens do kit (opcional — um por linha)</span><textarea name="kitItems" rows="4" maxlength="800" placeholder="Kit volta às aulas&#10;1 caderno universitário&#10;1 estojo completo">${item && Array.isArray(item.kitItems) ? escapeHtml(item.kitItems.join('\n')) : ''}</textarea></label>
+          <div class="docgen__row">
             <label class="field"><span>Validade (opcional)</span><input type="date" name="validUntil" value="${item ? escapeHtml(item.validUntil || '') : ''}" /></label>
             <label class="field"><span>Ação do botão</span><select name="ctaType">${ctaTypes}</select></label>
           </div>
@@ -4049,6 +4054,9 @@
         description: f.description.value.trim(),
         image: f.image.value.trim(),
         badge: f.badge.value.trim(),
+        price: f.price.value.trim(),
+        oldPrice: f.oldPrice.value.trim(),
+        kitItems: f.kitItems.value.split(/\r?\n/).map((v) => v.trim()).filter(Boolean).slice(0, 8),
         validUntil: f.validUntil.value,
         ctaType: f.ctaType.value,
         ctaLabel: f.ctaLabel.value.trim(),

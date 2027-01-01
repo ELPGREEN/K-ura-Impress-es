@@ -121,6 +121,27 @@ function normalizeItem(body) {
   const cta = normalizeCta(body);
   if (cta.error) return { error: cta.error };
 
+  // Campos de promoção/kit (opcionais; vazios = card comum, sem preço)
+  function moneyField(v) {
+    const n = toNumber(v);
+    if (n === null) return null;
+    if (!Number.isFinite(n) || n < 0 || n > 999999) return NaN;
+    return Math.round(n * 100) / 100;
+  }
+  const price = moneyField(body.price);
+  if (Number.isNaN(price)) return { error: 'Preço da promoção inválido.' };
+  const oldPrice = moneyField(body.oldPrice);
+  if (Number.isNaN(oldPrice)) return { error: 'Preço antigo inválido.' };
+  if (price !== null && oldPrice !== null && oldPrice < price) {
+    return { error: 'O preço antigo riscado deve ser maior ou igual ao preço da promoção.' };
+  }
+  let kitItems = [];
+  if (Array.isArray(body.kitItems)) {
+    kitItems = body.kitItems.map((v) => cleanStr(v, 80)).filter(Boolean).slice(0, 8);
+  } else if (body.kitItems != null && String(body.kitItems).trim()) {
+    kitItems = String(body.kitItems).split(/\r?\n/).map((v) => cleanStr(v, 80)).filter(Boolean).slice(0, 8);
+  }
+
   return {
     item: {
       type,
@@ -128,6 +149,9 @@ function normalizeItem(body) {
       description,
       image,
       badge,
+      price,
+      oldPrice,
+      kitItems,
       validUntil: validUntilRaw,
       order,
       ...cta,
@@ -256,7 +280,7 @@ module.exports = async function handler(req, res) {
       const idx = data.items.findIndex((i) => i.id === id);
       if (idx === -1) return sendJson(res, 404, { error: 'Publicação não encontrada.' });
 
-      const contentFields = ['type', 'title', 'name', 'description', 'desc', 'image', 'badge', 'validUntil', 'order', 'ctaType', 'ctaLabel', 'ctaUrl', 'showcase'];
+      const contentFields = ['type', 'title', 'name', 'description', 'desc', 'image', 'badge', 'validUntil', 'order', 'ctaType', 'ctaLabel', 'ctaUrl', 'showcase', 'price', 'oldPrice', 'kitItems'];
       if (contentFields.some((k) => body[k] !== undefined)) {
         const merged = normalizeItem({ ...data.items[idx], ...body });
         if (merged.error) return sendJson(res, 400, { error: merged.error });

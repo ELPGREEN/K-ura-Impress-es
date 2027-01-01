@@ -196,6 +196,23 @@
       ? "Válido até " + validUntil.split("-").reverse().join("/")
       : "";
     const src = imageFor(item);
+    const price = Number(item.price);
+    const oldPrice = Number(item.oldPrice);
+    const hasPrice = Number.isFinite(price) && price > 0;
+    const hasOld = Number.isFinite(oldPrice) && oldPrice > price;
+    const fmtBRL = (v) => "R$ " + v.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const discount = hasPrice && hasOld ? Math.round((1 - price / oldPrice) * 100) : 0;
+    const kit = Array.isArray(item.kitItems) ? item.kitItems.map((v) => String(v || "").trim()).filter(Boolean).slice(0, 8) : [];
+    const priceHtml = hasPrice
+      ? '<div class="news-price">' +
+          (hasOld ? '<span class="news-price__old">' + esc(fmtBRL(oldPrice)) + "</span>" : "") +
+          '<span class="news-price__now">' + esc(fmtBRL(price)) + "</span>" +
+          (discount > 0 ? '<span class="news-price__off">-' + discount + "%</span>" : "") +
+        "</div>"
+      : "";
+    const kitHtml = kit.length
+      ? '<ul class="news-kit">' + kit.map((k) => "<li>" + icon("check") + "<span>" + esc(k) + "</span></li>").join("") + "</ul>"
+      : "";
     return (
       '<article class="news-card news-card--' + esc(item.type || "news") + '">' +
         '<div class="news-card__media">' +
@@ -209,6 +226,8 @@
           "</div>" +
           "<h3>" + esc(item.title) + "</h3>" +
           (item.description ? "<p>" + esc(item.description) + "</p>" : "") +
+          kitHtml +
+          priceHtml +
           (cta
             ? '<a class="btn ' + cta.cls + ' btn--sm" href="' + esc(cta.href) + '"' + (cta.external ? ' target="_blank" rel="noopener"' : "") + ">" + (cta.icon ? icon(cta.icon) : "") + esc(cta.label) + "</a>"
             : "") +
