@@ -15,13 +15,13 @@ ROOT = Path(__file__).resolve().parent.parent
 INDEX = ROOT / "index.html"
 OUT = ROOT / "novidades.html"
 SITE = "https://kouradigital.com"
-VERSION = "20270101b"
+VERSION = "20270101c"
 OG_VERSION = "20261258"
 
 MAIN = r'''<main id="inicio" tabindex="-1">
     <section class="news-hero" id="newsBanner" aria-labelledby="newsBannerTitle">
       <div class="news-hero__media" aria-hidden="true">
-        <img id="newsBannerImage" src="assets/img/hero-woman.webp" alt="Atendimento da Kōura Impressões" width="1200" height="800" fetchpriority="high" />
+        <img id="newsBannerImage" src="assets/img/hero-2027/novidades-1920.webp" srcset="assets/img/hero-2027/novidades-900.webp 900w, assets/img/hero-2027/novidades-1920.webp 1920w" sizes="100vw" alt="Novidades e promoções da Kōura Impressões" width="1200" height="800" fetchpriority="high" />
       </div>
       <div class="container news-hero__inner">
         <div class="news-hero__copy">
