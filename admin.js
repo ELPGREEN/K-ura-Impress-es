@@ -3549,6 +3549,22 @@
             <label class="field"><span>Preço (R$)</span><input type="text" name="price" inputmode="decimal" value="${item && item.price != null ? escapeHtml(String(item.price).replace('.', ',')) : ''}" placeholder="17,50 — vazio = sob consulta" /></label>
           </div>
           <div class="docgen__row">
+            <label class="field"><span>Tipo de produto</span>
+              <select name="subcategory">
+                <option value="" ${!item || !item.subcategory ? 'selected' : ''}>— Nenhum (serviço) —</option>
+                <option value="material-escolar" ${item && item.subcategory === 'material-escolar' ? 'selected' : ''}>Material escolar</option>
+                <option value="eletronicos" ${item && item.subcategory === 'eletronicos' ? 'selected' : ''}>Eletrônicos</option>
+                <option value="informatica" ${item && item.subcategory === 'informatica' ? 'selected' : ''}>Informática</option>
+                <option value="audio" ${item && item.subcategory === 'audio' ? 'selected' : ''}>Áudio</option>
+                <option value="celular" ${item && item.subcategory === 'celular' ? 'selected' : ''}>Celular e acessórios</option>
+                <option value="escritorio" ${item && item.subcategory === 'escritorio' ? 'selected' : ''}>Escritório</option>
+                <option value="utilidades" ${item && item.subcategory === 'utilidades' ? 'selected' : ''}>Utilidades</option>
+                <option value="outros" ${item && item.subcategory === 'outros' ? 'selected' : ''}>Outros</option>
+              </select>
+              <small>Aparece como filtro na página Produtos e Acessórios. Para serviços, deixe “Nenhum”.</small>
+            </label>
+          </div>
+          <div class="docgen__row">
             <label class="field"><span>Unidade</span><input type="text" name="unit" maxlength="60" value="${item ? escapeHtml(item.unit || '') : ''}" placeholder="unidade, página…" /></label>
             <label class="field"><span>Ícone</span>
               <select name="icon">${iconOptions}</select>
@@ -3782,6 +3798,7 @@
         supplierCost: form.supplierCost && form.supplierCost.value.trim() !== '' ? parseDecimal(form.supplierCost.value) : null,
         marginMode: form.marginMode ? form.marginMode.value : undefined,
         marginValue: form.marginValue ? Number(form.marginValue.value) : undefined,
+        subcategory: form.subcategory ? form.subcategory.value : undefined,
         leadTime: form.leadTime ? form.leadTime.value.trim() : undefined,
         stockMode: form.stockMode ? form.stockMode.value : undefined,
         pickup: form.pickup ? form.pickup.checked : undefined,
