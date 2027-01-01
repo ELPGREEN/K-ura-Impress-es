@@ -211,7 +211,16 @@
         "</div>"
       : "";
     const kitHtml = kit.length
-      ? '<ul class="news-kit">' + kit.map((k) => "<li>" + icon("check") + "<span>" + esc(k) + "</span></li>").join("") + "</ul>"
+      ? '<div class="news-kit-wrap">' +
+          '<span class="news-kit__label">Inclui</span>' +
+          '<ul class="news-kit">' + kit.map((k) => "<li>" + icon("check") + "<span>" + esc(k) + "</span></li>").join("") + "</ul>" +
+        "</div>"
+      : "";
+    const ctaHtml = cta
+      ? '<a class="btn ' + cta.cls + ' btn--sm" href="' + esc(cta.href) + '"' + (cta.external ? ' target="_blank" rel="noopener"' : "") + ">" + (cta.icon ? icon(cta.icon) : "") + esc(cta.label) + "</a>"
+      : "";
+    const footHtml = kitHtml || priceHtml || ctaHtml
+      ? '<div class="news-card__foot">' + kitHtml + priceHtml + ctaHtml + "</div>"
       : "";
     return (
       '<article class="news-card news-card--' + esc(item.type || "news") + '">' +
@@ -226,11 +235,7 @@
           "</div>" +
           "<h3>" + esc(item.title) + "</h3>" +
           (item.description ? "<p>" + esc(item.description) + "</p>" : "") +
-          kitHtml +
-          priceHtml +
-          (cta
-            ? '<a class="btn ' + cta.cls + ' btn--sm" href="' + esc(cta.href) + '"' + (cta.external ? ' target="_blank" rel="noopener"' : "") + ">" + (cta.icon ? icon(cta.icon) : "") + esc(cta.label) + "</a>"
-            : "") +
+          footHtml +
         "</div>" +
       "</article>"
     );
