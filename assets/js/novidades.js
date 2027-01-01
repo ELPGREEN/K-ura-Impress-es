@@ -330,36 +330,28 @@
     const list = Array.isArray(items) ? items : [];
     const featured = Array.isArray(highlights) ? highlights : [];
     const section = $("#novidades-destaque");
+    const show = (cards) => {
+      if (section) section.hidden = !cards.length;
+      grid.innerHTML = cards.map(cardHtml).join("");
+    };
+    // A home espelha o que a equipe publicou em Novidades & Banners
+    // (promoções, novidades, kits e publicidade). Os destaques estrelados do
+    // catálogo entram só quando não há publicações ativas.
+    const published = list.filter((i) => i && i.active !== false && i.archived !== true && String(i.title || "").trim());
+    if (published.length) {
+      show(published.slice(0, 12));
+      return;
+    }
     if (featured.length) {
-      if (section) section.hidden = false;
-      grid.innerHTML = featured.map(cardHtml).join("");
+      show(featured);
       return;
     }
-    const showcase = list.filter((i) => i.showcase);
-    if (showcase.length >= 2) {
-      if (section) section.hidden = false;
-      grid.innerHTML = showcase.slice(0, 3).map(cardHtml).join("");
+    if (!fromApi && showFallbackItems()) {
+      show(FALLBACK.items);
       return;
     }
-    const picked = [];
-    ["promo", "news", "ad"].forEach((type) => {
-      const item = list.find((i) => i.type === type);
-      if (item) picked.push(item);
-    });
-    if (!picked.length && !fromApi && showFallbackItems()) {
-      // Home: a faixa de destaques usa os itens padrão apenas se o painel permitir.
-      FALLBACK.items.forEach((item) => {
-        if (!picked.some((p) => p.type === item.type)) picked.push(item);
-      });
-    }
-    if (!picked.length) {
-      // Sem nada publicado e com cards padrão desligados: não inventar conteúdo.
-      if (section) section.hidden = true;
-      grid.innerHTML = "";
-      return;
-    }
-    if (section) section.hidden = false;
-    grid.innerHTML = picked.map(cardHtml).join("");
+    // Sem nada publicado e com cards padrão desligados: não inventar conteúdo.
+    show([]);
   }
 
   /* ---------- Galeria das apresentações (dialog nativo) ---------- */

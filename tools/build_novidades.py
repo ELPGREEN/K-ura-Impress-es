@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parent.parent
 INDEX = ROOT / "index.html"
 OUT = ROOT / "novidades.html"
 SITE = "https://kouradigital.com"
-VERSION = "20270101c"
+VERSION = "20270101e"
 OG_VERSION = "20261258"
 
 MAIN = r'''<main id="inicio" tabindex="-1">
