@@ -131,9 +131,24 @@
     return null;
   }
 
+  const REPEATED_NEWS_IMAGE = "assets/img/services/loja-virtual-koura.webp";
+  const NEWS_IMAGE_BY_TITLE = [
+    ["cardapio digital", "assets/img/novidades/Koura-loja-virtual-catalogo.webp"],
+    ["artes para redes sociais", "assets/img/campaign/koura-social-square.webp"],
+    ["pacote mensal", "assets/img/novidades/Koura-digital-projeto-planejamento.webp"],
+    ["atualizacao de cardapio", "assets/img/services/folders-cardapios.webp"],
+    ["identidade visual", "assets/img/banners/Koura-branding-card-900.webp"],
+  ];
+
   function imageFor(item) {
     const fallback = (TYPE[item.type] || TYPE.news).fallback;
-    return String(item.image || "").trim() || fallback;
+    const source = String(item.image || "").trim();
+    const title = String(item.title || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    if (!source || source.replace(/^\.\//, "").endsWith(REPEATED_NEWS_IMAGE)) {
+      const matched = NEWS_IMAGE_BY_TITLE.find(([needle]) => title.includes(needle));
+      if (matched) return matched[1];
+    }
+    return source || fallback;
   }
 
   function imageTag(src, alt, cls, fallback) {
@@ -176,7 +191,10 @@
     const t = TYPE[item.type] || TYPE.news;
     const cta = ctaFor(item);
     const badge = String(item.badge || "").trim();
-    const valid = item.validUntil ? "Válido até " + item.validUntil.split("-").reverse().join("/") : "";
+    const validUntil = String(item.validUntil || "").trim();
+    const valid = /^\d{4}-\d{2}-\d{2}$/.test(validUntil)
+      ? "Válido até " + validUntil.split("-").reverse().join("/")
+      : "";
     const src = imageFor(item);
     return (
       '<article class="news-card news-card--' + esc(item.type || "news") + '">' +
@@ -199,7 +217,7 @@
     );
   }
 
-  function renderItems(items) {
+  function renderItems(items, fromApi) {
     const wrap = $("#newsSections");
     if (!wrap) return;
     const all = Array.isArray(items) ? items : [];
@@ -209,7 +227,7 @@
     );
     let list = all.filter((i) => !i.showcase);
     // Cards padrão só aparecem se o painel permitir (Configurações → Textos das novidades).
-    if (!list.length && showFallbackItems()) {
+    if (!list.length && !fromApi && showFallbackItems()) {
       list = FALLBACK.items.filter(
         (f) => !showcaseTitles.has(String(f.title || "").trim().toLowerCase())
       );
@@ -242,13 +260,64 @@
     wrap.innerHTML = groups.join("");
   }
 
-  function renderHomeNews(items) {
+  function catalogHighlights() {
+    const services = Array.isArray(window.SERVICES) ? window.SERVICES : [];
+    const categories = Array.isArray(window.CATEGORIES) ? window.CATEGORIES : [];
+    return services
+      .filter((item) => {
+        if (!item || item.featured !== true || item.active === false || item.hidden === true || item.archived === true) return false;
+        const category = categories.find((entry) => entry.id === item.category);
+        return !category || category.hidden !== true;
+      })
+      .slice()
+      .sort((a, b) => {
+        const orderA = a.featuredOrder == null ? 999 : Number(a.featuredOrder);
+        const orderB = b.featuredOrder == null ? 999 : Number(b.featuredOrder);
+        if (orderA !== orderB) return orderA - orderB;
+        return String(a.name || "").localeCompare(String(b.name || ""), "pt-BR");
+      })
+      .map((item) => {
+        const category = categories.find((entry) => entry.id === item.category);
+        const title = String(item.name || "").trim();
+        const images = Array.isArray(item.images) ? item.images : [];
+        return {
+          id: "catalog-" + String(item.id || title),
+          type: "promo",
+          title,
+          description: String(item.short || item.desc || "").trim(),
+          image: String(item.image || images[0] || "").trim(),
+          badge: String(item.badge || "Destaque").trim(),
+          meta: category && category.name ? category.name : "Destaque no catálogo",
+          ctaType: "whatsapp",
+          ctaLabel: "Consultar pelo WhatsApp",
+          ctaUrl: "Olá! Tenho interesse em " + title + ". Pode me passar mais informações?",
+        };
+      })
+      .filter((item) => item.title);
+  }
+
+  function renderCatalogHighlights(items) {
+    const section = $("#newsCatalogHighlights");
+    const grid = $("#newsCatalogGrid");
+    if (!section || !grid) return;
+    const list = Array.isArray(items) ? items : [];
+    section.hidden = !list.length;
+    grid.innerHTML = list.map(cardHtml).join("");
+  }
+
+  function renderHomeNews(items, highlights, fromApi) {
     const grid = $("#homeNewsGrid");
     if (!grid) return;
     const list = Array.isArray(items) ? items : [];
+    const featured = Array.isArray(highlights) ? highlights : [];
+    const section = $("#novidades-destaque");
+    if (featured.length) {
+      if (section) section.hidden = false;
+      grid.innerHTML = featured.map(cardHtml).join("");
+      return;
+    }
     const showcase = list.filter((i) => i.showcase);
     if (showcase.length >= 2) {
-      const section = $("#novidades-destaque");
       if (section) section.hidden = false;
       grid.innerHTML = showcase.slice(0, 3).map(cardHtml).join("");
       return;
@@ -258,8 +327,7 @@
       const item = list.find((i) => i.type === type);
       if (item) picked.push(item);
     });
-    const section = $("#novidades-destaque");
-    if (!picked.length && showFallbackItems()) {
+    if (!picked.length && !fromApi && showFallbackItems()) {
       // Home: a faixa de destaques usa os itens padrão apenas se o painel permitir.
       FALLBACK.items.forEach((item) => {
         if (!picked.some((p) => p.type === item.type)) picked.push(item);
@@ -437,10 +505,12 @@
 
   function renderAll(data, fromApi) {
     const items = Array.isArray(data && data.items) ? data.items : [];
+    const highlights = catalogHighlights();
     renderBanner((data && data.banner) || FALLBACK.banner);
     // A página passa a refletir exatamente o que o admin publicou (inclusive zero itens).
-    renderItems(items);
-    renderHomeNews(items);
+    renderItems(items, fromApi);
+    renderCatalogHighlights(highlights);
+    renderHomeNews(items, highlights, fromApi);
     renderPublicity(items, fromApi);
   }
 
@@ -448,8 +518,15 @@
     initGallery();
     const seedItems = showFallbackItems() ? FALLBACK.items : [];
     renderBanner(FALLBACK.banner);
-    renderItems(seedItems);
-    renderHomeNews(seedItems);
+    renderItems(seedItems, false);
+    renderCatalogHighlights(catalogHighlights());
+    renderHomeNews(seedItems, catalogHighlights(), false);
+    window.addEventListener("koura-catalog-ready", () => {
+      renderAll(
+        currentData || { banner: FALLBACK.banner, items: showFallbackItems() ? FALLBACK.items : [] },
+        Boolean(currentData)
+      );
+    });
     // Quando as configurações chegam do painel, reaplica textos sem refetch de /api/news.
     window.addEventListener("koura:settings", () => {
       renderAll(

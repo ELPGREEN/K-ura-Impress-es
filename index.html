@@ -43,7 +43,7 @@
   <link rel="stylesheet" href="assets/css/styles.css?v=20261229b" />
   <link rel="stylesheet" href="assets/css/interactions.css?v=20261229a" />
   <link rel="stylesheet" href="assets/css/hero-slider.css?v=20261229a" />
-  <link rel="stylesheet" href="assets/css/card-carousel.css?v=20261229a" />
+  <link rel="stylesheet" href="assets/css/card-carousel.css?v=20270101a" />
 </head>
 <body>
   <a class="site-notice" href="https://wa.me/5511995425863?text=Ol%C3%A1!%20Preciso%20de%20ajuda%20com%20documentos,%20impress%C3%A3o%20ou%20servi%C3%A7os%20digitais." target="_blank" rel="noopener">Sua burocracia resolvida sem complicações — fale com a gente no WhatsApp <span class="site-notice__sep" aria-hidden="true">·</span> <span class="site-notice__hours">Seg a sex, 8:30–18h · sáb, 9–13h</span></a>
@@ -405,45 +405,17 @@
     </section>
 
     <!-- ================= NOVIDADES EM DESTAQUE ================= -->
-    <section class="section section--soft" id="novidades-destaque">
+    <section class="section section--soft" id="novidades-destaque" hidden>
       <div class="container">
         <div class="section-head" data-reveal>
           <div class="section-head__text">
             <span class="eyebrow"><span data-icon="spark"></span> Novidades em destaque</span>
             <h2>Novidades e promoções</h2>
-            <p>Condições especiais, novos serviços e recados importantes — publicado pela equipe da Kōura.</p>
+            <p>Produtos e serviços escolhidos com estrela no catálogo, apresentados automaticamente pela Kōura.</p>
           </div>
           <a class="btn btn--ghost" href="/novidades">Ver todas as novidades <span data-icon="arrow"></span></a>
         </div>
-        <div class="news-grid" id="homeNewsGrid" data-carousel data-carousel-label="Novidades e promoções" data-reveal>
-          <article class="news-card news-card--promo">
-            <div class="news-card__media"><img class="news-card__img" src="assets/img/services/laser-a3.webp" srcset="assets/img/services/laser-a3-480.webp 480w, assets/img/services/laser-a3-960.webp 960w, assets/img/services/laser-a3-1440.webp 1440w" sizes="(max-width: 860px) calc(100vw - 36px), 380px" alt="Impressão a laser tamanho A3" width="800" height="500" loading="lazy" decoding="async" /><span class="news-badge news-badge--promo">Mais vendido</span></div>
-            <div class="news-card__body">
-              <div class="news-card__meta"><span class="news-type">Carros-chefe</span></div>
-              <h3>Impressão a laser tamanho A3</h3>
-              <p>Impressão A3 em preto e branco ou colorida, com envio de arquivo pelo WhatsApp.</p>
-              <a class="btn btn--whatsapp btn--sm" href="https://wa.me/5511995425863?text=Ol%C3%A1%21%20Quero%20um%20or%C3%A7amento%20de%20impress%C3%A3o%20com%20a%20K%C5%8Dura%20Impress%C3%B5es." target="_blank" rel="noopener"><span data-icon="whatsapp"></span> Falar no WhatsApp</a>
-            </div>
-          </article>
-          <article class="news-card news-card--news">
-            <div class="news-card__media"><img class="news-card__img" src="assets/img/services/site-institucional.webp" srcset="assets/img/services/site-institucional-480.webp 480w, assets/img/services/site-institucional-960.webp 960w, assets/img/services/site-institucional-1440.webp 1440w" sizes="(max-width: 860px) calc(100vw - 36px), 380px" alt="Criação de site institucional" width="800" height="500" loading="lazy" decoding="async" /><span class="news-badge news-badge--news">Mais vendido</span></div>
-            <div class="news-card__body">
-              <div class="news-card__meta"><span class="news-type">Carros-chefe</span></div>
-              <h3>Criação de site institucional</h3>
-              <p>Site profissional responsivo para empresas, com páginas essenciais e botão de WhatsApp.</p>
-              <a class="btn btn--ghost btn--sm" href="/servicos-digitais">Ver serviço</a>
-            </div>
-          </article>
-          <article class="news-card news-card--ad">
-            <div class="news-card__media"><img class="news-card__img" src="assets/img/services/loja-virtual.webp" srcset="assets/img/services/loja-virtual-480.webp 480w, assets/img/services/loja-virtual-960.webp 960w, assets/img/services/loja-virtual-1440.webp 1440w" sizes="(max-width: 860px) calc(100vw - 36px), 380px" alt="Criação de loja virtual e catálogo online" width="800" height="500" loading="lazy" decoding="async" /><span class="news-badge news-badge--ad">Mais vendido</span></div>
-            <div class="news-card__body">
-              <div class="news-card__meta"><span class="news-type">Carros-chefe</span></div>
-              <h3>Criação de loja virtual e catálogo online</h3>
-              <p>Loja virtual ou catálogo online com carrinho e pedidos pelo WhatsApp.</p>
-              <a class="btn btn--ghost btn--sm" href="/servicos-digitais">Ver catálogo</a>
-            </div>
-          </article>
-        </div>
+        <div class="news-grid" id="homeNewsGrid" data-carousel data-carousel-label="Novidades e promoções" data-reveal aria-live="polite"></div>
       </div>
     </section>
 
@@ -905,11 +877,11 @@
   <script src="assets/js/icons.js?v=20261209q" defer></script>
   <script src="assets/js/livraria-data.js?v=20261209q" defer></script>
   <script src="assets/js/services.js?v=20261222h" defer></script>
-  <script src="assets/js/novidades.js?v=20261215k" defer></script>
+  <script src="assets/js/novidades.js?v=20270101a" defer></script>
   <script src="assets/js/app.js?v=20261222b" defer></script>
   <script src="assets/js/interactions.js?v=20261229a" defer></script>
   <script src="assets/js/hero-slider.js?v=20261229a" defer></script>
-  <script src="assets/js/card-carousel.js?v=20261229a" defer></script>
+  <script src="assets/js/card-carousel.js?v=20270101a" defer></script>
   <script src="assets/js/calculadora.js?v=20261209q" defer></script>
   <script>
   (function () {

@@ -3630,7 +3630,7 @@
             <label class="field"><span>Ordem em destaque (menor aparece antes)</span><input type="number" name="featuredOrder" min="0" max="999" step="1" value="${item && item.featuredOrder != null ? item.featuredOrder : ''}" placeholder="0" /></label>
             <label class="field"><span>Selo curto (ex.: Carro-Chefe, Mais Pedido)</span><input type="text" name="badge" maxlength="40" value="${item ? escapeHtml(item.badge || '') : ''}" placeholder="Carro-Chefe" /></label>
           </div>
-          <label class="checkout-check"><input type="checkbox" name="featured" ${item && item.featured ? 'checked' : ''} /> ${isBook ? 'Exibir em Destaques da Kōura (home) e no topo da Livraria' : 'Exibir em Serviços em Destaque na loja'} (a ordem só vale com o destaque ligado)</label>
+          <label class="checkout-check"><input type="checkbox" name="featured" ${item && item.featured ? 'checked' : ''} /> ${isBook ? 'Exibir em Destaques da Kōura, no topo da Livraria e em Novidades e promoções' : 'Exibir em Serviços em Destaque na loja e em Novidades e promoções'} (a ordem também controla a sequência dos destaques)</label>
           <label class="field"><span>Status na loja</span>
             <select name="status">
               <option value="active" ${status === 'active' ? 'selected' : ''}>Ativo — aparece na loja</option>
