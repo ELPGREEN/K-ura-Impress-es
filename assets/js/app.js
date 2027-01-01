@@ -286,6 +286,33 @@
           "</span></a>"
       )
       .join("");
+
+    // Filtro por tipo de produto (só na página Produtos e Acessórios).
+    const subWrap = $("#subcategoryPills");
+    if (subWrap) {
+      const subs = window.SUBCATEGORIES || [];
+      const pool = SERVICES.filter((s) => isAvailable(s) && s.category === "produtos");
+      const countSub = (id) => pool.filter((s) => (s.subcategory || "") === id).length;
+      const subItems = [{ id: "all", name: "Todos", count: pool.length }].concat(
+        subs
+          .map((sb) => ({ id: sb.id, name: sb.name, count: countSub(sb.id) }))
+          .filter((sb) => sb.count > 0)
+      );
+      subWrap.innerHTML = subItems
+        .map(
+          (item) =>
+            '<button type="button" class="pill' +
+            (state.sub === item.id ? " is-active" : "") +
+            '" data-sub="' +
+            esc(item.id) +
+            '">' +
+            esc(item.name) +
+            " <span>" +
+            item.count +
+            "</span></button>"
+        )
+        .join("");
+    }
   }
 
   /* ---------------- Catálogo ---------------- */
@@ -293,6 +320,7 @@
   const state = {
     q: "",
     cat: PAGE_CATEGORY || "all",
+    sub: "all",
     sort: "default",
     visibleCount: 12,
     cart: loadCart()
@@ -317,12 +345,22 @@
       .replace(/[\u0300-\u036f]/g, "");
   }
 
+  function subLabel(s) {
+    if (!s || !s.subcategory) return "";
+    const found = (window.SUBCATEGORIES || []).find((sb) => sb.id === s.subcategory);
+    return found ? found.name : "";
+  }
+
   function getFiltered() {
     const q = normalize(state.q).trim();
     let list = SERVICES.filter(isAvailable).filter((s) => !s.book);
 
     if (state.cat !== "all") {
       list = list.filter((s) => s.category === state.cat);
+    }
+
+    if (state.sub && state.sub !== "all") {
+      list = list.filter((s) => (s.subcategory || "") === state.sub);
     }
 
     if (q) {
@@ -440,7 +478,7 @@
       "</div>" +
       '<div class="service-card__body">' +
       '<span class="service-card__cat">' +
-      esc(CAT_LABEL[s.category] || (cat ? cat.name : "")) +
+      esc(subLabel(s) || CAT_LABEL[s.category] || (cat ? cat.name : "")) +
       "</span>" +
       "<h3>" +
       esc(s.name) +
@@ -2182,6 +2220,16 @@
       }
 
       const loadMore = e.target.closest("#loadMoreProducts");
+      const subBtn = e.target.closest("[data-sub]");
+      if (subBtn) {
+        state.sub = subBtn.getAttribute("data-sub") || "all";
+        state.visibleCount = 12;
+        renderPills();
+        renderCatalog();
+        const grid = $("#serviceGrid");
+        if (grid) grid.scrollIntoView({ behavior: "smooth", block: "start" });
+        return;
+      }
       if (loadMore) {
         const previous = state.visibleCount;
         state.visibleCount += 12;

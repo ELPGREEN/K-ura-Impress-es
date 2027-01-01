@@ -8,6 +8,7 @@ const BASE_SERVICES = require('../_lib/catalog-base.json');
 
 const KEY = 'koura:catalog:items';
 const CATEGORIES = ['gov', 'docs', 'emp', 'impressao', 'digital', 'produtos', 'livros'];
+const SUBCATEGORIES = ['material-escolar', 'eletronicos', 'informatica', 'audio', 'celular', 'escritorio', 'utilidades', 'outros'];
 const MAX_ITEMS = 500;
 const ICON_RE = /^[a-z0-9-]{1,40}$/i;
 
@@ -150,6 +151,7 @@ function normalizeItem(body) {
     item: {
       name,
       category,
+      subcategory: SUBCATEGORIES.includes(body.subcategory) ? body.subcategory : '',
       price,
       unit: cleanStr(body.unit, 60),
       short: cleanStr(body.short, 160),
@@ -233,7 +235,7 @@ function isPubliclyVisible(item) {
 }
 
 const PUBLIC_CATALOG_FIELDS = [
-  'id', 'name', 'category', 'price', 'unit', 'short', 'desc', 'details',
+  'id', 'name', 'category', 'subcategory', 'price', 'unit', 'short', 'desc', 'details',
   'image', 'images', 'icon', 'badge', 'featured', 'featuredOrder', 'active', 'hidden',
   'archived', 'base', 'book', 'stock', 'condition', 'sku', 'location',
   'leadTime', 'stockMode', 'pickup', 'author', 'publisher', 'isbn', 'pages',

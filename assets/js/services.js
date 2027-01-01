@@ -2,6 +2,19 @@
    CATÁLOGO — edite nomes, descrições, preços e categorias.
    price: número em reais (ex.: 17) ou null para "Sob consulta".
    ========================================================= */
+/* Subcategorias dos produtos físicos (filtro dentro da página Produtos).
+   O campo `subcategory` de cada item usa um destes ids. */
+window.SUBCATEGORIES = [
+  { id: "material-escolar", name: "Material escolar" },
+  { id: "eletronicos", name: "Eletrônicos" },
+  { id: "informatica", name: "Informática" },
+  { id: "audio", name: "Áudio" },
+  { id: "celular", name: "Celular e acessórios" },
+  { id: "escritorio", name: "Escritório" },
+  { id: "utilidades", name: "Utilidades" },
+  { id: "outros", name: "Outros" }
+];
+
 window.CATEGORIES = [
   {
     id: "gov",
